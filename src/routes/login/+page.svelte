@@ -38,7 +38,7 @@
 
 			if (!response.ok) {
 				const error = await response.json();
-				throw new Error(error.message || m.login_error_failed());
+				throw new Error(error.error || error.message || m.login_error_failed());
 			}
 
 			const data = await response.json();

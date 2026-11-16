@@ -1,6 +1,6 @@
 import { json } from '@sveltejs/kit';
 import { dev } from '$app/environment';
-import { loginOrCreateUser } from '$lib/server/auth';
+import { InvalidUsernameError, loginOrCreateUser } from '$lib/server/auth';
 import { signSessionCookie } from '$lib/server/session';
 import { getSessionSecret } from '$lib/server/sessionSecret';
 import type { RequestHandler } from './$types';
@@ -29,6 +29,9 @@ export const POST: RequestHandler = async ({ request, cookies }) => {
 
 		return json({ success: true, user });
 	} catch (error) {
+		if (error instanceof InvalidUsernameError) {
+			return json({ error: error.message }, { status: 400 });
+		}
 		console.error('Login error:', error);
 		return json(
 			{ error: error instanceof Error ? error.message : 'Login failed' },

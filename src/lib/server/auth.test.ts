@@ -52,9 +52,22 @@ describe('createUser / getUserByUsername / getUserById', () => {
 });
 
 describe('loginOrCreateUser', () => {
+	// QA 2026-11-15 F4: a bad name is the user's mistake (400), not a server error (500).
+	it('throws InvalidUsernameError for a short name and for a new name over 64 characters', async () => {
+		const { InvalidUsernameError } = await import('./auth');
+		await expect(loginOrCreateUser('Z')).rejects.toBeInstanceOf(InvalidUsernameError);
+		await expect(loginOrCreateUser('x'.repeat(65))).rejects.toBeInstanceOf(InvalidUsernameError);
+		expect(await getUserByUsername('x'.repeat(65))).toBeUndefined();
+	});
+
+	it('still lets an existing long name log in (the cap is for new accounts)', async () => {
+		await createUser('y'.repeat(80));
+		expect((await loginOrCreateUser('y'.repeat(80))).username).toBe('y'.repeat(80));
+	});
+
 	it('rejects a username shorter than 2 characters', async () => {
-		await expect(loginOrCreateUser('a')).rejects.toThrow(/at least 2/);
-		await expect(loginOrCreateUser('   ')).rejects.toThrow(/at least 2/);
+		await expect(loginOrCreateUser('a')).rejects.toThrow(/τουλάχιστον 2/);
+		await expect(loginOrCreateUser('   ')).rejects.toThrow(/τουλάχιστον 2/);
 	});
 
 	it('normalises the username to trimmed lowercase', async () => {

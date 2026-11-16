@@ -40,17 +40,26 @@ export async function updateLastLogin(userId: string): Promise<User | undefined>
 	return user;
 }
 
+/** A username the user must change (the login endpoint answers 400 with this message). */
+export class InvalidUsernameError extends Error {}
+
+/** New accounts only: a longer name made a row, then a cookie too large to set (QA 2026-11-15 F4). */
+export const MAX_NEW_USERNAME = 64;
+
 export async function loginOrCreateUser(username: string): Promise<UserSession> {
 	// Validate username
 	const sanitized = username.trim().toLowerCase();
 	if (!sanitized || sanitized.length < 2) {
-		throw new Error('Username must be at least 2 characters');
+		throw new InvalidUsernameError('Το όνομα χρήστη πρέπει να έχει τουλάχιστον 2 χαρακτήρες');
 	}
 
 	// Find or create user
 	let user = await getUserByUsername(sanitized);
 
 	if (!user) {
+		if (sanitized.length > MAX_NEW_USERNAME) {
+			throw new InvalidUsernameError(`Το όνομα χρήστη μπορεί να έχει έως ${MAX_NEW_USERNAME} χαρακτήρες`);
+		}
 		user = await createUser(sanitized, sanitized);
 	} else {
 		// Use the refreshed row: the cookie is signed from what we return here.
