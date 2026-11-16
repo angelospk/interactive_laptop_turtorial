@@ -58,7 +58,9 @@ export async function loginOrCreateUser(username: string): Promise<UserSession> 
 
 	if (!user) {
 		if (sanitized.length > MAX_NEW_USERNAME) {
-			throw new InvalidUsernameError(`Το όνομα χρήστη μπορεί να έχει έως ${MAX_NEW_USERNAME} χαρακτήρες`);
+			throw new InvalidUsernameError(
+				`Το όνομα χρήστη μπορεί να έχει έως ${MAX_NEW_USERNAME} χαρακτήρες`
+			);
 		}
 		user = await createUser(sanitized, sanitized);
 	} else {

@@ -17,7 +17,10 @@ const { POST } = await import('../+server');
 
 function call(body: unknown) {
 	const cookies = { set: vi.fn(), get: vi.fn(), delete: vi.fn() };
-	const request = new Request('http://localhost/api/auth/login', { method: 'POST', body: JSON.stringify(body) });
+	const request = new Request('http://localhost/api/auth/login', {
+		method: 'POST',
+		body: JSON.stringify(body)
+	});
 	return { res: POST({ request, cookies } as never) as Promise<Response>, cookies };
 }
 
@@ -35,6 +38,16 @@ describe('POST /api/auth/login', () => {
 	it('answers 400 for a 2000-character name and sets no cookie', async () => {
 		currentDb = await createTestDb();
 		const { res, cookies } = call({ username: 'a'.repeat(2000) });
+		const r = await res;
+		expect(r.status).toBe(400);
+		expect(cookies.set).not.toHaveBeenCalled();
+	});
+
+	it('answers 400, not 500, for an old account whose name makes a cookie too large (Codex)', async () => {
+		currentDb = await createTestDb();
+		const { createUser } = await import('$lib/server/auth');
+		await createUser('b'.repeat(2000));
+		const { res, cookies } = call({ username: 'b'.repeat(2000) });
 		const r = await res;
 		expect(r.status).toBe(400);
 		expect(cookies.set).not.toHaveBeenCalled();

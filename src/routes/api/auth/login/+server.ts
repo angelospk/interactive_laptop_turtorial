@@ -6,6 +6,7 @@ import { getSessionSecret } from '$lib/server/sessionSecret';
 import type { RequestHandler } from './$types';
 
 const SESSION_MAX_AGE = 60 * 60 * 24 * 30; // 30 days
+const MAX_COOKIE_CHARS = 3800; // under the 4096-byte cookie limit, with room for the attributes
 
 export const POST: RequestHandler = async ({ request, cookies }) => {
 	try {
@@ -19,7 +20,13 @@ export const POST: RequestHandler = async ({ request, cookies }) => {
 		const user = await loginOrCreateUser(username);
 
 		// Set signed session cookie (HMAC — tamper-proof, cannot forge isAdmin)
-		cookies.set('session', signSessionCookie(user, getSessionSecret(), SESSION_MAX_AGE), {
+		const session = signSessionCookie(user, getSessionSecret(), SESSION_MAX_AGE);
+		// Browsers drop a cookie over ~4 KB: an old account with a very long name cannot hold a
+		// session, so say so instead of failing with 500 (QA 2026-11-15 F4).
+		if (session.length > MAX_COOKIE_CHARS) {
+			return json({ error: 'Το όνομα χρήστη είναι πολύ μεγάλο' }, { status: 400 });
+		}
+		cookies.set('session', session, {
 			path: '/',
 			httpOnly: true,
 			secure: !dev,
