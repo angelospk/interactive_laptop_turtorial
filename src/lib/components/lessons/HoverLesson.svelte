@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { uuid } from '$lib/uuid';
 	import { onMount } from 'svelte';
 	import { toast } from 'svelte-sonner';
 	import type { Lesson } from '$lib/db/schema';
@@ -21,7 +22,7 @@
 		bubbles = Array(config.targetCount)
 			.fill(0)
 			.map(() => ({
-				id: crypto.randomUUID(),
+				id: uuid(),
 				x: Math.random() * 90,
 				y: Math.random() * 80,
 				hovered: false

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { uuid } from '$lib/uuid';
 	import { onMount } from 'svelte';
 	import { toast } from 'svelte-sonner';
 	import type { Lesson } from '$lib/db/schema';
@@ -22,7 +23,7 @@
 		targets = Array(config.targetCount)
 			.fill(0)
 			.map(() => ({
-				id: crypto.randomUUID(),
+				id: uuid(),
 				active: true
 			}));
 	}

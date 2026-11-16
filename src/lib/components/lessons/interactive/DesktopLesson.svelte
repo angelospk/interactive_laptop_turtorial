@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { uuid } from '$lib/uuid';
 	import { toast } from 'svelte-sonner';
 	import type { Lesson } from '$lib/db/schema';
 	import Desktop from '$lib/components/desktop/Desktop.svelte';
@@ -199,7 +200,7 @@
 			openApps.push(existing);
 		} else {
 			openApps.push({
-				id: crypto.randomUUID(),
+				id: uuid(),
 				appId,
 				minimized: !!initialState?.minimized,
 				maximized: initialState?.maximized ?? openMaximized

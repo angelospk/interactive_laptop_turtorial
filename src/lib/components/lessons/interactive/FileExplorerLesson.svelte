@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { uuid } from '$lib/uuid';
 	import { toast } from 'svelte-sonner';
 	import type { Lesson } from '$lib/db/schema';
 	import { Button } from '$lib/components/ui/button';
@@ -102,7 +103,7 @@
 	function createFolder() {
 		if (newItemName.trim()) {
 			items.push({
-				id: crypto.randomUUID(),
+				id: uuid(),
 				name: newItemName,
 				type: 'folder',
 				parentId: currentFolderId
@@ -187,7 +188,7 @@
 
 				items.push({
 					...item,
-					id: crypto.randomUUID(),
+					id: uuid(),
 					parentId: currentFolderId,
 					name: newName
 				});

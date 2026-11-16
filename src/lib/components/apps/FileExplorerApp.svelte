@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { uuid } from '$lib/uuid';
 	import { Button } from '$lib/components/ui/button';
 	import * as ContextMenu from '$lib/components/ui/context-menu';
 	import * as Dialog from '$lib/components/ui/dialog';
@@ -139,7 +140,7 @@
 		if (newItemName.trim()) {
 			folderJustCreated = true;
 			const newFolder = {
-				id: crypto.randomUUID(),
+				id: uuid(),
 				name: newItemName,
 				type: 'folder' as const,
 				parentId: currentFolderId
@@ -211,7 +212,7 @@
 
 				items.push({
 					...item,
-					id: crypto.randomUUID(),
+					id: uuid(),
 					parentId: currentFolderId,
 					name: newName
 				});

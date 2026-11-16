@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { uuid } from '$lib/uuid';
 	import { appState } from '$lib/appState.svelte';
 	import { Button } from '$lib/components/ui/button';
 	import { toast } from 'svelte-sonner';
@@ -10,7 +11,7 @@
 		Array(5)
 			.fill(0)
 			.map(() => ({
-				id: crypto.randomUUID(),
+				id: uuid(),
 				x: Math.random() * 90,
 				y: Math.random() * 80,
 				hovered: false
