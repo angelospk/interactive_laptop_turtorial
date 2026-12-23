@@ -3,26 +3,23 @@ import { db, lessons, modules } from '$lib/db/client';
 import { eq, asc } from 'drizzle-orm';
 
 export const load: PageServerLoad = async () => {
-	// Fetch all enabled modules in order
-	const allModules = await db
-		.select()
-		.from(modules)
-		.where(eq(modules.enabled, true))
-		.orderBy(asc(modules.orderIndex));
-
+	// Fetch enabled modules and lessons in parallel to avoid sequential DB RTTs.
 	// Enabled lessons only, and with enough of each row to work out where
 	// somebody left off. A lesson switched off since their last visit is not
 	// somewhere to send them back to.
-	const allLessons = await db
-		.select({
-			id: lessons.id,
-			moduleId: lessons.moduleId,
-			lessonKey: lessons.lessonKey,
-			titleKey: lessons.titleKey,
-			orderIndex: lessons.orderIndex
-		})
-		.from(lessons)
-		.where(eq(lessons.enabled, true));
+	const [allModules, allLessons] = await Promise.all([
+		db.select().from(modules).where(eq(modules.enabled, true)).orderBy(asc(modules.orderIndex)),
+		db
+			.select({
+				id: lessons.id,
+				moduleId: lessons.moduleId,
+				lessonKey: lessons.lessonKey,
+				titleKey: lessons.titleKey,
+				orderIndex: lessons.orderIndex
+			})
+			.from(lessons)
+			.where(eq(lessons.enabled, true))
+	]);
 
 	const moduleCounts: Record<string, number> = {};
 	const moduleLessonIds: Record<string, string[]> = {};

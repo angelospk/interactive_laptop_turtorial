@@ -1,8 +1,8 @@
 import { json, error } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
-import { db } from '$lib/db/client';
+import { db, runAtomic, type AtomicOp } from '$lib/db/client';
 import { lessons, userProgress } from '$lib/db/schema';
-import { and, eq } from 'drizzle-orm';
+import { and, eq, inArray } from 'drizzle-orm';
 import { guides } from '$lib/guides';
 import { requireUser } from '$lib/server/guards';
 
@@ -20,11 +20,16 @@ export const POST: RequestHandler = async ({ request, locals }) => {
 	const user = requireUser(locals);
 	const body = await request.json().catch(() => null);
 	const answers = parseAnswers(body?.answers);
-	if (typeof body?.guideLessonId !== 'string' || !answers) {
+	const guideLessonId = typeof body?.guideLessonId === 'string' ? body.guideLessonId.trim() : '';
+	if (!guideLessonId || !answers || Object.keys(answers).length === 0) {
 		throw error(400, 'Expected { guideLessonId, answers: { [lessonId]: "known" | "unknown" } }');
 	}
 
-	const guide = await db.select().from(lessons).where(eq(lessons.id, body.guideLessonId)).get();
+	const guide = await db
+		.select({ lessonType: lessons.lessonType, config: lessons.config })
+		.from(lessons)
+		.where(eq(lessons.id, guideLessonId))
+		.get();
 	if (!guide || guide.lessonType !== 'guide') throw error(400, 'Not a guide lesson');
 
 	// Only the exercises this guide's steps stand for: not its theory, not the
@@ -36,29 +41,49 @@ export const POST: RequestHandler = async ({ request, locals }) => {
 		throw error(400, "Every lesson must be one of the guide's exercises");
 	}
 
-	// Each write decides on the row itself, in one statement: a real solve that
-	// lands between two requests is never overwritten or deleted.
+	// One atomic transaction for the whole step's writes: deletes and one
+	// conditional upsert. The upsert replaces insert + follow-up update and
+	// still leaves a row that was already completed (solved for real) untouched.
 	const now = new Date();
-	for (const lessonId of lessonIds) {
-		const mine = and(eq(userProgress.userId, user.id), eq(userProgress.lessonId, lessonId));
-		if (answers[lessonId] === 'unknown') {
-			await db
-				.delete(userProgress)
-				.where(and(mine, eq(userProgress.source, 'guide')))
-				.run();
-			continue;
+	const unknownIds = lessonIds.filter((id) => answers[id] === 'unknown');
+	const knownIds = lessonIds.filter((id) => answers[id] === 'known');
+	await runAtomic((tx) => {
+		const ops: AtomicOp[] = [];
+		if (unknownIds.length > 0) {
+			ops.push(
+				tx
+					.delete(userProgress)
+					.where(
+						and(
+							eq(userProgress.userId, user.id),
+							inArray(userProgress.lessonId, unknownIds),
+							eq(userProgress.source, 'guide')
+						)
+					)
+			);
 		}
-		await db
-			.insert(userProgress)
-			.values({ userId: user.id, lessonId, completed: true, completedAt: now, source: 'guide' })
-			.onConflictDoNothing({ target: [userProgress.userId, userProgress.lessonId] })
-			.run();
-		await db
-			.update(userProgress)
-			.set({ completed: true, completedAt: now, source: 'guide' })
-			.where(and(mine, eq(userProgress.completed, false)))
-			.run();
-	}
+		if (knownIds.length > 0) {
+			ops.push(
+				tx
+					.insert(userProgress)
+					.values(
+						knownIds.map((lessonId) => ({
+							userId: user.id,
+							lessonId,
+							completed: true,
+							completedAt: now,
+							source: 'guide' as const
+						}))
+					)
+					.onConflictDoUpdate({
+						target: [userProgress.userId, userProgress.lessonId],
+						set: { completed: true, completedAt: now, source: 'guide' },
+						setWhere: eq(userProgress.completed, false)
+					})
+			);
+		}
+		return ops;
+	});
 	return json({ success: true });
 };
 

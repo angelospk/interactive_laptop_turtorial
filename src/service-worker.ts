@@ -23,8 +23,14 @@ const RUNTIME_CACHE = `runtime-${version}`;
 
 // Immutable, content-hashed build output — safe to serve cache-first forever.
 const PRECACHE_BUILD = new Set(build);
-// Full precache manifest: build + static files + prerendered pages.
-const PRECACHE = [...build, ...files, ...prerendered];
+// Static files that belong to the app shell (icons, manifest). Large standalone
+// decks (/kapi) and lesson markdown (/content) stay runtime-cached on demand so
+// first-time SW install never blocks slow connections with megabytes of content.
+const PRECACHE_FILES = files.filter(
+	(path) => !path.startsWith('/content/') && !path.startsWith('/kapi/')
+);
+// Full precache manifest: build + shell static files + prerendered pages.
+const PRECACHE = [...build, ...PRECACHE_FILES, ...prerendered];
 
 // The offline fallback is SSR-rendered (not prerendered), so it's precached
 // separately at install time via a network fetch — tolerantly, so a failure
@@ -32,8 +38,19 @@ const PRECACHE = [...build, ...files, ...prerendered];
 const OFFLINE_URL = '/offline';
 
 function isApiOrAuth(url: URL): boolean {
+	// Decode before matching so encoded paths (/%61dmin, /%61pi/…, /%5F%5Fdata.json)
+	// cannot slip past the exclusions and enter the caches.
+	let pathname: string;
+	try {
+		pathname = decodeURIComponent(url.pathname);
+	} catch {
+		// Malformed percent-encoding: never intercept or cache it.
+		return true;
+	}
+	pathname = pathname.replace(/\/+$/, '') || '/';
+	const inRoute = (base: string) => pathname === base || pathname.startsWith(`${base}/`);
 	return (
-		url.pathname.startsWith('/api/') || url.pathname === '/api' || url.pathname.startsWith('/login')
+		inRoute('/api') || inRoute('/login') || inRoute('/admin') || pathname.endsWith('/__data.json')
 	);
 }
 
@@ -42,9 +59,13 @@ sw.addEventListener('install', (event) => {
 		(async () => {
 			const cache = await caches.open(APP_CACHE);
 			await cache.addAll(PRECACHE);
-			// Best-effort: don't let an offline-page fetch failure abort the install.
+			// Best-effort: don't let an offline-page fetch failure abort the install,
+			// and never cache a redirect (e.g. to /login) under /offline.
 			try {
-				await cache.add(OFFLINE_URL);
+				const offlineRes = await fetch(OFFLINE_URL);
+				if (offlineRes.ok && !offlineRes.redirected && offlineRes.type === 'basic') {
+					await cache.put(OFFLINE_URL, offlineRes);
+				}
 			} catch {
 				// ignore — navigationHandler still degrades gracefully.
 			}

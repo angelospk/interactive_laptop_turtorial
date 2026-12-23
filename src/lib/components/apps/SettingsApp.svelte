@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { onDestroy } from 'svelte';
 	import { Button } from '$lib/components/ui/button';
 	import {
 		Wifi,
@@ -77,15 +78,38 @@
 	];
 	let connectedBtDevice = $state<string | null>(null);
 
+	const pendingTimers: ReturnType<typeof setTimeout>[] = [];
+	const pendingToasts: (string | number)[] = [];
+
+	function scheduleAction(toastId: string | number, ms: number, fn: () => void) {
+		pendingToasts.push(toastId);
+		const timer = setTimeout(() => {
+			const timerIndex = pendingTimers.indexOf(timer);
+			if (timerIndex !== -1) pendingTimers.splice(timerIndex, 1);
+			const toastIndex = pendingToasts.indexOf(toastId);
+			if (toastIndex !== -1) pendingToasts.splice(toastIndex, 1);
+			toast.dismiss(toastId);
+			fn();
+		}, ms);
+		pendingTimers.push(timer);
+	}
+
+	onDestroy(() => {
+		for (const timer of pendingTimers) clearTimeout(timer);
+		pendingTimers.length = 0;
+		for (const id of pendingToasts) toast.dismiss(id);
+		pendingToasts.length = 0;
+	});
+
 	function connectBluetooth(deviceId: string) {
 		const device = bluetoothDevices.find((d) => d.id === deviceId);
 		if (!device) return;
-		toast.loading(`Σύνδεση στο ${device.name}...`);
-		setTimeout(() => {
+		const id = toast.loading(`Σύνδεση στο ${device.name}...`);
+		scheduleAction(id, 1500, () => {
 			connectedBtDevice = deviceId;
 			toast.success(`Συνδέθηκε: ${device.name}`);
 			onAction('connect-bluetooth', { device: device.name });
-		}, 1500);
+		});
 	}
 
 	function connectWifi(ssid: string) {
@@ -107,13 +131,13 @@
 	}
 
 	function performConnection(ssid: string) {
-		toast.loading('Σύνδεση...');
-		setTimeout(() => {
+		const id = toast.loading('Σύνδεση...');
+		scheduleAction(id, 1500, () => {
 			osState.connectWifi(ssid);
 			toast.success(`Συνδέθηκε στο ${ssid}`);
 			onAction('connect-wifi', { ssid });
 			showWifiDialog = false;
-		}, 1500);
+		});
 	}
 
 	function handleWifiLogin() {
@@ -138,12 +162,12 @@
 	}
 
 	function addPrinter() {
-		toast.loading('Αναζήτηση εκτυπωτών...');
-		setTimeout(() => {
+		const id = toast.loading('Αναζήτηση εκτυπωτών...');
+		scheduleAction(id, 2000, () => {
 			printerConnected = true;
 			toast.success('Ο εκτυπωτής HP LaserJet προστέθηκε!');
 			onAction('add-printer', { model: 'HP LaserJet' });
-		}, 2000);
+		});
 	}
 
 	function toggleWifi(checked: boolean) {
@@ -152,13 +176,13 @@
 	}
 
 	function uninstallApp(appId: string) {
-		toast.loading('Απεγκατάσταση...');
-		setTimeout(() => {
+		const id = toast.loading('Απεγκατάσταση...');
+		scheduleAction(id, 2000, () => {
 			const appName = installedApps.find((a) => a.id === appId)?.name;
 			installedApps = installedApps.filter((a) => a.id !== appId);
 			toast.success(`${appName} απεγκαταστάθηκε επιτυχώς`);
 			onAction('uninstall-app', { appId });
-		}, 2000);
+		});
 	}
 </script>
 

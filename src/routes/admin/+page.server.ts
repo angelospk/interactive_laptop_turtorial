@@ -7,9 +7,16 @@ export const load: PageServerLoad = async ({ locals }) => {
 	// Check admin authentication
 	requireAdminPage(locals);
 
-	// Fetch all lessons ordered by module and index
+	// Fetch only the columns rendered on the admin dashboard (skip large `config` JSON).
 	const allLessons = await db
-		.select()
+		.select({
+			id: lessons.id,
+			moduleId: lessons.moduleId,
+			orderIndex: lessons.orderIndex,
+			titleKey: lessons.titleKey,
+			lessonType: lessons.lessonType,
+			enabled: lessons.enabled
+		})
 		.from(lessons)
 		.orderBy(asc(lessons.moduleId), asc(lessons.orderIndex));
 

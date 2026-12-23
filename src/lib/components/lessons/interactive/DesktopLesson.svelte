@@ -12,7 +12,7 @@
 	import { Card } from '$lib/components/ui/card';
 	import { Info } from 'lucide-svelte';
 
-	import { untrack, type ComponentProps } from 'svelte';
+	import { onDestroy, untrack, type Component, type ComponentProps } from 'svelte';
 	import { checkGoalMatch } from '$lib/lessons/goalHandlers';
 	import { page } from '$app/state';
 	import { fillShortcutText, type LearnerDevice } from '$lib/lessons/shortcuts';
@@ -26,16 +26,26 @@
 		type DesktopAppId
 	} from '$lib/components/desktop/desktopApps';
 
-	// Import Apps
-	import FileExplorerApp from '$lib/components/apps/FileExplorerApp.svelte';
-	import BrowserApp from '$lib/components/apps/BrowserApp.svelte';
-	import EmailApp from '$lib/components/apps/EmailApp.svelte';
-	import SpreadsheetApp from '$lib/components/apps/SpreadsheetApp.svelte';
-	import InstallerApp from '$lib/components/apps/InstallerApp.svelte';
-	import SettingsApp from '$lib/components/apps/SettingsApp.svelte';
-	import VideoCallApp from '$lib/components/apps/VideoCallApp.svelte';
-	import WordProcessorApp from '$lib/components/apps/WordProcessorApp.svelte';
-	import TaskManagerApp from '$lib/components/apps/TaskManagerApp.svelte';
+	// Type-only imports keep app props strict without pulling all 9 apps into the main chunk.
+	import type FileExplorerApp from '$lib/components/apps/FileExplorerApp.svelte';
+	import type EmailApp from '$lib/components/apps/EmailApp.svelte';
+
+	// eslint-disable-next-line @typescript-eslint/no-explicit-any
+	type DesktopAppComponent = Component<any>;
+	// Plain object cache: intentionally non-reactive, and lint-clean in a .svelte module.
+	const appCache: Partial<Record<DesktopAppId, DesktopAppComponent>> = {};
+	const appLoaders: Record<DesktopAppId, () => Promise<{ default: DesktopAppComponent }>> = {
+		explorer: () => import('$lib/components/apps/FileExplorerApp.svelte'),
+		browser: () => import('$lib/components/apps/BrowserApp.svelte'),
+		email: () => import('$lib/components/apps/EmailApp.svelte'),
+		excel: () => import('$lib/components/apps/SpreadsheetApp.svelte'),
+		installer: () => import('$lib/components/apps/InstallerApp.svelte'),
+		settings: () => import('$lib/components/apps/SettingsApp.svelte'),
+		word: () => import('$lib/components/apps/WordProcessorApp.svelte'),
+		viber: () => import('$lib/components/apps/VideoCallApp.svelte'),
+		meeting: () => import('$lib/components/apps/VideoCallApp.svelte'),
+		taskmanager: () => import('$lib/components/apps/TaskManagerApp.svelte')
+	};
 
 	// Icons
 	import {
@@ -89,20 +99,57 @@
 	// same clean machine, whatever the previous lesson toggled.
 	osState.reset();
 
-	// Define available apps
+	// Define available apps (components are loaded lazily on demand)
 	const appParts = {
-		explorer: { icon: Folder, component: FileExplorerApp },
-		browser: { icon: Globe, component: BrowserApp },
-		email: { icon: Mail, component: EmailApp },
-		excel: { icon: Grid3X3, component: SpreadsheetApp },
-		installer: { icon: Download, component: InstallerApp },
-		settings: { icon: Settings, component: SettingsApp },
-		word: { icon: FileText, component: WordProcessorApp },
-		viber: { icon: Phone, component: VideoCallApp },
-		meeting: { icon: Video, component: VideoCallApp },
-		taskmanager: { icon: Activity, component: TaskManagerApp }
+		explorer: { icon: Folder },
+		browser: { icon: Globe },
+		email: { icon: Mail },
+		excel: { icon: Grid3X3 },
+		installer: { icon: Download },
+		settings: { icon: Settings },
+		word: { icon: FileText },
+		viber: { icon: Phone },
+		meeting: { icon: Video },
+		taskmanager: { icon: Activity }
 	} satisfies Record<DesktopAppId, unknown>;
 	const availableApps = DESKTOP_APPS.map((app) => ({ ...app, ...appParts[app.id] }));
+
+	let loadedApps = $state.raw<Partial<Record<DesktopAppId, DesktopAppComponent>>>({ ...appCache });
+	let failedApps = $state.raw<Partial<Record<DesktopAppId, boolean>>>({});
+	let destroyed = false;
+
+	function ensureAppLoaded(appId: DesktopAppId) {
+		const cached = appCache[appId];
+		if (cached) {
+			if (loadedApps[appId] !== cached) loadedApps = { ...loadedApps, [appId]: cached };
+			return;
+		}
+		if (failedApps[appId]) return;
+		appLoaders[appId]()
+			.then((mod) => {
+				appCache[appId] = mod.default;
+				if (destroyed) return;
+				loadedApps = { ...loadedApps, [appId]: mod.default };
+			})
+			.catch((err) => {
+				console.error(`[DesktopLesson] Failed to load app "${appId}":`, err);
+				if (destroyed) return;
+				failedApps = { ...failedApps, [appId]: true };
+			});
+	}
+
+	function retryApp(appId: DesktopAppId) {
+		const rest = { ...failedApps };
+		delete rest[appId];
+		failedApps = rest;
+		ensureAppLoaded(appId);
+	}
+
+	let completeTimer: ReturnType<typeof setTimeout> | undefined;
+	onDestroy(() => {
+		destroyed = true;
+		clearTimeout(completeTimer);
+	});
 
 	// Windows open maximized: a 600x400 window in the corner of a big screen left
 	// a beginner squinting at a fraction of it. The one exception is the lesson
@@ -181,7 +228,17 @@
 		}
 	});
 
+	// Preload the lesson's target app so opening it feels instant.
+	$effect(() => {
+		if (config.targetAppId && Object.hasOwn(appLoaders, config.targetAppId)) {
+			untrack(() => ensureAppLoaded(config.targetAppId as DesktopAppId));
+		}
+	});
+
 	function openApp(appId: string, initialState?: { minimized?: boolean; maximized?: boolean }) {
+		if (Object.hasOwn(appLoaders, appId)) {
+			untrack(() => ensureAppLoaded(appId as DesktopAppId));
+		}
 		// Check if already open
 		const existing = openApps.find((a) => a.appId === appId);
 		if (existing) {
@@ -288,7 +345,8 @@
 			if (checkGoalMatch(goal as GoalId, action, data, config)) {
 				completed = true;
 				toast.success('Μπράβο! Ολοκλήρωσες τη δραστηριότητα!');
-				setTimeout(() => {
+				clearTimeout(completeTimer);
+				completeTimer = setTimeout(() => {
 					onComplete(100);
 				}, 1500);
 			}
@@ -347,7 +405,9 @@
 				<!-- Windows -->
 				{#each openApps as instance (instance.id)}
 					{@const appDef = availableApps.find((a) => a.id === instance.appId)}
-					{#if appDef && appDef.component}
+					{@const AppComponent = appDef ? loadedApps[appDef.id] : undefined}
+					{@const appFailed = appDef ? !!failedApps[appDef.id] : false}
+					{#if appDef && AppComponent}
 						<Window
 							title={appDef.name}
 							icon={appDef.icon}
@@ -360,7 +420,7 @@
 							onFocus={() => bringToFront(instance.id)}
 						>
 							<!-- Dynamic Component Rendering -->
-							<appDef.component
+							<AppComponent
 								config={{
 									...config,
 									...(instance.appId === 'settings'
@@ -376,7 +436,7 @@
 							/>
 						</Window>
 					{:else}
-						<!-- Fallback/Placeholder Window -->
+						<!-- Loading / fallback window -->
 						<Window
 							title={appDef?.name || 'App'}
 							icon={appDef?.icon}
@@ -388,8 +448,23 @@
 							onClose={() => closeApp(instance.id)}
 							onFocus={() => bringToFront(instance.id)}
 						>
-							<div class="flex h-full items-center justify-center bg-white">
-								<p class="text-slate-400">Η εφαρμογή δεν είναι διαθέσιμη</p>
+							<div class="flex h-full items-center justify-center bg-white p-4 text-center">
+								{#if appDef && appFailed}
+									<div class="flex flex-col items-center gap-3" role="alert">
+										<p class="text-base text-slate-700">Δεν ήταν δυνατή η φόρτωση της εφαρμογής.</p>
+										<button
+											type="button"
+											class="min-h-11 rounded-lg border-2 border-slate-400 bg-white px-4 py-2 text-base font-semibold hover:bg-slate-50 focus-visible:ring-4 focus-visible:ring-blue-300 focus-visible:outline-none"
+											onclick={() => appDef && retryApp(appDef.id)}
+										>
+											Δοκιμάστε ξανά
+										</button>
+									</div>
+								{:else if appDef}
+									<p class="text-slate-600" role="status" aria-live="polite">Φόρτωση εφαρμογής…</p>
+								{:else}
+									<p class="text-slate-400">Η εφαρμογή δεν είναι διαθέσιμη</p>
+								{/if}
 							</div>
 						</Window>
 					{/if}

@@ -1,15 +1,15 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
 // The server-progress mutations (merged from the old gameStore, issue C1) call
-// invalidateAll after a successful request — mock it so the test stays isolated.
-const invalidateAll = vi.fn(() => Promise.resolve());
-vi.mock('$app/navigation', () => ({ invalidateAll: () => invalidateAll() }));
+// invalidate('app:progress') after a successful request — mock it so the test stays isolated.
+const invalidate = vi.fn((dependency?: unknown) => Promise.resolve(dependency));
+vi.mock('$app/navigation', () => ({ invalidate: (dep?: unknown) => invalidate(dep) }));
 
 import { appState } from './appState.svelte';
 
 describe('appState — server progress mutations (merged from gameStore)', () => {
 	beforeEach(() => {
-		invalidateAll.mockClear();
+		invalidate.mockClear();
 		appState.reset();
 	});
 
@@ -27,7 +27,8 @@ describe('appState — server progress mutations (merged from gameStore)', () =>
 				body: JSON.stringify({ lessonId: 'module1', score: 80 })
 			})
 		);
-		expect(invalidateAll).toHaveBeenCalledOnce();
+		expect(invalidate).toHaveBeenCalledWith('app:progress');
+		expect(invalidate).toHaveBeenCalledOnce();
 		fetchSpy.mockRestore();
 	});
 
@@ -38,7 +39,7 @@ describe('appState — server progress mutations (merged from gameStore)', () =>
 
 		await appState.updateProgress('module1', 80);
 
-		expect(invalidateAll).not.toHaveBeenCalled();
+		expect(invalidate).not.toHaveBeenCalled();
 		fetchSpy.mockRestore();
 	});
 
@@ -50,7 +51,8 @@ describe('appState — server progress mutations (merged from gameStore)', () =>
 		await appState.resetProgress();
 
 		expect(fetchSpy).toHaveBeenCalledWith('/api/lessons/reset', { method: 'POST' });
-		expect(invalidateAll).toHaveBeenCalledOnce();
+		expect(invalidate).toHaveBeenCalledWith('app:progress');
+		expect(invalidate).toHaveBeenCalledOnce();
 		fetchSpy.mockRestore();
 	});
 

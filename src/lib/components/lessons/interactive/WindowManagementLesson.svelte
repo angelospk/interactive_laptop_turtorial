@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { onDestroy } from 'svelte';
 	import { toast } from 'svelte-sonner';
 	import type { Lesson } from '$lib/db/schema';
 	import { Button } from '$lib/components/ui/button';
@@ -97,11 +98,18 @@
 		}
 	});
 
+	let completeTimer: ReturnType<typeof setTimeout> | undefined;
+	onDestroy(() => {
+		clearTimeout(completeTimer);
+		stopDrag();
+	});
+
 	function completeLesson() {
 		if (!completed) {
 			completed = true;
 			toast.success('Μπράβο! Ολοκλήρωσες τη δραστηριότητα!');
-			setTimeout(() => {
+			clearTimeout(completeTimer);
+			completeTimer = setTimeout(() => {
 				onComplete(100);
 			}, 1000);
 		}

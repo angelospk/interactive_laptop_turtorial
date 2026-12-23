@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { onMount, tick, untrack, type Snippet } from 'svelte';
-	import { invalidateAll, goto } from '$app/navigation';
+	import { invalidate, goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import type { Lesson } from '$lib/db/schema';
@@ -232,11 +232,11 @@
 			// for a lesson they already left. The stored progress above still stands.
 			if (lessonId !== currentLesson?.id) {
 				if (justCompletedLessonId === lessonId) justCompletedLessonId = null;
-				await invalidateAll();
+				await invalidate('app:progress');
 				return;
 			}
 
-			await invalidateAll(); // Refresh data to get updated progress
+			await invalidate('app:progress'); // Refresh layout progress without re-fetching module lessons
 		} else {
 			// Revert optimistic update on failure
 			const rest = { ...localUpdates };
@@ -274,7 +274,7 @@
 				})
 			);
 			if (res.ok) {
-				await invalidateAll(); // Refresh to get updated state
+				await invalidate('app:progress'); // Refresh layout progress without re-fetching module lessons
 			}
 		} catch (error) {
 			console.error('Failed to delete progress:', error);

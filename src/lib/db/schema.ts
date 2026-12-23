@@ -69,6 +69,11 @@ export const lessons = sqliteTable(
 	(table) => ({
 		unq: unique().on(table.moduleId, table.lessonKey),
 		moduleIdIdx: index('module_id_idx').on(table.moduleId),
+		moduleEnabledOrderIdx: index('module_enabled_order_idx').on(
+			table.moduleId,
+			table.enabled,
+			table.orderIndex
+		),
 		enabledIdx: index('enabled_idx').on(table.enabled),
 		lessonTypeIdx: index('lesson_type_idx').on(table.lessonType)
 	})
@@ -98,7 +103,8 @@ export const userProgress = sqliteTable(
 		source: text('source', { enum: ['guide'] })
 	},
 	(table) => ({
-		unq: unique().on(table.userId, table.lessonId)
+		unq: unique().on(table.userId, table.lessonId),
+		lessonIdIdx: index('lesson_views_lesson_id_idx').on(table.lessonId)
 	})
 );
 
@@ -120,7 +126,8 @@ export const lessonViews = sqliteTable(
 			.$defaultFn(() => new Date())
 	},
 	(table) => ({
-		unq: unique().on(table.userId, table.lessonId)
+		unq: unique().on(table.userId, table.lessonId),
+		lessonIdIdx: index('user_progress_lesson_id_idx').on(table.lessonId)
 	})
 );
 

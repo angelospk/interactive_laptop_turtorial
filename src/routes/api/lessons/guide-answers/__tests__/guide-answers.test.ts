@@ -10,6 +10,11 @@ vi.mock('$lib/db/client', async () => {
 		get db() {
 			return currentDb;
 		},
+		runAtomic: async (build: (tx: TestDb) => { run(): unknown }[]) => {
+			// In-memory libsql cannot open a real transaction (its separate
+			// connection loses the schema), so execute the same writes in order.
+			for (const op of build(currentDb)) await op.run();
+		},
 		...schema
 	};
 });
@@ -87,6 +92,8 @@ describe('POST /api/lessons/guide-answers', () => {
 
 	it('rejects a body without answers, or a guideLessonId that is not a guide', async () => {
 		expect(await status(call({ guideLessonId: 'm5-guide' }))).toBe(400);
+		expect(await status(call({ guideLessonId: 'm5-guide', answers: {} }))).toBe(400);
+		expect(await status(call({ guideLessonId: '  ', answers: { 'm5-a': 'known' } }))).toBe(400);
 		expect(await status(call({ guideLessonId: 'm5-a', answers: { 'm5-b': 'known' } }))).toBe(400);
 		expect(await status(call({ guideLessonId: 'm5-guide', answers: { 'm5-a': 'maybe' } }))).toBe(
 			400

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { onDestroy } from 'svelte';
 	import { Button } from '$lib/components/ui/button';
 	import { Check, Download, AlertCircle } from 'lucide-svelte';
 	import { toast } from 'svelte-sonner';
@@ -25,11 +26,20 @@
 		}
 	}
 
+	let installInterval: ReturnType<typeof setInterval> | null = null;
+	onDestroy(() => {
+		if (installInterval) clearInterval(installInterval);
+	});
+
 	function startInstall() {
-		const interval = setInterval(() => {
+		if (installInterval) clearInterval(installInterval);
+		installInterval = setInterval(() => {
 			progress += 5;
 			if (progress >= 100) {
-				clearInterval(interval);
+				if (installInterval) {
+					clearInterval(installInterval);
+					installInterval = null;
+				}
 				step = 4;
 				toast.success('Η εγκατάσταση ολοκληρώθηκε!');
 				onAction('install-complete', { appName });

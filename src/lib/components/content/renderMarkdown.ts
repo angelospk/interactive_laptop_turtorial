@@ -25,7 +25,12 @@ function ensureHook(): void {
 	// PUBLIC_CONTENT_BASE_URL, so this is not purely hypothetical.
 	DOMPurify.addHook('afterSanitizeAttributes', (node) => {
 		const el = node as Element;
-		if (typeof el.hasAttribute !== 'function' || !el.hasAttribute('target')) return;
+		if (typeof el.hasAttribute !== 'function') return;
+		if (el.tagName === 'IMG') {
+			if (!el.hasAttribute('loading')) el.setAttribute('loading', 'lazy');
+			if (!el.hasAttribute('decoding')) el.setAttribute('decoding', 'async');
+		}
+		if (!el.hasAttribute('target')) return;
 		const rel = new Set((el.getAttribute('rel') || '').split(/\s+/).filter(Boolean));
 		rel.add('noopener');
 		rel.add('noreferrer');

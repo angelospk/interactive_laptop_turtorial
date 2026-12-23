@@ -5,17 +5,25 @@ import { redirect } from '@sveltejs/kit';
 import { isLessonLocked } from '$lib/utils/progress';
 
 export const load: PageServerLoad = async ({ parent, params }) => {
-	const layoutData = await parent();
 	const moduleId = params.id;
 	// SvelteKit already percent-decodes route params, so use it directly (decoding
 	// again would be a double-decode bug). Unknown keys fall through to the grid below.
 	const lessonKey = params.lesson;
 
-	const moduleLessons = await db
-		.select()
-		.from(lessons)
-		.where(and(eq(lessons.moduleId, moduleId), eq(lessons.enabled, true)))
-		.orderBy(asc(lessons.orderIndex));
+	// Fetch layout data and both DB queries in parallel (1 RTT instead of 3).
+	const [layoutData, moduleLessons, allModules] = await Promise.all([
+		parent(),
+		db
+			.select()
+			.from(lessons)
+			.where(and(eq(lessons.moduleId, moduleId), eq(lessons.enabled, true)))
+			.orderBy(asc(lessons.orderIndex)),
+		db
+			.select({ id: modules.id })
+			.from(modules)
+			.where(eq(modules.enabled, true))
+			.orderBy(asc(modules.orderIndex))
+	]);
 
 	const startIndex = moduleLessons.findIndex((l) => l.lessonKey === lessonKey);
 
@@ -32,12 +40,6 @@ export const load: PageServerLoad = async ({ parent, params }) => {
 		throw redirect(303, `/modules/${moduleId}?notice=locked`);
 	}
 
-	const allModules = await db
-		.select({ id: modules.id })
-		.from(modules)
-		.where(eq(modules.enabled, true))
-		.orderBy(asc(modules.orderIndex));
-
 	const sortedModuleIds = allModules.map((m) => m.id);
 	const currentIndex = sortedModuleIds.indexOf(moduleId);
 	const nextModuleId =
@@ -46,7 +48,6 @@ export const load: PageServerLoad = async ({ parent, params }) => {
 			: null;
 
 	return {
-		...layoutData,
 		moduleId,
 		moduleLessons,
 		startIndex,

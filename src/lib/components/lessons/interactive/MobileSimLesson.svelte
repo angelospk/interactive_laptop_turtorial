@@ -1,21 +1,47 @@
 <script lang="ts">
 	import type { Lesson } from '$lib/db/schema';
-	import { onDestroy } from 'svelte';
+	import { onDestroy, untrack, type Component } from 'svelte';
 	import LessonTemplate from '../LessonTemplate.svelte';
 	import MobileFrame from '$lib/components/mobile/MobileFrame.svelte';
 	import MobileHomeScreen from '$lib/components/mobile/MobileHomeScreen.svelte';
-	import PhoneApp from '$lib/components/mobile/apps/PhoneApp.svelte';
-	import MessagingApp from '$lib/components/mobile/apps/MessagingApp.svelte';
-	import MobileSettingsApp from '$lib/components/mobile/apps/MobileSettingsApp.svelte';
 	import RecentApps from '$lib/components/mobile/RecentApps.svelte';
 	import QuickSettingsPanel from '$lib/components/mobile/QuickSettingsPanel.svelte';
-	import CameraApp from '$lib/components/mobile/apps/CameraApp.svelte';
-	import StoreApp from '$lib/components/mobile/apps/StoreApp.svelte';
-	import AssistantApp from '$lib/components/mobile/apps/AssistantApp.svelte';
-	import Login2FA from '$lib/components/mobile/apps/Login2FA.svelte';
 	import { checkGoalMatch } from '$lib/lessons/goalHandlers';
 	import { parseMobileSimConfig, mobilePlatformCapabilities } from '$lib/lessons/mobileSim';
 	import { PhoneState } from '$lib/components/mobile/phoneState.svelte';
+
+	// eslint-disable-next-line @typescript-eslint/no-explicit-any
+	type MobileAppComponent = Component<any>;
+	type MobileAppLoaderKey =
+		| 'phone'
+		| 'messages'
+		| 'settings'
+		| 'camera'
+		| 'store'
+		| 'assistant'
+		| 'browser';
+
+	// Plain object cache: intentionally non-reactive, and lint-clean in a .svelte module.
+	const mobileAppCache: Partial<Record<MobileAppLoaderKey, MobileAppComponent>> = {};
+	const mobileAppLoaders: Record<
+		MobileAppLoaderKey,
+		() => Promise<{ default: MobileAppComponent }>
+	> = {
+		phone: () => import('$lib/components/mobile/apps/PhoneApp.svelte'),
+		messages: () => import('$lib/components/mobile/apps/MessagingApp.svelte'),
+		settings: () => import('$lib/components/mobile/apps/MobileSettingsApp.svelte'),
+		camera: () => import('$lib/components/mobile/apps/CameraApp.svelte'),
+		store: () => import('$lib/components/mobile/apps/StoreApp.svelte'),
+		assistant: () => import('$lib/components/mobile/apps/AssistantApp.svelte'),
+		browser: () => import('$lib/components/mobile/apps/Login2FA.svelte')
+	};
+
+	function loaderKeyFor(kind: string | undefined): MobileAppLoaderKey | null {
+		if (!kind) return null;
+		if (kind === 'viber') return 'messages';
+		if (Object.hasOwn(mobileAppLoaders, kind)) return kind as MobileAppLoaderKey;
+		return null;
+	}
 
 	/**
 	 * Goal-driven phone simulation (mobile counterpart of DesktopLesson,
@@ -59,6 +85,51 @@
 
 	let currentAppId: string | null = $state(null);
 	const currentApp = $derived(config.apps.find((a) => a.id === currentAppId) ?? null);
+	let loadedApps = $state.raw<Partial<Record<MobileAppLoaderKey, MobileAppComponent>>>({
+		...mobileAppCache
+	});
+	let failedApps = $state.raw<Partial<Record<MobileAppLoaderKey, boolean>>>({});
+	let destroyed = false;
+
+	function ensureMobileAppLoadedByKey(key: MobileAppLoaderKey) {
+		const cached = mobileAppCache[key];
+		if (cached) {
+			if (loadedApps[key] !== cached) loadedApps = { ...loadedApps, [key]: cached };
+			return;
+		}
+		if (failedApps[key]) return;
+		mobileAppLoaders[key]()
+			.then((mod) => {
+				mobileAppCache[key] = mod.default;
+				if (destroyed) return;
+				loadedApps = { ...loadedApps, [key]: mod.default };
+			})
+			.catch((err) => {
+				console.error(`[MobileSimLesson] Failed to load app "${key}":`, err);
+				if (destroyed) return;
+				failedApps = { ...failedApps, [key]: true };
+			});
+	}
+
+	function ensureMobileAppLoaded(kind: string | undefined) {
+		const key = loaderKeyFor(kind);
+		if (key) ensureMobileAppLoadedByKey(key);
+	}
+
+	function retryMobileApp(key: MobileAppLoaderKey) {
+		const rest = { ...failedApps };
+		delete rest[key];
+		failedApps = rest;
+		ensureMobileAppLoadedByKey(key);
+	}
+
+	// Preload the lesson's target app so tapping it opens instantly.
+	$effect(() => {
+		if (targetApp?.kind) untrack(() => ensureMobileAppLoaded(targetApp.kind));
+	});
+	$effect(() => {
+		if (currentApp?.kind) untrack(() => ensureMobileAppLoaded(currentApp.kind));
+	});
 
 	let wrongTaps = $state(0);
 	let showHint = $state(false);
@@ -68,7 +139,10 @@
 	// The success delay must not fire after the lesson is left/unmounted
 	// (same guard as MobileTapLesson).
 	let completeTimer: ReturnType<typeof setTimeout> | undefined;
-	onDestroy(() => clearTimeout(completeTimer));
+	onDestroy(() => {
+		destroyed = true;
+		clearTimeout(completeTimer);
+	});
 
 	// Elderly-friendly scoring: full marks first try, gentle penalty otherwise.
 	// The hint appears AUTOMATICALLY after 2 misses — it is guidance we chose to
@@ -276,55 +350,90 @@
 				disabled={done}
 			/>
 		{:else if currentApp.kind === 'phone'}
-			<PhoneApp onEvent={dispatch} contacts={config.contacts ?? []} {variant} />
+			{@const PhoneComp = loadedApps.phone}
+			{#if PhoneComp}
+				<PhoneComp onEvent={dispatch} contacts={config.contacts ?? []} {variant} />
+			{:else}
+				{@render mobileAppFallback('phone')}
+			{/if}
 		{:else if currentApp.kind === 'messages' || currentApp.kind === 'viber'}
-			<MessagingApp
-				onEvent={dispatch}
-				{variant}
-				conversations={config.conversations ?? []}
-				channel={currentApp.kind === 'viber' ? 'viber' : 'sms'}
-				title={currentApp.label}
-				verdictConversationId={config.goal === 'mobile-spot-scam-sms'
-					? (config.targetConversationId ?? null)
-					: null}
-			/>
+			{@const MessagingComp = loadedApps.messages}
+			{#if MessagingComp}
+				<MessagingComp
+					onEvent={dispatch}
+					{variant}
+					conversations={config.conversations ?? []}
+					channel={currentApp.kind === 'viber' ? 'viber' : 'sms'}
+					title={currentApp.label}
+					verdictConversationId={config.goal === 'mobile-spot-scam-sms'
+						? (config.targetConversationId ?? null)
+						: null}
+				/>
+			{:else}
+				{@render mobileAppFallback('messages')}
+			{/if}
 		{:else if currentApp.kind === 'settings'}
-			<MobileSettingsApp
-				onEvent={dispatch}
-				wifiNetworks={config.wifiNetworks ?? []}
-				{variant}
-				{phone}
-			/>
+			{@const SettingsComp = loadedApps.settings}
+			{#if SettingsComp}
+				<SettingsComp
+					onEvent={dispatch}
+					wifiNetworks={config.wifiNetworks ?? []}
+					{variant}
+					{phone}
+				/>
+			{:else}
+				{@render mobileAppFallback('settings')}
+			{/if}
 		{:else if currentApp.kind === 'camera'}
-			<CameraApp
-				onEvent={dispatch}
-				{variant}
-				qrUrl={config.qrUrl ?? ''}
-				targetHost={config.targetHost ?? ''}
-			/>
+			{@const CameraComp = loadedApps.camera}
+			{#if CameraComp}
+				<CameraComp
+					onEvent={dispatch}
+					{variant}
+					qrUrl={config.qrUrl ?? ''}
+					targetHost={config.targetHost ?? ''}
+				/>
+			{:else}
+				{@render mobileAppFallback('camera')}
+			{/if}
 		{:else if currentApp.kind === 'store'}
-			<StoreApp
-				onEvent={dispatch}
-				{variant}
-				items={config.storeItems ?? []}
-				storeName={config.storeName ?? 'Κατάστημα εφαρμογών'}
-			/>
+			{@const StoreComp = loadedApps.store}
+			{#if StoreComp}
+				<StoreComp
+					onEvent={dispatch}
+					{variant}
+					items={config.storeItems ?? []}
+					storeName={config.storeName ?? 'Κατάστημα εφαρμογών'}
+				/>
+			{:else}
+				{@render mobileAppFallback('store')}
+			{/if}
 		{:else if currentApp.kind === 'assistant'}
-			<AssistantApp
-				onEvent={dispatch}
-				intent={config.intent ?? ''}
-				phrases={config.phrases ?? []}
-				greeting={config.assistantGreeting ?? undefined}
-				confirm={config.assistantConfirm ?? undefined}
-			/>
+			{@const AssistantComp = loadedApps.assistant}
+			{#if AssistantComp}
+				<AssistantComp
+					onEvent={dispatch}
+					intent={config.intent ?? ''}
+					phrases={config.phrases ?? []}
+					greeting={config.assistantGreeting ?? undefined}
+					confirm={config.assistantConfirm ?? undefined}
+				/>
+			{:else}
+				{@render mobileAppFallback('assistant')}
+			{/if}
 		{:else if currentApp.kind === 'browser'}
-			<Login2FA
-				onEvent={dispatch}
-				{variant}
-				url={config.loginUrl ?? ''}
-				code={config.twofaCode ?? ''}
-				serviceName={config.serviceName ?? undefined}
-			/>
+			{@const BrowserComp = loadedApps.browser}
+			{#if BrowserComp}
+				<BrowserComp
+					onEvent={dispatch}
+					{variant}
+					url={config.loginUrl ?? ''}
+					code={config.twofaCode ?? ''}
+					serviceName={config.serviceName ?? undefined}
+				/>
+			{:else}
+				{@render mobileAppFallback('browser')}
+			{/if}
 		{:else}
 			<!-- Inert placeholder for apps that are scenery in this lesson -->
 			<div class="flex h-full flex-col items-center justify-center gap-3 bg-white px-6 text-center">
@@ -337,4 +446,23 @@
 			</div>
 		{/if}
 	</MobileFrame>
+{/snippet}
+
+{#snippet mobileAppFallback(key: MobileAppLoaderKey)}
+	<div class="flex h-full items-center justify-center bg-white p-4 text-center">
+		{#if failedApps[key]}
+			<div class="flex flex-col items-center gap-3" role="alert">
+				<p class="text-base text-slate-700">Δεν ήταν δυνατή η φόρτωση της εφαρμογής.</p>
+				<button
+					type="button"
+					class="min-h-11 rounded-lg border-2 border-slate-400 bg-white px-4 py-2 text-base font-semibold hover:bg-slate-50 focus-visible:ring-4 focus-visible:ring-blue-300 focus-visible:outline-none"
+					onclick={() => retryMobileApp(key)}
+				>
+					Δοκιμάστε ξανά
+				</button>
+			</div>
+		{:else}
+			<p class="text-sm text-slate-600" role="status" aria-live="polite">Φόρτωση εφαρμογής…</p>
+		{/if}
+	</div>
 {/snippet}

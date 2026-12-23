@@ -1,13 +1,14 @@
 <script lang="ts">
 	import { tick } from 'svelte';
-	import { invalidateAll } from '$app/navigation';
+	import { invalidate } from '$app/navigation';
 	import type { Lesson } from '$lib/db/schema';
 	import { Button } from '$lib/components/ui/button';
 	import { Volume2, VolumeX, RotateCcw, LogOut, LifeBuoy, Hand } from '@lucide/svelte';
 	import GuideSim from '$lib/components/guides/GuideSim.svelte';
 	import GuideSpotlight from '../GuideSpotlight.svelte';
 	import { guides, simConfigFor, waitForTarget } from '$lib/guides';
-	import { allClips } from '$lib/guides/scripts';
+	import { loadGuideClips } from '$lib/guides/clipLoader';
+	import type { Clip } from '$lib/guides/script';
 	import {
 		createGuide,
 		begin,
@@ -32,10 +33,43 @@
 
 	// Lesson content is Greek by design, like the scripts it plays.
 	const MUTE_KEY = 'guide-muted';
-	const clips = allClips();
 	// A guide lesson never changes under the component (LessonRenderer keys it by id).
 	const lessonId = lesson.id;
 	const guide = guides[(lesson.config as { guideId?: string } | null)?.guideId ?? ''];
+	let clips = $state.raw<Map<string, Clip> | null>(null);
+	let clipsError = $state(false);
+	let clipsAttempt = 0;
+	let clipsPromise: Promise<Map<string, Clip> | null> = Promise.resolve(null);
+
+	function loadClips() {
+		if (!guide) {
+			clips = new Map();
+			clipsPromise = Promise.resolve(clips);
+			return;
+		}
+		const attempt = ++clipsAttempt;
+		clipsError = false;
+		clips = null;
+		clipsPromise = loadGuideClips(guide.id)
+			.then((loaded) => {
+				if (attempt !== clipsAttempt) return null;
+				clips = loaded;
+				return loaded;
+			})
+			.catch((err) => {
+				if (attempt !== clipsAttempt) return null;
+				console.error('[GuideLesson] Failed to load guide clips:', err);
+				clipsError = true;
+				return null;
+			});
+	}
+
+	$effect(() => {
+		loadClips();
+		return () => {
+			clipsAttempt++;
+		};
+	});
 
 	let tour = $state.raw<GuideState | null>(guide ? createGuide(guide) : null);
 	const startMuted = typeof localStorage !== 'undefined' && localStorage.getItem(MUTE_KEY) === '1';
@@ -54,11 +88,14 @@
 
 	const audio = createGuideAudio({ muted: startMuted });
 
-	$effect(() => () => audio.stop());
+	$effect(() => () => {
+		saySeq++;
+		audio.stop();
+	});
 
 	let step = $derived(tour && tour.phase !== 'start' ? tour.guide.steps[tour.stepIndex] : null);
 	let shownClip = $derived(tour?.clip ?? lastClip);
-	let caption = $derived(shownClip ? (clips.get(shownClip)?.caption ?? '') : '');
+	let caption = $derived(shownClip ? (clips?.get(shownClip)?.caption ?? '') : '');
 	let spotlight = $derived(
 		tour && (tour.phase === 'step' || tour.phase === 'feedback') ? (step?.target ?? null) : null
 	);
@@ -66,9 +103,26 @@
 	/** «Δοκιμάστε το»: this step waits for the learner to do it in the demo. */
 	let practical = $derived(!!step?.task);
 
+	let saySeq = 0;
 	function say(id: string, onEnd: () => void) {
+		const seq = ++saySeq;
 		lastClip = id;
-		audio.play(id, clips.get(id)?.caption ?? '', onEnd);
+		const ready = clips?.get(id)?.caption;
+		if (ready !== undefined) {
+			audio.play(id, ready, onEnd);
+			return;
+		}
+		void clipsPromise.then((loaded) => {
+			if (seq !== saySeq) return;
+			const caption = loaded?.get(id)?.caption;
+			if (caption === undefined) {
+				// Narration unavailable (load failed or clip missing): keep the guide
+				// usable without playing a blank caption; the learner can retry above.
+				onEnd();
+				return;
+			}
+			audio.play(id, caption, onEnd);
+		});
 	}
 
 	/** Every transition goes through here: it plays the new clip. No idle nudges: the learner sets the pace. */
@@ -216,7 +270,7 @@
 			return;
 		}
 		try {
-			await invalidateAll();
+			await invalidate('app:progress');
 		} catch {
 			refreshFailed = true;
 			finishing = false;
@@ -322,6 +376,15 @@
 				<h2 class="mb-2 text-2xl font-bold" tabindex="-1" {@attach focusOnMount}>
 					Ξέρατε {result.known} από τα {result.total}
 				</h2>
+			{/if}
+			{#if clipsError}
+				<div
+					class="mb-2 flex flex-wrap items-center gap-3 rounded-lg bg-amber-50 p-3 text-base text-amber-900"
+					role="alert"
+				>
+					<span>Δεν ήταν δυνατή η φόρτωση της αφήγησης.</span>
+					<Button variant="outline" class="min-h-11" onclick={loadClips}>Δοκιμάστε ξανά</Button>
+				</div>
 			{/if}
 			<p
 				class="text-lg leading-relaxed [@media(min-height:800px)]:text-xl"

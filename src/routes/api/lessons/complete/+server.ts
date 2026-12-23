@@ -2,7 +2,7 @@ import { json, error } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
 import { db } from '$lib/db/client';
 import { lessons, userProgress } from '$lib/db/schema';
-import { eq, and } from 'drizzle-orm';
+import { eq, sql } from 'drizzle-orm';
 import { requireUser } from '$lib/server/guards';
 
 /**
@@ -18,15 +18,25 @@ export const POST: RequestHandler = async ({ request, locals }) => {
 
 	try {
 		// Parse request body
-		const { lessonId, score } = await request.json();
+		const body = await request.json().catch(() => null);
+		const lessonId = body?.lessonId;
+		const score = body?.score;
 
-		// Validate score range
-		if (typeof score !== 'number' || score < 0 || score > 100) {
+		if (typeof lessonId !== 'string' || !lessonId.trim()) {
+			throw error(400, 'Invalid lessonId.');
+		}
+
+		// Validate score is a finite number in range (rejects NaN / Infinity)
+		if (typeof score !== 'number' || !Number.isFinite(score) || score < 0 || score > 100) {
 			throw error(400, 'Invalid score. Score must be between 0 and 100.');
 		}
 
 		// CRITICAL: Validate lesson exists (prevents foreign key violations)
-		const lesson = await db.select().from(lessons).where(eq(lessons.id, lessonId)).get();
+		const lesson = await db
+			.select({ id: lessons.id })
+			.from(lessons)
+			.where(eq(lessons.id, lessonId))
+			.get();
 
 		if (!lesson) {
 			throw error(404, 'Lesson not found');
@@ -34,53 +44,37 @@ export const POST: RequestHandler = async ({ request, locals }) => {
 
 		// Calculate stars from score
 		const stars = score <= 33 ? 1 : score <= 66 ? 2 : 3;
-
-		// Check if progress record already exists
-		const existingProgress = await db
-			.select()
-			.from(userProgress)
-			.where(and(eq(userProgress.userId, user.id), eq(userProgress.lessonId, lessonId)))
-			.get();
-
 		const now = new Date();
 
-		let savedProgress;
-
-		if (existingProgress) {
-			// Update existing record
-			savedProgress = await db
-				.update(userProgress)
-				.set({
+		// Atomic upsert avoids check-then-insert race conditions and saves a round-trip.
+		const savedProgress = await db
+			.insert(userProgress)
+			.values({
+				id: crypto.randomUUID(),
+				userId: user.id,
+				lessonId,
+				completed: true,
+				completedAt: now,
+				score,
+				stars,
+				attempts: 1,
+				lastAttemptAt: now
+			})
+			.onConflictDoUpdate({
+				target: [userProgress.userId, userProgress.lessonId],
+				set: {
 					completed: true,
 					completedAt: now,
 					score,
 					stars,
-					attempts: existingProgress.attempts + 1,
+					attempts: sql`${userProgress.attempts} + 1`,
 					lastAttemptAt: now,
 					// Solved for real now, so no longer just «Το ξέρω» from a guide.
 					source: null
-				})
-				.where(eq(userProgress.id, existingProgress.id))
-				.returning()
-				.get();
-		} else {
-			// Insert new record
-			savedProgress = await db
-				.insert(userProgress)
-				.values({
-					id: crypto.randomUUID(),
-					userId: user.id,
-					lessonId,
-					completed: true,
-					completedAt: now,
-					score,
-					stars,
-					attempts: 1,
-					lastAttemptAt: now
-				})
-				.returning()
-				.get();
-		}
+				}
+			})
+			.returning()
+			.get();
 
 		return json({
 			success: true,

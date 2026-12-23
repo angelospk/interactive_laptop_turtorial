@@ -417,10 +417,10 @@ export const moduleSections: Record<string, LessonSection[]> = {
 	]
 };
 
-export interface BuiltSection {
+export interface BuiltSection<L extends { id: string } = Lesson> {
 	title: string;
 	/** Lessons in this section, each carrying its original index in the full list. */
-	items: { lesson: Lesson; index: number }[];
+	items: { lesson: L; index: number }[];
 }
 
 /**
@@ -434,20 +434,26 @@ export interface BuiltSection {
  * μαθήματα» bucket (guards against a live-DB lesson missing from compiled
  * config — codex plan review).
  */
-export function buildLessonSections(moduleId: string, lessons: Lesson[]): BuiltSection[] | null {
+export function buildLessonSections<L extends { id: string }>(
+	moduleId: string,
+	lessons: L[]
+): BuiltSection<L>[] | null {
 	const spec = moduleSections[moduleId];
 	if (!spec || lessons.length === 0) return null;
 
 	const idBased = spec.every(isIdSection);
-	const sections: BuiltSection[] = idBased
+	const sections: BuiltSection<L>[] = idBased
 		? buildIdSections(spec as IdSection[], lessons)
 		: buildPositionalSections(spec as PositionalSection[], lessons);
 
 	return sections.length ? sections : null;
 }
 
-function buildPositionalSections(spec: PositionalSection[], lessons: Lesson[]): BuiltSection[] {
-	const sections: BuiltSection[] = [];
+function buildPositionalSections<L extends { id: string }>(
+	spec: PositionalSection[],
+	lessons: L[]
+): BuiltSection<L>[] {
+	const sections: BuiltSection<L>[] = [];
 	let cursor = 0;
 	spec.forEach((section, i) => {
 		const isLast = i === spec.length - 1;
@@ -459,10 +465,13 @@ function buildPositionalSections(spec: PositionalSection[], lessons: Lesson[]): 
 	return sections;
 }
 
-function buildIdSections(spec: IdSection[], lessons: Lesson[]): BuiltSection[] {
+function buildIdSections<L extends { id: string }>(
+	spec: IdSection[],
+	lessons: L[]
+): BuiltSection<L>[] {
 	const indexById = new Map(lessons.map((l, i) => [l.id, i]));
 	const placed = new Set<string>();
-	const sections: BuiltSection[] = [];
+	const sections: BuiltSection<L>[] = [];
 
 	for (const section of spec) {
 		const items = section.lessonIds
@@ -472,7 +481,7 @@ function buildIdSections(spec: IdSection[], lessons: Lesson[]): BuiltSection[] {
 				placed.add(id);
 				return { lesson: lessons[index], index };
 			})
-			.filter((x): x is { lesson: Lesson; index: number } => x !== null);
+			.filter((x): x is { lesson: L; index: number } => x !== null);
 		if (items.length) sections.push({ title: section.title, items });
 	}
 

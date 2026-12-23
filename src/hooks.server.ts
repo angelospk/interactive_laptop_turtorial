@@ -20,23 +20,21 @@ const handleAuth: Handle = async ({ event, resolve }) => {
 		}
 	}
 
+	if (isAdminCookieValid) {
+		event.locals.admin = true;
+	}
+
 	if (sessionCookie) {
 		// Signed HMAC cookie — verify before trusting. Forged/tampered/legacy
 		// unsigned cookies fail verification and are cleared (treated as logged-out).
 		const user = verifySessionCookie(sessionCookie, secret);
 		if (user) {
 			event.locals.user = user;
-			// Admin status can come from the (signed) user record OR the signed admin cookie
-			event.locals.admin = user.isAdmin === true || isAdminCookieValid;
+			// Admin access is gated exclusively on the password-verified admin_session
+			// cookie — passwordless username login must never grant admin privileges.
 		} else {
 			event.cookies.delete('session', { path: '/' });
-			if (isAdminCookieValid) {
-				event.locals.admin = true;
-			}
 		}
-	} else if (isAdminCookieValid) {
-		// Admin-only session (no user record)
-		event.locals.admin = true;
 	}
 
 	// Redirect to login if not authenticated and not already on login page or API.
@@ -53,7 +51,9 @@ const handleAuth: Handle = async ({ event, resolve }) => {
 		!event.url.pathname.startsWith('/library') &&
 		!event.url.pathname.startsWith('/content') &&
 		// Public "Απάτη ή Όχι;" scam-spotter practice (seed-only, no user data)
-		!event.url.pathname.startsWith('/apates')
+		!event.url.pathname.startsWith('/apates') &&
+		// Public offline fallback page so the service worker caches real offline HTML
+		event.url.pathname !== '/offline'
 	) {
 		// Remember where the user was heading so login can send them back there.
 		const target = (event.url.pathname + event.url.search).slice(0, 512);

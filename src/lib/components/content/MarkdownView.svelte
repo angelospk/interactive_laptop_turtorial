@@ -26,25 +26,33 @@
 
 	$effect(() => {
 		const url = resolveContentUrl(mdPath);
+		const controller = new AbortController();
+		let active = true;
 		loading = true;
 		error = '';
 		toc = [];
-		fetch(url)
+		fetch(url, { signal: controller.signal })
 			.then((r) => {
 				if (!r.ok) throw new Error(`HTTP ${r.status}`);
 				return r.text();
 			})
 			.then((txt) => {
+				if (!active) return;
 				const rendered = renderMarkdown(txt);
 				html = rendered.html;
 				toc = rendered.toc;
 			})
 			.catch((e) => {
+				if (!active || e?.name === 'AbortError') return;
 				error = e.message;
 			})
 			.finally(() => {
-				loading = false;
+				if (active) loading = false;
 			});
+		return () => {
+			active = false;
+			controller.abort();
+		};
 	});
 </script>
 
