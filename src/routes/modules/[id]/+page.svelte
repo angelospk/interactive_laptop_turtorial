@@ -29,7 +29,8 @@
 	// Notice surfaced after a guarded redirect from a lesson URL (locked / missing).
 	let notice = $derived($page.url.searchParams.get('notice'));
 
-	function checkLocked(index: number, lesson: Lesson) {
+	type ModuleLesson = Omit<Lesson, 'config'>;
+	function checkLocked(index: number, lesson: ModuleLesson) {
 		return isLessonLocked(index, lesson, moduleLessons, progress);
 	}
 </script>
@@ -83,7 +84,7 @@
 			</div>
 		{/if}
 
-		{#snippet lessonItem(lesson: Lesson, index: number)}
+		{#snippet lessonItem(lesson: ModuleLesson, index: number)}
 			{@const locked = checkLocked(index, lesson)}
 			<div data-reveal use:reveal={{ delay: (index % 3) * 50 }}>
 				<LessonCard

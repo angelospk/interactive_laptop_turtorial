@@ -2,17 +2,29 @@
 	/**
 	 * The demo a guide walks through. Every simulation reports what the learner
 	 * does as a `GuideEvent`, so a practical step can wait for it.
+	 * Loaded lazily per `sim` so opening a simple guide does not pull every
+	 * desktop/mobile/Mac simulator into one bundle.
 	 */
-	import BrowserApp from '$lib/components/apps/BrowserApp.svelte';
-	import DesktopLesson from '$lib/components/lessons/interactive/DesktopLesson.svelte';
-	import MacSimLesson from '$lib/components/lessons/interactive/MacSimLesson.svelte';
-	import MobileSimLesson from '$lib/components/lessons/interactive/MobileSimLesson.svelte';
+	import type { Component } from 'svelte';
 	import type { Lesson } from '$lib/db/schema';
-	import GovGuideSim from './GovGuideSim.svelte';
-	import HealthGuideSim from './HealthGuideSim.svelte';
-	import MousePad from './MousePad.svelte';
-	import KeyboardPad from './KeyboardPad.svelte';
 	import type { GuideEvent, GuideSim } from '$lib/guides';
+
+	// eslint-disable-next-line @typescript-eslint/no-explicit-any
+	type SimComponent = Component<any>;
+
+	const simLoaders: Record<GuideSim, () => Promise<{ default: SimComponent }>> = {
+		browser: () => import('$lib/components/apps/BrowserApp.svelte'),
+		desktop: () => import('$lib/components/lessons/interactive/DesktopLesson.svelte'),
+		phone: () => import('$lib/components/lessons/interactive/MobileSimLesson.svelte'),
+		mac: () => import('$lib/components/lessons/interactive/MacSimLesson.svelte'),
+		gov: () => import('./GovGuideSim.svelte'),
+		health: () => import('./HealthGuideSim.svelte'),
+		'mouse-pad': () => import('./MousePad.svelte'),
+		'keyboard-pad': () => import('./KeyboardPad.svelte')
+	};
+
+	// Plain object cache: intentionally non-reactive, and lint-clean in a .svelte module.
+	const simCache: Partial<Record<GuideSim, SimComponent>> = {};
 
 	let { sim, config, target, onEvent } = $props<{
 		sim: GuideSim;
@@ -21,6 +33,47 @@
 		target?: string | null;
 		onEvent: (event: GuideEvent) => void;
 	}>();
+
+	let loadedSim = $state<GuideSim | null>(null);
+	let LoadedComponent = $state.raw<SimComponent | null>(null);
+	let loadFailed = $state(false);
+	let retryToken = $state(0);
+
+	function retryLoad() {
+		loadFailed = false;
+		retryToken++;
+	}
+
+	$effect(() => {
+		const requested = sim as GuideSim;
+		const attempt = retryToken;
+		const cached = simCache[requested];
+		if (cached) {
+			loadedSim = requested;
+			LoadedComponent = cached;
+			loadFailed = false;
+			return;
+		}
+		let active = true;
+		loadFailed = false;
+		loadedSim = null;
+		LoadedComponent = null;
+		simLoaders[requested]()
+			.then((mod) => {
+				simCache[requested] = mod.default;
+				if (!active || attempt !== retryToken) return;
+				loadedSim = requested;
+				LoadedComponent = mod.default;
+			})
+			.catch((err) => {
+				console.error(`[GuideSim] Failed to load simulator "${requested}":`, err);
+				if (!active || attempt !== retryToken) return;
+				loadFailed = true;
+			});
+		return () => {
+			active = false;
+		};
+	});
 
 	const report = (type: string, data?: Record<string, unknown>) => onEvent({ ...data, type });
 
@@ -42,10 +95,32 @@
 	const noop = () => {};
 </script>
 
-{#if sim === 'browser'}
-	<BrowserApp {config} onAction={report} />
+{#if loadFailed}
+	<div
+		class="flex h-full flex-col items-center justify-center gap-4 bg-slate-50 p-6 text-center text-base text-slate-700"
+		role="alert"
+	>
+		<p>Δεν ήταν δυνατή η φόρτωση της προσομοίωσης.</p>
+		<button
+			type="button"
+			class="min-h-12 rounded-lg border-2 border-slate-400 bg-white px-5 py-2 text-base font-semibold hover:bg-slate-50 focus-visible:ring-4 focus-visible:ring-blue-300 focus-visible:outline-none"
+			onclick={retryLoad}
+		>
+			Δοκιμάστε ξανά
+		</button>
+	</div>
+{:else if !LoadedComponent || loadedSim !== sim}
+	<div
+		class="flex h-full items-center justify-center bg-slate-50 p-6 text-base text-slate-600"
+		role="status"
+		aria-live="polite"
+	>
+		Φόρτωση προσομοίωσης…
+	</div>
+{:else if sim === 'browser'}
+	<LoadedComponent {config} onAction={report} />
 {:else if sim === 'desktop'}
-	<DesktopLesson
+	<LoadedComponent
 		lesson={asLesson('desktop-simulation')}
 		embedded
 		guideTarget={target}
@@ -54,7 +129,7 @@
 		onBack={noop}
 	/>
 {:else if sim === 'phone'}
-	<MobileSimLesson
+	<LoadedComponent
 		lesson={asLesson('mobile-sim')}
 		embedded
 		onEvent={report}
@@ -62,19 +137,15 @@
 		onBack={noop}
 	/>
 {:else if sim === 'mac'}
-	<MacSimLesson
+	<LoadedComponent
 		lesson={asLesson('mac-simulation')}
 		embedded
 		onEvent={report}
 		onComplete={noop}
 		onBack={noop}
 	/>
-{:else if sim === 'gov'}
-	<GovGuideSim {config} {target} onEvent={report} />
-{:else if sim === 'health'}
-	<HealthGuideSim {config} {target} onEvent={report} />
-{:else if sim === 'mouse-pad'}
-	<MousePad {onEvent} />
-{:else if sim === 'keyboard-pad'}
-	<KeyboardPad {onEvent} />
+{:else if sim === 'gov' || sim === 'health'}
+	<LoadedComponent {config} {target} onEvent={report} />
+{:else if sim === 'mouse-pad' || sim === 'keyboard-pad'}
+	<LoadedComponent {onEvent} />
 {/if}

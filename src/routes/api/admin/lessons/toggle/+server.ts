@@ -17,27 +17,30 @@ export const POST: RequestHandler = async ({ request, locals }) => {
 
 	try {
 		// Parse request body
-		const { lessonId, enabled } = await request.json();
+		const body = await request.json().catch(() => null);
+		const lessonId = body?.lessonId;
+		const enabled = body?.enabled;
+
+		if (typeof lessonId !== 'string' || !lessonId.trim()) {
+			throw error(400, 'Invalid lessonId.');
+		}
 
 		// Validate enabled is boolean
 		if (typeof enabled !== 'boolean') {
 			throw error(400, 'Invalid enabled value. Must be a boolean.');
 		}
 
-		// Check if lesson exists
-		const existingLesson = await db.select().from(lessons).where(eq(lessons.id, lessonId)).get();
-
-		if (!existingLesson) {
-			throw error(404, 'Lesson not found');
-		}
-
-		// Update lesson
+		// Single atomic UPDATE ... RETURNING (also handles 404 without a pre-SELECT).
 		const updatedLesson = await db
 			.update(lessons)
 			.set({ enabled })
 			.where(eq(lessons.id, lessonId))
 			.returning()
 			.get();
+
+		if (!updatedLesson) {
+			throw error(404, 'Lesson not found');
+		}
 
 		return json({
 			success: true,

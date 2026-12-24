@@ -2,7 +2,7 @@
 // Also owns the server-progress mutations that used to live in the legacy
 // `gameStore.svelte.ts` compatibility wrapper (merged — issue C1).
 
-import { invalidateAll } from '$app/navigation';
+import { invalidate } from '$app/navigation';
 import type { UserSession, UserLessonProgress } from '$lib/types';
 
 // Reactive state using Svelte 5 $state rune
@@ -56,7 +56,7 @@ class AppState {
 				console.error('Failed to save progress');
 				return false;
 			}
-			await invalidateAll();
+			await invalidate('app:progress');
 			return true;
 		} catch (error) {
 			console.error('Error saving progress:', error);
@@ -76,7 +76,7 @@ class AppState {
 				console.error('Failed to reset progress');
 				return false;
 			}
-			await invalidateAll();
+			await invalidate('app:progress');
 			return true;
 		} catch (error) {
 			console.error('Error resetting progress:', error);

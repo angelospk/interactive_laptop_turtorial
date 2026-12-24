@@ -3,7 +3,7 @@ import { render } from 'vitest-browser-svelte';
 import GuideLesson from './GuideLesson.svelte';
 
 // Every clip "ends" at once, so the tour runs at click speed.
-const nav = vi.hoisted(() => ({ invalidateAll: vi.fn(async () => {}) }));
+const nav = vi.hoisted(() => ({ invalidate: vi.fn(async () => {}) }));
 vi.mock('$app/navigation', () => nav);
 
 vi.mock('$lib/guides/audio', () => ({
@@ -111,8 +111,8 @@ describe('GuideLesson', () => {
 		await runToEnd(screen);
 		await screen.getByRole('button', { name: 'Συνέχεια' }).click();
 		await vi.waitFor(() => expect(onComplete).toHaveBeenCalled());
-		expect(nav.invalidateAll).toHaveBeenCalled();
-		expect(nav.invalidateAll.mock.invocationCallOrder[0]).toBeLessThan(
+		expect(nav.invalidate).toHaveBeenCalledWith('app:progress');
+		expect(nav.invalidate.mock.invocationCallOrder[0]).toBeLessThan(
 			onComplete.mock.invocationCallOrder[0]
 		);
 	});
@@ -132,7 +132,7 @@ describe('GuideLesson', () => {
 	});
 
 	test('a refresh that fails keeps the guide open instead of completing on old progress', async () => {
-		nav.invalidateAll.mockRejectedValueOnce(new Error('offline'));
+		nav.invalidate.mockRejectedValueOnce(new Error('offline'));
 		const { screen, onComplete } = mount();
 		await runToEnd(screen);
 		await screen.getByRole('button', { name: 'Συνέχεια' }).click();

@@ -10,25 +10,22 @@ import { eq, asc } from 'drizzle-orm';
  * helper looks WITH the senior). This load never writes anything.
  */
 export const load: PageServerLoad = async () => {
-	const allModules = await db
-		.select()
-		.from(modules)
-		.where(eq(modules.enabled, true))
-		.orderBy(asc(modules.orderIndex));
-
 	// Ordered lesson metadata per module: enough to compute completion (via
 	// getModuleCompletion on the client) and to name/link the next unfinished
-	// lesson («Τι να εξασκήσετε μαζί»).
-	const allLessons = await db
-		.select({
-			id: lessons.id,
-			moduleId: lessons.moduleId,
-			lessonKey: lessons.lessonKey,
-			titleKey: lessons.titleKey
-		})
-		.from(lessons)
-		.where(eq(lessons.enabled, true))
-		.orderBy(asc(lessons.orderIndex));
+	// lesson («Τι να εξασκήσετε μαζί»). Run both queries in parallel.
+	const [allModules, allLessons] = await Promise.all([
+		db.select().from(modules).where(eq(modules.enabled, true)).orderBy(asc(modules.orderIndex)),
+		db
+			.select({
+				id: lessons.id,
+				moduleId: lessons.moduleId,
+				lessonKey: lessons.lessonKey,
+				titleKey: lessons.titleKey
+			})
+			.from(lessons)
+			.where(eq(lessons.enabled, true))
+			.orderBy(asc(lessons.orderIndex))
+	]);
 
 	const moduleLessonIds: Record<string, string[]> = {};
 	const moduleLessonMeta: Record<string, { id: string; lessonKey: string; titleKey: string }[]> =

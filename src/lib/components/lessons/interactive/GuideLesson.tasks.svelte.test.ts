@@ -4,7 +4,7 @@ import GuideLesson from './GuideLesson.svelte';
 
 // «Δοκιμάστε το»: a practical step waits for the learner to do the thing in the demo.
 
-vi.mock('$app/navigation', () => ({ invalidateAll: vi.fn(async () => {}) }));
+vi.mock('$app/navigation', () => ({ invalidate: vi.fn(async () => {}) }));
 // Like the real player: a new clip or stop() cancels the ending of the last one.
 vi.mock('$lib/guides/audio', () => ({
 	readingMs: () => 0,

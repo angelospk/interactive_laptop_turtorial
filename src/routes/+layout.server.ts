@@ -2,7 +2,9 @@ import type { LayoutServerLoad } from './$types';
 import { db, userProgress, type UserProgress } from '$lib/db/client';
 import { eq } from 'drizzle-orm';
 
-export const load: LayoutServerLoad = async ({ locals }) => {
+export const load: LayoutServerLoad = async ({ locals, depends }) => {
+	depends('app:progress');
+
 	// Load user session
 	if (!locals.user) {
 		return {
@@ -11,10 +13,19 @@ export const load: LayoutServerLoad = async ({ locals }) => {
 		};
 	}
 
-	// Load user's progress from database
+	// Load user's progress from database (only needed columns)
 	try {
 		const progressData = await db
-			.select()
+			.select({
+				lessonId: userProgress.lessonId,
+				completed: userProgress.completed,
+				score: userProgress.score,
+				stars: userProgress.stars,
+				attempts: userProgress.attempts,
+				completedAt: userProgress.completedAt,
+				lastAttemptAt: userProgress.lastAttemptAt,
+				source: userProgress.source
+			})
 			.from(userProgress)
 			.where(eq(userProgress.userId, locals.user.id));
 

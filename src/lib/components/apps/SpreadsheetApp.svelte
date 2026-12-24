@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { onDestroy } from 'svelte';
 	import { Button } from '$lib/components/ui/button';
 	import {
 		Bold,
@@ -51,8 +52,12 @@
 	);
 
 	// --- Column resize ---
+	let activeCleanup: (() => void) | null = null;
+	onDestroy(() => activeCleanup?.());
+
 	function startResize(col: string, e: MouseEvent) {
 		e.preventDefault();
+		activeCleanup?.();
 		const startX = e.clientX;
 		const startW = colWidths[col];
 
@@ -62,7 +67,9 @@
 		function onUp() {
 			window.removeEventListener('mousemove', onMove);
 			window.removeEventListener('mouseup', onUp);
+			activeCleanup = null;
 		}
+		activeCleanup = onUp;
 		window.addEventListener('mousemove', onMove);
 		window.addEventListener('mouseup', onUp);
 	}

@@ -17,11 +17,13 @@ export function getModuleProgress(
 	return Math.round((completedCount / lessonIds.length) * 100);
 }
 
+type LockableLesson = Omit<Lesson, 'config'>;
+
 // Positional signature kept for callers; every lesson is unlocked, so no argument is read.
 export function isLessonLocked(
 	index: number,
-	lesson: Lesson,
-	lessons: Lesson[],
+	lesson: LockableLesson,
+	lessons: LockableLesson[],
 	userProgress: Record<string, unknown>
 ): boolean;
 export function isLessonLocked(): boolean {

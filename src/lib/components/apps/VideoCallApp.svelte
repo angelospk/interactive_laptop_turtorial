@@ -15,9 +15,25 @@
 	let muted = $state(false);
 	let callDuration = $state(0);
 	let durationInterval: ReturnType<typeof setInterval> | null = null;
-	onDestroy(() => {
-		if (durationInterval) clearInterval(durationInterval);
-	});
+	let connectTimeout: ReturnType<typeof setTimeout> | null = null;
+	let callingToastId: string | number | null = null;
+
+	function clearCallTimers() {
+		if (connectTimeout) {
+			clearTimeout(connectTimeout);
+			connectTimeout = null;
+		}
+		if (durationInterval) {
+			clearInterval(durationInterval);
+			durationInterval = null;
+		}
+		if (callingToastId !== null) {
+			toast.dismiss(callingToastId);
+			callingToastId = null;
+		}
+	}
+
+	onDestroy(clearCallTimers);
 
 	const contact = $derived(config.targetContact || 'Επαφή');
 
@@ -35,6 +51,7 @@
 			return;
 		}
 		codeError = false;
+		clearCallTimers();
 		callState = 'active';
 		durationInterval = setInterval(() => {
 			callDuration++;
@@ -42,9 +59,15 @@
 	}
 
 	function startCall() {
+		clearCallTimers();
 		callState = 'calling';
-		toast.loading(`Κλήση προς ${contact}...`);
-		setTimeout(() => {
+		callingToastId = toast.loading(`Κλήση προς ${contact}...`);
+		connectTimeout = setTimeout(() => {
+			connectTimeout = null;
+			if (callingToastId !== null) {
+				toast.dismiss(callingToastId);
+				callingToastId = null;
+			}
 			callState = 'active';
 			toast.success(`Σύνδεση με ${contact}`);
 			durationInterval = setInterval(() => {
@@ -61,7 +84,7 @@
 	}
 
 	function endCall() {
-		if (durationInterval) clearInterval(durationInterval);
+		clearCallTimers();
 		callState = 'idle';
 		callDuration = 0;
 		muted = false;

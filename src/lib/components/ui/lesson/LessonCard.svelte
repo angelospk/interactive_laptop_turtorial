@@ -5,7 +5,7 @@
 	import * as m from '$lib/paraglide/messages.js';
 
 	let { lesson, progress, isLocked, onclick, href } = $props<{
-		lesson: Lesson;
+		lesson: Omit<Lesson, 'config'>;
 		progress: UserLessonProgress | undefined;
 		isLocked: boolean;
 		onclick?: (e?: Event) => void;

@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { Minus, Square, X, Copy } from 'lucide-svelte';
 	import type { Icon as LucideIcon } from 'lucide-svelte';
-	import type { Snippet } from 'svelte';
+	import { onDestroy, type Snippet } from 'svelte';
 	import { cn } from '$lib/utils';
 
 	/**
@@ -76,6 +76,8 @@
 		window.removeEventListener('mousemove', onDrag);
 		window.removeEventListener('mouseup', stopDrag);
 	}
+
+	onDestroy(stopDrag);
 
 	// Caption buttons: Windows 11 draws them 46×32; here they are 48×44 so an
 	// unsteady hand can hit them (the project's 44px minimum target size).

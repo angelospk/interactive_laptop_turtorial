@@ -1,10 +1,11 @@
 <script lang="ts">
+	import { untrack } from 'svelte';
 	import { findTarget } from '$lib/guides/target';
 	/**
 	 * Darkens `container` except for its `[data-guide=target]` element, which gets
 	 * a thick yellow frame. Takes no clicks: the learner can still use the demo.
-	 * The target can move (a tab opens, the page scrolls), so its box is re-read
-	 * every frame and only written back when it changed.
+	 * Tracks DOM, size, scroll and transition changes on demand instead of polling
+	 * every animation frame, so idle steps use zero main-thread CPU.
 	 */
 	let { container, target } = $props<{
 		container: HTMLElement | undefined;
@@ -22,15 +23,66 @@
 			return;
 		}
 		const root = container;
+		const currentTarget = target;
 		// Never frame the old element under the new target's name.
 		box = null;
-		let frame = requestAnimationFrame(function measure() {
-			const el = findTarget(root, target);
+
+		let rafId = 0;
+		let observedEl: HTMLElement | null = null;
+		let currentBox: Box | null = null;
+		let resizeObserver: ResizeObserver | null = null;
+
+		function measure() {
+			rafId = 0;
+			const el = findTarget(root, currentTarget);
+			if (el !== observedEl) {
+				if (resizeObserver && observedEl) resizeObserver.unobserve(observedEl);
+				observedEl = el;
+				if (resizeObserver && observedEl) resizeObserver.observe(observedEl);
+			}
 			const next = el ? relativeBox(el, root) : null;
-			if (!sameBox(box, next)) box = next;
-			frame = requestAnimationFrame(measure);
+			// Compare against the local snapshot so this effect never reads reactive `box`.
+			if (!sameBox(currentBox, next)) {
+				currentBox = next;
+				box = next;
+			}
+		}
+
+		function schedule() {
+			if (rafId) return;
+			rafId = requestAnimationFrame(measure);
+		}
+
+		if (typeof ResizeObserver !== 'undefined') {
+			resizeObserver = new ResizeObserver(schedule);
+			resizeObserver.observe(root);
+		}
+
+		const mutationObserver = new MutationObserver(schedule);
+		mutationObserver.observe(root, {
+			childList: true,
+			subtree: true,
+			attributes: true,
+			attributeFilter: ['class', 'style', 'data-guide', 'hidden', 'open', 'aria-expanded']
 		});
-		return () => cancelAnimationFrame(frame);
+
+		root.addEventListener('scroll', schedule, { capture: true, passive: true });
+		root.addEventListener('transitionend', schedule, { capture: true, passive: true });
+		window.addEventListener('scroll', schedule, { passive: true });
+		window.addEventListener('resize', schedule, { passive: true });
+
+		// Measure immediately on mount/target switch (untracked), then only when notified.
+		untrack(measure);
+
+		return () => {
+			if (rafId) cancelAnimationFrame(rafId);
+			resizeObserver?.disconnect();
+			mutationObserver.disconnect();
+			root.removeEventListener('scroll', schedule, { capture: true });
+			root.removeEventListener('transitionend', schedule, { capture: true });
+			window.removeEventListener('scroll', schedule);
+			window.removeEventListener('resize', schedule);
+		};
 	});
 
 	function relativeBox(el: HTMLElement, root: HTMLElement): Box | null {

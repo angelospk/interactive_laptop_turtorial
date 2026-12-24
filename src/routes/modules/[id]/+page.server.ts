@@ -2,24 +2,39 @@ import type { PageServerLoad } from './$types';
 import { db, lessons, modules } from '$lib/db/client';
 import { eq, and, asc } from 'drizzle-orm';
 
-export const load: PageServerLoad = async ({ parent, params }) => {
-	// Inherit data from layout (includes user and progress)
-	const layoutData = await parent();
+export const load: PageServerLoad = async ({ params }) => {
 	const moduleId = params.id;
 
-	// Fetch enabled lessons for this module
-	const moduleLessons = await db
-		.select()
-		.from(lessons)
-		.where(and(eq(lessons.moduleId, moduleId), eq(lessons.enabled, true)))
-		.orderBy(asc(lessons.orderIndex));
-
-	// Find the next module using the modules table (ordered by orderIndex)
-	const allModules = await db
-		.select({ id: modules.id, titleKey: modules.titleKey, descriptionKey: modules.descriptionKey })
-		.from(modules)
-		.where(eq(modules.enabled, true))
-		.orderBy(asc(modules.orderIndex));
+	// Run both queries in parallel and skip the large unused `config` JSON blob.
+	// Parent layout data (user, progress) is merged automatically by SvelteKit.
+	const [moduleLessons, allModules] = await Promise.all([
+		db
+			.select({
+				id: lessons.id,
+				moduleId: lessons.moduleId,
+				lessonKey: lessons.lessonKey,
+				titleKey: lessons.titleKey,
+				descriptionKey: lessons.descriptionKey,
+				difficulty: lessons.difficulty,
+				orderIndex: lessons.orderIndex,
+				lessonType: lessons.lessonType,
+				enabled: lessons.enabled,
+				requiredLessonId: lessons.requiredLessonId,
+				createdAt: lessons.createdAt
+			})
+			.from(lessons)
+			.where(and(eq(lessons.moduleId, moduleId), eq(lessons.enabled, true)))
+			.orderBy(asc(lessons.orderIndex)),
+		db
+			.select({
+				id: modules.id,
+				titleKey: modules.titleKey,
+				descriptionKey: modules.descriptionKey
+			})
+			.from(modules)
+			.where(eq(modules.enabled, true))
+			.orderBy(asc(modules.orderIndex))
+	]);
 
 	const sortedModuleIds = allModules.map((m) => m.id);
 	const currentIndex = sortedModuleIds.indexOf(moduleId);
@@ -31,7 +46,6 @@ export const load: PageServerLoad = async ({ parent, params }) => {
 	const currentModule = allModules[currentIndex];
 
 	return {
-		...layoutData,
 		moduleLessons,
 		moduleTitleKey: currentModule?.titleKey ?? null,
 		moduleDescriptionKey: currentModule?.descriptionKey ?? null,

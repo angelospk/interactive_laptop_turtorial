@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { onDestroy } from 'svelte';
 	import type { Lesson } from '$lib/db/schema';
 	import LessonTemplate from '../LessonTemplate.svelte';
 	import { Input } from '$lib/components/ui/input';
@@ -46,11 +47,15 @@
 					sourceValue === ''
 	);
 
+	let completeTimer: ReturnType<typeof setTimeout> | undefined;
+	onDestroy(() => clearTimeout(completeTimer));
+
 	function checkAnswer() {
 		if (isCorrect) {
 			completed = true;
 			toast.success(m.perfect ? m.perfect() : 'Perfect!');
-			setTimeout(() => {
+			clearTimeout(completeTimer);
+			completeTimer = setTimeout(() => {
 				onComplete(100);
 			}, 1500);
 		} else {

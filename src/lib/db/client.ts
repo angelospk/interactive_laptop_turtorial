@@ -27,7 +27,7 @@ function isValidTursoUrl(url: string | undefined): boolean {
 }
 
 // Use Turso if credentials are valid, otherwise use local SQLite
-let dbInstance;
+let dbInstance: Database.Database | ReturnType<typeof createClient>;
 
 console.log('Debug Env:', {
 	url: env.TURSO_DATABASE_URL ? 'Set' : 'Unset',
@@ -63,6 +63,32 @@ export const db = (dbInstance instanceof Database
 	unknown,
 	typeof schema
 >;
+
+/** A write query that can be executed with `.run()` inside `runAtomic`. */
+export type AtomicOp = { run(): unknown };
+
+/**
+ * Runs a group of writes atomically in one transaction.
+ *
+ * The local better-sqlite3 driver's transaction wrapper only accepts a
+ * synchronous callback (it throws if the callback returns a promise), while
+ * the libsql driver is async. Callers build their queries from `tx` and this
+ * helper executes them with the right awaiting for the active driver.
+ */
+export async function runAtomic(build: (tx: typeof db) => AtomicOp[]): Promise<void> {
+	if (dbInstance instanceof Database) {
+		const syncDb = db as unknown as {
+			transaction: (fn: (tx: typeof db) => void) => void;
+		};
+		syncDb.transaction((tx) => {
+			for (const op of build(tx)) op.run();
+		});
+		return;
+	}
+	await db.transaction(async (tx) => {
+		for (const op of build(tx)) await op.run();
+	});
+}
 
 export {
 	modules,

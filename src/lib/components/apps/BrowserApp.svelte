@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { onDestroy } from 'svelte';
 	import { Button } from '$lib/components/ui/button';
 	import {
 		Globe,
@@ -246,6 +247,25 @@
 	let isLoading = $state(false);
 	let loadProgress = $state(0);
 	let loadTimers: ReturnType<typeof setTimeout>[] = [];
+	const uiTimers: ReturnType<typeof setTimeout>[] = [];
+
+	function scheduleUiTimer(fn: () => void, ms: number) {
+		const timer = setTimeout(() => {
+			const index = uiTimers.indexOf(timer);
+			if (index !== -1) uiTimers.splice(index, 1);
+			fn();
+		}, ms);
+		uiTimers.push(timer);
+		return timer;
+	}
+
+	onDestroy(() => {
+		loadTimers.forEach(clearTimeout);
+		loadTimers = [];
+		for (const timer of uiTimers) clearTimeout(timer);
+		uiTimers.length = 0;
+	});
+
 	function startLoading() {
 		loadTimers.forEach(clearTimeout);
 		loadTimers = [];
@@ -267,7 +287,7 @@
 
 		if (type === 'news') {
 			// Show cookie banner for news site
-			setTimeout(() => {
+			scheduleUiTimer(() => {
 				if (activeTab.type === 'news') showCookieBanner = true;
 			}, 1000);
 		} else if (type === 'banking') {
@@ -352,7 +372,7 @@
 	function handleRefresh() {
 		startLoading();
 		refreshSpinning = true;
-		setTimeout(() => (refreshSpinning = false), 650);
+		scheduleUiTimer(() => (refreshSpinning = false), 650);
 	}
 
 	// Visual-only three-dot menu
@@ -506,7 +526,7 @@
 			aiChatMessages.push({ role: 'user', text: msg });
 			aiChatInput = '';
 			onAction('type-ai-question', { message: msg });
-			setTimeout(() => {
+			scheduleUiTimer(() => {
 				aiChatMessages.push({ role: 'ai', text: 'Ευχαριστώ! Επεξεργάζομαι την απάντηση...' });
 			}, 500);
 		}
