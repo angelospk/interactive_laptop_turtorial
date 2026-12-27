@@ -33,9 +33,9 @@
 		variant="outline"
 		onclick={logout}
 		disabled={busy}
-		class="h-12 gap-2 rounded-full border-red-200 px-5 text-base text-red-700 hover:bg-red-50 hover:text-red-800"
+		class="key h-12 w-full gap-2 px-4 text-base has-[>svg]:px-4"
 	>
-		<LogOut class="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
+		<LogOut class="size-5" strokeWidth={1.75} aria-hidden="true" />
 		{m.logout ? m.logout() : 'Αποσύνδεση'}
 	</Button>
 

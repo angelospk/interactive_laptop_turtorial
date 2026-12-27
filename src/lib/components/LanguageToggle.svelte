@@ -17,25 +17,25 @@
 
 <!-- Language names, not codes: "EL/EN" meant nothing to the people this is for. -->
 <div
-	class="flex items-center gap-1 rounded-lg bg-slate-100 p-1"
+	class="flex w-full items-center gap-0.5 rounded-[10px] bg-foreground/7 p-0.5 sm:w-auto"
 	role="group"
 	aria-label="Γλώσσα / Language"
 >
 	<Button
-		variant={currentLocale === 'el' ? 'default' : 'ghost'}
+		variant="ghost"
 		onclick={() => switchTo('el')}
 		aria-pressed={currentLocale === 'el'}
 		lang="el"
-		class="min-h-11 px-3 text-base font-medium"
+		class="min-h-11 flex-1 rounded-lg px-3 text-base font-medium text-muted-foreground hover:bg-foreground/5 hover:text-foreground aria-pressed:bg-card aria-pressed:text-foreground aria-pressed:shadow-sm"
 	>
 		Ελληνικά
 	</Button>
 	<Button
-		variant={currentLocale === 'en' ? 'default' : 'ghost'}
+		variant="ghost"
 		onclick={() => switchTo('en')}
 		aria-pressed={currentLocale === 'en'}
 		lang="en"
-		class="min-h-11 px-3 text-base font-medium"
+		class="min-h-11 flex-1 rounded-lg px-3 text-base font-medium text-muted-foreground hover:bg-foreground/5 hover:text-foreground aria-pressed:bg-card aria-pressed:text-foreground aria-pressed:shadow-sm"
 	>
 		English
 	</Button>

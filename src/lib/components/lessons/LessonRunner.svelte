@@ -9,7 +9,16 @@
 	import { practiceAfterCompletion, readPractice, savePractice } from '$lib/lessons/guidePractice';
 	import { nextUnfinished } from '$lib/lessons/nextUnfinished';
 	import * as m from '$lib/paraglide/messages.js';
-	import { ChevronDown, ChevronUp, Maximize2, Minimize2 } from 'lucide-svelte';
+	import {
+		ArrowRight,
+		Check,
+		ChevronDown,
+		ChevronUp,
+		Lock,
+		Maximize2,
+		Minimize2,
+		X
+	} from 'lucide-svelte';
 	import {
 		barReducer,
 		canScrollUp,
@@ -642,9 +651,9 @@
 			     never trigger it; a quiz, sized to its content, used to be cut off. -->
 			<div class="lesson-scroller">
 				{#if isLocked}
-					<div class="flex h-64 items-center justify-center rounded-md bg-slate-100 text-slate-500">
+					<div class="flex h-64 items-center justify-center text-muted-foreground">
 						<div class="text-center">
-							<span class="text-4xl">🔒</span>
+							<Lock class="mx-auto h-8 w-8" strokeWidth={1.5} aria-hidden="true" />
 							<p class="mt-2">{getMessage('lesson_locked_message')}</p>
 						</div>
 					</div>
@@ -701,12 +710,12 @@
 				variant="outline"
 				onclick={prevLesson}
 				disabled={previousNavigableIndex(lessons, currentLessonIndex) === null}
-				class="min-h-12 px-5 text-base"
+				class="nav-previous key min-h-12 px-5 text-base"
 			>
 				{getMessage('nav_previous')}
 			</Button>
-			<div class="flex items-center gap-2">
-				<span class="text-base font-semibold text-slate-600">
+			<div class="nav-count flex items-center gap-2">
+				<span class="text-base font-medium text-muted-foreground tabular-nums">
 					{getMessage('lesson_x_of_y', {
 						current: String(currentNavigationPosition),
 						total: String(totalNavigableLessons)
@@ -731,7 +740,7 @@
 				disabled={nextNavigableIndex(lessons, currentLessonIndex) === null &&
 					!nextModuleId &&
 					!onExit}
-				class="min-h-12 px-5 text-base"
+				class="nav-next key key-primary min-h-12 px-5 text-base"
 			>
 				{nextNavigableIndex(lessons, currentLessonIndex) === null
 					? nextModuleId
@@ -745,19 +754,19 @@
 			{#if stuck}
 				<div
 					role="status"
-					class="flex flex-col gap-3 rounded-lg border-2 border-amber-400 bg-amber-50 px-4 py-3 text-base text-amber-950"
+					class="flex flex-col gap-3 rounded-[14px] border border-amber-600/40 bg-amber-50 px-4 py-4 text-base text-foreground"
 				>
-					<p class="text-xl font-bold">{m.lesson_stuck_title()}</p>
+					<p class="text-xl font-semibold">{m.lesson_stuck_title()}</p>
 					<p>{m.lesson_stuck_body()}</p>
 					<div class="flex flex-wrap gap-3">
 						<Button
 							onclick={() => (helpOpen = true)}
 							aria-expanded={helpOpen}
-							class="min-h-12 px-5 text-base"
+							class="key key-primary min-h-12 px-5 text-base"
 						>
 							{m.lesson_stuck_help()}
 						</Button>
-						<Button variant="outline" onclick={handleBack} class="min-h-12 px-5 text-base">
+						<Button variant="outline" onclick={handleBack} class="key min-h-12 px-5 text-base">
 							{m.lesson_stuck_exit()}
 						</Button>
 						<Button variant="ghost" onclick={keepGoing} class="min-h-12 px-5 text-base underline">
@@ -781,21 +790,21 @@
 			<!-- One thing at a time for a learner who is already stuck. -->
 			{#if showFullscreenBanner && !stuck}
 				<div
-					class="fullscreen-banner flex items-center justify-between gap-3 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-800 shadow-sm"
+					class="fullscreen-banner flex flex-wrap items-center justify-between gap-3 rounded-[14px] border border-hairline bg-desk px-4 py-3 text-base text-foreground"
 				>
 					<div class="flex items-center gap-2">
-						<Maximize2 class="h-4 w-4 shrink-0 text-blue-600" />
-						<span>Για καλύτερη εμπειρία, ανοίξτε σε <strong>πλήρη οθόνη</strong>.</span>
+						<Maximize2 class="h-5 w-5 shrink-0 text-muted-foreground" strokeWidth={1.75} />
+						<span
+							>Για καλύτερη εμπειρία, ανοίξτε σε <strong class="font-medium">πλήρη οθόνη</strong
+							>.</span
+						>
 					</div>
 					<div class="flex shrink-0 items-center gap-2">
-						<Button
-							onclick={enterFullscreenFromBanner}
-							class="min-h-11 bg-blue-600 px-4 text-base text-white hover:bg-blue-700"
-						>
+						<Button onclick={enterFullscreenFromBanner} class="key min-h-11 px-4 text-base">
 							Πλήρης οθόνη
 						</Button>
 						<button
-							class="min-h-11 rounded-lg px-3 text-base font-medium text-blue-700 underline hover:text-blue-900 focus-visible:ring-4 focus-visible:ring-blue-300 focus-visible:outline-none"
+							class="min-h-11 rounded-[10px] px-3 text-base font-medium text-foreground underline underline-offset-4 hover:bg-foreground/5"
 							onclick={() => (dismissedForLessonId = currentLesson?.id ?? null)}
 						>
 							Όχι τώρα
@@ -807,10 +816,12 @@
 			{#if showUnsaved}
 				<div
 					role="alert"
-					class="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-base text-amber-900"
+					class="flex flex-wrap items-center justify-between gap-3 rounded-[14px] border border-amber-600/40 bg-amber-50 px-4 py-3 text-base text-foreground"
 				>
 					<span>{m.save_failed()}</span>
-					<Button onclick={retrySave} class="min-h-12 px-5 text-base">{m.save_retry()}</Button>
+					<Button onclick={retrySave} class="key key-primary min-h-12 px-5 text-base"
+						>{m.save_retry()}</Button
+					>
 				</div>
 			{/if}
 		</div>
@@ -819,85 +830,72 @@
 	{#if showResultOverlay}
 		{@const isSuccess = (mergedProgress[currentLesson.id]?.score ?? 100) >= 50}
 		<div
-			class="pointer-events-auto fixed inset-0 z-[100] flex animate-in items-center justify-center bg-black/40 p-4 backdrop-blur-[2px] duration-300 fade-in"
+			class="pointer-events-auto fixed inset-0 z-[100] flex animate-in items-center justify-center bg-black/40 p-4 duration-200 fade-in"
 		>
 			<div
 				bind:this={resultDialog}
 				role="dialog"
 				aria-modal="true"
 				aria-labelledby="lesson-result-title"
-				class="mx-auto max-h-full w-full max-w-xl overflow-y-auto rounded-xl p-6 text-center shadow-2xl sm:p-10 {isSuccess
-					? 'border-t-8 border-green-500 bg-green-50'
-					: 'border-t-8 border-red-500 bg-red-50'} animate-in duration-500 zoom-in-95"
+				class="shadow-soft-lg mx-auto max-h-full w-full max-w-lg overflow-y-auto rounded-[20px] bg-card p-6 text-center sm:p-8"
 			>
-				<div class="flex flex-col items-center gap-6">
-					<div
-						class="flex h-20 w-20 items-center justify-center rounded-full {isSuccess
-							? 'bg-green-100 text-green-600'
-							: 'bg-red-100 text-red-600'}"
+				<div class="flex flex-col items-center">
+					<span
+						class="key flex size-16 items-center justify-center {isSuccess
+							? 'key-done'
+							: 'text-destructive'}"
 					>
 						{#if isSuccess}
-							<span class="text-4xl">✓</span>
+							<Check class="h-8 w-8" strokeWidth={2} aria-hidden="true" />
 						{:else}
-							<span class="text-4xl">✕</span>
+							<X class="h-8 w-8" strokeWidth={2} aria-hidden="true" />
 						{/if}
-					</div>
+					</span>
 
-					<div>
-						<h3
-							id="lesson-result-title"
-							class="text-3xl font-extrabold {isSuccess ? 'text-green-800' : 'text-red-800'}"
-						>
-							{isSuccess
-								? getMessage('lesson_completed') || 'Μπράβο, τα κατάφερες!'
-								: 'Το μάθημα δεν ολοκληρώθηκε επιτυχώς'}
-						</h3>
-						{#if mergedProgress[currentLesson.id]?.score !== undefined && mergedProgress[currentLesson.id]?.score !== 100}
-							<p class="mt-2 text-lg {isSuccess ? 'text-green-700' : 'text-red-700'}">
-								{getMessage('score')}: {mergedProgress[currentLesson.id].score}%
-							</p>
-						{/if}
-					</div>
+					<h3
+						id="lesson-result-title"
+						class="mt-5 text-2xl leading-8 font-semibold text-foreground sm:text-3xl sm:leading-10"
+					>
+						{isSuccess
+							? getMessage('lesson_completed') || 'Μπράβο, τα κατάφερες'
+							: 'Το μάθημα δεν ολοκληρώθηκε επιτυχώς'}
+					</h3>
+					{#if mergedProgress[currentLesson.id]?.score !== undefined && mergedProgress[currentLesson.id]?.score !== 100}
+						<p class="mt-2 text-lg text-muted-foreground tabular-nums">
+							{getMessage('score')}: {mergedProgress[currentLesson.id].score}%
+						</p>
+					{/if}
 
-					<div class="mt-4 flex w-full flex-wrap items-center justify-center gap-4">
+					<div class="mt-8 grid w-full gap-3 {isSuccess ? 'sm:grid-cols-2' : ''}">
 						<Button
 							variant="outline"
 							size="lg"
 							onclick={handleRetry}
-							class="{isSuccess
-								? 'border-green-300 text-green-700 hover:bg-green-100'
-								: 'border-red-300 text-red-700 hover:bg-red-100'} w-[200px] py-6 text-lg"
+							class="key h-14 w-full px-4 text-lg"
 						>
 							{getMessage('try_again') || 'Δοκίμασε ξανά'}
 						</Button>
 
 						{#if isSuccess}
-							{#if nextOpenIndex !== null}
+							<!-- First on a phone, where it is the button under the thumb. -->
+							{#if nextOpenIndex !== null || nextModuleId}
 								<Button
 									size="lg"
 									data-primary
 									onclick={nextUnfinishedLesson}
-									class="w-[200px] flex-1 gap-2 bg-green-600 py-6 text-lg text-white shadow-md hover:bg-green-700"
+									class="key key-primary order-first h-14 w-full gap-2 px-4 text-lg has-[>svg]:px-4 sm:order-none"
 								>
-									{getMessage('next_lesson') || 'Επόμενο Μάθημα'}
-									<span class="text-2xl">→</span>
-								</Button>
-							{:else if nextModuleId}
-								<Button
-									size="lg"
-									data-primary
-									onclick={nextUnfinishedLesson}
-									class="w-[200px] flex-1 gap-2 bg-blue-600 py-6 text-lg text-white shadow-md hover:bg-blue-700"
-								>
-									Επόμενη Ενότητα
-									<span class="text-2xl">→</span>
+									{nextOpenIndex !== null
+										? getMessage('next_lesson') || 'Επόμενο Μάθημα'
+										: 'Επόμενη Ενότητα'}
+									<ArrowRight class="size-5" strokeWidth={1.75} aria-hidden="true" />
 								</Button>
 							{:else}
 								<Button
 									size="lg"
 									data-primary
 									onclick={onExit}
-									class="w-[200px] flex-1 gap-2 bg-blue-600 py-6 text-lg text-white shadow-md hover:bg-blue-700"
+									class="key key-primary order-first h-14 w-full px-4 text-lg sm:order-none"
 								>
 									{getMessage('back_to_modules') || 'Πίσω στις Ενότητες'}
 								</Button>
@@ -958,8 +956,8 @@
 		padding: 0.5rem 1rem 0.75rem;
 		background: var(--background, #fff);
 		color: var(--foreground, #0f172a);
-		border-block-end: 1px solid rgb(0 0 0 / 0.12);
-		box-shadow: 0 8px 24px rgb(0 0 0 / 0.18);
+		border-block-end: 1px solid var(--hairline);
+		box-shadow: 0 8px 24px rgb(0 0 0 / 0.1);
 		transition:
 			transform 0.2s ease,
 			visibility 0s;
@@ -980,6 +978,10 @@
 		flex-wrap: wrap;
 		align-items: center;
 		gap: 0.25rem 0.75rem;
+	}
+
+	.bar-title strong {
+		font-weight: 600;
 	}
 
 	.bar-title {
@@ -1004,7 +1006,7 @@
 		min-block-size: 44px;
 		padding-inline: 0.875rem;
 		font-size: 1rem;
-		font-weight: 600;
+		font-weight: 500;
 		cursor: pointer;
 	}
 
@@ -1080,6 +1082,35 @@
 		align-items: center;
 		justify-content: space-between;
 		gap: 0.5rem;
+	}
+
+	/* On a phone the four controls wrapped wherever they ran out of room, and
+	   "Επόμενο" ended up alone on a line of its own. */
+	@media (max-width: 640px) {
+		.bar-top {
+			column-gap: 0;
+		}
+
+		.bar-title {
+			order: 1;
+			flex-basis: 100%;
+		}
+
+		.bar-hide {
+			margin-inline-start: auto;
+			padding-inline: 0.25rem;
+		}
+
+		.lesson-nav {
+			display: grid;
+			grid-template-columns: 1fr 1fr;
+		}
+
+		.lesson-nav .nav-count {
+			grid-column: 1 / -1;
+			grid-row: 1;
+			justify-content: space-between;
+		}
 	}
 
 	/* The shared button's `focus-visible:ring` resolves to a fully transparent

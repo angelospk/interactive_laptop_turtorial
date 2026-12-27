@@ -2,6 +2,7 @@
 	import { onMount } from 'svelte';
 	import type { Lesson } from '$lib/db/schema';
 	import LessonTemplate from '../LessonTemplate.svelte';
+	import Mole from './Mole.svelte';
 	import * as m from '$lib/paraglide/messages.js';
 	import { toast } from 'svelte-sonner';
 	import { coerceVariant, CLICK_THEMES, type ClickTheme } from '$lib/lessons/gameConfig';
@@ -29,6 +30,7 @@
 		targetClass?: string;
 		content?: string;
 		bgClass?: string;
+		areaClass?: string;
 		targetStyle?: string;
 		size?: string;
 		type?: string;
@@ -50,10 +52,11 @@
 			type: 'click'
 		},
 		moles: {
-			targetClass: 'bg-amber-700 border-4 border-amber-900 rounded-full shadow-inner',
-			content: '🐹',
-			bgClass: 'bg-green-50',
-			targetStyle: 'font-size: 50px; box-shadow: inset 0 0 20px rgba(0,0,0,0.3);',
+			targetClass: 'bg-transparent border-none shadow-none',
+			content: 'Τυφλοπόντικας',
+			bgClass: 'bg-card',
+			areaClass: 'garden',
+			size: '96px',
 			type: 'click'
 		},
 		bugs: {
@@ -218,35 +221,34 @@
 </script>
 
 <LessonTemplate {lesson} {onBack}>
-	<div class="click-lesson {currentTheme.bgClass} h-full rounded-lg transition-colors duration-500">
+	<div class="click-lesson {currentTheme.bgClass} h-full rounded-[14px] border border-hairline">
 		{#if isComplete}
 			<div class="complete-screen">
-				<h2 class="mb-2 text-3xl font-bold text-green-600">
-					✓ {m.lesson_complete?.() || 'Ολοκληρώθηκε'}!
+				<h2 class="mb-2 text-3xl font-semibold text-success">
+					{m.lesson_complete?.() || 'Ολοκληρώθηκε'}
 				</h2>
 				<p class="mb-2 text-xl">
 					{m.successful_hovers?.() || 'Επιτυχίες'}: {successfulClicks}/{targetCount}
 				</p>
-				<p class="text-lg text-slate-500">{m.final_score?.() || 'Βαθμολογία'}: {score}</p>
+				<p class="text-lg text-muted-foreground">{m.final_score?.() || 'Βαθμολογία'}: {score}</p>
 			</div>
 		{:else}
 			<div class="game-ui">
-				<p class="mx-4 mt-4 text-center text-lg font-semibold text-slate-700">
+				<p class="text-center text-xl leading-7 font-semibold text-foreground">
 					{config.instructions || 'Κάντε κλικ στους στόχους.'}
 				</p>
-				<div
-					class="hud mx-4 mt-2 flex justify-between rounded-lg bg-white/80 p-4 shadow-sm backdrop-blur"
-				>
-					<div class="font-bold text-slate-700">
+				<div class="hud text-base text-muted-foreground tabular-nums">
+					<div>
 						{m.progress?.() || 'Πρόοδος'}: {successfulClicks}/{targetCount}
 					</div>
-					<div class="font-bold text-green-600">{m.score?.() || 'Σκορ'}: {score}</div>
+					<div>{m.score?.() || 'Σκορ'}: {score}</div>
 				</div>
 				<div
-					class="game-area relative m-4 flex-1 overflow-hidden rounded-lg border-2 border-slate-200/50"
+					class="game-area relative flex-1 overflow-hidden rounded-[10px] border border-hairline {currentTheme.areaClass ??
+						''}"
 				>
 					<button
-						class="target absolute flex items-center justify-center transition-all duration-100 active:scale-90 {currentTheme.targetClass}"
+						class="target absolute flex items-center justify-center transition-transform duration-100 active:scale-95 {currentTheme.targetClass}"
 						style="left: {targetX}%; top: {targetY}%; {currentTheme.targetStyle ||
 							''} width: {currentTheme.size || '80px'}; height: {currentTheme.size || '80px'};"
 						onclick={() => {
@@ -279,7 +281,12 @@
 							}
 						}}
 					>
-						{currentTheme.content}
+						{#if theme === 'moles'}
+							<Mole />
+							<span class="sr-only">{currentTheme.content}</span>
+						{:else}
+							{currentTheme.content}
+						{/if}
 					</button>
 				</div>
 			</div>
@@ -305,23 +312,25 @@
 	.game-ui {
 		display: flex;
 		flex-direction: column;
-		gap: 1rem;
+		gap: 0.75rem;
 		height: 100%;
+		padding: 1rem;
 	}
 	.hud {
 		display: flex;
-		justify-content: space-around;
-		padding: 1rem;
-		background: white;
-		border-radius: 8px;
+		justify-content: center;
+		gap: 1.5rem;
 	}
 	.game-area {
 		flex: 1;
 		position: relative;
 		background: rgba(255, 255, 255, 0.5);
-		border-radius: 8px;
 		min-height: 400px;
-		/* For moles theme, maybe add grass/dirt bg */
+	}
+	/* A mown lawn for the moles: two close greens, so the target stays the only
+	   thing that stands out. */
+	.garden {
+		background: repeating-linear-gradient(90deg, #b9d3a0 0 6rem, #b4cf9b 6rem 12rem);
 	}
 	.target {
 		position: absolute;

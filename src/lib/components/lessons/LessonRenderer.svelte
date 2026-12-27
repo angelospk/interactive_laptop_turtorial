@@ -27,7 +27,7 @@
 	<div class="error-container" role="alert">
 		<h2>Αυτό το μάθημα δεν άνοιξε</h2>
 		<p>Δεν φταίτε εσείς. Δοκιμάστε ξανά αργότερα ή διαλέξτε ένα άλλο μάθημα.</p>
-		<button onclick={onBack}>Πίσω στα μαθήματα</button>
+		<button class="key key-primary" onclick={onBack}>Πίσω στα μαθήματα</button>
 	</div>
 {/snippet}
 
@@ -58,36 +58,28 @@
 		min-height: 400px;
 		padding: 2rem;
 		text-align: center;
-		background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-		border-radius: 12px;
-		color: white;
+		background: var(--desk);
+		color: var(--foreground);
 	}
 
 	.error-container h2 {
 		margin-bottom: 1rem;
 		font-size: 2rem;
+		font-weight: 600;
 	}
 
 	.error-container p {
 		margin-bottom: 0.5rem;
-		opacity: 0.9;
+		font-size: 1.125rem;
+		color: var(--muted-foreground);
 	}
 
 	.error-container button {
 		margin-top: 1.5rem;
-		padding: 0.75rem 2rem;
-		background: white;
-		color: #667eea;
-		border: none;
-		border-radius: 6px;
+		padding-inline: 2rem;
 		min-height: 48px;
 		font-size: 1.125rem;
-		font-weight: 600;
+		font-weight: 500;
 		cursor: pointer;
-		transition: transform 0.2s;
-	}
-
-	.error-container button:hover {
-		transform: scale(1.05);
 	}
 </style>

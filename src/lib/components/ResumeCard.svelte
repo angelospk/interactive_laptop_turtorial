@@ -11,6 +11,8 @@
 
 	import { Button } from '$lib/components/ui/button';
 	import { ArrowRight, RotateCcw } from '@lucide/svelte';
+	import PracticeScreen from '$lib/components/PracticeScreen.svelte';
+	import * as m from '$lib/paraglide/messages.js';
 	import type { ResumeLesson } from '$lib/resume';
 
 	let {
@@ -18,7 +20,8 @@
 		next,
 		gap,
 		finished,
-		lessonTitle
+		lessonTitle,
+		nextModule
 	}: {
 		last: ResumeLesson | null;
 		next: ResumeLesson | null;
@@ -27,62 +30,83 @@
 		finished: boolean;
 		/** Turns a lesson's titleKey into its Greek title. */
 		lessonTitle: (lesson: ResumeLesson) => string;
+		/** The module `next` belongs to, and how far along it is. */
+		nextModule?: { id: string; title: string; done: number; total: number };
 	} = $props();
 
 	const href = (l: ResumeLesson) => `/modules/${l.moduleId}/${l.lessonKey}`;
 </script>
 
 <section
-	class="shadow-soft mb-10 rounded-3xl border border-brand/15 bg-brand/[0.04] p-6 sm:p-7"
+	class="grid grid-cols-1 items-center gap-8 rounded-[20px] border border-hairline bg-card p-5 sm:p-8 {next &&
+	nextModule
+		? 'lg:grid-cols-[minmax(0,1fr)_minmax(0,28rem)] lg:gap-12'
+		: ''}"
 	aria-labelledby="resume-heading"
 >
-	<h2 id="resume-heading" class="text-2xl font-bold text-foreground sm:text-3xl">
-		{#if !last}
-			Ας ξεκινήσουμε
-		{:else if finished}
-			Τα κατάφερες
-		{:else}
-			Καλώς ήρθες πάλι
-		{/if}
-	</h2>
+	<div>
+		<h2
+			id="resume-heading"
+			class="text-2xl leading-8 font-semibold text-foreground sm:text-3xl sm:leading-10"
+		>
+			{#if !last}
+				Ας ξεκινήσουμε
+			{:else if finished}
+				Τα κατάφερες
+			{:else}
+				Καλώς ήρθες πάλι
+			{/if}
+		</h2>
 
-	<p class="mt-2 text-lg text-muted-foreground">
-		{#if !last}
-			Το πρώτο μάθημα σε περιμένει. Δεν χρειάζεται να ξέρεις τίποτα από πριν.
-		{:else if finished}
-			Έχεις τελειώσει όλα τα μαθήματα. Αν θέλεις, ξανακάνε κάποιο — δεν χάνεται τίποτα.
-		{:else}
-			{#if gap}Ήσουν εδώ {gap}.{/if}
-			Σταμάτησες στο
-			<strong class="font-semibold text-foreground">«{lessonTitle(last)}»</strong>.
-		{/if}
-	</p>
+		<p class="mt-2 max-w-md text-lg leading-7 text-muted-foreground">
+			{#if !last}
+				Το πρώτο μάθημα σε περιμένει. Δεν χρειάζεται να ξέρεις τίποτα από πριν.
+			{:else if finished}
+				Έχεις τελειώσει όλα τα μαθήματα. Αν θέλεις, ξανακάνε κάποιο — δεν χάνεται τίποτα.
+			{:else}
+				{#if gap}Ήσουν εδώ {gap}.{/if}
+				Σταμάτησες στο
+				<strong class="font-medium text-foreground">«{lessonTitle(last)}»</strong>.
+			{/if}
+		</p>
 
-	<div class="mt-6 flex flex-col gap-3 sm:flex-row">
-		{#if next}
-			<Button
-				href={href(next)}
-				class="shadow-soft h-14 justify-center gap-2 rounded-2xl px-7 text-lg"
-				data-testid="resume-continue"
-			>
-				Συνέχεια
-				<ArrowRight class="h-5 w-5" strokeWidth={2} />
-			</Button>
-		{/if}
+		<div class="mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+			{#if next}
+				<Button
+					href={href(next)}
+					class="key key-primary h-14 justify-center gap-2 px-7 text-lg has-[>svg]:px-7"
+					data-testid="resume-continue"
+				>
+					Συνέχεια
+					<ArrowRight class="size-5" strokeWidth={1.75} />
+				</Button>
+			{/if}
 
-		{#if last}
-			<!-- The repeat is a first-class button, not a fallback. Doing the last
-			     thing again with a grandchild beside you is how it sticks, and
-			     hiding it behind "already completed" is how it never happens. -->
-			<Button
-				variant="outline"
-				href={href(last)}
-				class="h-14 justify-center gap-2 rounded-2xl px-7 text-lg"
-				data-testid="resume-repeat"
-			>
-				<RotateCcw class="h-5 w-5" strokeWidth={1.75} />
-				Να το θυμηθούμε μαζί
-			</Button>
-		{/if}
+			{#if last}
+				<!-- The repeat is a first-class button, not a fallback. Doing the last
+				     thing again with a grandchild beside you is how it sticks, and
+				     hiding it behind "already completed" is how it never happens. -->
+				<Button
+					variant="outline"
+					href={href(last)}
+					class="key h-14 justify-center gap-2 px-6 text-lg has-[>svg]:px-6"
+					data-testid="resume-repeat"
+				>
+					<RotateCcw class="size-5" strokeWidth={1.75} />
+					Να το θυμηθούμε μαζί
+				</Button>
+			{/if}
+		</div>
 	</div>
+
+	{#if next && nextModule}
+		<PracticeScreen
+			moduleId={nextModule.id}
+			moduleTitle={nextModule.title}
+			label={m.next_lesson_is()}
+			title={lessonTitle(next)}
+			done={nextModule.done}
+			total={nextModule.total}
+		/>
+	{/if}
 </section>

@@ -1,16 +1,18 @@
 <script lang="ts">
-	import { Lock, CheckCircle2, Star, ArrowRight } from '@lucide/svelte';
+	import { Lock, Check, ArrowRight, BookOpen, Compass } from '@lucide/svelte';
 	import type { Lesson } from '$lib/db/schema';
 	import type { UserLessonProgress } from '$lib/types';
 	import * as m from '$lib/paraglide/messages.js';
 
-	let { lesson, progress, isLocked, onclick, href } = $props<{
+	let { lesson, progress, isLocked, onclick, href, number } = $props<{
 		lesson: Omit<Lesson, 'config'>;
 		progress: UserLessonProgress | undefined;
 		isLocked: boolean;
 		onclick?: (e?: Event) => void;
 		/** When provided (and not locked) the card renders as a real link for deep-linking. */
 		href?: string;
+		/** The lesson's place in the module, as the lesson bar counts it. Guides have none. */
+		number?: number;
 	}>();
 
 	// Helper to get message safely
@@ -21,74 +23,65 @@
 
 	// Shared visual style for both the link and the disabled-button variants.
 	const wrapperClass =
-		'bezel-shell group block w-full text-left shadow-soft transition-all duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] hover:-translate-y-1 hover:shadow-soft-lg focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand/20 disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:translate-y-0 disabled:hover:shadow-soft';
+		'flex w-full items-start gap-4 px-4 py-4 text-left transition-colors duration-150 hover:bg-foreground/[0.03] focus-visible:outline-3 focus-visible:-outline-offset-3 focus-visible:outline-brand disabled:cursor-not-allowed disabled:text-muted-foreground disabled:hover:bg-transparent sm:items-center sm:px-5';
+
+	const kind = $derived(
+		lesson.lessonType === 'guide' ? 'Οδηγός' : lesson.lessonType === 'reading' ? 'Θεωρία' : null
+	);
 </script>
 
 {#snippet cardBody()}
-	<div
-		class="bezel-core flex h-full flex-col gap-4 p-6 {progress?.completed
-			? 'ring-1 ring-emerald-500/20'
+	<!-- The key: which lesson this is. Stays pressed once the lesson is done. -->
+	<span
+		class="key flex size-11 shrink-0 items-center justify-center text-lg font-medium tabular-nums {progress?.completed
+			? 'key-done'
 			: ''}"
 	>
-		<div class="flex items-start justify-between gap-3">
-			<h3 class="text-lg font-bold text-foreground">{getMessage(lesson.titleKey)}</h3>
-			{#if isLocked}
-				<span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-secondary">
-					<Lock class="h-4 w-4 text-muted-foreground" strokeWidth={1.75} />
-				</span>
-			{:else if progress?.completed}
-				<span
-					class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-emerald-500/15"
-				>
-					<CheckCircle2 class="h-5 w-5 text-emerald-600" strokeWidth={2} />
-				</span>
-			{/if}
-		</div>
+		{#if lesson.lessonType === 'guide'}
+			<Compass class="size-5" strokeWidth={1.75} aria-hidden="true" />
+		{:else if number === undefined || lesson.lessonType === 'reading'}
+			<BookOpen class="size-5" strokeWidth={1.75} aria-hidden="true" />
+		{:else}
+			{number}
+		{/if}
+	</span>
 
-		<p class="line-clamp-2 flex-1 text-base text-muted-foreground">
+	<span class="min-w-0 flex-1">
+		<h3 class="text-lg leading-6 font-medium text-foreground">{getMessage(lesson.titleKey)}</h3>
+		<span class="mt-0.5 line-clamp-2 text-base leading-6 text-muted-foreground">
 			{getMessage(lesson.descriptionKey)}
-		</p>
-
-		<div class="flex items-center justify-between gap-2">
-			<div class="flex flex-wrap items-center gap-2">
-				{#if lesson.lessonType === 'guide'}
-					<span class="rounded-full bg-brand/10 px-3 py-1 text-xs font-semibold text-brand">
-						🧭 Οδηγός
-					</span>
-				{/if}
-				{#if progress?.completed && progress.source === 'guide'}
-					<span
-						class="rounded-full bg-emerald-500/15 px-3 py-1 text-xs font-semibold text-emerald-700"
-					>
-						Το ήξερες
-					</span>
-				{/if}
-				{#if lesson.lessonType === 'reading'}
-					<span class="rounded-full bg-brand/10 px-3 py-1 text-xs font-semibold text-brand">
-						📖 Θεωρία
-					</span>
-				{/if}
-				<span
-					class="rounded-full bg-secondary px-3 py-1 text-xs font-medium text-secondary-foreground capitalize"
-				>
-					{lesson.difficulty}
-				</span>
-			</div>
-
-			{#if progress?.completed && progress.score}
-				<div class="flex items-center gap-1 text-sm font-semibold text-amber-500">
-					<span class="tabular-nums">{progress.score}%</span>
-					<Star class="h-3.5 w-3.5 fill-amber-500" strokeWidth={0} />
-				</div>
-			{:else if !isLocked}
-				<span
-					class="flex h-9 w-9 items-center justify-center rounded-full bg-brand/10 text-brand transition-transform duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] group-hover:translate-x-0.5 group-hover:scale-105"
-				>
-					<ArrowRight class="h-4 w-4" strokeWidth={2} />
-				</span>
+		</span>
+		<span class="mt-1 flex flex-wrap gap-x-2 text-sm text-muted-foreground">
+			{#if kind}
+				<span>{kind}</span>
+				<span aria-hidden="true">·</span>
 			{/if}
-		</div>
-	</div>
+			<span>{getMessage(`difficulty_${lesson.difficulty}`)}</span>
+			{#if progress?.completed && progress.source === 'guide'}
+				<span aria-hidden="true">·</span>
+				<span class="text-success">Το ήξερες</span>
+			{/if}
+			{#if progress?.completed && progress.score}
+				<span class="sm:hidden" aria-hidden="true">·</span>
+				<span class="text-success tabular-nums sm:hidden">{progress.score}%</span>
+			{/if}
+		</span>
+	</span>
+
+	<span class="flex h-11 shrink-0 items-center justify-end gap-2">
+		{#if isLocked}
+			<Lock class="size-5 text-muted-foreground" strokeWidth={1.75} aria-hidden="true" />
+			<span class="sr-only">{m.badge_locked()}</span>
+		{:else if progress?.completed}
+			<span class="hidden text-base font-medium text-success tabular-nums sm:inline">
+				{progress.score ? `${progress.score}%` : ''}
+			</span>
+			<Check class="size-5 text-success" strokeWidth={2} aria-hidden="true" />
+			<span class="sr-only">{m.badge_completed()}</span>
+		{:else}
+			<ArrowRight class="size-5 text-brand" strokeWidth={1.75} aria-hidden="true" />
+		{/if}
+	</span>
 {/snippet}
 
 {#if href && !isLocked}

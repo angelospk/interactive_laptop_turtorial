@@ -19,8 +19,17 @@
 	type="button"
 	onclick={toggle}
 	aria-pressed={large}
-	class="shadow-soft inline-flex min-h-11 items-center gap-2 rounded-full border border-border bg-background px-4 text-base font-medium text-foreground transition-colors hover:bg-secondary focus-visible:ring-4 focus-visible:ring-brand/20 focus-visible:outline-none aria-pressed:border-brand aria-pressed:bg-brand/10"
+	class="key text-size-key inline-flex min-h-12 items-center justify-center gap-2 px-4 text-base font-medium"
 >
-	<span aria-hidden="true" class="font-bold">A<span class="text-lg">A</span></span>
+	<span aria-hidden="true" class="font-semibold">A<span class="text-xl">A</span></span>
 	{m.text_larger()}
 </button>
+
+<style>
+	/* Held down while larger text is on. */
+	.text-size-key[aria-pressed='true'] {
+		--key-face: oklch(0.94 0.03 259);
+		--key-edge: transparent;
+		--key-border: var(--brand);
+	}
+</style>

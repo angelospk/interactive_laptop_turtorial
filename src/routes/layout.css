@@ -8,10 +8,15 @@
 
 :root {
 	--radius: 0.875rem;
-	/* Single, refined brand accent (desaturated indigo) — used sparingly.
+	/* The blue of the app icon, used for the primary action and for progress.
      Lightness kept ≤0.48 so white text on the brand clears WCAG AA. */
-	--brand: oklch(0.475 0.17 264);
+	--brand: oklch(0.47 0.165 259);
+	--brand-edge: oklch(0.36 0.14 260);
 	--brand-foreground: oklch(0.985 0.005 264);
+	/* Light keyboard plastic: the page the white cards and keys sit on. */
+	--desk: oklch(0.967 0.004 250);
+	--hairline: oklch(0.25 0.03 260 / 0.11);
+	--success: oklch(0.48 0.11 155);
 	--background: oklch(0.995 0.002 264);
 	--foreground: oklch(0.129 0.042 264.695);
 	--card: oklch(1 0 0);
@@ -23,7 +28,7 @@
 	--secondary: oklch(0.968 0.007 247.896);
 	--secondary-foreground: oklch(0.208 0.042 265.755);
 	--muted: oklch(0.968 0.007 247.896);
-	--muted-foreground: oklch(0.554 0.046 257.417);
+	--muted-foreground: oklch(0.47 0.03 257);
 	--accent: oklch(0.968 0.007 247.896);
 	--accent-foreground: oklch(0.208 0.042 265.755);
 	--destructive: oklch(0.577 0.245 27.325);
@@ -80,13 +85,16 @@
 }
 
 @theme inline {
-	--font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, -apple-system, sans-serif;
+	--font-sans: 'Commissioner', ui-sans-serif, system-ui, -apple-system, sans-serif;
 	--radius-sm: calc(var(--radius) - 4px);
 	--radius-md: calc(var(--radius) - 2px);
 	--radius-lg: var(--radius);
 	--radius-xl: calc(var(--radius) + 4px);
 	--color-brand: var(--brand);
 	--color-brand-foreground: var(--brand-foreground);
+	--color-desk: var(--desk);
+	--color-hairline: var(--hairline);
+	--color-success: var(--success);
 	--color-background: var(--background);
 	--color-foreground: var(--foreground);
 	--color-card: var(--card);
@@ -132,13 +140,10 @@
 		font-family: var(--font-sans);
 		-webkit-font-smoothing: antialiased;
 		-moz-osx-font-smoothing: grayscale;
-		font-feature-settings: 'ss01', 'cv01';
-		letter-spacing: -0.011em;
 	}
 	h1,
 	h2,
 	h3 {
-		letter-spacing: -0.03em;
 		text-wrap: balance;
 	}
 	p {
@@ -157,38 +162,78 @@
 	}
 }
 
-/* ── Premium surface system (Soft Structuralism) ───────────────────────── */
+/* ── Surfaces ──────────────────────────────────────────────────────────── */
 
-/* Soft, tinted, diffused ambient shadows — never harsh black drop shadows. */
+/* Neutral, small shadows. */
 .shadow-soft {
-	box-shadow:
-		0 1px 2px -1px oklch(0.3 0.05 264 / 0.08),
-		0 8px 24px -8px oklch(0.3 0.05 264 / 0.12);
+	box-shadow: 0 1px 2px oklch(0.25 0.02 260 / 0.06);
 }
 .shadow-soft-lg {
 	box-shadow:
-		0 1px 2px -1px oklch(0.3 0.05 264 / 0.08),
-		0 16px 48px -16px oklch(0.3 0.05 264 / 0.18);
+		0 1px 2px oklch(0.25 0.02 260 / 0.06),
+		0 8px 24px oklch(0.25 0.02 260 / 0.07);
 }
 
-/* Double-bezel (Doppelrand): a glass plate sitting in a machined tray. */
-.bezel-shell {
-	background: oklch(0.5 0.05 264 / 0.04);
-	border: 1px solid oklch(0.5 0.05 264 / 0.07);
-	border-radius: 1.75rem;
-	padding: 0.4rem;
+/* A keyboard key: what learners press here looks like what they press on the
+   desk. The thicker bottom edge says "this can be pressed", and goes away while
+   it is held down. Outside a layer on purpose, so it wins over the utilities of
+   the shared Button. */
+.key {
+	--key-face: oklch(1 0 0);
+	--key-edge: oklch(0.25 0.03 260 / 0.12);
+	--key-border: oklch(0.25 0.03 260 / 0.18);
+	border: 1px solid var(--key-border);
+	border-radius: 0.625rem;
+	background-color: var(--key-face);
+	color: var(--foreground);
+	box-shadow: inset 0 -3px 0 var(--key-edge);
+	transition:
+		background-color 150ms cubic-bezier(0.22, 1, 0.36, 1),
+		box-shadow 150ms cubic-bezier(0.22, 1, 0.36, 1),
+		transform 150ms cubic-bezier(0.22, 1, 0.36, 1);
 }
-.bezel-core {
-	background: var(--card);
-	border-radius: calc(1.75rem - 0.4rem);
-	box-shadow: inset 0 1px 1px oklch(1 0 0 / 0.6);
+.key-primary {
+	--key-face: var(--brand);
+	--key-edge: var(--brand-edge);
+	--key-border: var(--brand-edge);
+	color: var(--brand-foreground);
+}
+/* A key already pressed: a finished lesson. */
+.key-done {
+	--key-face: oklch(0.95 0.035 155);
+	--key-edge: transparent;
+	--key-border: oklch(0.48 0.11 155 / 0.3);
+	color: var(--success);
+}
+:is(a, button).key:hover {
+	--key-face: oklch(0.975 0.004 250);
+	color: var(--foreground);
+}
+:is(a, button).key-primary:hover {
+	--key-face: oklch(0.43 0.16 259);
+	color: var(--brand-foreground);
+}
+:is(a, button).key:active {
+	--key-edge: transparent;
+	transform: translateY(1px);
+}
+:is(a, button).key:focus-visible {
+	outline: 3px solid var(--brand);
+	outline-offset: 2px;
+}
+button.key:disabled {
+	--key-face: oklch(0.93 0.005 255);
+	--key-edge: transparent;
+	--key-border: var(--hairline);
+	color: var(--muted-foreground);
+	opacity: 1;
 }
 
 /* GPU-safe entrance: gentle fade-up using only composited properties. */
 @keyframes reveal-up {
 	from {
 		opacity: 0;
-		transform: translateY(1.25rem);
+		transform: translateY(0.625rem);
 	}
 	to {
 		opacity: 1;
@@ -201,7 +246,7 @@
 	opacity: 0;
 }
 .js [data-reveal].is-visible {
-	animation: reveal-up 0.8s cubic-bezier(0.32, 0.72, 0, 1) forwards;
+	animation: reveal-up 0.4s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 	animation-delay: var(--reveal-delay, 0ms);
 }
 @media (prefers-reduced-motion: reduce) {

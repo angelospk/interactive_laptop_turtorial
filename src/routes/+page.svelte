@@ -8,11 +8,7 @@
 	import LogoutButton from '$lib/components/LogoutButton.svelte';
 	import LanguageToggle from '$lib/components/LanguageToggle.svelte';
 	import * as m from '$lib/paraglide/messages.js';
-	import { BookOpen, ArrowRight, Check, HeartHandshake } from '@lucide/svelte';
-	import Monitor from '@lucide/svelte/icons/monitor';
-	import Laptop from '@lucide/svelte/icons/laptop';
-	import Smartphone from '@lucide/svelte/icons/smartphone';
-	import TabletSmartphone from '@lucide/svelte/icons/tablet-smartphone';
+	import { BookOpen, ArrowRight, Check, HeartHandshake, UserRound } from '@lucide/svelte';
 	import { reveal } from '$lib/actions/reveal';
 	import {
 		categoryTitle,
@@ -25,6 +21,9 @@
 	} from '$lib/config/moduleOrganization';
 	import DeviceOnboarding from '$lib/components/DeviceOnboarding.svelte';
 	import ResumeCard from '$lib/components/ResumeCard.svelte';
+	import LessonSteps from '$lib/components/LessonSteps.svelte';
+	import { moduleIcon } from '$lib/config/moduleIcons';
+	import { splitTrialTitle } from '$lib/utils/moduleTitle';
 	import { describeGap, pickResumePoint, type ResumeLesson } from '$lib/resume';
 
 	// Cast messages to an indexable map to avoid indexing errors until types are generated
@@ -37,15 +36,29 @@
 		return getModuleCompletion(moduleId, data.moduleLessonIds, data.progress);
 	}
 
+	const progress = $derived((data.progress ?? {}) as Record<string, { completed?: boolean }>);
+	function lessonCount(moduleId: string) {
+		const ids = data.moduleLessonIds?.[moduleId] ?? [];
+		return { done: ids.filter((id) => progress[id]?.completed).length, total: ids.length };
+	}
+
+	function moduleTitle(module: { id: string; titleKey: string }) {
+		return splitTrialTitle(messages[module.titleKey] ? messages[module.titleKey]() : module.id);
+	}
+
+	// Group name in a column of its own, its modules beside it.
+	const sectionClass =
+		'grid grid-cols-1 gap-5 py-8 lg:grid-cols-[13rem_minmax(0,1fr)] lg:gap-10 lg:py-10';
+
 	// Group the flat module list into themed categories for easier navigation.
 	let groupedModules = $derived(groupModulesByCategory(data.modules ?? []));
 
 	// ── Device-aware prioritisation (ROADMAP Φάση 1) ──────────────────────────
-	const DEVICE_META: Record<ModuleDevice, { label: string; icon: typeof Monitor }> = {
-		windows: { label: 'Windows', icon: Monitor },
-		mac: { label: 'Mac', icon: Laptop },
-		android: { label: 'Android', icon: Smartphone },
-		iphone: { label: 'iPhone', icon: TabletSmartphone }
+	const DEVICE_META: Record<ModuleDevice, { label: string }> = {
+		windows: { label: 'Windows' },
+		mac: { label: 'Mac' },
+		android: { label: 'Android' },
+		iphone: { label: 'iPhone' }
 	};
 
 	let preferredDevice = $derived((data.user?.preferredDevice ?? null) as ModuleDevice | null);
@@ -79,42 +92,44 @@
 		typeof messages[lesson.titleKey] === 'function'
 			? messages[lesson.titleKey]()
 			: lesson.lessonKey;
+
+	// The module "Συνέχεια" leads into, for the screen on the card.
+	let nextModule = $derived.by(() => {
+		const module = (data.modules ?? []).find(({ id }) => id === resume.next?.moduleId);
+		return module
+			? { id: module.id, title: moduleTitle(module).title, ...lessonCount(module.id) }
+			: null;
+	});
 </script>
 
-<main class="relative min-h-[100dvh] overflow-hidden bg-background">
-	<!-- Soft ambient field -->
-	<div aria-hidden="true" class="pointer-events-none absolute inset-0 overflow-hidden">
-		<div
-			class="absolute -top-40 left-1/4 h-[32rem] w-[32rem] rounded-full opacity-40 blur-3xl"
-			style="background: radial-gradient(circle, oklch(0.88 0.07 264 / 0.5), transparent 70%);"
-		></div>
-	</div>
-
-	<div class="relative mx-auto max-w-6xl px-4 py-6 sm:px-6 md:py-10">
+<main class="min-h-[100dvh] bg-desk">
+	<div class="mx-auto max-w-6xl px-4 py-4 sm:px-6 md:py-6">
 		<!-- Header -->
-		<header class="mb-12 flex flex-wrap items-center justify-between gap-3">
-			<div class="flex flex-wrap items-center gap-2.5">
+		<header
+			class="mb-10 grid grid-cols-[repeat(auto-fit,minmax(min(100%,10.5rem),1fr))] items-center gap-2 sm:flex sm:flex-wrap lg:mb-12 lg:justify-between lg:gap-4"
+		>
+			<div class="contents lg:flex lg:items-center lg:gap-2">
 				<Button
-					variant="outline"
+					variant="ghost"
 					href={resolve('/library')}
-					class="shadow-soft h-11 gap-2 rounded-full px-5 text-base"
+					class="-ms-1 h-11 justify-start gap-2 rounded-[10px] text-base hover:bg-foreground/5 has-[>svg]:px-1 sm:-ms-3 sm:has-[>svg]:px-3"
 				>
-					<BookOpen class="h-5 w-5 text-brand" strokeWidth={1.75} />
+					<BookOpen class="size-5 text-muted-foreground" strokeWidth={1.75} />
 					Βιβλιοθήκη
 				</Button>
 				{#if data.user}
 					<Button
 						variant="ghost"
 						href="/synergos"
-						class="h-11 gap-2 rounded-full px-5 text-base text-muted-foreground hover:text-foreground"
+						class="h-11 justify-start gap-2 rounded-[10px] text-base hover:bg-foreground/5 has-[>svg]:px-1 sm:has-[>svg]:px-3"
 					>
-						<HeartHandshake class="h-5 w-5" strokeWidth={1.75} />
+						<HeartHandshake class="size-5 text-muted-foreground" strokeWidth={1.75} />
 						Για τον βοηθό μου
 					</Button>
 				{/if}
 			</div>
-			<div class="flex flex-wrap items-center gap-2.5">
-				<TextSizeToggle />
+			<div class="contents lg:flex lg:items-center lg:gap-3">
+				<div class="col-span-full grid sm:block"><TextSizeToggle /></div>
 				<LanguageToggle />
 				{#if data.user}
 					<LogoutButton />
@@ -123,176 +138,166 @@
 		</header>
 
 		<!-- Hero -->
-		<section class="mb-14 max-w-3xl" data-reveal use:reveal>
-			<h1
-				class="text-4xl font-extrabold text-foreground sm:text-5xl md:text-[3.5rem] md:leading-[1.05]"
-			>
-				{messages.app_title()}
-			</h1>
-			<p class="mt-4 max-w-xl text-lg text-muted-foreground sm:text-xl">
-				{messages.app_subtitle()}
-			</p>
-			{#if data.user}
-				<p class="mt-3 text-base text-foreground/70">
-					{messages.welcome_user({ displayName: data.user.displayName || data.user.username })}
-				</p>
-			{/if}
-		</section>
+		<div data-reveal use:reveal>
+			<section class="mb-8 flex flex-wrap items-end justify-between gap-x-8 gap-y-3">
+				<div>
+					<h1 class="text-4xl leading-[1.1] font-semibold text-foreground sm:text-5xl">
+						{messages.app_title()}
+					</h1>
+					<p class="mt-3 text-lg text-muted-foreground sm:text-xl">
+						{messages.app_subtitle()}
+					</p>
+				</div>
+				{#if data.user}
+					<!-- On a shared computer this says whose lessons these are. -->
+					<p class="flex items-center gap-2 text-base text-foreground">
+						<UserRound class="size-5 text-muted-foreground" strokeWidth={1.75} aria-hidden="true" />
+						{data.user.displayName || data.user.username}
+					</p>
+				{/if}
+			</section>
 
-		{#if data.user}
-			<ResumeCard
-				last={resume.last}
-				next={resume.next}
-				gap={describeGap(resume.daysAway)}
-				finished={resume.finished}
-				{lessonTitle}
-			/>
-		{/if}
+			{#if data.user}
+				<ResumeCard
+					last={resume.last}
+					next={resume.next}
+					gap={describeGap(resume.daysAway)}
+					finished={resume.finished}
+					{lessonTitle}
+					nextModule={nextModule ?? undefined}
+				/>
+			{/if}
+		</div>
 
 		<!-- Module grid, grouped into themed categories -->
-		{#snippet moduleCard(
-			module: { id: string; titleKey: string; descriptionKey: string | null },
-			num: number
-		)}
+		{#snippet moduleCard(module: { id: string; titleKey: string; descriptionKey: string | null })}
 			{@const completion = getCompletion(module.id)}
-			{@const moduleProgress = completion.overallPercent}
+			{@const count = lessonCount(module.id)}
 			{@const done = completion.allComplete}
 			{@const baseDone = completion.baseComplete && !completion.allComplete}
 			{@const deviceTags = getModuleDevices(module.id)}
+			{@const heading = moduleTitle(module)}
+			{@const Icon = moduleIcon(module.id)}
 			<a
 				href={resolve('/modules/[id]', { id: module.id })}
-				data-reveal
-				use:reveal={{ delay: 40 + (num % 4) * 50 }}
-				class="group bezel-shell shadow-soft hover:shadow-soft-lg block transition-all duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] hover:-translate-y-1 focus-visible:ring-4 focus-visible:ring-brand/20 focus-visible:outline-none"
+				class="group flex flex-col rounded-[14px] border border-hairline bg-card p-5 transition-colors duration-150 hover:border-foreground/30 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-brand"
 			>
-				<div class="bezel-core flex h-full flex-col gap-5 p-6 sm:p-7">
-					<div class="flex items-start justify-between gap-4">
-						<div
-							class="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl text-lg font-bold {done ||
-							baseDone
-								? 'bg-emerald-500/15 text-emerald-600'
-								: 'bg-brand/10 text-brand'}"
-						>
-							{#if done || baseDone}
-								<Check class="h-6 w-6" strokeWidth={2.5} />
-							{:else}
-								{num}
-							{/if}
-						</div>
-						<!-- Base-path completion never demotes to a bare «X%» (codex plan review) -->
-						{#if baseDone}
-							<span class="text-right text-xs font-semibold text-emerald-600">
-								<span class="block">Βασική διαδρομή ✓</span>
-								{#if completion.extensionCompleted < completion.extensionTotal}
-									<span class="block font-medium text-muted-foreground">
-										+{completion.extensionCompleted}/{completion.extensionTotal} επιπλέον
-									</span>
-								{/if}
-							</span>
-						{:else}
-							<span class="text-sm font-semibold text-muted-foreground tabular-nums">
-								{moduleProgress}%
-							</span>
-						{/if}
-					</div>
-
-					<div class="flex-1">
-						<h2 class="text-xl font-bold text-foreground sm:text-2xl">
-							{messages[module.titleKey] ? messages[module.titleKey]() : module.id}
-						</h2>
-						<p class="mt-2 line-clamp-2 text-base text-muted-foreground">
+				<div class="flex gap-4">
+					<span
+						class="key flex size-12 shrink-0 items-center justify-center {done || baseDone
+							? 'key-done'
+							: ''}"
+					>
+						<Icon class="size-6" strokeWidth={1.5} aria-hidden="true" />
+					</span>
+					<div class="min-w-0">
+						<h3 class="text-lg leading-6 font-semibold text-foreground sm:text-xl">
+							{heading.title}
+						</h3>
+						<p class="mt-1 line-clamp-2 text-base leading-6 text-muted-foreground">
 							{module.descriptionKey && messages[module.descriptionKey]
 								? messages[module.descriptionKey]()
 								: ''}
 						</p>
-						{#if deviceTags}
-							<div class="mt-3 flex flex-wrap gap-1.5">
-								{#each deviceTags as tag (tag)}
-									{@const meta = DEVICE_META[tag]}
-									<span
-										class="inline-flex items-center gap-1 rounded-full bg-secondary px-2.5 py-1 text-xs font-medium text-muted-foreground"
-									>
-										<meta.icon class="h-3.5 w-3.5" strokeWidth={2} aria-hidden="true" />
-										{meta.label}
-									</span>
-								{/each}
-							</div>
+						{#if deviceTags || heading.trial}
+							<p class="mt-2 text-sm text-muted-foreground">
+								{[
+									...(deviceTags ?? []).map((tag) => DEVICE_META[tag].label),
+									...(heading.trial ? [messages.module_trial()] : [])
+								].join(' · ')}
+							</p>
 						{/if}
 					</div>
+				</div>
 
-					<!-- Progress rail -->
-					<div class="h-2 w-full overflow-hidden rounded-full bg-secondary">
-						<div
-							class="h-full rounded-full transition-all duration-700 ease-[cubic-bezier(0.32,0.72,0,1)] {done ||
-							baseDone
-								? 'bg-emerald-500'
-								: 'bg-brand'}"
-							style="width: {Math.max(moduleProgress, 2)}%"
-						></div>
-					</div>
-
-					<div class="flex items-center justify-between">
-						<span class="text-base font-semibold text-foreground">{messages.start_module()}</span>
+				<div class="mt-auto pt-5">
+					<LessonSteps done={count.done} total={count.total} />
+					<div class="mt-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
+						<!-- Base-path completion never demotes to a bare count (codex plan review) -->
 						<span
-							class="flex h-10 w-10 items-center justify-center rounded-full bg-brand/10 text-brand transition-transform duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] group-hover:translate-x-0.5 group-hover:scale-105"
+							class="inline-flex flex-wrap items-center text-sm text-muted-foreground tabular-nums"
 						>
-							<ArrowRight class="h-5 w-5" strokeWidth={2} />
+							{#if done}
+								<span class="inline-flex items-center gap-1 font-medium text-success">
+									<Check class="size-4" strokeWidth={2} aria-hidden="true" />
+									{messages.badge_completed()}
+								</span>
+							{:else if baseDone}
+								<span class="inline-flex items-center gap-1 font-medium text-success">
+									<Check class="size-4" strokeWidth={2} aria-hidden="true" />
+									Βασική διαδρομή
+								</span>
+								{#if completion.extensionCompleted < completion.extensionTotal}
+									<span class="ms-1">
+										+{completion.extensionCompleted}/{completion.extensionTotal} επιπλέον
+									</span>
+								{/if}
+							{:else}
+								{messages.lessons_done_of({
+									done: String(count.done),
+									total: String(count.total)
+								})}
+							{/if}
+						</span>
+						<span
+							class="inline-flex items-center gap-2 text-base font-medium {done
+								? 'text-foreground'
+								: 'text-brand'}"
+						>
+							{done
+								? messages.module_review()
+								: count.done > 0
+									? messages.module_continue()
+									: messages.module_start()}
+							<ArrowRight class="size-5" strokeWidth={1.75} aria-hidden="true" />
 						</span>
 					</div>
 				</div>
 			</a>
 		{/snippet}
 
-		<!-- "Για τη συσκευή σου" — device-aware prioritisation (not hiding, ROADMAP §1) -->
-		{#if preferredDevice}
-			{@const dm = DEVICE_META[preferredDevice]}
-			<section class="mb-12" data-reveal use:reveal>
-				<div class="mb-5 flex flex-wrap items-center gap-3">
-					<h2 class="flex items-center gap-2 text-xl font-bold text-foreground sm:text-2xl">
-						<dm.icon class="h-4 w-4" strokeWidth={2} aria-hidden="true" />
-						{messages.for_your_device()} · {dm.label}
-					</h2>
-					<span class="h-px flex-1 bg-border"></span>
-					<Button
-						variant="ghost"
-						onclick={() => (changeDeviceOpen = true)}
-						class="h-11 rounded-full px-4 text-base text-muted-foreground hover:text-foreground"
-					>
-						{messages.change_device()}
-					</Button>
-				</div>
-				{#if deviceModules.length}
-					<div class="grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-3">
-						{#each deviceModules as module, mi (module.id)}
-							{@render moduleCard(module, mi + 1)}
-						{/each}
-					</div>
-				{:else}
-					<div
-						class="rounded-2xl border border-dashed border-border bg-secondary/40 p-6 text-base text-muted-foreground"
-					>
-						Τα ξεχωριστά μαθήματα για <strong>{dm.label}</strong> έρχονται σύντομα. Στο μεταξύ, όλα τα
-						μαθήματα πιο κάτω ισχύουν και για τη δική σου συσκευή.
-					</div>
-				{/if}
-			</section>
-		{/if}
-
-		<div class="space-y-12">
-			{#each groupedModules as group (group.category?.id)}
-				<section data-reveal use:reveal>
-					<div class="mb-5 flex items-baseline gap-3">
-						<h2 class="text-xl font-bold text-foreground sm:text-2xl">
-							{group.category ? categoryTitle(group.category, m) : ''}
+		<div class="mt-4 divide-y divide-hairline">
+			<!-- "Για τη συσκευή σου" — device-aware prioritisation (not hiding, ROADMAP §1) -->
+			{#if preferredDevice}
+				{@const dm = DEVICE_META[preferredDevice]}
+				<section class={sectionClass}>
+					<div class="flex flex-wrap items-center justify-between gap-2 lg:block">
+						<h2 class="text-xl leading-7 font-semibold text-foreground">
+							{messages.for_your_device()} · {dm.label}
 						</h2>
-						<span class="h-px flex-1 bg-border"></span>
-						<span class="text-xs font-medium text-muted-foreground tabular-nums">
-							{group.modules.length}
-						</span>
+						<Button
+							variant="outline"
+							onclick={() => (changeDeviceOpen = true)}
+							class="key h-11 px-4 text-base lg:mt-4"
+						>
+							{messages.change_device()}
+						</Button>
 					</div>
-					<div class="grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-3">
-						{#each group.modules as module, mi (module.id)}
-							{@render moduleCard(module, mi + 1)}
+					{#if deviceModules.length}
+						<div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+							{#each deviceModules as module (module.id)}
+								{@render moduleCard(module)}
+							{/each}
+						</div>
+					{:else}
+						<p class="max-w-2xl text-base text-muted-foreground">
+							Τα ξεχωριστά μαθήματα για <strong class="font-medium text-foreground"
+								>{dm.label}</strong
+							>
+							έρχονται σύντομα. Στο μεταξύ, όλα τα μαθήματα πιο κάτω ισχύουν και για τη δική σου συσκευή.
+						</p>
+					{/if}
+				</section>
+			{/if}
+
+			{#each groupedModules as group (group.category?.id)}
+				<section class={sectionClass}>
+					<h2 class="text-xl leading-7 font-semibold text-foreground">
+						{group.category ? categoryTitle(group.category, m) : ''}
+					</h2>
+					<div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+						{#each group.modules as module (module.id)}
+							{@render moduleCard(module)}
 						{/each}
 					</div>
 				</section>
@@ -300,11 +305,11 @@
 		</div>
 
 		{#if data.user}
-			<div class="mt-12 text-center">
+			<div class="mt-4 border-t border-hairline py-6 text-center">
 				<Button
 					variant="ghost"
 					onclick={() => (resetConfirmOpen = true)}
-					class="h-11 text-base text-muted-foreground hover:text-foreground"
+					class="h-11 rounded-[10px] px-4 text-base text-muted-foreground hover:bg-foreground/5 hover:text-foreground"
 				>
 					{messages.progress_reset()}
 				</Button>

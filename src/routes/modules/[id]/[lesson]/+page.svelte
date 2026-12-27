@@ -129,6 +129,12 @@
 		color: var(--muted-foreground);
 	}
 
+	@media (max-width: 640px) {
+		.crumb-link {
+			padding-inline: 0.25rem;
+		}
+	}
+
 	.crumb-current {
 		color: var(--foreground);
 		font-weight: 600;
