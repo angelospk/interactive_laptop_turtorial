@@ -104,7 +104,7 @@ const goalHandlers: Record<GoalId, GoalHandler> = {
 	'delete-email': (action) => action === 'delete-email',
 	'attach-file': (action) => action === 'attach-file',
 	'email-attachment': (action) => action === 'attach-file',
-	'download-attachment': (action) => action === 'download-attachment',
+	'download-attachment': (action, data) => action === 'download-attachment' && data.safe !== false,
 	'send-email': (action, data, config) => {
 		if (action !== 'send-email') return false;
 		if (typeof data.subject !== 'string' || !data.subject.trim()) return false;

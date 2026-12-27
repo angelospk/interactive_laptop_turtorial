@@ -12,6 +12,7 @@
 	import { cn } from '$lib/utils';
 	import type { Snippet } from 'svelte';
 	import { parseHost } from '$lib/utils/mobileLink';
+	import { classifyBrowserUrl } from '$lib/components/apps/browserNavigation';
 
 	/**
 	 * Mobile browser chrome (reusable by the QR and 2FA lessons): Chrome on
@@ -34,6 +35,7 @@
 	const isIos = $derived(variant === 'ios');
 	const parsedHost = $derived(parseHost(url));
 	const host = $derived(parsedHost ?? '—');
+	const page = $derived(classifyBrowserUrl(url));
 	// Secure only when a real host parsed AND the scheme is https — so a malformed
 	// or fallback value like `https://—` is never shown with a lock (CodeRabbit).
 	const https = $derived(
@@ -84,7 +86,13 @@
 	</div>
 {/snippet}
 
-<div data-testid="mobile-browser" data-variant={variant} class="flex h-full flex-col bg-white">
+<div
+	data-testid="mobile-browser"
+	data-variant={variant}
+	data-page-type={page.type}
+	data-page-title={page.title}
+	class="flex h-full flex-col bg-white"
+>
 	{#if !isIos}
 		<!-- Chrome: address bar on top -->
 		<div class="flex shrink-0 items-center gap-1 bg-white px-2 py-1.5 shadow-sm">

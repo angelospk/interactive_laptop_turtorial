@@ -31,6 +31,7 @@
 		isRead: boolean;
 		isPhishing?: boolean;
 		hasAttachment?: boolean;
+		attachment?: { name: string; size: string; safe?: boolean };
 		folder?: 'inbox' | 'sent' | 'trash' | 'drafts';
 	};
 
@@ -74,6 +75,7 @@
 			isRead: true,
 			isPhishing: false,
 			hasAttachment: true,
+			attachment: { name: 'fwtografies.zip', size: '2,4 MB', safe: true },
 			folder: 'inbox'
 		}
 	];
@@ -199,8 +201,12 @@
 	}
 
 	function downloadAttachment() {
+		const email = emailList.find((item) => item.id === selectedEmailId);
 		toast.success('Το αρχείο κατέβηκε με ασφάλεια');
-		onAction('download-attachment', { id: selectedEmailId });
+		onAction('download-attachment', {
+			id: selectedEmailId,
+			safe: email?.attachment?.safe ?? !email?.isPhishing
+		});
 	}
 
 	function startCompose() {
@@ -544,8 +550,12 @@
 								<FileText class="h-5 w-5" />
 							</div>
 							<div class="min-w-0 flex-1 text-left">
-								<div class="truncate text-sm font-medium text-slate-800">photos.zip</div>
-								<div class="text-xs text-slate-500">2.4 MB</div>
+								<div class="truncate text-sm font-medium text-slate-800">
+									{selectedEmail.attachment?.name ?? 'photos.zip'}
+								</div>
+								<div class="text-xs text-slate-500">
+									{selectedEmail.attachment?.size ?? '2.4 MB'}
+								</div>
 							</div>
 							<div
 								class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-slate-400 group-hover:bg-blue-50 group-hover:text-blue-600"
@@ -553,6 +563,12 @@
 								<Download class="h-4 w-4" />
 							</div>
 						</button>
+						{#if selectedEmail.isPhishing}
+							<p class="mt-2 rounded-md bg-amber-50 p-2 text-sm text-amber-900">
+								Μην ανοίξεις άγνωστο συνημμένο. Ένα αρχείο <strong>.exe</strong> είναι πρόγραμμα, όχι
+								απόδειξη.
+							</p>
+						{/if}
 					</div>
 				{/if}
 			</div>

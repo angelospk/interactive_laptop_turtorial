@@ -9,6 +9,8 @@ export type BrowserPageType =
 	| 'browser-settings'
 	| 'ai';
 
+import { BROWSER_PAGES } from './browserPages';
+
 export const isAiSite = (url: string) => /chatgpt|openai|gemini|copilot/.test(url);
 
 /** Derive the simulated page shown for a browser address. */
@@ -17,6 +19,14 @@ export function classifyBrowserUrl(url: string): {
 	title: string;
 	isSecure: boolean;
 } {
+	const catalogPage = BROWSER_PAGES.find((page) => page.url === url);
+	if (catalogPage) {
+		return {
+			type: catalogPage.type,
+			title: catalogPage.title,
+			isSecure: catalogPage.secure
+		};
+	}
 	let type: BrowserPageType = 'search';
 	let title = url;
 	let isSecure = true;
