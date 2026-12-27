@@ -30,6 +30,7 @@
 	import * as m from '$lib/paraglide/messages.js';
 	import { matchesShortcut, shortcutSteps, type LearnerDevice } from '$lib/lessons/shortcuts';
 	import { classifyBrowserUrl, isAiSite } from './browserNavigation';
+	import { getPasswordStrength } from './browserBanking';
 
 	let {
 		config = {},
@@ -153,12 +154,7 @@
 	let bankRecipient = $state('');
 	let bankIBAN = $state('');
 	let bankTransferAmount = $state('');
-	let bankPasswordStrength = $derived.by(() => {
-		if (bankPassword.length < 4) return 'weak';
-		if (bankPassword.length >= 8 && /[0-9]/.test(bankPassword) && /[^A-Za-z0-9]/.test(bankPassword))
-			return 'strong';
-		return 'weak';
-	});
+	let bankPasswordStrength = $derived(getPasswordStrength(bankPassword));
 
 	// Gov State
 	let govState = $state<'home' | 'form' | 'success'>('home');
