@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="el">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Simulator app mockups</title>
+  <style>
+    :root { font-family: Inter, ui-sans-serif, system-ui, sans-serif; color: #172033; background: #eef2f7; }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; display: grid; grid-template-rows: auto 1fr; }
+    header { padding: 18px 24px; background: #172033; color: white; display: flex; gap: 18px; align-items: center; flex-wrap: wrap; }
+    header h1 { margin: 0; font-size: 20px; }
+    header p { margin: 0; color: #b7c3d8; font-size: 14px; }
+    select, button { font: inherit; }
+    select { margin-left: auto; min-height: 42px; border-radius: 9px; border: 1px solid #53627d; background: #27344b; color: white; padding: 0 12px; }
+    main { padding: 24px; display: grid; place-items: center; }
+    .stage { width: min(1120px, 100%); min-height: 650px; border-radius: 20px; overflow: hidden; box-shadow: 0 18px 55px #0f172a2b; position: relative; }
+    .coach { position: absolute; top: 16px; left: 16px; z-index: 20; width: 250px; padding: 16px; border-radius: 14px; background: #ffffffef; box-shadow: 0 8px 24px #17203322; }
+    .coach strong { display: block; margin-bottom: 5px; }
+    .coach p { margin: 0 0 12px; color: #4a5871; font-size: 14px; line-height: 1.4; }
+    .coach button { min-height: 42px; border: 0; border-radius: 8px; background: #1464d2; color: white; padding: 0 14px; cursor: pointer; }
+    .desktop { min-height: 650px; padding: 72px 28px 66px; background: linear-gradient(135deg,#d9e8ff,#eff6ff 55%,#c9ddfa); position: relative; }
+    .desktop.mac { background: linear-gradient(135deg,#d7dbe3,#f3f5f8 55%,#bbc5d5); }
+    .icons { display: grid; gap: 18px; width: 110px; }
+    .icon { border: 0; background: transparent; padding: 7px; color: #172033; cursor: pointer; text-align: center; }
+    .icon span { display: grid; place-items: center; height: 54px; border-radius: 14px; background: #ffffffd9; box-shadow: 0 4px 12px #17203320; font-size: 24px; }
+    .icon label { display: block; margin-top: 6px; font-size: 12px; }
+    .window { position: absolute; left: 230px; top: 110px; width: min(700px, calc(100% - 270px)); min-height: 430px; background: #fff; border: 1px solid #9aabc1; border-radius: 11px; overflow: hidden; box-shadow: 0 18px 42px #17203336; }
+    .titlebar { height: 46px; display: flex; align-items: center; gap: 10px; padding: 0 12px; background: #f7f9fc; border-bottom: 1px solid #dfe5ed; }
+    .traffic { display: flex; gap: 7px; margin-right: 4px; }
+    .dot { width: 12px; height: 12px; border-radius: 50%; display: block; }
+    .dot.red { background: #ff5f57; } .dot.yellow { background: #febc2e; } .dot.green { background: #28c840; }
+    .titlebar b { font-size: 14px; }
+    .content { height: 384px; overflow: auto; padding: 22px; }
+    .toolbar { display: flex; gap: 8px; padding-bottom: 15px; border-bottom: 1px solid #e6ebf2; }
+    .tool { min-height: 38px; padding: 0 11px; border: 1px solid #d5deea; background: #f8fafc; border-radius: 7px; cursor: pointer; }
+    .mail { display: grid; grid-template-columns: 180px 1fr; height: 100%; }
+    .folders { padding: 18px 12px; background: #f4f7fb; border-right: 1px solid #e0e6ef; }
+    .folders b { display: block; margin-bottom: 12px; } .folders div { padding: 9px; border-radius: 7px; } .folders div.active { background: #dceaff; color: #0c55bd; }
+    .mailbody { padding: 20px; } .mailbody h2 { margin: 0 0 8px; font-size: 20px; } .mailbody p { line-height: 1.55; color: #45536b; }
+    .taskbar, .dock { position: absolute; left: 0; right: 0; bottom: 0; height: 54px; display: flex; align-items: center; justify-content: center; gap: 18px; background: #f6f8fce8; backdrop-filter: blur(18px); border-top: 1px solid #ffffff99; }
+    .dock { left: 50%; right: auto; transform: translateX(-50%); bottom: 12px; width: max-content; padding: 7px 14px; border-radius: 15px; border: 1px solid #ffffffb8; }
+    .taskbar button, .dock button { border: 0; background: transparent; font-size: 22px; cursor: pointer; }
+    .phone { min-height: 650px; padding: 72px 18px 18px; background: #f5f6fa; position: relative; }
+    .phone.samsung { background: linear-gradient(160deg,#d9e6ff,#f7f9ff); }
+    .phone.xiaomi { background: linear-gradient(160deg,#fff1dc,#f7f4ef); }
+    .phone.iphone { background: linear-gradient(160deg,#dbe7ff,#f5f7fb); }
+    .status { position: absolute; top: 0; left: 0; right: 0; height: 48px; display: flex; align-items: center; justify-content: space-between; padding: 0 18px; font-size: 13px; font-weight: 700; }
+    .phone-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px 10px; max-width: 430px; margin: 36px auto 0; }
+    .phone-app { border: 0; background: transparent; cursor: pointer; color: #172033; font-size: 12px; }
+    .phone-app i { display: grid; place-items: center; height: 58px; border-radius: 17px; background: #ffffffd9; box-shadow: 0 6px 16px #17203318; font-size: 26px; font-style: normal; }
+    .phone-app em { display: block; margin-top: 7px; font-style: normal; }
+    .phone-panel { position: absolute; inset: 48px 0 0; padding: 22px; background: #ffffffec; backdrop-filter: blur(18px); }
+    .phone-panel h2 { margin: 0 0 18px; } .tiles { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    .tile { min-height: 70px; border: 0; border-radius: 18px; background: #dceaff; color: #0b57b8; font-weight: 700; cursor: pointer; }
+    .tile.off { background: #e9edf3; color: #45536b; }
+    .hidden { display: none; }
+    @media (max-width: 720px) { header { padding: 14px; } select { margin-left: 0; width: 100%; } main { padding: 0; } .stage { min-height: 100vh; border-radius: 0; } .coach { top: 10px; left: 10px; width: calc(100% - 20px); } .desktop, .phone { min-height: 100vh; padding-top: 190px; } .window { left: 12px; top: 190px; width: calc(100% - 24px); } .mail { grid-template-columns: 1fr; } .folders { display: none; } }
+  </style>
+</head>
+<body>
+  <header>
+    <div><h1>Mockup εργαστηρίου εφαρμογών</h1><p>Configurable apps · κοινά μαθήματα · διαφορετικά κελύφη</p></div>
+    <select id="platform" aria-label="Πλατφόρμα"><option value="windows">Windows 11</option><option value="mac">macOS</option><option value="samsung">Samsung Android</option><option value="xiaomi">Xiaomi Android</option><option value="iphone">iPhone</option></select>
+  </header>
+  <main><section class="stage" id="stage"></section></main>
+  <script>
+    const appRegistry = {
+      explorer: { icon: '📁', title: 'Εξερεύνηση αρχείων' },
+      browser: { icon: '🌐', title: 'Browser' },
+      email: { icon: '✉️', title: 'Email' },
+      word: { icon: '📝', title: 'Word' },
+      excel: { icon: '📊', title: 'Excel' }
+    };
+    const lesson = { apps: ['explorer', 'browser', 'email', 'word', 'excel'], initialApp: 'email' };
+    const stage = document.querySelector('#stage');
+    const platform = document.querySelector('#platform');
+    function appButtons(onOpen) { return lesson.apps.map((id) => `<button class="${id === lesson.initialApp ? 'icon active' : 'icon'}" data-app="${id}"><span>${appRegistry[id].icon}</span><label>${appRegistry[id].title}</label></button>`).join(''); }
+    function desktop(isMac) { return `<section class="desktop ${isMac ? 'mac' : ''}"><aside class="coach"><strong>Βήμα 1 από 3</strong><p>Άνοιξε το Email και διάβασε το μήνυμα της Μαρίας.</p><button data-action="help">Βοήθεια</button></aside><div class="icons">${appButtons()}</div><div class="window"><div class="titlebar"><div class="traffic"><i class="dot red"></i><i class="dot yellow"></i><i class="dot green"></i></div><b>✉️ Email</b></div><div class="content"><div class="mail"><aside class="folders"><b>Γραμματοκιβώτιο</b><div class="active">Εισερχόμενα <b>2</b></div><div>Απεσταλμένα</div><div>Πρόχειρα</div><div>Κάδος</div></aside><article class="mailbody"><h2>Φωτογραφίες από τις διακοπές</h2><small>Maria Papadopoulou · maria.pap@gmail.com · Δευτέρα</small><p>Γεια σου! Σου στέλνω τις φωτογραφίες από το νησί. Ήταν τέλεια. Δες το συνημμένο αρχείο.</p><button class="tool">📎 fwtografies.zip · 2,4 MB</button></article></div></div></div><nav class="${isMac ? 'dock' : 'taskbar'}"><button>⊞</button><button>📁</button><button>🌐</button><button>✉️</button><button>⚙️</button></nav></section>`; }
+    function phone(skin) { return `<section class="phone ${skin}"><aside class="coach"><strong>Βήμα 1 από 3</strong><p>Άνοιξε τα Μηνύματα και απάντησε στην Ελένη.</p><button>Βοήθεια</button></aside><div class="status"><span>9:41</span><span>◉ Wi‑Fi&nbsp; 82%</span></div><div class="phone-grid"><button class="phone-app"><i>☎️</i><em>Τηλέφωνο</em></button><button class="phone-app"><i>💬</i><em>Μηνύματα</em></button><button class="phone-app"><i>🌐</i><em>Internet</em></button><button class="phone-app"><i>⚙️</i><em>Ρυθμίσεις</em></button><button class="phone-app"><i>📷</i><em>Κάμερα</em></button><button class="phone-app"><i>📁</i><em>Αρχεία</em></button><button class="phone-app"><i>✉️</i><em>Email</em></button><button class="phone-app"><i>🔦</i><em>Φακός</em></button></div><nav class="taskbar"><button>‹</button><button>○</button><button>▣</button></nav></section>`; }
+    function render() { const value = platform.value; stage.innerHTML = value === 'windows' ? desktop(false) : value === 'mac' ? desktop(true) : phone(value); }
+    platform.addEventListener('change', render); render();
+  </script>
+</body>
+</html>
