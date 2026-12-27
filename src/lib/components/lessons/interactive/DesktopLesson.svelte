@@ -12,7 +12,7 @@
 	import { Card } from '$lib/components/ui/card';
 	import { Info } from 'lucide-svelte';
 
-	import { onDestroy, untrack, type Component } from 'svelte';
+	import { onDestroy, untrack } from 'svelte';
 	import { checkGoalMatch } from '$lib/lessons/goalHandlers';
 	import { page } from '$app/state';
 	import { fillShortcutText, type LearnerDevice } from '$lib/lessons/shortcuts';
@@ -21,46 +21,17 @@
 	import { isValidGoalId, type GoalId } from '$lib/lessons/goals';
 	import { parseDesktopSimConfig, type DesktopSimConfig } from '$lib/lessons/desktopSim';
 	import {
-		DESKTOP_APPS,
 		DESKTOP_ICON_APP_IDS,
 		wrongAppHint,
 		type DesktopAppId
 	} from '$lib/components/desktop/desktopApps';
 
-	// Type-only imports keep app props strict without pulling all 9 apps into the main chunk.
-	import type FileExplorerApp from '$lib/components/apps/FileExplorerApp.svelte';
-	import type EmailApp from '$lib/components/apps/EmailApp.svelte';
-
-	// eslint-disable-next-line @typescript-eslint/no-explicit-any
-	type DesktopAppComponent = Component<any>;
-	// Plain object cache: intentionally non-reactive, and lint-clean in a .svelte module.
-	const appCache: Partial<Record<DesktopAppId, DesktopAppComponent>> = {};
-	const appLoaders: Record<DesktopAppId, () => Promise<{ default: DesktopAppComponent }>> = {
-		explorer: () => import('$lib/components/apps/FileExplorerApp.svelte'),
-		browser: () => import('$lib/components/apps/BrowserApp.svelte'),
-		email: () => import('$lib/components/apps/EmailApp.svelte'),
-		excel: () => import('$lib/components/apps/SpreadsheetApp.svelte'),
-		installer: () => import('$lib/components/apps/InstallerApp.svelte'),
-		settings: () => import('$lib/components/apps/SettingsApp.svelte'),
-		word: () => import('$lib/components/apps/WordProcessorApp.svelte'),
-		viber: () => import('$lib/components/apps/VideoCallApp.svelte'),
-		meeting: () => import('$lib/components/apps/VideoCallApp.svelte'),
-		taskmanager: () => import('$lib/components/apps/TaskManagerApp.svelte')
-	};
-
-	// Icons
 	import {
-		Folder,
-		Globe,
-		Mail,
-		Grid3X3,
-		Download,
-		Settings,
-		FileText,
-		Phone,
-		Video,
-		Activity
-	} from 'lucide-svelte';
+		appCache,
+		appLoaders,
+		availableApps,
+		type DesktopAppComponent
+	} from '$lib/components/desktop/desktopAppRegistry';
 
 	let {
 		lesson,
@@ -89,21 +60,6 @@
 	// tray, Quick Settings and the Settings app. Every lesson starts from the
 	// same clean machine, whatever the previous lesson toggled.
 	osState.reset();
-
-	// Define available apps (components are loaded lazily on demand)
-	const appParts = {
-		explorer: { icon: Folder },
-		browser: { icon: Globe },
-		email: { icon: Mail },
-		excel: { icon: Grid3X3 },
-		installer: { icon: Download },
-		settings: { icon: Settings },
-		word: { icon: FileText },
-		viber: { icon: Phone },
-		meeting: { icon: Video },
-		taskmanager: { icon: Activity }
-	} satisfies Record<DesktopAppId, unknown>;
-	const availableApps = DESKTOP_APPS.map((app) => ({ ...app, ...appParts[app.id] }));
 
 	let loadedApps = $state.raw<Partial<Record<DesktopAppId, DesktopAppComponent>>>({ ...appCache });
 	let failedApps = $state.raw<Partial<Record<DesktopAppId, boolean>>>({});
