@@ -18,6 +18,13 @@
 		type BarState
 	} from '$lib/lessons/lessonBar';
 	import { fillShortcutText, type LearnerDevice } from '$lib/lessons/shortcuts';
+	import {
+		navigationPosition,
+		navigableLessonCount,
+		nextNavigableIndex,
+		previousNavigableIndex
+	} from '$lib/lessons/lessonNavigation';
+	import { createLessonProgressQueue } from '$lib/lessons/lessonProgressQueue';
 
 	// Shape of one lesson's progress: the stored row, or the optimistic update made here.
 	type LessonProgress = {
@@ -81,6 +88,8 @@
 	});
 
 	let currentLesson = $derived(lessons[currentLessonIndex]);
+	let currentNavigationPosition = $derived(navigationPosition(lessons, currentLessonIndex));
+	let totalNavigableLessons = $derived(navigableLessonCount(lessons));
 
 	// Optimistic UI state
 	let localUpdates = $state<Record<string, LessonProgress>>({});
@@ -129,26 +138,7 @@
 	// countdown. Per lesson, because finishing another lesson is not a reason to
 	// drop this one's save.
 	// eslint-disable-next-line svelte/prefer-svelte-reactivity -- bookkeeping only, never read by the template or a $derived/$effect
-	const attempts = new Map<string, number>();
-	const nextAttempt = (lessonId: string) => {
-		const n = (attempts.get(lessonId) ?? 0) + 1;
-		attempts.set(lessonId, n);
-		return n;
-	};
-	// One queue per lesson: every request for a lesson waits for the one before
-	// it, so saves and Retry's deletes reach the server in the order they were
-	// made. Otherwise a late save could undo a delete, or a late delete wipe a
-	// newer result.
-	// eslint-disable-next-line svelte/prefer-svelte-reactivity -- promise queue bookkeeping only, never read reactively
-	const serverQueues = new Map<string, Promise<unknown>>();
-	function inOrder<T>(lessonId: string, request: () => Promise<T> | T): Promise<T> {
-		const run = (serverQueues.get(lessonId) ?? Promise.resolve()).then(request);
-		serverQueues.set(
-			lessonId,
-			run.catch(() => undefined)
-		);
-		return run;
-	}
+	const progressQueue = createLessonProgressQueue();
 
 	/**
 	 * `lessonId` is captured where the renderer was created, not read from the
@@ -184,7 +174,7 @@
 	) {
 		if (lessonId !== currentLesson?.id) return;
 		practiceLessonIds = practiceAfterCompletion(practiceLessonIds, currentLesson, guidePracticeIds);
-		const mine = nextAttempt(lessonId);
+		const mine = progressQueue.nextAttempt(lessonId);
 		forgetUnsaved(lessonId);
 
 		justCompletedLessonId = lessonId;
@@ -203,8 +193,8 @@
 		let res: Response | null;
 		let data: { progress?: LessonProgress } | null = null;
 		try {
-			res = await inOrder(lessonId, () =>
-				mine === attempts.get(lessonId)
+			res = await progressQueue.inOrder(lessonId, () =>
+				progressQueue.isCurrentAttempt(lessonId, mine)
 					? fetch('/api/lessons/complete', {
 							method: 'POST',
 							headers: { 'Content-Type': 'application/json' },
@@ -219,7 +209,7 @@
 			// Offline or the server unreachable: the same as a refused save.
 			res = new Response(null, { status: 503 });
 		}
-		if (mine !== attempts.get(lessonId)) return;
+		if (!progressQueue.isCurrentAttempt(lessonId, mine)) return;
 
 		if (res.ok && data) {
 			// Update with actual server response if needed, or just rely on invalidateAll
@@ -257,7 +247,7 @@
 		forgetUnsaved(currentLesson.id);
 		justCompletedLessonId = null;
 		const lessonId = currentLesson.id;
-		nextAttempt(lessonId);
+		progressQueue.nextAttempt(lessonId);
 		// Clear local state immediately for instant UI feedback
 		// A tombstone, not just a removal: until the delete reloads the server's
 		// progress, that still says "completed", and a quick replay would look
@@ -266,7 +256,7 @@
 
 		// Delete progress from database, in turn with this lesson's other requests.
 		try {
-			const res = await inOrder(lessonId, () =>
+			const res = await progressQueue.inOrder(lessonId, () =>
 				fetch('/api/lessons/delete-progress', {
 					method: 'POST',
 					headers: { 'Content-Type': 'application/json' },
@@ -289,8 +279,9 @@
 
 	function nextLesson() {
 		justCompletedLessonId = null;
-		if (currentLessonIndex < lessons.length - 1) {
-			currentLessonIndex++;
+		const nextIndex = nextNavigableIndex(lessons, currentLessonIndex);
+		if (nextIndex !== null) {
+			currentLessonIndex = nextIndex;
 			arrive();
 			syncUrl();
 		} else {
@@ -325,8 +316,9 @@
 
 	function prevLesson() {
 		justCompletedLessonId = null;
-		if (currentLessonIndex > 0) {
-			currentLessonIndex--;
+		const previousIndex = previousNavigableIndex(lessons, currentLessonIndex);
+		if (previousIndex !== null) {
+			currentLessonIndex = previousIndex;
 			arrive();
 			syncUrl();
 		}
@@ -614,8 +606,8 @@
 	<div class="bar-strip" class:docked inert={barOpen || showResultOverlay}>
 		<span class="strip-title">
 			{getMessage('lesson_x_of_y', {
-				current: String(currentLessonIndex + 1),
-				total: String(lessons.length)
+				current: String(currentNavigationPosition),
+				total: String(totalNavigableLessons)
 			})} · {lessonTitle}
 		</span>
 		{#if !barOpen}
@@ -708,7 +700,7 @@
 			<Button
 				variant="outline"
 				onclick={prevLesson}
-				disabled={currentLessonIndex === 0}
+				disabled={previousNavigableIndex(lessons, currentLessonIndex) === null}
 				class="min-h-12 px-5 text-base"
 			>
 				{getMessage('nav_previous')}
@@ -716,8 +708,8 @@
 			<div class="flex items-center gap-2">
 				<span class="text-base font-semibold text-slate-600">
 					{getMessage('lesson_x_of_y', {
-						current: String(currentLessonIndex + 1),
-						total: String(lessons.length)
+						current: String(currentNavigationPosition),
+						total: String(totalNavigableLessons)
 					})}
 				</span>
 				<Button
@@ -736,10 +728,12 @@
 			</div>
 			<Button
 				onclick={nextLesson}
-				disabled={currentLessonIndex === lessons.length - 1 && !nextModuleId && !onExit}
+				disabled={nextNavigableIndex(lessons, currentLessonIndex) === null &&
+					!nextModuleId &&
+					!onExit}
 				class="min-h-12 px-5 text-base"
 			>
-				{currentLessonIndex === lessons.length - 1
+				{nextNavigableIndex(lessons, currentLessonIndex) === null
 					? nextModuleId
 						? 'Επόμενη Ενότητα'
 						: getMessage('nav_finish')

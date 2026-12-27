@@ -4,12 +4,13 @@
  * «Το ξέρω» in a guide goes straight to what they do not know yet.
  */
 export function nextUnfinished(
-	lessons: readonly { id: string }[],
+	lessons: readonly { id: string; lessonType?: string | null }[],
 	progress: Record<string, { completed?: boolean } | undefined>,
 	from: number,
 	practiceLessonIds: readonly string[] = []
 ): number | null {
 	for (let i = from + 1; i < lessons.length; i++) {
+		if (lessons[i].lessonType === 'guide') continue;
 		if (practiceLessonIds.includes(lessons[i].id) || !progress[lessons[i].id]?.completed) return i;
 	}
 	return null;
