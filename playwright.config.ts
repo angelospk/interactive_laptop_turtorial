@@ -14,7 +14,7 @@ export default defineConfig({
 	webServer: externalBase
 		? undefined
 		: {
-				command: 'npm run build && npm run preview',
+				command: 'bun run build && bun run preview',
 				port,
 				// The preview is a production build, which refuses to sign sessions
 				// without a secret. A throwaway one lets e2e run on any machine.
