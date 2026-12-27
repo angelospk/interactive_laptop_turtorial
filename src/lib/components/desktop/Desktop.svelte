@@ -15,12 +15,14 @@
 	let {
 		children,
 		backgroundUrl,
+		theme = 'bloom',
 		onBackgroundClick,
 		class: className
 	} = $props<{
 		children?: Snippet;
 		/** Optional photo; without it the Win11-style "bloom" gradient is used. */
 		backgroundUrl?: string;
+		theme?: 'bloom' | 'dark' | 'sunset';
 		/** A click on the bare wallpaper (windows/menus stop propagation) — closes menus, like Windows. */
 		onBackgroundClick?: () => void;
 		class?: string;
@@ -35,7 +37,8 @@
 <div
 	class={cn(
 		'relative h-full min-h-[22rem] w-full overflow-hidden rounded-lg border-4 border-slate-800 shadow-2xl select-none',
-		'bg-[#0b3b8c] bg-cover bg-center [font-family:Segoe_UI,system-ui,sans-serif]',
+		'bg-cover bg-center [font-family:Segoe_UI,system-ui,sans-serif]',
+		theme === 'dark' ? 'bg-[#111827]' : theme === 'sunset' ? 'bg-[#6b3b69]' : 'bg-[#0b3b8c]',
 		className
 	)}
 	style={backgroundUrl ? `background-image: url('${backgroundUrl}')` : ''}
@@ -51,7 +54,7 @@
 				radial-gradient(ellipse 55% 45% at 50% 70%, rgba(132,196,255,0.95) 0%, rgba(84,146,235,0.55) 35%, transparent 70%),
 				radial-gradient(ellipse 35% 30% at 42% 62%, rgba(255,255,255,0.45) 0%, transparent 60%),
 				radial-gradient(ellipse 40% 35% at 62% 78%, rgba(173,216,255,0.6) 0%, transparent 65%),
-				linear-gradient(180deg, #0a2a6b 0%, #0c3f9b 45%, #0f55c4 100%);"
+				linear-gradient(180deg, {theme === 'dark' ? '#111827 0%, #1f2937 48%, #374151 100%' : theme === 'sunset' ? '#3d2754 0%, #8b496f 48%, #e59a73 100%' : '#0a2a6b 0%, #0c3f9b 45%, #0f55c4 100%'});"
 		></div>
 		<div
 			class="pointer-events-none absolute inset-0 opacity-[0.07] mix-blend-overlay"

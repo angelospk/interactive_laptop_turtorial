@@ -16,6 +16,10 @@ export type DesktopSimConfig = Record<string, unknown> & {
 	initialFiles?: ComponentProps<typeof FileExplorerApp>['initialFiles'];
 	initialData?: Record<string, string>;
 	emails?: ComponentProps<typeof EmailApp>['emails'];
+	/** Visual details of the simulated Windows machine can vary per lesson. */
+	desktopTheme?: 'bloom' | 'dark' | 'sunset';
+	desktopIconAppIds?: DesktopAppId[];
+	pinnedAppIds?: DesktopAppId[];
 };
 
 const desktopAppIds = new Set<string>(DESKTOP_APPS.map((app) => app.id));
@@ -44,6 +48,16 @@ export function parseDesktopSimConfig(raw: unknown): DesktopSimConfig {
 		}
 	}
 	if (config.targetAppId !== undefined) assertAppId(config.targetAppId, 'targetAppId');
+	if (config.desktopTheme !== undefined && !['bloom', 'dark', 'sunset'].includes(config.desktopTheme)) {
+		throw new Error('desktopTheme must be bloom, dark or sunset');
+	}
+	for (const key of ['desktopIconAppIds', 'pinnedAppIds'] as const) {
+		const apps = config[key];
+		if (apps !== undefined) {
+			if (!Array.isArray(apps)) throw new Error(`${key} must be an array`);
+			apps.forEach((app) => assertAppId(app, `${key} item`));
+		}
+	}
 	if (config.initialApps !== undefined) {
 		if (!Array.isArray(config.initialApps)) throw new Error('initialApps must be an array');
 		for (const app of config.initialApps) {

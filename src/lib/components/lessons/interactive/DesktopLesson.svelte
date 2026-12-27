@@ -104,8 +104,9 @@
 	const openMaximized = goal !== 'maximize-app';
 
 	// Pinned Apps (Default set)
-	const pinnedAppIds = ['explorer', 'browser', 'email', 'settings'];
-	const desktopIconApps = availableApps.filter((a) => DESKTOP_ICON_APP_IDS.includes(a.id));
+	const pinnedAppIds = config.pinnedAppIds ?? ['explorer', 'browser', 'email', 'settings'];
+	const desktopIconIds = config.desktopIconAppIds ?? DESKTOP_ICON_APP_IDS;
+	const desktopIconApps = availableApps.filter((a) => desktopIconIds.includes(a.id));
 
 	// State
 	// `settingsPage` is per instance: a deep link must be able to say "this
@@ -343,6 +344,7 @@
 		<div class="relative min-h-0 w-full flex-1">
 			<!-- Desktop Environment -->
 			<Desktop
+				theme={config.desktopTheme}
 				onBackgroundClick={() => {
 					startMenuOpen = false;
 				}}
