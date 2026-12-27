@@ -83,9 +83,7 @@ describe('renderer registry', () => {
 		const seededTypes = new Set(allLessons.map((lesson) => lesson.lessonType));
 		const compatibilityOnlyTypes = new Set([
 			'window-management',
-			'file-explorer',
-			'legacy-module-3',
-			'legacy-module-4'
+			'file-explorer'
 		]);
 		for (const type of Object.keys(lessonTypeRegistry)) {
 			expect(

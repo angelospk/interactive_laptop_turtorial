@@ -239,8 +239,6 @@ describe('Database Schema - Seed Data', () => {
 			'scroll',
 			'typing',
 			'keyboard-action',
-			'legacy-module-3',
-			'legacy-module-4',
 			'desktop-simulation',
 			'browser',
 			'quiz',

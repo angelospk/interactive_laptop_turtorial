@@ -55,7 +55,7 @@ export const lessons = sqliteTable(
 		orderIndex: integer('order_index').notNull(),
 
 		// NEW FIELDS for dynamic lesson system
-		lessonType: text('lesson_type').notNull(), // 'hover', 'click', 'drag', 'legacy-module-3', etc.
+		lessonType: text('lesson_type').notNull(), // 'hover', 'click', 'drag', etc.
 		config: text('config', { mode: 'json' }), // JSON configuration for lesson-specific settings
 		enabled: integer('enabled', { mode: 'boolean' }).notNull().default(true), // Admin can disable lessons
 		requiredLessonId: text('required_lesson_id').references((): AnySQLiteColumn => lessons.id, {
