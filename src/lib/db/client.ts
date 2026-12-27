@@ -5,50 +5,15 @@ import type { BaseSQLiteDatabase } from 'drizzle-orm/sqlite-core';
 import Database from 'better-sqlite3';
 import { createClient } from '@libsql/client';
 import * as schema from './schema';
+import { resolveDatabaseTarget } from './target';
 
-// Create database connection based on environment
-const env = {
-	TURSO_DATABASE_URL: process.env.TURSO_DATABASE_URL,
-	TURSO_AUTH_TOKEN: process.env.TURSO_AUTH_TOKEN
-};
-
-/**
- * Helper to validate Turso URL
- * Checks if the URL uses libsql: or https: protocol
- */
-function isValidTursoUrl(url: string | undefined): boolean {
-	if (!url) return false;
-	try {
-		const parsed = new URL(url);
-		return parsed.protocol === 'libsql:' || parsed.protocol === 'https:';
-	} catch {
-		return false;
-	}
-}
-
-// Use Turso if credentials are valid, otherwise use local SQLite
+const target = resolveDatabaseTarget(process.env);
 let dbInstance: Database.Database | ReturnType<typeof createClient>;
 
-console.log('Debug Env:', {
-	url: env.TURSO_DATABASE_URL ? 'Set' : 'Unset',
-	token: env.TURSO_AUTH_TOKEN ? 'Set' : 'Unset',
-	validUrl: isValidTursoUrl(env.TURSO_DATABASE_URL)
-});
-
-if (env.TURSO_DATABASE_URL && env.TURSO_AUTH_TOKEN && isValidTursoUrl(env.TURSO_DATABASE_URL)) {
-	try {
-		dbInstance = createClient({
-			url: env.TURSO_DATABASE_URL,
-			authToken: env.TURSO_AUTH_TOKEN
-		});
-		console.log('✅ Using Turso database:', env.TURSO_DATABASE_URL);
-	} catch (error) {
-		console.warn('⚠️ Turso connection failed, falling back to local SQLite:', error);
-		dbInstance = new Database('local.db');
-	}
+if (target.kind === 'turso') {
+	dbInstance = createClient({ url: target.url, authToken: target.authToken });
 } else {
-	console.log('✅ Using local SQLite database: local.db');
-	dbInstance = new Database('local.db');
+	dbInstance = new Database(target.path);
 }
 
 // Determine which drizzle function to use and create db.

@@ -1,6 +1,9 @@
 import type { PageServerLoad } from './$types';
-import { db, lessons, modules } from '$lib/db/client';
-import { eq, and, asc } from 'drizzle-orm';
+import {
+	getNextModuleId,
+	listEnabledLessonsForModule,
+	listEnabledModules
+} from '$lib/server/lessonQueries';
 import { redirect } from '@sveltejs/kit';
 import { isLessonLocked } from '$lib/utils/progress';
 
@@ -13,16 +16,8 @@ export const load: PageServerLoad = async ({ parent, params }) => {
 	// Fetch layout data and both DB queries in parallel (1 RTT instead of 3).
 	const [layoutData, moduleLessons, allModules] = await Promise.all([
 		parent(),
-		db
-			.select()
-			.from(lessons)
-			.where(and(eq(lessons.moduleId, moduleId), eq(lessons.enabled, true)))
-			.orderBy(asc(lessons.orderIndex)),
-		db
-			.select({ id: modules.id })
-			.from(modules)
-			.where(eq(modules.enabled, true))
-			.orderBy(asc(modules.orderIndex))
+		listEnabledLessonsForModule(moduleId),
+		listEnabledModules()
 	]);
 
 	const startIndex = moduleLessons.findIndex((l) => l.lessonKey === lessonKey);
@@ -42,10 +37,7 @@ export const load: PageServerLoad = async ({ parent, params }) => {
 
 	const sortedModuleIds = allModules.map((m) => m.id);
 	const currentIndex = sortedModuleIds.indexOf(moduleId);
-	const nextModuleId =
-		currentIndex !== -1 && currentIndex < sortedModuleIds.length - 1
-			? sortedModuleIds[currentIndex + 1]
-			: null;
+	const nextModuleId = getNextModuleId(allModules, moduleId);
 
 	return {
 		moduleId,

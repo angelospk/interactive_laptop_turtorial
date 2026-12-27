@@ -55,9 +55,6 @@ export const load: LayoutServerLoad = async ({ locals, depends }) => {
 		};
 	} catch (error) {
 		console.error('Error loading progress:', error);
-		return {
-			user: locals.user,
-			progress: {}
-		};
+		throw error;
 	}
 };

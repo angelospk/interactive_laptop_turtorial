@@ -1,6 +1,9 @@
 import type { PageServerLoad } from './$types';
-import { db, lessons, modules } from '$lib/db/client';
-import { eq, asc } from 'drizzle-orm';
+import {
+	groupLessonMeta,
+	listEnabledLessonMeta,
+	listEnabledModules
+} from '$lib/server/lessonQueries';
 
 /**
  * «Ο συνεργάτης μου» — read-only helper view (issue B6).
@@ -14,31 +17,10 @@ export const load: PageServerLoad = async () => {
 	// getModuleCompletion on the client) and to name/link the next unfinished
 	// lesson («Τι να εξασκήσετε μαζί»). Run both queries in parallel.
 	const [allModules, allLessons] = await Promise.all([
-		db.select().from(modules).where(eq(modules.enabled, true)).orderBy(asc(modules.orderIndex)),
-		db
-			.select({
-				id: lessons.id,
-				moduleId: lessons.moduleId,
-				lessonKey: lessons.lessonKey,
-				titleKey: lessons.titleKey
-			})
-			.from(lessons)
-			.where(eq(lessons.enabled, true))
-			.orderBy(asc(lessons.orderIndex))
+		listEnabledModules(),
+		listEnabledLessonMeta()
 	]);
-
-	const moduleLessonIds: Record<string, string[]> = {};
-	const moduleLessonMeta: Record<string, { id: string; lessonKey: string; titleKey: string }[]> =
-		{};
-
-	for (const lesson of allLessons) {
-		(moduleLessonIds[lesson.moduleId] ??= []).push(lesson.id);
-		(moduleLessonMeta[lesson.moduleId] ??= []).push({
-			id: lesson.id,
-			lessonKey: lesson.lessonKey,
-			titleKey: lesson.titleKey
-		});
-	}
+	const { moduleLessonIds, moduleLessonMeta } = groupLessonMeta(allLessons);
 
 	return {
 		modules: allModules,

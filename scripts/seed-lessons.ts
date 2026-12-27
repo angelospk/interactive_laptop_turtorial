@@ -4,14 +4,18 @@ import * as schema from '../src/lib/db/schema.ts';
 import { allLessons, allModules } from '../src/lib/db/seeds/index.ts';
 import { seedLessons, seedModules } from '../src/lib/db/seedUpsert.ts';
 import { config } from 'dotenv';
+import { resolveDatabaseTarget } from '../src/lib/db/target.ts';
 
 config({ path: '.env' });
 
 // Setup simplified client for script
-const url = process.env.TURSO_DATABASE_URL || 'file:local.db';
-const authToken = process.env.TURSO_AUTH_TOKEN;
+const target = resolveDatabaseTarget(process.env);
 
-const client = createClient({ url, authToken });
+const client = createClient(
+	target.kind === 'local'
+		? { url: `file:${target.path}` }
+		: { url: target.url, authToken: target.authToken }
+);
 const db = drizzle(client, { schema });
 
 async function migrate() {

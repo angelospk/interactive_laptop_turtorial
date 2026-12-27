@@ -1,6 +1,9 @@
 import type { PageServerLoad } from './$types';
-import { db, lessons, modules } from '$lib/db/client';
-import { eq, and, asc } from 'drizzle-orm';
+import {
+	getNextModuleId,
+	listEnabledLessonSummariesForModule,
+	listEnabledModules
+} from '$lib/server/lessonQueries';
 
 export const load: PageServerLoad = async ({ params }) => {
 	const moduleId = params.id;
@@ -8,40 +11,13 @@ export const load: PageServerLoad = async ({ params }) => {
 	// Run both queries in parallel and skip the large unused `config` JSON blob.
 	// Parent layout data (user, progress) is merged automatically by SvelteKit.
 	const [moduleLessons, allModules] = await Promise.all([
-		db
-			.select({
-				id: lessons.id,
-				moduleId: lessons.moduleId,
-				lessonKey: lessons.lessonKey,
-				titleKey: lessons.titleKey,
-				descriptionKey: lessons.descriptionKey,
-				difficulty: lessons.difficulty,
-				orderIndex: lessons.orderIndex,
-				lessonType: lessons.lessonType,
-				enabled: lessons.enabled,
-				requiredLessonId: lessons.requiredLessonId,
-				createdAt: lessons.createdAt
-			})
-			.from(lessons)
-			.where(and(eq(lessons.moduleId, moduleId), eq(lessons.enabled, true)))
-			.orderBy(asc(lessons.orderIndex)),
-		db
-			.select({
-				id: modules.id,
-				titleKey: modules.titleKey,
-				descriptionKey: modules.descriptionKey
-			})
-			.from(modules)
-			.where(eq(modules.enabled, true))
-			.orderBy(asc(modules.orderIndex))
+		listEnabledLessonSummariesForModule(moduleId),
+		listEnabledModules()
 	]);
 
 	const sortedModuleIds = allModules.map((m) => m.id);
 	const currentIndex = sortedModuleIds.indexOf(moduleId);
-	const nextModuleId =
-		currentIndex !== -1 && currentIndex < sortedModuleIds.length - 1
-			? sortedModuleIds[currentIndex + 1]
-			: null;
+	const nextModuleId = getNextModuleId(allModules, moduleId);
 
 	const currentModule = allModules[currentIndex];
 

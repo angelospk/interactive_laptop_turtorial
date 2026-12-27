@@ -6,19 +6,22 @@ import { defineConfig } from '@playwright/test';
 // When E2E_BASE_URL is set, run against an already-running server (e.g. `bun run dev`)
 // instead of building+previewing. Useful where the prod build can't run locally.
 const externalBase = process.env.E2E_BASE_URL;
+const port = Number(process.env.E2E_PORT ?? 4173);
 
 export default defineConfig({
 	testDir: 'e2e',
-	use: { baseURL: externalBase ?? 'http://localhost:4173' },
+	use: { baseURL: externalBase ?? `http://localhost:${port}` },
 	webServer: externalBase
 		? undefined
 		: {
 				command: 'npm run build && npm run preview',
-				port: 4173,
+				port,
 				// The preview is a production build, which refuses to sign sessions
 				// without a secret. A throwaway one lets e2e run on any machine.
 				env: {
-					SESSION_SECRET: process.env.SESSION_SECRET ?? 'e2e-only-session-secret-not-for-prod'
+					SESSION_SECRET: process.env.SESSION_SECRET ?? 'e2e-only-session-secret-not-for-prod',
+					TURSO_DATABASE_URL: '',
+					TURSO_AUTH_TOKEN: ''
 				}
 			}
 });

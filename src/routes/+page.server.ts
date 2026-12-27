@@ -1,6 +1,5 @@
 import type { PageServerLoad } from './$types';
-import { db, lessons, modules } from '$lib/db/client';
-import { eq, asc } from 'drizzle-orm';
+import { listEnabledLessonMeta, listEnabledModules } from '$lib/server/lessonQueries';
 
 export const load: PageServerLoad = async () => {
 	// Fetch enabled modules and lessons in parallel to avoid sequential DB RTTs.
@@ -8,17 +7,8 @@ export const load: PageServerLoad = async () => {
 	// somebody left off. A lesson switched off since their last visit is not
 	// somewhere to send them back to.
 	const [allModules, allLessons] = await Promise.all([
-		db.select().from(modules).where(eq(modules.enabled, true)).orderBy(asc(modules.orderIndex)),
-		db
-			.select({
-				id: lessons.id,
-				moduleId: lessons.moduleId,
-				lessonKey: lessons.lessonKey,
-				titleKey: lessons.titleKey,
-				orderIndex: lessons.orderIndex
-			})
-			.from(lessons)
-			.where(eq(lessons.enabled, true))
+		listEnabledModules(),
+		listEnabledLessonMeta()
 	]);
 
 	const moduleCounts: Record<string, number> = {};

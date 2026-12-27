@@ -77,6 +77,29 @@ describe('renderer registry', () => {
 			expect(Object.keys(lessonTypeRegistry), `lessonType "${t}"`).toContain(t);
 		}
 	});
+
+	it('keeps renderer-only lesson types explicit', () => {
+		const seededTypes = new Set(allLessons.map((lesson) => lesson.lessonType));
+		const compatibilityOnlyTypes = new Set([
+			'window-management',
+			'file-explorer',
+			'legacy-module-3',
+			'legacy-module-4'
+		]);
+		for (const type of Object.keys(lessonTypeRegistry)) {
+			expect(
+				seededTypes.has(type) || compatibilityOnlyTypes.has(type),
+				`renderer ${type} has no seed or compatibility declaration`
+			).toBe(true);
+		}
+	});
+});
+
+describe('lesson ordering', () => {
+	it('has one order index per module', () => {
+		const keys = allLessons.map((lesson) => `${lesson.moduleId}:${lesson.orderIndex}`);
+		expect(new Set(keys).size).toBe(keys.length);
+	});
 });
 
 describe('mobile-sim playability', () => {
