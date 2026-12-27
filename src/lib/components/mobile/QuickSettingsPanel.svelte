@@ -29,7 +29,7 @@
 		onToggle,
 		onClose
 	}: {
-		variant?: 'android' | 'ios';
+		variant?: 'android' | 'samsung' | 'xiaomi' | 'ios';
 		phone?: PhoneState;
 		onToggle: (tile: string, on: boolean) => void;
 		onClose: () => void;

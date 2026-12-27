@@ -75,7 +75,8 @@
 	);
 	const goalConfig = config as unknown as Record<string, unknown>;
 	const targetApp = config.apps.find((a) => a.id === config.targetAppId);
-	const variant = config.variant === 'ios' ? 'ios' : 'android';
+	const variant = config.variant;
+	const appVariant = config.variant === 'ios' ? 'ios' : 'android';
 
 	// One owner for the simulated phone (Wi-Fi, torch, brightness, font size…):
 	// the frame's status bar, the quick-settings panel and the Settings app all
@@ -352,7 +353,7 @@
 		{:else if currentApp.kind === 'phone'}
 			{@const PhoneComp = loadedApps.phone}
 			{#if PhoneComp}
-				<PhoneComp onEvent={dispatch} contacts={config.contacts ?? []} {variant} />
+				<PhoneComp onEvent={dispatch} contacts={config.contacts ?? []} variant={appVariant} />
 			{:else}
 				{@render mobileAppFallback('phone')}
 			{/if}
@@ -361,7 +362,7 @@
 			{#if MessagingComp}
 				<MessagingComp
 					onEvent={dispatch}
-					{variant}
+					variant={appVariant}
 					conversations={config.conversations ?? []}
 					channel={currentApp.kind === 'viber' ? 'viber' : 'sms'}
 					title={currentApp.label}
@@ -378,7 +379,7 @@
 				<SettingsComp
 					onEvent={dispatch}
 					wifiNetworks={config.wifiNetworks ?? []}
-					{variant}
+					variant={appVariant}
 					{phone}
 				/>
 			{:else}
@@ -389,7 +390,7 @@
 			{#if CameraComp}
 				<CameraComp
 					onEvent={dispatch}
-					{variant}
+					variant={appVariant}
 					qrUrl={config.qrUrl ?? ''}
 					targetHost={config.targetHost ?? ''}
 				/>
@@ -401,7 +402,7 @@
 			{#if StoreComp}
 				<StoreComp
 					onEvent={dispatch}
-					{variant}
+					variant={appVariant}
 					items={config.storeItems ?? []}
 					storeName={config.storeName ?? 'Κατάστημα εφαρμογών'}
 				/>
@@ -426,7 +427,7 @@
 			{#if BrowserComp}
 				<BrowserComp
 					onEvent={dispatch}
-					{variant}
+					variant={appVariant}
 					url={config.loginUrl ?? ''}
 					code={config.twofaCode ?? ''}
 					serviceName={config.serviceName ?? undefined}

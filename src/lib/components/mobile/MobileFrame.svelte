@@ -33,7 +33,7 @@
 	}: {
 		children?: Snippet;
 		/** Subtle chrome differences between the two mobile tracks. */
-		variant?: 'android' | 'ios';
+		variant?: 'android' | 'samsung' | 'xiaomi' | 'ios';
 		/** Status-bar clock text. */
 		time?: string;
 		/** Host-owned phone state; the status bar and the dim layer read it. */
@@ -63,6 +63,8 @@
 	} = $props();
 
 	const isIos = $derived(variant === 'ios');
+	const isSamsung = $derived(variant === 'samsung');
+	const isXiaomi = $derived(variant === 'xiaomi');
 
 	// Senior-friendly chord: pressing one button "arms" it for a short window;
 	// pressing a *different* button while armed counts as pressing both together.
@@ -114,14 +116,24 @@
 		// iOS has more rounded corners and a thin titanium-like rim; Android is slightly squarer.
 		isIos
 			? 'rounded-[2.75rem] border-[10px] border-[#2b2b2e] ring-1 ring-[#6b6b70]'
-			: 'rounded-[2rem] border-8 border-[#111216] ring-1 ring-[#3a3b40]',
+			: isSamsung
+				? 'rounded-[2rem] border-8 border-[#18202a] ring-1 ring-[#536170]'
+				: isXiaomi
+					? 'rounded-[1.5rem] border-8 border-[#252525] ring-1 ring-[#777]'
+					: 'rounded-[2rem] border-8 border-[#111216] ring-1 ring-[#3a3b40]',
 		isIos
 			? '[font-family:-apple-system,BlinkMacSystemFont,system-ui,sans-serif]'
 			: '[font-family:Roboto,system-ui,sans-serif]',
 		className
 	)}
 	role="group"
-	aria-label={isIos ? 'Προσομοίωση οθόνης iPhone' : 'Προσομοίωση οθόνης Android'}
+	aria-label={isIos
+		? 'Προσομοίωση οθόνης iPhone'
+		: isSamsung
+			? 'Προσομοίωση οθόνης Samsung'
+			: isXiaomi
+				? 'Προσομοίωση οθόνης Xiaomi'
+				: 'Προσομοίωση οθόνης Android'}
 >
 	{#if showSystemButtons}
 		<!-- Physical bezel buttons (screenshot lesson). Recognisable placement,

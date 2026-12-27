@@ -9,6 +9,8 @@
 	import MacSpotlight from '$lib/components/mac/MacSpotlight.svelte';
 	import FinderMacApp from '$lib/components/mac/apps/FinderMacApp.svelte';
 	import MacSettingsApp from '$lib/components/mac/apps/MacSettingsApp.svelte';
+	import SafariMacApp from '$lib/components/mac/apps/SafariMacApp.svelte';
+	import NotesMacApp from '$lib/components/mac/apps/NotesMacApp.svelte';
 	import { checkGoalMatch } from '$lib/lessons/goalHandlers';
 	import { parseMacSimConfig, type MacSimApp } from '$lib/lessons/macSim';
 	import { MacState } from '$lib/components/mac/macState.svelte';
@@ -281,6 +283,10 @@
 					<FinderMacApp folders={config.folders ?? []} {machine} onEvent={dispatch} />
 				{:else if frontApp.kind === 'settings'}
 					<MacSettingsApp onEvent={dispatch} {machine} />
+				{:else if frontApp.kind === 'browser'}
+					<SafariMacApp onEvent={dispatch} />
+				{:else if frontApp.kind === 'notes'}
+					<NotesMacApp onEvent={dispatch} />
 				{:else}
 					<div
 						class="flex h-full flex-col items-center justify-center gap-3 px-6 text-center text-neutral-500"

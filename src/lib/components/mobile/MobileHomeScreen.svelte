@@ -22,7 +22,7 @@
 		highlightAppId = null,
 		disabled = false
 	}: {
-		variant?: 'android' | 'ios';
+		variant?: 'android' | 'samsung' | 'xiaomi' | 'ios';
 		apps: MobileSimApp[];
 		dockAppIds?: string[];
 		onOpenApp: (appId: string) => void;
@@ -32,6 +32,9 @@
 	} = $props();
 
 	const isIos = $derived(variant === 'ios');
+	const isSamsung = $derived(variant === 'samsung');
+	const isXiaomi = $derived(variant === 'xiaomi');
+	const iconPlatform = $derived(isIos ? 'ios' : 'android');
 	const dockApps = $derived(apps.filter((a) => dockAppIds.includes(a.id)));
 	const gridApps = $derived(apps.filter((a) => !dockAppIds.includes(a.id)));
 
@@ -56,7 +59,7 @@
 			id={app.id}
 			kind={app.kind}
 			emoji={app.icon}
-			platform={variant}
+			platform={iconPlatform}
 			fallbackClass={app.color ?? 'bg-white/90'}
 			class={cn(
 				'h-14 w-14 text-[28px] shadow-[0_2px_6px_rgba(0,0,0,0.25)]',
@@ -81,7 +84,11 @@
 		'flex h-full min-h-full flex-col justify-between px-3 pt-3 pb-2',
 		isIos
 			? 'bg-[radial-gradient(ellipse_at_top,#7dd3fc_0%,#6366f1_45%,#312e81_100%)]'
-			: 'bg-[radial-gradient(ellipse_at_top_left,#a7f3d0_0%,#0d9488_40%,#134e4a_100%)]'
+			: isSamsung
+				? 'bg-[radial-gradient(ellipse_at_top_left,#dbeafe_0%,#2563eb_42%,#172554_100%)]'
+				: isXiaomi
+					? 'bg-[radial-gradient(ellipse_at_top_left,#fed7aa_0%,#ea580c_45%,#431407_100%)]'
+					: 'bg-[radial-gradient(ellipse_at_top_left,#a7f3d0_0%,#0d9488_40%,#134e4a_100%)]'
 	)}
 >
 	<div>

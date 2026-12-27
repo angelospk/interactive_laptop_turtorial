@@ -43,7 +43,7 @@ export interface MobileSimConversation {
 
 export interface MobileSimConfig {
 	goal: GoalId;
-	variant: 'android' | 'ios';
+	variant: 'android' | 'samsung' | 'xiaomi' | 'ios';
 	prompt: string;
 	apps: MobileSimApp[];
 	/** Apps pinned to the dock (bottom row). Must reference `apps` ids. */
@@ -155,6 +155,8 @@ const GOAL_REQUIREMENTS: Partial<Record<string, GoalRequirement>> = {
  */
 export const mobilePlatformCapabilities = {
 	android: { screenshotChord: 'power+volume-down' },
+	samsung: { screenshotChord: 'power+volume-down' },
+	xiaomi: { screenshotChord: 'power+volume-down' },
 	ios: { screenshotChord: 'power+volume-up' }
 } as const;
 
@@ -172,8 +174,10 @@ export function parseMobileSimConfig(raw: unknown): MobileSimConfig {
 	if (typeof c.goal !== 'string' || !isValidGoalId(c.goal) || !c.goal.startsWith('mobile-')) {
 		throw new Error(`mobile-sim config needs a registered mobile-* goal (got "${c.goal}")`);
 	}
-	if (c.variant !== 'android' && c.variant !== 'ios') {
-		throw new Error(`mobile-sim config needs variant android|ios (got "${c.variant}")`);
+	if (!['android', 'samsung', 'xiaomi', 'ios'].includes(c.variant as string)) {
+		throw new Error(
+			`mobile-sim config needs variant android|samsung|xiaomi|ios (got "${c.variant}")`
+		);
 	}
 	if (typeof c.prompt !== 'string' || !c.prompt.trim()) {
 		throw new Error('mobile-sim config needs a non-empty prompt');
