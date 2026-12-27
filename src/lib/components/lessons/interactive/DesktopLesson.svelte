@@ -12,13 +12,14 @@
 	import { Card } from '$lib/components/ui/card';
 	import { Info } from 'lucide-svelte';
 
-	import { onDestroy, untrack, type Component, type ComponentProps } from 'svelte';
+	import { onDestroy, untrack, type Component } from 'svelte';
 	import { checkGoalMatch } from '$lib/lessons/goalHandlers';
 	import { page } from '$app/state';
 	import { fillShortcutText, type LearnerDevice } from '$lib/lessons/shortcuts';
 	import { frontmostWindowId } from '$lib/components/desktop/frontmost';
 	import { osState } from '$lib/osState.svelte';
 	import { isValidGoalId, type GoalId } from '$lib/lessons/goals';
+	import { parseDesktopSimConfig, type DesktopSimConfig } from '$lib/lessons/desktopSim';
 	import {
 		DESKTOP_APPS,
 		DESKTOP_ICON_APP_IDS,
@@ -80,18 +81,8 @@
 		onEvent?: (action: string, data: Record<string, unknown>) => void;
 	}>();
 
-	// Parse config
-	type DesktopConfig = Record<string, unknown> & {
-		goal?: string;
-		instructions?: string;
-		targetAppId?: string;
-		initialApps?: (string | { appId: string; minimized?: boolean; maximized?: boolean })[];
-		initialPage?: string;
-		initialFiles?: ComponentProps<typeof FileExplorerApp>['initialFiles'];
-		initialData?: Record<string, string>;
-		emails?: ComponentProps<typeof EmailApp>['emails'];
-	};
-	const config = (lesson.config as DesktopConfig | null) || {};
+	// Parse config once so malformed seed data fails at the simulation seam.
+	const config: DesktopSimConfig = parseDesktopSimConfig(lesson.config ?? {});
 	const goal = config.goal || '';
 
 	// The machine state (Wi-Fi, volume, brightness…) is shared by the taskbar

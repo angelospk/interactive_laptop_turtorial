@@ -18,6 +18,7 @@ import { parseMobileSimConfig } from '$lib/lessons/mobileSim';
 import { parseMacSimConfig } from '$lib/lessons/macSim';
 import { parseGovSimConfig } from '$lib/lessons/govSim';
 import { parseHealthSimConfig } from '$lib/lessons/healthSim';
+import { parseDesktopSimConfig } from '$lib/lessons/desktopSim';
 import { parsePrimitiveGameConfig, isPrimitiveLessonType } from '$lib/lessons/gameConfig';
 import el from '../../../../messages/el.json';
 import en from '../../../../messages/en.json';
@@ -138,6 +139,16 @@ describe('health-simulation playability', () => {
 		expect(sims.length).toBeGreaterThan(0);
 		for (const l of sims) {
 			expect(() => parseHealthSimConfig(l.config), `lesson ${l.id}`).not.toThrow();
+		}
+	});
+});
+
+describe('desktop-simulation playability', () => {
+	it('every seeded desktop-simulation lesson has a valid config', () => {
+		const sims = allLessons.filter((lesson) => lesson.lessonType === 'desktop-simulation');
+		expect(sims.length).toBeGreaterThan(0);
+		for (const lesson of sims) {
+			expect(() => parseDesktopSimConfig(lesson.config), `lesson ${lesson.id}`).not.toThrow();
 		}
 	});
 });
