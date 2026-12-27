@@ -22,7 +22,8 @@
 		"db:seed": "bun run scripts/seed-lessons.ts",
 		"db:push:local": "TURSO_DATABASE_URL=\"\" TURSO_AUTH_TOKEN=\"\" drizzle-kit push --force",
 		"db:seed:local": "TURSO_DATABASE_URL=\"\" TURSO_AUTH_TOKEN=\"\" bun run scripts/seed-lessons.ts",
-		"db:setup:local": "bun run db:push:local && bun run db:seed:local"
+		"db:setup:local": "bun run db:push:local && bun run db:seed:local",
+		"content:audit": "bun run scripts/audit-content.ts"
 	},
 	"devDependencies": {
 		"@eslint/compat": "^1.4.0",
