@@ -29,6 +29,7 @@
 	import { toast } from 'svelte-sonner';
 	import * as m from '$lib/paraglide/messages.js';
 	import { matchesShortcut, shortcutSteps, type LearnerDevice } from '$lib/lessons/shortcuts';
+	import { classifyBrowserUrl, isAiSite } from './browserNavigation';
 
 	let {
 		config = {},
@@ -199,49 +200,7 @@
 		onAction('close-tab');
 	}
 
-	// Derive page type/title/security from a URL string (mirrors the original navigate() logic exactly)
-	// AI assistants get their own chat page (the AI lesson and the module13 guide).
-	const isAiSite = (url: string) => /chatgpt|openai|gemini|copilot/.test(url);
-
-	function classify(url: string): { type: Tab['type']; title: string; isSecure: boolean } {
-		let type: Tab['type'] = 'search';
-		let title = url;
-		let isSecure = true;
-
-		// AI first, as in the initial tabs.
-		if (isAiSite(url)) {
-			type = 'ai';
-			title = 'AI Assistant';
-		} else if (url.includes('news') || url.includes('eidiseis')) {
-			type = 'news';
-			title = 'Ειδήσεις';
-		} else if (url.includes('weather') || url.includes('kairos')) {
-			type = 'weather';
-			title = 'Καιρός';
-		} else if (url.includes('gov')) {
-			type = 'gov';
-			title = 'Gov.gr';
-		} else if (url.includes('bank')) {
-			type = 'banking';
-			title = 'e-Banking';
-		} else if (url === 'history') {
-			type = 'history';
-			title = 'Ιστορικό';
-		} else if (url === 'home') {
-			type = 'home';
-			title = 'Αρχική';
-		} else if (url.includes('settings') || url.includes('privacy')) {
-			type = 'browser-settings';
-			title = 'Ρυθμίσεις Browser';
-		}
-
-		// Simulate insecure site
-		if (url.includes('unsecure') || url.includes('game') || url.includes('win')) {
-			isSecure = false;
-		}
-
-		return { type, title, isSecure };
-	}
+	const classify = classifyBrowserUrl;
 
 	// Fake loading progress bar (purely visual)
 	let isLoading = $state(false);
