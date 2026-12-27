@@ -2,6 +2,7 @@
 	import MessageSquare from '@lucide/svelte/icons/message-square';
 	import ShieldCheck from '@lucide/svelte/icons/shield-check';
 	import MobileBrowser from './MobileBrowser.svelte';
+	import type { MobileVariant } from '$lib/lessons/mobileSim';
 
 	/**
 	 * Two-factor login (CURRICULUM_PLAN §4γ): the learner logs in, a one-time code
@@ -20,7 +21,7 @@
 		url: string;
 		code: string;
 		serviceName?: string;
-		variant?: 'android' | 'ios';
+		variant?: MobileVariant;
 	} = $props();
 
 	let smsRevealed = $state(false);

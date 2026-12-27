@@ -12,7 +12,7 @@
 	import Camera from '@lucide/svelte/icons/camera';
 	import MicOff from '@lucide/svelte/icons/mic-off';
 	import { cn } from '$lib/utils';
-	import type { MobileSimConversation } from '$lib/lessons/mobileSim';
+	import type { MobileSimConversation, MobileVariant } from '$lib/lessons/mobileSim';
 
 	/**
 	 * Shared messaging mini-app: SMS ('sms' channel) and Viber-like chat ('viber'
@@ -39,11 +39,13 @@
 		title?: string;
 		/** When the open conversation matches, show «Ασφαλές/Ύποπτο» buttons. */
 		verdictConversationId?: string | null;
-		variant?: 'android' | 'ios';
+		variant?: MobileVariant;
 	} = $props();
 
 	const isViber = $derived(channel === 'viber');
 	const isIos = $derived(variant === 'ios');
+	const isSamsung = $derived(variant === 'samsung');
+	const isXiaomi = $derived(variant === 'xiaomi');
 
 	let openId: string | null = $state(null);
 	let draft = $state('');
@@ -97,7 +99,11 @@
 			? 'bg-[#7360f2] text-white'
 			: isIos
 				? 'bg-[#34c759] text-white'
-				: 'bg-[#0b57d0] text-white'
+				: isSamsung
+					? 'bg-[#1a73e8] text-white'
+					: isXiaomi
+						? 'bg-[#ff6900] text-white'
+						: 'bg-[#0b57d0] text-white'
 	);
 	const theirs = $derived(isIos ? 'bg-[#e9e9eb] text-slate-900' : 'bg-[#e7edf5] text-slate-900');
 	const headerClass = $derived(

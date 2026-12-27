@@ -140,6 +140,31 @@ describe('iPhone chrome', () => {
 	});
 });
 
+describe('Android device skins', () => {
+	it('passes Samsung and Xiaomi identities into the real phone app', async () => {
+		for (const variant of ['samsung', 'xiaomi'] as const) {
+			const lesson = {
+				id: `${variant}-phone`,
+				moduleId: variant,
+				lessonType: 'mobile-sim',
+				config: {
+					goal: 'mobile-open-app',
+					variant,
+					prompt: 'Άνοιξε το τηλέφωνο.',
+					apps: [{ id: 'phone', label: 'Τηλέφωνο', icon: '📞', kind: 'phone' }],
+					targetAppId: 'phone'
+				}
+			} as never;
+			const screen = render(MobileSimLesson, { lesson, onComplete: vi.fn(), onBack: vi.fn() });
+			await screen.getByRole('button', { name: 'Άνοιγμα Τηλέφωνο' }).click();
+			await expect
+				.element(screen.getByTestId('phone-app'))
+				.toHaveAttribute('data-variant', variant);
+			screen.unmount();
+		}
+	});
+});
+
 describe('Phone app call flow', () => {
 	it('placing a call shows the in-call screen and hanging up returns to the keypad', async () => {
 		const onEvent = vi.fn();

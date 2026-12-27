@@ -5,22 +5,33 @@
 
 	/**
 	 * Dev playground for the mobile simulator (no DB involved): renders every
-	 * builder lesson for both variants, with a picker. Not linked anywhere.
+	 * builder lesson for iPhone and the three Android skins, with a picker.
+	 * Not linked anywhere.
 	 */
 	const android = buildMobileTrackLessons('android') as unknown as Lesson[];
+	const samsung = buildMobileTrackLessons('samsung') as unknown as Lesson[];
+	const xiaomi = buildMobileTrackLessons('xiaomi') as unknown as Lesson[];
 	const ios = buildMobileTrackLessons('ios') as unknown as Lesson[];
 
-	let variant: 'android' | 'ios' = $state('android');
+	let variant: 'android' | 'samsung' | 'xiaomi' | 'ios' = $state('android');
 	let index = $state(0);
 
-	const lessons = $derived(variant === 'android' ? android : ios);
+	const lessons = $derived(
+		variant === 'android'
+			? android
+			: variant === 'samsung'
+				? samsung
+				: variant === 'xiaomi'
+					? xiaomi
+					: ios
+	);
 	const lesson = $derived(lessons[Math.min(index, lessons.length - 1)]);
 	const noop = () => {};
 </script>
 
 <div class="p-6">
 	<div class="mx-auto mb-4 flex max-w-xl flex-wrap items-center justify-center gap-2">
-		{#each ['android', 'ios'] as v (v)}
+		{#each ['android', 'samsung', 'xiaomi', 'ios'] as v (v)}
 			<button
 				class="rounded-full border px-4 py-2 text-sm font-semibold"
 				class:bg-slate-900={variant === v}

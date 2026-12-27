@@ -13,6 +13,7 @@
 	import type { Snippet } from 'svelte';
 	import { parseHost } from '$lib/utils/mobileLink';
 	import { classifyBrowserUrl } from '$lib/components/apps/browserNavigation';
+	import type { MobileVariant } from '$lib/lessons/mobileSim';
 
 	/**
 	 * Mobile browser chrome (reusable by the QR and 2FA lessons): Chrome on
@@ -28,11 +29,16 @@
 		children
 	}: {
 		url: string;
-		variant?: 'android' | 'ios';
+		variant?: MobileVariant;
 		children?: Snippet;
 	} = $props();
 
 	const isIos = $derived(variant === 'ios');
+	const isSamsung = $derived(variant === 'samsung');
+	const isXiaomi = $derived(variant === 'xiaomi');
+	const browserName = $derived(
+		isIos ? 'Safari' : isSamsung ? 'Samsung Internet' : isXiaomi ? 'Mi Browser' : 'Chrome'
+	);
 	const parsedHost = $derived(parseHost(url));
 	const host = $derived(parsedHost ?? '—');
 	const page = $derived(classifyBrowserUrl(url));
@@ -98,7 +104,7 @@
 		<div class="flex shrink-0 items-center gap-1 bg-white px-2 py-1.5 shadow-sm">
 			<button
 				type="button"
-				onclick={() => explain('Αρχική σελίδα του Chrome.')}
+				onclick={() => explain(`Αρχική σελίδα του ${browserName}.`)}
 				aria-label="Αρχική σελίδα"
 				class={cn(toolBtn, 'text-slate-500')}><Home class="h-5 w-5" aria-hidden="true" /></button
 			>
@@ -111,7 +117,9 @@
 			<button
 				type="button"
 				onclick={() =>
-					explain('Μενού Chrome: αγαπημένα, ιστορικό, ρυθμίσεις. Δεν χρειάζεται στο μάθημα.')}
+					explain(
+						`Μενού ${browserName}: αγαπημένα, ιστορικό, ρυθμίσεις. Δεν χρειάζεται στο μάθημα.`
+					)}
 				aria-label="Μενού"
 				class={cn(toolBtn, 'text-slate-500')}
 				><EllipsisVertical class="h-5 w-5" aria-hidden="true" /></button

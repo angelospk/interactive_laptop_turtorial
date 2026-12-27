@@ -76,7 +76,9 @@
 	const goalConfig = config as unknown as Record<string, unknown>;
 	const targetApp = config.apps.find((a) => a.id === config.targetAppId);
 	const variant = config.variant;
-	const appVariant = config.variant === 'ios' ? 'ios' : 'android';
+	// Keep the device identity inside every app. Samsung and Xiaomi share Android
+	// gestures, but their system surfaces and colour accents are different.
+	const appVariant = config.variant;
 
 	// One owner for the simulated phone (Wi-Fi, torch, brightness, font size…):
 	// the frame's status bar, the quick-settings panel and the Settings app all

@@ -12,9 +12,14 @@ import { parseMobileSimConfig, type MobileSimApp } from '../../lessons/mobileSim
  * existing per-module conventions and are IMMUTABLE once shipped.
  */
 
-export type MobileVariant = 'android' | 'ios';
+export type MobileVariant = 'android' | 'samsung' | 'xiaomi' | 'ios';
 
-const MODULE_ID: Record<MobileVariant, string> = { android: 'android', ios: 'iphone' };
+const MODULE_ID: Record<MobileVariant, string> = {
+	android: 'android',
+	samsung: 'android',
+	xiaomi: 'android',
+	ios: 'iphone'
+};
 
 /** Full home screen per variant — every app has a kind so the phone feels alive. */
 function homeApps(variant: MobileVariant): MobileSimApp[] {
@@ -84,7 +89,7 @@ const CONVERSATIONS = [
 const WIFI_NETWORKS = ['SPITI-WIFI', 'COSMOTE-4G-1234', 'CAFE-KENTRO'];
 
 /**
- * The whole phone for the android and iphone guides: every app, contact,
+ * The whole phone for the Android-family and iPhone guides: every app, contact,
  * conversation and network. The guide embeds the phone, so the goal only
  * satisfies the config parser and never scores anything.
  */

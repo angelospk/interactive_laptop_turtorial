@@ -28,6 +28,9 @@ export interface MobileSimApp {
 	color?: string;
 }
 
+/** Visual platform passed to the phone frame and its apps. */
+export type MobileVariant = 'android' | 'samsung' | 'xiaomi' | 'ios';
+
 export interface MobileSimContact {
 	id: string;
 	name: string;
@@ -43,7 +46,7 @@ export interface MobileSimConversation {
 
 export interface MobileSimConfig {
 	goal: GoalId;
-	variant: 'android' | 'samsung' | 'xiaomi' | 'ios';
+	variant: MobileVariant;
 	prompt: string;
 	apps: MobileSimApp[];
 	/** Apps pinned to the dock (bottom row). Must reference `apps` ids. */

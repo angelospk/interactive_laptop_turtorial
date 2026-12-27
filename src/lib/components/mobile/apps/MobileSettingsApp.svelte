@@ -14,6 +14,7 @@
 	import Lock from '@lucide/svelte/icons/lock';
 	import { cn } from '$lib/utils';
 	import { PhoneState, type PhoneFontSize } from '../phoneState.svelte';
+	import type { MobileVariant } from '$lib/lessons/mobileSim';
 
 	/**
 	 * Settings mini-app: font size + Wi-Fi + night light + find-device (the
@@ -36,11 +37,16 @@
 	}: {
 		onEvent: (action: string, data?: Record<string, unknown>) => void;
 		wifiNetworks?: string[];
-		variant?: 'android' | 'ios';
+		variant?: MobileVariant;
 		phone?: PhoneState;
 	} = $props();
 
 	const isIos = $derived(variant === 'ios');
+	const isSamsung = $derived(variant === 'samsung');
+	const isXiaomi = $derived(variant === 'xiaomi');
+	const androidAccent = $derived(
+		isSamsung ? 'bg-[#1a73e8]' : isXiaomi ? 'bg-[#ff6900]' : 'bg-[#0b57d0]'
+	);
 
 	type SettingsPage =
 		| 'root'
@@ -186,7 +192,7 @@
 	const switchClass = (on: boolean) =>
 		cn(
 			'relative h-8 w-14 shrink-0 rounded-full transition focus-visible:ring-4 focus-visible:ring-blue-400 focus-visible:outline-none',
-			on ? (isIos ? 'bg-[#34c759]' : 'bg-[#0b57d0]') : 'bg-slate-300'
+			on ? (isIos ? 'bg-[#34c759]' : androidAccent) : 'bg-slate-300'
 		);
 	const knob = (on: boolean) =>
 		cn(
@@ -198,7 +204,10 @@
 <div
 	data-testid="mobile-settings-app"
 	data-variant={variant}
-	class={cn('flex h-full flex-col', isIos ? 'bg-[#f2f2f7]' : 'bg-[#f7f9fc]')}
+	class={cn(
+		'flex h-full flex-col',
+		isIos ? 'bg-[#f2f2f7]' : isSamsung ? 'bg-[#f5f7fb]' : isXiaomi ? 'bg-[#fff8f3]' : 'bg-[#f7f9fc]'
+	)}
 >
 	<header
 		class={cn(

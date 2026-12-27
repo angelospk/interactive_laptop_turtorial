@@ -5,6 +5,7 @@
 	import { parseHost, evaluateLink } from '$lib/utils/mobileLink';
 	import MobileBrowser from './MobileBrowser.svelte';
 	import { cn } from '$lib/utils';
+	import type { MobileVariant } from '$lib/lessons/mobileSim';
 
 	/**
 	 * Camera mini-app with a mock QR viewfinder (CURRICULUM_PLAN §4γ). The learner
@@ -27,7 +28,7 @@
 		/** Expected official domain — used only to keep the opened-page copy honest. */
 		targetHost?: string;
 		pageTitle?: string;
-		variant?: 'android' | 'ios';
+		variant?: MobileVariant;
 	} = $props();
 
 	let stage: 'viewfinder' | 'preview' | 'opened' = $state('viewfinder');

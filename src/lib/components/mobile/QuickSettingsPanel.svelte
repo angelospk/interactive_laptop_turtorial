@@ -14,6 +14,7 @@
 	import ChevronDown from '@lucide/svelte/icons/chevron-down';
 	import { cn } from '$lib/utils';
 	import { PhoneState } from './phoneState.svelte';
+	import type { MobileVariant } from '$lib/lessons/mobileSim';
 
 	/**
 	 * Pull-down «Γρήγορες ρυθμίσεις» (Android) / «Κέντρο ελέγχου» (iPhone) — the
@@ -29,13 +30,22 @@
 		onToggle,
 		onClose
 	}: {
-		variant?: 'android' | 'samsung' | 'xiaomi' | 'ios';
+		variant?: MobileVariant;
 		phone?: PhoneState;
 		onToggle: (tile: string, on: boolean) => void;
 		onClose: () => void;
 	} = $props();
 
 	const isIos = $derived(variant === 'ios');
+	const isSamsung = $derived(variant === 'samsung');
+	const isXiaomi = $derived(variant === 'xiaomi');
+	const tileOnClass = $derived(
+		isSamsung
+			? 'bg-[#8ab4f8] text-[#062e6f]'
+			: isXiaomi
+				? 'bg-[#ffb07c] text-[#5b2400]'
+				: 'bg-[#a8c7fa] text-[#062e6f]'
+	);
 
 	const TILES = [
 		{
@@ -247,8 +257,11 @@
 	<!-- Android quick settings: pill tiles, brightness, footer -->
 	<div
 		data-testid="quick-settings"
-		data-variant="android"
-		class="absolute inset-x-0 top-0 z-30 flex flex-col gap-3 rounded-b-[2rem] bg-[#1c1c1e] px-4 pt-3 pb-4 text-white shadow-2xl"
+		data-variant={variant}
+		class={cn(
+			'absolute inset-x-0 top-0 z-30 flex flex-col gap-3 rounded-b-[2rem] px-4 pt-3 pb-4 text-white shadow-2xl',
+			isSamsung ? 'bg-[#152238]' : isXiaomi ? 'bg-[#2b1d18]' : 'bg-[#1c1c1e]'
+		)}
 		role="dialog"
 		aria-label="Γρήγορες ρυθμίσεις"
 		tabindex="-1"
@@ -281,7 +294,7 @@
 					onclick={() => toggle(tile.id)}
 					class={cn(
 						'flex min-h-[60px] items-center gap-3 rounded-full px-4 text-left transition focus-visible:ring-4 focus-visible:ring-blue-400 focus-visible:outline-none',
-						on ? 'bg-[#a8c7fa] text-[#062e6f]' : 'bg-white/10 text-slate-100'
+						on ? tileOnClass : 'bg-white/10 text-slate-100'
 					)}
 				>
 					<tile.icon class="h-5 w-5 shrink-0" aria-hidden="true" />

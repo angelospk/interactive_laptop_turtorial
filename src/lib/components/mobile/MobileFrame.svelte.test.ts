@@ -31,6 +31,21 @@ describe('MobileFrame', () => {
 		await expect.element(frame).toHaveAttribute('aria-label', 'Προσομοίωση οθόνης iPhone');
 	});
 
+	it('keeps Samsung and Xiaomi device identities visible to the learner', async () => {
+		for (const variant of ['samsung', 'xiaomi'] as const) {
+			const screen = render(MobileFrame, { children: content, variant });
+			const frame = screen.getByTestId('mobile-frame');
+			await expect.element(frame).toHaveAttribute('data-variant', variant);
+			await expect
+				.element(frame)
+				.toHaveAttribute(
+					'aria-label',
+					`Προσομοίωση οθόνης ${variant === 'samsung' ? 'Samsung' : 'Xiaomi'}`
+				);
+			screen.unmount();
+		}
+	});
+
 	it('shows the provided status-bar time', async () => {
 		const screen = render(MobileFrame, { children: content, time: '12:34' });
 		await expect.element(screen.getByText('12:34')).toBeInTheDocument();

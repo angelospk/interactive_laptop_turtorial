@@ -4,6 +4,7 @@
 	import Search from '@lucide/svelte/icons/search';
 	import { cn } from '$lib/utils';
 	import { onDestroy } from 'svelte';
+	import type { MobileVariant } from '$lib/lessons/mobileSim';
 
 	/**
 	 * Official app-store mini-app (Play Store / App Store) for the "update an app"
@@ -32,10 +33,21 @@
 		onEvent: (action: string, data?: Record<string, unknown>) => void;
 		items?: StoreAppItem[];
 		storeName?: string;
-		variant?: 'android' | 'ios';
+		variant?: MobileVariant;
 	} = $props();
 
 	const isIos = $derived(variant === 'ios');
+	const isSamsung = $derived(variant === 'samsung');
+	const isXiaomi = $derived(variant === 'xiaomi');
+	const actionClass = $derived(
+		isIos
+			? 'bg-[#007aff] active:bg-[#0066d6]'
+			: isSamsung
+				? 'bg-[#1a73e8] active:bg-[#1558b0]'
+				: isXiaomi
+					? 'bg-[#ff6900] active:bg-[#d95700]'
+					: 'bg-emerald-600 active:bg-emerald-700'
+	);
 	// Progress feel: an update/install takes a moment, like the real store.
 	let busy = $state<string[]>([]);
 	const BUSY_MS = 900;
@@ -162,7 +174,10 @@
 						type="button"
 						onclick={() => install(app.id)}
 						aria-label={`Εγκατάσταση ${app.label}`}
-						class="min-h-[40px] rounded-full bg-emerald-600 px-4 text-sm font-semibold text-white transition focus-visible:ring-4 focus-visible:ring-blue-400 focus-visible:outline-none active:bg-emerald-700"
+						class={cn(
+							'min-h-[40px] rounded-full px-4 text-sm font-semibold text-white transition focus-visible:ring-4 focus-visible:ring-blue-400 focus-visible:outline-none',
+							actionClass
+						)}
 					>
 						Εγκατάσταση
 					</button>
@@ -179,7 +194,10 @@
 						type="button"
 						onclick={() => update(app.id)}
 						aria-label={`Ενημέρωση ${app.label}`}
-						class="min-h-[40px] rounded-full bg-emerald-600 px-4 text-sm font-semibold text-white transition focus-visible:ring-4 focus-visible:ring-blue-400 focus-visible:outline-none active:bg-emerald-700"
+						class={cn(
+							'min-h-[40px] rounded-full px-4 text-sm font-semibold text-white transition focus-visible:ring-4 focus-visible:ring-blue-400 focus-visible:outline-none',
+							actionClass
+						)}
 					>
 						Ενημέρωση
 					</button>

@@ -8,7 +8,7 @@
 	import PhoneOff from '@lucide/svelte/icons/phone-off';
 	import PhoneIncoming from '@lucide/svelte/icons/phone-incoming';
 	import { cn } from '$lib/utils';
-	import type { MobileSimContact } from '$lib/lessons/mobileSim';
+	import type { MobileSimContact, MobileVariant } from '$lib/lessons/mobileSim';
 
 	/**
 	 * Dialer + contacts mini-app for the mobile simulation. Android: the Google
@@ -30,10 +30,12 @@
 	}: {
 		onEvent: (action: string, data?: Record<string, unknown>) => void;
 		contacts?: MobileSimContact[];
-		variant?: 'android' | 'ios';
+		variant?: MobileVariant;
 	} = $props();
 
 	const isIos = $derived(variant === 'ios');
+	const isSamsung = $derived(variant === 'samsung');
+	const isXiaomi = $derived(variant === 'xiaomi');
 
 	type Tab = 'keypad' | 'contacts' | 'recents' | 'favorites';
 	let tab: Tab = $state('keypad');
@@ -101,7 +103,9 @@
 	];
 	// Without contacts the lesson is a pure dialler: keep only the keypad tab.
 	const tabs = $derived(contacts.length ? TABS : TABS.filter((t) => t.id === 'keypad'));
-	const accent = $derived(isIos ? 'bg-[#34c759]' : 'bg-[#1e8e3e]');
+	const accent = $derived(
+		isIos ? 'bg-[#34c759]' : isSamsung ? 'bg-[#1a73e8]' : isXiaomi ? 'bg-[#ff6900]' : 'bg-[#1e8e3e]'
+	);
 </script>
 
 <div
