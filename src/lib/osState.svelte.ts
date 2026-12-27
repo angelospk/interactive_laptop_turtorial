@@ -14,6 +14,8 @@ export class OSState {
 	airplaneMode = $state(false);
 	nightLight = $state(false);
 	batterySaver = $state(false);
+	/** Dark taskbar, Start and flyouts (Ρυθμίσεις → Σκοτεινή λειτουργία). */
+	darkMode = $state(false);
 	/** Display-only: a laptop battery, far from empty. */
 	batteryPercent = $state(74);
 
@@ -59,6 +61,7 @@ export class OSState {
 		this.airplaneMode = false;
 		this.nightLight = false;
 		this.batterySaver = false;
+		this.darkMode = false;
 	}
 }
 

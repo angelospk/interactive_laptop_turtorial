@@ -116,14 +116,34 @@
 		{
 			id: string;
 			appId: string;
+			/** Order of opening. Never changes, so bringing a window forward moves no DOM. */
+			order: number;
 			minimized: boolean;
 			maximized: boolean;
 			settingsPage?: string;
 		}[]
 	>([]);
 	let startMenuOpen = $state(false);
+	let largeIcons = $state(false);
+	let opened = 0;
 	// Only the window in front reacts to keyboard shortcuts.
 	const frontmostId = $derived(frontmostWindowId(openApps));
+	const activeAppId = $derived(openApps.find((a) => a.id === frontmostId)?.appId);
+	// `openApps` is the stacking order. Render in opening order and stack with
+	// z-index: re-ordering the DOM would drop scroll and focus inside the apps.
+	const windows = $derived(
+		openApps
+			.map((instance, i) => ({ instance, zIndex: i + 1 }))
+			.sort((a, b) => a.instance.order - b.instance.order)
+	);
+	/** A restored window's place: each one opens a little lower and to the right. */
+	let desktopWidth = $state(0);
+	const cascade = (order: number) => {
+		// On a phone there is no room to spare: start at the corner.
+		const narrow = desktopWidth > 0 && desktopWidth < 640;
+		const step = (order % 5) * (narrow ? 12 : 32);
+		return { initialX: (narrow ? 8 : 104) + step, initialY: (narrow ? 8 : 28) + step };
+	};
 
 	// The keyboard the learner chose in onboarding: instructions and the apps'
 	// own shortcuts follow it, so a Mac learner is never told to press Ctrl.
@@ -206,6 +226,7 @@
 			openApps.push({
 				id: crypto.randomUUID(),
 				appId,
+				order: opened++,
 				minimized: !!initialState?.minimized,
 				maximized: initialState?.maximized ?? openMaximized
 			});
@@ -226,6 +247,19 @@
 		const instance = openApps.find((a) => a.appId === 'settings');
 		if (instance) instance.settingsPage = page;
 	}
+
+	const desktopMenu = $derived([
+		{ label: 'Μεγάλα εικονίδια', checked: largeIcons, onSelect: () => (largeIcons = true) },
+		{ label: 'Μεσαία εικονίδια', checked: !largeIcons, onSelect: () => (largeIcons = false) },
+		{
+			label: 'Ρυθμίσεις οθόνης',
+			onSelect: () => {
+				openSettingsToPage('display');
+				// The same place as Ρυθμίσεις → Οθόνη, so it counts the same.
+				checkGoal('open-display-settings');
+			}
+		}
+	]);
 
 	function closeApp(instanceId: string) {
 		const app = openApps.find((a) => a.id === instanceId);
@@ -341,24 +375,36 @@
 				</Card>
 			</div>
 		{/if}
-		<div class="relative min-h-0 w-full flex-1">
+		<div class="relative min-h-0 w-full flex-1" bind:clientWidth={desktopWidth}>
 			<!-- Desktop Environment -->
 			<Desktop
 				theme={config.desktopTheme}
 				onBackgroundClick={() => {
 					startMenuOpen = false;
 				}}
+				menuItems={completed ? [] : desktopMenu}
 			>
-				<DesktopIcons apps={desktopIconApps} onOpen={(id) => openApp(id)} disabled={completed} />
+				<DesktopIcons
+					large={largeIcons}
+					apps={desktopIconApps}
+					onOpen={(id) => openApp(id)}
+					disabled={completed}
+				/>
 
 				<!-- Windows -->
-				{#each openApps as instance (instance.id)}
+				{#each windows as { instance, zIndex } (instance.id)}
 					{@const appDef = availableApps.find((a) => a.id === instance.appId)}
 					{@const AppComponent = appDef ? loadedApps[appDef.id] : undefined}
 					{@const appFailed = appDef ? !!failedApps[appDef.id] : false}
 					{#if appDef && AppComponent}
 						<Window
 							title={appDef.name}
+							appId={appDef.id}
+							active={instance.id === frontmostId}
+							{zIndex}
+							{...cascade(instance.order)}
+							initialWidth={860}
+							initialHeight={560}
 							icon={appDef.icon}
 							isOpen={true}
 							isMinimized={instance.minimized}
@@ -388,6 +434,12 @@
 						<!-- Loading / fallback window -->
 						<Window
 							title={appDef?.name || 'App'}
+							appId={appDef?.id}
+							active={instance.id === frontmostId}
+							{zIndex}
+							{...cascade(instance.order)}
+							initialWidth={860}
+							initialHeight={560}
 							icon={appDef?.icon}
 							isOpen={true}
 							isMinimized={instance.minimized}
@@ -441,6 +493,8 @@
 				<Taskbar
 					apps={taskbarApps}
 					openAppIds={openApps.map((a) => a.appId)}
+					{activeAppId}
+					startOpen={startMenuOpen}
 					{highlightAppIds}
 					{keepAppIds}
 					onAppClick={(id) => openApp(id)}

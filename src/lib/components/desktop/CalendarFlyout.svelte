@@ -38,7 +38,7 @@
 <!-- stops click from reaching the backdrop -->
 <!-- svelte-ignore a11y_click_events_have_key_events -->
 <div
-	class="absolute right-2 bottom-14 z-50 w-80 max-w-[calc(100%-1rem)] rounded-xl border border-white/10 bg-[#2b2b2b]/95 p-4 [font-family:Segoe_UI,system-ui,sans-serif] text-white shadow-2xl backdrop-blur-xl"
+	class="absolute right-2 bottom-14 z-50 w-80 max-w-[calc(100%-1rem)] rounded-xl border border-(--win-line) bg-(--win-flyout) p-4 [font-family:Segoe_UI,system-ui,sans-serif] text-(--win-text) shadow-2xl backdrop-blur-xl"
 	role="dialog"
 	aria-label="Ημερολόγιο"
 	tabindex="-1"
@@ -48,21 +48,21 @@
 	<p class="text-2xl font-light tabular-nums">
 		{now.toLocaleTimeString('el-GR', { hour: '2-digit', minute: '2-digit' })}
 	</p>
-	<p class="mb-3 text-sm text-sky-300 capitalize">{fullDate}</p>
+	<p class="mb-3 text-sm text-(--win-accent) capitalize">{fullDate}</p>
 
 	<div class="mb-2 flex items-center justify-between text-sm font-semibold capitalize">
 		<span>{monthLabel}</span>
 	</div>
 	<div class="grid grid-cols-7 gap-y-1 text-center text-xs">
 		{#each WEEKDAYS as d (d)}
-			<span class="py-1 text-slate-400">{d}</span>
+			<span class="py-1 text-(--win-text-2)">{d}</span>
 		{/each}
 		{#each cells as day, i (i)}
 			<span
 				class="mx-auto flex h-8 w-8 items-center justify-center rounded-full tabular-nums {day ===
 				today
-					? 'bg-sky-400 font-semibold text-slate-900'
-					: 'text-slate-200'}"
+					? 'bg-(--win-accent) font-semibold text-(--win-on-accent)'
+					: 'text-(--win-text)'}"
 				aria-current={day === today ? 'date' : undefined}
 			>
 				{day ?? ''}

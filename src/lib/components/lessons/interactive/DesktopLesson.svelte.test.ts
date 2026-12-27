@@ -105,8 +105,147 @@ describe('the desktop inside a guide, on a narrow screen', () => {
 	test('without a target the narrow taskbar still overflows (the case above is real)', async () => {
 		mountGuide(null);
 		await vi.waitFor(() =>
-			expect(document.querySelector('[aria-label*="Περισσότερες"], [aria-expanded]')).not.toBeNull()
+			expect(document.querySelector('[aria-label="Εμφάνιση περισσότερων"]')).not.toBeNull()
 		);
 		await vi.waitFor(() => expect(shown('taskbar-settings')).toBe(false));
+	});
+});
+
+describe('windows behave like Windows', () => {
+	function mountDesktop(config: Record<string, unknown>, onEvent = vi.fn(), width = 1200) {
+		const target = document.body.appendChild(document.createElement('div'));
+		target.style.cssText = `width:${width}px;height:700px;display:flex;flex-direction:column`;
+		const onComplete = vi.fn();
+		const screen = render(
+			DesktopLesson as never,
+			{
+				target,
+				props: {
+					lesson: { id: 'sim', lessonType: 'desktop-simulation', config } as unknown as Lesson,
+					embedded: true,
+					onEvent,
+					onComplete,
+					onBack: vi.fn()
+				}
+			} as never
+		);
+		return { screen, onEvent, onComplete };
+	}
+	const win = (name: string) =>
+		document.querySelector<HTMLElement>(`[data-window][aria-label="${name}"]`)!;
+	const WORD = 'Word (Επεξεργασία Κειμένου)';
+	const two = {
+		initialApps: [
+			{ appId: 'explorer', maximized: false },
+			{ appId: 'word', maximized: false }
+		]
+	};
+
+	test('a minimised window keeps the text the learner wrote', async () => {
+		const { screen, onEvent } = mountDesktop({ initialApps: ['word'] });
+		const editor = screen.getByRole('textbox', { name: 'Επεξεργαστής κειμένου' });
+		await editor.fill('Αγαπητή Μαρία');
+		await screen.getByRole('button', { name: 'Ελαχιστοποίηση' }).click();
+		await vi.waitFor(() => expect(win(WORD).offsetWidth).toBe(0));
+		expect(onEvent).toHaveBeenCalledWith('minimize-app', { appId: 'word' });
+
+		await screen.getByRole('button', { name: WORD, exact: true }).click();
+		await expect.element(editor).toBeVisible();
+		await expect.element(editor).toHaveTextContent('Αγαπητή Μαρία');
+		expect(onEvent).toHaveBeenCalledWith('restore-app', { appId: 'word' });
+	});
+
+	test('one window is in front, and clicking another brings it forward', async () => {
+		mountDesktop(two);
+		await vi.waitFor(() => expect(win(WORD)?.dataset.active).toBe('true'));
+		expect(win('Εξερεύνηση').dataset.active).toBe('false');
+		const before = [...document.querySelectorAll('[data-window]')];
+
+		win('Εξερεύνηση').dispatchEvent(new MouseEvent('mousedown', { bubbles: true }));
+		await vi.waitFor(() => expect(win('Εξερεύνηση').dataset.active).toBe('true'));
+		expect(Number(win('Εξερεύνηση').style.zIndex)).toBeGreaterThan(Number(win(WORD).style.zIndex));
+		// Raised by z-index only: moving the DOM would lose scroll and focus.
+		expect([...document.querySelectorAll('[data-window]')]).toEqual(before);
+	});
+
+	test('a small window can be in front of a maximised one', async () => {
+		mountDesktop({ initialApps: ['browser', { appId: 'word', maximized: false }] });
+		await vi.waitFor(() => expect(win(WORD)).not.toBeNull());
+		expect(Number(win(WORD).style.zIndex)).toBeGreaterThan(Number(win('Browser').style.zIndex));
+	});
+
+	test('the taskbar marks which open app is in front', async () => {
+		mountDesktop(two);
+		const mark = (id: string) =>
+			document
+				.querySelector(`[data-guide="taskbar-${id}"]`)
+				?.parentElement?.querySelector<HTMLElement>('[data-running]')?.dataset.running;
+		await vi.waitFor(() => expect(mark('word')).toBe('active'));
+		expect(mark('explorer')).toBe('background');
+		expect(mark('email')).toBeUndefined();
+	});
+
+	test('dragging cannot lose a window, nor squeeze it', async () => {
+		mountDesktop({ initialApps: [{ appId: 'word', maximized: false }] });
+		await vi.waitFor(() => expect(win(WORD)).not.toBeNull());
+		const width = win(WORD).offsetWidth;
+		const at = (type: string, clientX: number, clientY: number) =>
+			new MouseEvent(type, { bubbles: true, clientX, clientY });
+		const bar = win(WORD).querySelector('[data-titlebar]')!;
+		const start = rect(bar);
+		bar.dispatchEvent(at('mousedown', start.left + 10, start.top + 10));
+		window.dispatchEvent(at('mousemove', 9000, 9000));
+		window.dispatchEvent(at('mouseup', 9000, 9000));
+		const taskbar = rect(document.querySelector('[data-taskbar]'));
+		await vi.waitFor(() => expect(rect(bar).left).toBeGreaterThan(start.left + 100));
+		await vi.waitFor(() => expect(rect(bar).left).toBeLessThan(taskbar.right - 100));
+		expect(rect(bar).bottom).toBeLessThanOrEqual(taskbar.top + 1);
+		expect(win(WORD).offsetWidth).toBe(width);
+	});
+
+	test('on a phone-wide screen a small window still shows its buttons', async () => {
+		mountDesktop({ initialApps: [{ appId: 'word', maximized: false }] }, vi.fn(), 360);
+		await vi.waitFor(() => expect(win(WORD)).not.toBeNull());
+		expect(win(WORD).offsetWidth).toBeGreaterThan(320);
+		const close = win(WORD).querySelector('[data-guide="window-close"]');
+		expect(rect(close).right).toBeLessThanOrEqual(
+			rect(document.querySelector('[data-desktop]')).right
+		);
+	});
+
+	test('right-click on the wallpaper opens the Windows menu', async () => {
+		const { screen, onComplete } = mountDesktop({ goal: 'open-display-settings' });
+		const desktop = document.querySelector('[data-desktop]')!;
+		const rightClick = async () => {
+			const event = new MouseEvent('contextmenu', {
+				bubbles: true,
+				cancelable: true,
+				clientX: 600,
+				clientY: 300
+			});
+			desktop.dispatchEvent(event);
+			expect(event.defaultPrevented).toBe(true);
+		};
+		await rightClick();
+		await screen.getByRole('menuitemradio', { name: 'Μεγάλα εικονίδια' }).click();
+		await expect
+			.element(screen.getByTestId('desktop-icons'))
+			.toHaveAttribute('data-icon-size', 'large');
+
+		await rightClick();
+		await screen.getByRole('menuitem', { name: 'Ρυθμίσεις οθόνης' }).click();
+		await expect.element(screen.getByRole('heading', { name: 'Οθόνη', exact: true })).toBeVisible();
+		await vi.waitFor(() => expect(onComplete).toHaveBeenCalledWith(100), 3000);
+	});
+
+	test('Start is ready to type: search, Enter, the app opens', async () => {
+		const { screen, onEvent } = mountDesktop({});
+		await screen.getByRole('button', { name: 'Έναρξη' }).click();
+		const search = screen.getByRole('textbox', { name: 'Αναζήτηση' });
+		await expect.element(search).toHaveFocus();
+		await search.fill('ρυθμισεις');
+		search.element().dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+		await vi.waitFor(() => expect(onEvent).toHaveBeenCalledWith('open-app', { appId: 'settings' }));
+		await expect.element(screen.getByTestId('start-menu')).not.toBeInTheDocument();
 	});
 });

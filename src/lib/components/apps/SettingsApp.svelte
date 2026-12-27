@@ -12,7 +12,7 @@
 		Trash2,
 		Box,
 		Bluetooth,
-		Monitor as MonitorIcon,
+		Sun,
 		Accessibility,
 		RefreshCw
 	} from 'lucide-svelte';
@@ -42,8 +42,43 @@
 	 */
 	let activeSection = $derived((config?.initialPage as string) || 'system');
 
+	// `onOpen` is what a lesson hears when the learner opens that page.
+	const SECTIONS = [
+		{ id: 'system', label: 'Σύστημα', icon: Monitor, color: 'text-sky-600' },
+		{ id: 'network', label: 'Δίκτυο & Internet', icon: Globe, color: 'text-cyan-600' },
+		{ id: 'devices', label: 'Συσκευές', icon: Printer, color: 'text-slate-600' },
+		{ id: 'apps', label: 'Εφαρμογές', icon: AppWindow, color: 'text-indigo-600' },
+		{
+			id: 'bluetooth',
+			label: 'Bluetooth',
+			icon: Bluetooth,
+			color: 'text-blue-600',
+			onOpen: () => onAction('open-bluetooth-settings', {})
+		},
+		{
+			id: 'display',
+			label: 'Οθόνη',
+			icon: Sun,
+			color: 'text-amber-600',
+			onOpen: () => onAction('open-display-settings', {})
+		},
+		{
+			id: 'accessibility',
+			label: 'Προσβασιμότητα',
+			icon: Accessibility,
+			color: 'text-teal-600',
+			onOpen: () => onAction('open-accessibility', {})
+		},
+		{
+			id: 'sound',
+			label: 'Ήχος',
+			icon: Volume2,
+			color: 'text-fuchsia-700',
+			onOpen: () => onAction('open-sound-settings', {})
+		}
+	];
+
 	let printerConnected = $state(false);
-	let darkMode = $state(false);
 
 	const accessibilitySettings = [
 		{ id: 'larger-text', label: 'Μεγαλύτερο κείμενο' },
@@ -186,113 +221,52 @@
 	}
 </script>
 
-<div class="flex h-full overflow-hidden bg-slate-50">
+<div class="flex h-full overflow-hidden bg-[#f3f6fb] text-[#1b1b1b]">
 	<!-- Sidebar -->
-	<div class="w-64 border-r bg-white p-4">
-		<div class="mb-6 px-2">
-			<h2 class="text-lg font-bold">Ρυθμίσεις</h2>
+	<div class="w-64 shrink-0 overflow-y-auto p-3">
+		<h2 class="px-3 pt-1 pb-3 text-lg font-semibold">Ρυθμίσεις</h2>
+		<div class="mb-3 flex items-center gap-3 px-3">
+			<span
+				class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#0067c0] text-lg font-semibold text-white"
+				aria-hidden="true">Μ</span
+			>
+			<div class="min-w-0">
+				<div class="truncate font-medium">Μαθητής</div>
+				<div class="truncate text-xs text-slate-600">Τοπικός λογαριασμός</div>
+			</div>
 		</div>
 		<nav class="space-y-1">
-			<button
-				data-guide="settings-system"
-				class="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium {activeSection ===
-				'system'
-					? 'bg-blue-50 text-blue-700'
-					: 'text-slate-700 hover:bg-slate-100'}"
-				onclick={() => (activeSection = 'system')}
-			>
-				<Monitor class="h-4 w-4" /> Σύστημα
-			</button>
-			<button
-				data-guide="settings-network"
-				class="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium {activeSection ===
-				'network'
-					? 'bg-blue-50 text-blue-700'
-					: 'text-slate-700 hover:bg-slate-100'}"
-				onclick={() => (activeSection = 'network')}
-			>
-				<Globe class="h-4 w-4" /> Δίκτυο & Internet
-			</button>
-			<button
-				data-guide="settings-devices"
-				class="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium {activeSection ===
-				'devices'
-					? 'bg-blue-50 text-blue-700'
-					: 'text-slate-700 hover:bg-slate-100'}"
-				onclick={() => (activeSection = 'devices')}
-			>
-				<Printer class="h-4 w-4" /> Συσκευές
-			</button>
-			<button
-				data-guide="settings-apps"
-				class="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium {activeSection ===
-				'apps'
-					? 'bg-blue-50 text-blue-700'
-					: 'text-slate-700 hover:bg-slate-100'}"
-				onclick={() => (activeSection = 'apps')}
-			>
-				<AppWindow class="h-4 w-4" /> Εφαρμογές
-			</button>
-			<button
-				data-guide="settings-bluetooth"
-				class="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium {activeSection ===
-				'bluetooth'
-					? 'bg-blue-50 text-blue-700'
-					: 'text-slate-700 hover:bg-slate-100'}"
-				onclick={() => {
-					activeSection = 'bluetooth';
-					onAction('open-bluetooth-settings', {});
-				}}
-			>
-				<Bluetooth class="h-4 w-4" /> Bluetooth
-			</button>
-			<button
-				data-guide="settings-display"
-				class="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium {activeSection ===
-				'display'
-					? 'bg-blue-50 text-blue-700'
-					: 'text-slate-700 hover:bg-slate-100'}"
-				onclick={() => {
-					activeSection = 'display';
-					onAction('open-display-settings', {});
-				}}
-			>
-				<MonitorIcon class="h-4 w-4" /> Οθόνη
-			</button>
-			<button
-				data-guide="settings-accessibility"
-				class="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium {activeSection ===
-				'accessibility'
-					? 'bg-blue-50 text-blue-700'
-					: 'text-slate-700 hover:bg-slate-100'}"
-				onclick={() => {
-					activeSection = 'accessibility';
-					onAction('open-accessibility', {});
-				}}
-			>
-				<Accessibility class="h-4 w-4" /> Προσβασιμότητα
-			</button>
-			<button
-				data-guide="settings-sound"
-				class="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium {activeSection ===
-				'sound'
-					? 'bg-blue-50 text-blue-700'
-					: 'text-slate-700 hover:bg-slate-100'}"
-				onclick={() => {
-					activeSection = 'sound';
-					onAction('open-sound-settings', {});
-				}}
-			>
-				<Volume2 class="h-4 w-4" /> Ήχος
-			</button>
+			{#each SECTIONS as section (section.id)}
+				{@const current = activeSection === section.id}
+				<button
+					data-guide={`settings-${section.id}`}
+					class="relative flex min-h-11 w-full items-center gap-3 rounded-md px-3 py-2 text-left text-sm focus-visible:ring-2 focus-visible:ring-[#0067c0] focus-visible:outline-none {current
+						? 'bg-[#dfe7f1] font-medium'
+						: 'hover:bg-[#e8eef6]'}"
+					aria-current={current ? 'page' : undefined}
+					onclick={() => {
+						activeSection = section.id;
+						section.onOpen?.();
+					}}
+				>
+					{#if current}
+						<span
+							class="absolute top-1/2 left-0 h-4 w-[3px] -translate-y-1/2 rounded-full bg-[#0067c0]"
+							aria-hidden="true"
+						></span>
+					{/if}
+					<section.icon class="h-5 w-5 shrink-0 {section.color}" />
+					{section.label}
+				</button>
+			{/each}
 		</nav>
 	</div>
 
 	<!-- Content -->
-	<div class="flex-1 overflow-y-auto p-8">
+	<div class="min-w-0 flex-1 overflow-y-auto px-6 py-5">
 		{#if activeSection === 'system'}
 			<div class="space-y-6">
-				<h3 class="text-xl font-semibold">Οθόνη & Ήχος</h3>
+				<h3 class="text-2xl font-semibold">Οθόνη & Ήχος</h3>
 
 				<div class="rounded-lg border bg-white p-4">
 					<div class="mb-4 flex items-center justify-between">
@@ -300,7 +274,11 @@
 							<Moon class="h-5 w-5 text-slate-500" />
 							<span>Σκοτεινή λειτουργία</span>
 						</div>
-						<Switch checked={darkMode} onCheckedChange={(v) => (darkMode = v)} />
+						<Switch
+							aria-label="Σκοτεινή λειτουργία"
+							checked={osState.darkMode}
+							onCheckedChange={(v) => (osState.darkMode = v)}
+						/>
 					</div>
 				</div>
 
@@ -314,7 +292,7 @@
 						min="0"
 						max="100"
 						bind:value={osState.volume}
-						class="w-full"
+						class="w-full accent-[#0067c0]"
 						oninput={() => onAction('change-volume', { value: osState.volume })}
 					/>
 					<div class="text-right text-sm text-slate-500">{osState.volume}%</div>
@@ -322,7 +300,7 @@
 			</div>
 		{:else if activeSection === 'network'}
 			<div class="space-y-6">
-				<h3 class="text-xl font-semibold">Wi-Fi</h3>
+				<h3 class="text-2xl font-semibold">Wi-Fi</h3>
 
 				<div class="rounded-lg border bg-white p-4">
 					<div class="flex items-center justify-between">
@@ -365,7 +343,7 @@
 			</div>
 		{:else if activeSection === 'devices'}
 			<div class="space-y-6">
-				<h3 class="text-xl font-semibold">Εκτυπωτές & Scanners</h3>
+				<h3 class="text-2xl font-semibold">Εκτυπωτές & Scanners</h3>
 
 				<div class="rounded-lg border bg-white p-4">
 					<Button
@@ -394,7 +372,7 @@
 			</div>
 		{:else if activeSection === 'apps'}
 			<div class="space-y-6">
-				<h3 class="text-xl font-semibold">Εφαρμογές & Δυνατότητες</h3>
+				<h3 class="text-2xl font-semibold">Εφαρμογές & Δυνατότητες</h3>
 
 				<div class="space-y-2">
 					{#each installedApps as app (app.id)}
@@ -436,7 +414,7 @@
 			</div>
 		{:else if activeSection === 'bluetooth'}
 			<div class="space-y-6">
-				<h3 class="text-xl font-semibold">Bluetooth</h3>
+				<h3 class="text-2xl font-semibold">Bluetooth</h3>
 				<div class="rounded-lg border bg-white p-4">
 					<div class="mb-4 flex items-center justify-between">
 						<div class="flex items-center gap-3">
@@ -469,13 +447,21 @@
 			</div>
 		{:else if activeSection === 'display'}
 			<div class="space-y-6">
-				<h3 class="text-xl font-semibold">Οθόνη</h3>
+				<h3 class="text-2xl font-semibold">Οθόνη</h3>
 				<div class="space-y-4 rounded-lg border bg-white p-4">
 					<div class="flex items-center justify-between">
 						<span class="text-sm font-medium">Φωτεινότητα</span>
-						<span class="text-sm text-slate-500">75%</span>
+						<span class="text-sm text-slate-600">{osState.brightness}%</span>
 					</div>
-					<input type="range" min="0" max="100" value="75" class="w-full" />
+					<input
+						type="range"
+						min="10"
+						max="100"
+						aria-label="Φωτεινότητα"
+						value={osState.brightness}
+						oninput={(e) => osState.setBrightness(Number(e.currentTarget.value))}
+						class="w-full accent-[#0067c0]"
+					/>
 					<div class="flex items-center justify-between border-t pt-4">
 						<span class="text-sm font-medium">Ανάλυση</span>
 						<span class="text-sm text-slate-500">1920 × 1080</span>
@@ -484,7 +470,7 @@
 			</div>
 		{:else if activeSection === 'accessibility'}
 			<div class="space-y-6">
-				<h3 class="text-xl font-semibold">Προσβασιμότητα</h3>
+				<h3 class="text-2xl font-semibold">Προσβασιμότητα</h3>
 				<div
 					data-testid="accessibility-panel"
 					class="space-y-4 rounded-lg border p-4 {accessibilityOn['larger-text']
@@ -505,7 +491,7 @@
 			</div>
 		{:else if activeSection === 'sound'}
 			<div class="space-y-6">
-				<h3 class="text-xl font-semibold">Ήχος</h3>
+				<h3 class="text-2xl font-semibold">Ήχος</h3>
 				<div class="space-y-4 rounded-lg border bg-white p-4">
 					<div class="mb-2 flex items-center gap-3">
 						<Volume2 class="h-5 w-5 text-slate-500" />
@@ -516,7 +502,7 @@
 						min="0"
 						max="100"
 						bind:value={osState.volume}
-						class="w-full"
+						class="w-full accent-[#0067c0]"
 						oninput={() => onAction('change-volume', { value: osState.volume })}
 					/>
 					<div class="text-right text-sm text-slate-500">{osState.volume}%</div>

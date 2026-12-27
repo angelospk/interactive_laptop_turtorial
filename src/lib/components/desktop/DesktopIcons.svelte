@@ -1,8 +1,8 @@
 <script lang="ts">
-	import { Monitor, Trash2 } from 'lucide-svelte';
 	import type { Icon as LucideIcon } from 'lucide-svelte';
 	import { toast } from 'svelte-sonner';
 	import { cn } from '$lib/utils';
+	import AppIcon from './AppIcon.svelte';
 
 	/**
 	 * Shortcuts on the Windows wallpaper (left column, like a real PC):
@@ -14,30 +14,39 @@
 	let {
 		apps = [],
 		onOpen,
+		large = false,
 		disabled = false
 	} = $props<{
-		apps: { id: string; name: string; icon: typeof LucideIcon }[];
+		apps: { id: string; name: string; shortName?: string; icon: typeof LucideIcon }[];
 		onOpen: (appId: string) => void;
+		/** «Μεγάλα εικονίδια» from the wallpaper's right-click menu. */
+		large?: boolean;
 		disabled?: boolean;
 	}>();
 
 	let selected = $state<string | null>(null);
 
-	const systemIcons = [
-		{ id: 'this-pc', name: 'Αυτός ο υπολογιστής', icon: Monitor, open: () => onOpen('explorer') },
+	const systemIcons: {
+		id: string;
+		name: string;
+		label?: string;
+		icon?: typeof LucideIcon;
+		open: () => void;
+	}[] = [
+		{ id: 'this-pc', name: 'Αυτός ο υπολογιστής', open: () => onOpen('explorer') },
 		{
 			id: 'recycle',
 			name: 'Κάδος Ανακύκλωσης',
-			icon: Trash2,
 			open: () => toast.info('Ο Κάδος Ανακύκλωσης είναι άδειος. Εδώ πάνε τα αρχεία που διαγράφεις.')
 		}
 	];
 
 	const entries = $derived([
 		...systemIcons,
-		...apps.map((a: { id: string; name: string; icon: typeof LucideIcon }) => ({
+		...apps.map((a: { id: string; name: string; shortName?: string; icon: typeof LucideIcon }) => ({
 			id: a.id,
 			name: a.name,
+			label: a.shortName,
 			icon: a.icon,
 			open: () => onOpen(a.id)
 		}))
@@ -45,7 +54,9 @@
 </script>
 
 <div
-	class="absolute top-3 left-3 z-0 grid max-h-[calc(100%-4rem)] grid-flow-col grid-rows-[repeat(auto-fill,5.75rem)] gap-1 [font-family:Segoe_UI,system-ui,sans-serif]"
+	class="absolute top-3 left-3 z-0 grid h-[calc(100%-4rem)] grid-flow-col gap-1 [font-family:Segoe_UI,system-ui,sans-serif]"
+	class:icons-large={large}
+	data-icon-size={large ? 'large' : 'medium'}
 	role="group"
 	aria-label="Εικονίδια επιφάνειας εργασίας"
 	data-testid="desktop-icons"
@@ -57,7 +68,7 @@
 			data-guide={`icon-${entry.id}`}
 			{disabled}
 			class={cn(
-				'flex h-[5.5rem] w-[5.25rem] flex-col items-center gap-1 rounded-sm border border-transparent p-1.5 text-center transition-colors focus-visible:ring-2 focus-visible:ring-white/80 focus-visible:outline-none',
+				'flex h-full flex-col items-center gap-1 rounded border border-transparent p-1.5 text-center transition-colors focus-visible:ring-2 focus-visible:ring-white/80 focus-visible:outline-none',
 				selected === entry.id ? 'border-white/40 bg-white/25' : 'hover:bg-white/15'
 			)}
 			onclick={(e) => {
@@ -74,14 +85,28 @@
 			title={`${entry.name} — διπλό κλικ για άνοιγμα`}
 			aria-label={`${entry.name} (διπλό κλικ για άνοιγμα)`}
 		>
-			<span class="flex h-10 w-10 items-center justify-center drop-shadow-md">
-				<entry.icon class="h-9 w-9 text-white" strokeWidth={1.5} />
-			</span>
+			<AppIcon
+				id={entry.id}
+				fallback={entry.icon}
+				class={cn('shrink-0 drop-shadow-md', large ? 'h-16 w-16' : 'h-11 w-11')}
+			/>
 			<span
-				class="line-clamp-2 text-[11px] leading-tight text-white [text-shadow:0_1px_2px_rgba(0,0,0,0.8)]"
+				class="line-clamp-2 text-xs leading-tight text-white [text-shadow:0_0_3px_rgba(0,0,0,0.9),0_1px_2px_rgba(0,0,0,0.9)]"
 			>
-				{entry.name}
+				{entry.label ?? entry.name}
 			</span>
 		</button>
 	{/each}
 </div>
+
+<style>
+	/* A fixed cell per icon, filled top to bottom like the Windows desktop grid. */
+	div {
+		grid-template-rows: repeat(auto-fill, 5.75rem);
+		grid-auto-columns: 5.5rem;
+	}
+	div.icons-large {
+		grid-template-rows: repeat(auto-fill, 7.25rem);
+		grid-auto-columns: 6.75rem;
+	}
+</style>

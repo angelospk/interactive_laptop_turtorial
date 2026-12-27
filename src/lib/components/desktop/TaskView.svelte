@@ -2,6 +2,7 @@
 	import { X, Plus } from 'lucide-svelte';
 	import type { Icon as LucideIcon } from 'lucide-svelte';
 	import { cn } from '$lib/utils';
+	import AppIcon from './AppIcon.svelte';
 
 	/**
 	 * Windows 11 Task View: every open window as a thumbnail card (title bar with
@@ -82,7 +83,7 @@
 							<div class="group relative">
 								<!-- Caption above the thumbnail, like Windows -->
 								<div class="mb-1.5 flex items-center gap-2 px-1 text-sm text-white drop-shadow">
-									<appDef.icon class="h-4 w-4 shrink-0" />
+									<AppIcon id={appDef.id} fallback={appDef.icon} class="h-5 w-5 shrink-0" />
 									<span class="truncate">{appDef.name}</span>
 									{#if app.minimized}
 										<span class="text-xs text-slate-300">(ελαχιστοποιημένο)</span>
@@ -111,7 +112,7 @@
 									<span
 										class="flex h-6 items-center gap-1.5 border-b border-black/5 bg-[#f3f3f3] px-2"
 									>
-										<appDef.icon class="h-3 w-3 text-neutral-600" />
+										<AppIcon id={appDef.id} fallback={appDef.icon} class="h-3.5 w-3.5" />
 										<span class="truncate text-[10px] text-neutral-700">{appDef.name}</span>
 										<span class="ml-auto flex gap-1.5 text-neutral-400">
 											<span class="h-1.5 w-1.5 rounded-sm bg-current"></span>
@@ -120,7 +121,7 @@
 										</span>
 									</span>
 									<span class="flex flex-1 items-center justify-center bg-slate-50">
-										<appDef.icon class="h-10 w-10 text-slate-300" />
+										<AppIcon id={appDef.id} fallback={appDef.icon} class="h-14 w-14" />
 									</span>
 								</button>
 							</div>
@@ -131,7 +132,7 @@
 		</div>
 
 		<!-- Virtual desktops strip -->
-		<div class="flex items-end justify-center gap-3 px-8 pb-6">
+		<div class="flex items-end justify-center gap-3 px-8 pb-16">
 			<div class="flex flex-col items-center gap-1">
 				<span
 					class="h-16 w-28 rounded-md border-2 border-sky-300 bg-[#0c3f9b] shadow"

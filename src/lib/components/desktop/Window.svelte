@@ -3,6 +3,7 @@
 	import type { Icon as LucideIcon } from 'lucide-svelte';
 	import { onDestroy, type Snippet } from 'svelte';
 	import { cn } from '$lib/utils';
+	import AppIcon from './AppIcon.svelte';
 
 	/**
 	 * A Windows 11 application window: 32px title bar with the app icon and
@@ -10,14 +11,18 @@
 	 * maximise/restore, close — close turns red on hover, exactly like Windows),
 	 * rounded corners and a soft shadow. Dragging the title bar moves it;
 	 * double-clicking the title bar toggles maximise, as on a real PC.
+	 * A minimised window is hidden, not destroyed: the text in Word or the open
+	 * browser tabs are still there when it comes back.
 	 */
 	let {
 		title,
-		icon: Icon,
+		appId = '',
+		icon,
 		isOpen = false,
 		isMinimized = false,
 		isMaximized = false,
 		active = true,
+		zIndex = 1,
 		initialX = 50,
 		initialY = 50,
 		initialWidth = 600,
@@ -30,12 +35,16 @@
 		class: className
 	} = $props<{
 		title: string;
+		/** Picks the coloured program icon; `icon` is the fallback. */
+		appId?: string;
 		icon: typeof LucideIcon | undefined;
 		isOpen: boolean;
 		isMinimized: boolean;
 		isMaximized: boolean;
 		/** The frontmost window has a bright title; the others fade, like Windows. */
 		active?: boolean;
+		/** Place in the stack of open windows: the one in front has the highest. */
+		zIndex?: number;
 		initialX?: number;
 		initialY?: number;
 		initialWidth?: number;
@@ -50,7 +59,8 @@
 
 	let x = $state(initialX);
 	let y = $state(initialY);
-	let isDragging = false;
+	let isDragging = $state(false);
+	let frame = $state<HTMLElement>();
 	let dragOffset = { x: 0, y: 0 };
 
 	function startDrag(e: MouseEvent) {
@@ -67,8 +77,13 @@
 
 	function onDrag(e: MouseEvent) {
 		if (!isDragging) return;
-		x = Math.max(0, e.clientX - dragOffset.x);
-		y = Math.max(0, e.clientY - dragOffset.y);
+		// Part of the title bar always stays on the desktop, above the taskbar,
+		// so a window can never be dragged out of reach.
+		const desktop = frame?.offsetParent;
+		const maxX = desktop ? Math.max(0, desktop.clientWidth - 160) : Infinity;
+		const maxY = desktop ? Math.max(0, desktop.clientHeight - 92) : Infinity;
+		x = Math.min(maxX, Math.max(0, e.clientX - dragOffset.x));
+		y = Math.min(maxY, Math.max(0, e.clientY - dragOffset.y));
 	}
 
 	function stopDrag() {
@@ -88,24 +103,32 @@
 <!-- Maximized stops at the taskbar (h-12 = 3rem) like the real thing: running
      to the bottom put the end of every page, and the download lesson's "Λήψη"
      button, behind it. -->
-{#if isOpen && !isMinimized}
+{#if isOpen}
 	<!-- simulated surface / mouse-skill drill: the mouse gesture is the lesson -->
 	<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions -->
 	<div
 		class={cn(
-			'absolute flex flex-col overflow-hidden bg-white [font-family:Segoe_UI,system-ui,sans-serif] transition-[left,top,width,height] duration-100',
+			'absolute flex flex-col overflow-hidden bg-white [font-family:Segoe_UI,system-ui,sans-serif] ',
+			!isDragging &&
+				'transition-[left,top,width,height] duration-150 ease-out motion-reduce:transition-none',
 			isMaximized
 				? 'rounded-none border-0 shadow-none'
-				: 'rounded-lg border border-black/15 shadow-[0_8px_32px_rgba(0,0,0,0.28),0_1px_3px_rgba(0,0,0,0.2)]',
+				: active
+					? 'rounded-lg border border-black/25 shadow-[0_18px_48px_rgba(0,0,0,0.38),0_2px_6px_rgba(0,0,0,0.2)]'
+					: 'rounded-lg border border-black/15 shadow-[0_6px_18px_rgba(0,0,0,0.22)]',
 			className
 		)}
 		style="
 			left: {isMaximized ? 0 : x}px;
 			top: {isMaximized ? 0 : y}px;
-			width: {isMaximized ? '100%' : `min(${initialWidth}px, calc(100% - ${x}px))`};
-			height: {isMaximized ? 'calc(100% - 3rem)' : `min(${initialHeight}px, calc(100% - 3rem - ${y}px))`};
-			z-index: {isMaximized ? 10 : 1};
+			width: {isMaximized ? '100%' : `min(${initialWidth}px, calc(100% - ${initialX}px))`};
+			height: {isMaximized
+			? 'calc(100% - 3rem)'
+			: `min(${initialHeight}px, calc(100% - 3rem - ${initialY}px))`};
+			z-index: {zIndex};
 		"
+		style:display={isMinimized ? 'none' : undefined}
+		bind:this={frame}
 		onclick={(e) => e.stopPropagation()}
 		onmousedown={() => onFocus?.()}
 		role="application"
@@ -120,7 +143,7 @@
 			class={cn(
 				'flex h-11 shrink-0 items-center justify-between border-b border-black/5 pl-3 select-none',
 				isMaximized ? '' : 'cursor-move',
-				active ? 'bg-[#f3f3f3]' : 'bg-[#ebebeb]'
+				active ? 'bg-[#e8eff8]' : 'bg-[#f3f3f3]'
 			)}
 			onmousedown={startDrag}
 			ondblclick={() => onMaximize()}
@@ -135,9 +158,7 @@
 					active ? 'text-neutral-900' : 'text-neutral-500'
 				)}
 			>
-				{#if Icon}
-					<Icon class="mr-2 h-4 w-4 shrink-0" />
-				{/if}
+				<AppIcon id={appId} fallback={icon} class="mr-2.5 h-5 w-5 shrink-0" />
 				<span class="truncate">{title}</span>
 			</div>
 			<div class="flex h-full items-stretch">

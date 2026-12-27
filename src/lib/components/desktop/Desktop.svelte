@@ -2,6 +2,7 @@
 	import { cn } from '$lib/utils';
 	import type { Snippet } from 'svelte';
 	import { osState } from '$lib/osState.svelte';
+	import Wallpaper from './Wallpaper.svelte';
 
 	/**
 	 * The Windows 11 screen: wallpaper, the windows/menus the lesson places inside,
@@ -9,28 +10,58 @@
 	 * for the brightness slider and a warm layer for night light — so a toggle in
 	 * Quick Settings visibly changes the screen the learner is looking at.
 	 *
-	 * The wallpaper is pure CSS (no network image): the lesson must look the same
-	 * offline and in tests.
+	 * The colours of the Windows chrome (taskbar, Start, flyouts) are the `--win-*`
+	 * variables below: light like a new PC, dark with the dark theme or Settings' dark mode.
 	 */
 	let {
 		children,
 		backgroundUrl,
 		theme = 'bloom',
 		onBackgroundClick,
+		menuItems = [],
 		class: className
 	} = $props<{
 		children?: Snippet;
-		/** Optional photo; without it the Win11-style "bloom" gradient is used. */
+		/** Optional photo; without it the drawn wallpaper is used. */
 		backgroundUrl?: string;
 		theme?: 'bloom' | 'dark' | 'sunset';
 		/** A click on the bare wallpaper (windows/menus stop propagation) — closes menus, like Windows. */
 		onBackgroundClick?: () => void;
+		/** Right-click on the bare wallpaper opens this menu instead of the real browser's. */
+		menuItems?: { label: string; checked?: boolean; onSelect: () => void }[];
 		class?: string;
 	}>();
 
 	// Brightness 100 → no dimming; 0 → still readable (never fully black).
 	const dim = $derived(Math.min(0.75, (100 - osState.brightness) / 100));
+
+	let menu = $state<{ x: number; y: number } | null>(null);
+	const MENU_WIDTH = 256;
+
+	function openMenu(e: MouseEvent & { currentTarget: HTMLElement }) {
+		// Windows, the taskbar and the flyouts have their own right-click behaviour.
+		if (!menuItems.length || e.defaultPrevented) return;
+		if ((e.target as Element).closest('[data-window], [data-taskbar], [role="dialog"], input'))
+			return;
+		e.preventDefault();
+		onBackgroundClick?.();
+		const box = e.currentTarget.getBoundingClientRect();
+		const height = menuItems.length * 44 + 10;
+		menu = {
+			x: Math.max(4, Math.min(e.clientX - box.left, box.width - MENU_WIDTH - 12)),
+			y: Math.max(4, Math.min(e.clientY - box.top, box.height - height - 60))
+		};
+	}
 </script>
+
+<svelte:window
+	onkeydown={(e) => {
+		if (e.key === 'Escape') menu = null;
+	}}
+	onpointerdown={(e) => {
+		if (menu && !(e.target as Element).closest('[data-desktop-menu]')) menu = null;
+	}}
+/>
 
 <!-- the wallpaper is a click-outside surface, not a control; menus have their own close paths -->
 <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
@@ -43,27 +74,46 @@
 	)}
 	style={backgroundUrl ? `background-image: url('${backgroundUrl}')` : ''}
 	onclick={() => onBackgroundClick?.()}
+	oncontextmenu={openMenu}
 	data-desktop
+	data-chrome={theme === 'dark' || osState.darkMode ? 'dark' : 'light'}
 >
 	{#if !backgroundUrl}
-		<!-- Win11 "Bloom": a blue field with a soft light flower in the lower middle. -->
-		<div
-			class="pointer-events-none absolute inset-0"
-			aria-hidden="true"
-			style="background:
-				radial-gradient(ellipse 55% 45% at 50% 70%, rgba(132,196,255,0.95) 0%, rgba(84,146,235,0.55) 35%, transparent 70%),
-				radial-gradient(ellipse 35% 30% at 42% 62%, rgba(255,255,255,0.45) 0%, transparent 60%),
-				radial-gradient(ellipse 40% 35% at 62% 78%, rgba(173,216,255,0.6) 0%, transparent 65%),
-				linear-gradient(180deg, {theme === 'dark' ? '#111827 0%, #1f2937 48%, #374151 100%' : theme === 'sunset' ? '#3d2754 0%, #8b496f 48%, #e59a73 100%' : '#0a2a6b 0%, #0c3f9b 45%, #0f55c4 100%'});"
-		></div>
-		<div
-			class="pointer-events-none absolute inset-0 opacity-[0.07] mix-blend-overlay"
-			aria-hidden="true"
-			style="background-image: repeating-linear-gradient(45deg, #fff 0 1px, transparent 1px 7px);"
-		></div>
+		<Wallpaper {theme} />
 	{/if}
 
 	{@render children?.()}
+
+	{#if menu}
+		<div
+			role="menu"
+			tabindex="-1"
+			aria-label="Μενού επιφάνειας εργασίας"
+			data-desktop-menu
+			{@attach (node) => node.querySelector('button')?.focus({ preventScroll: true })}
+			class="absolute z-40 rounded-lg border border-(--win-line) bg-(--win-flyout) p-1 text-sm text-(--win-text) shadow-xl"
+			style:left="{menu.x}px"
+			style:top="{menu.y}px"
+			style:width="{MENU_WIDTH}px"
+		>
+			{#each menuItems as item (item.label)}
+				<button
+					type="button"
+					role={item.checked === undefined ? 'menuitem' : 'menuitemradio'}
+					aria-checked={item.checked}
+					class="flex min-h-11 w-full items-center gap-2 rounded px-3 text-left hover:bg-(--win-hover) focus-visible:ring-2 focus-visible:ring-(--win-accent) focus-visible:outline-none"
+					onclick={(e) => {
+						e.stopPropagation();
+						menu = null;
+						item.onSelect();
+					}}
+				>
+					<span class="w-4 shrink-0" aria-hidden="true">{item.checked ? '•' : ''}</span>
+					{item.label}
+				</button>
+			{/each}
+		</div>
+	{/if}
 
 	<!-- Machine-state tints: above the windows, below nothing clickable. -->
 	{#if osState.nightLight}
@@ -82,3 +132,36 @@
 		></div>
 	{/if}
 </div>
+
+<style>
+	[data-desktop] {
+		--win-bar: rgb(238 243 249 / 0.92);
+		--win-flyout: rgb(243 246 250 / 0.97);
+		--win-field: #ffffff;
+		--win-text: #1b1b1b;
+		--win-text-2: #56595e;
+		--win-line: rgb(0 0 0 / 0.12);
+		--win-hover: rgb(0 0 0 / 0.06);
+		--win-press: rgb(0 0 0 / 0.14);
+		--win-accent: #0067c0;
+		--win-accent-2: #00579f;
+		--win-on-accent: #ffffff;
+		--win-error: #b3261e;
+		--win-good: #0f7b3f;
+	}
+	[data-desktop][data-chrome='dark'] {
+		--win-bar: rgb(32 32 32 / 0.88);
+		--win-flyout: rgb(43 43 43 / 0.97);
+		--win-field: #323232;
+		--win-text: #ffffff;
+		--win-text-2: #c5cad1;
+		--win-line: rgb(255 255 255 / 0.12);
+		--win-hover: rgb(255 255 255 / 0.1);
+		--win-press: rgb(255 255 255 / 0.2);
+		--win-accent: #4cc2ff;
+		--win-accent-2: #6dd0ff;
+		--win-on-accent: #0f172a;
+		--win-error: #ffb4ab;
+		--win-good: #6ee7a8;
+	}
+</style>

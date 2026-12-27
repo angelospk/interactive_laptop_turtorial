@@ -1,6 +1,7 @@
 import { describe, it, expect, vi } from 'vitest';
 import { render } from 'vitest-browser-svelte';
 import SettingsApp from './SettingsApp.svelte';
+import { osState } from '$lib/osState.svelte';
 
 /**
  * bd-cc7: `initialPage` used to be re-applied by a prop->state `$effect`, so any
@@ -61,5 +62,38 @@ describe('SettingsApp accessibility switches', () => {
 			setting: 'high-contrast',
 			on: false
 		});
+	});
+});
+
+describe('SettingsApp display page', () => {
+	it('dims the same screen as the Quick Settings slider', async () => {
+		osState.reset();
+		const screen = mount('display');
+		await screen.getByRole('slider', { name: 'Φωτεινότητα' }).fill('40');
+		expect(osState.brightness).toBe(40);
+		await expect.element(screen.getByText('40%')).toBeVisible();
+		osState.reset();
+	});
+
+	it('switches the whole machine to dark mode', async () => {
+		osState.reset();
+		const screen = mount();
+		await screen.getByRole('switch', { name: 'Σκοτεινή λειτουργία' }).click();
+		expect(osState.darkMode).toBe(true);
+		osState.reset();
+	});
+
+	it('tells the lesson which page was opened', async () => {
+		const onAction = vi.fn();
+		const screen = render(SettingsApp, { onAction } as never);
+		for (const [name, event] of [
+			['Bluetooth', 'open-bluetooth-settings'],
+			['Οθόνη', 'open-display-settings'],
+			['Προσβασιμότητα', 'open-accessibility'],
+			['Ήχος', 'open-sound-settings']
+		]) {
+			await screen.getByRole('button', { name, exact: true }).click();
+			expect(onAction).toHaveBeenLastCalledWith(event, {});
+		}
 	});
 });

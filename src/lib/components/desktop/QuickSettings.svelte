@@ -138,10 +138,10 @@
 
 	const tileClass = (on: boolean) =>
 		cn(
-			'flex h-12 flex-1 items-center justify-center rounded-l-md border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80',
+			'flex h-12 flex-1 items-center justify-center rounded-l-md border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--win-accent)',
 			on
-				? 'border-[#4cc2ff] bg-[#4cc2ff] text-slate-900'
-				: 'border-white/10 bg-white/[0.06] text-slate-100 hover:bg-white/10'
+				? 'border-(--win-accent) bg-(--win-accent) text-(--win-on-accent)'
+				: 'border-(--win-line) bg-(--win-field) text-(--win-text) hover:bg-(--win-hover)'
 		);
 </script>
 
@@ -149,7 +149,7 @@
 	<!-- stops click from reaching the backdrop -->
 	<!-- svelte-ignore a11y_click_events_have_key_events -->
 	<div
-		class="absolute right-2 bottom-14 z-50 w-[22rem] max-w-[calc(100%-1rem)] rounded-xl border border-white/10 bg-[#2b2b2b]/95 p-4 [font-family:Segoe_UI,system-ui,sans-serif] text-white shadow-2xl backdrop-blur-xl"
+		class="absolute right-2 bottom-14 z-50 w-[22rem] max-w-[calc(100%-1rem)] rounded-xl border border-(--win-line) bg-(--win-flyout) p-4 [font-family:Segoe_UI,system-ui,sans-serif] text-(--win-text) shadow-2xl backdrop-blur-xl"
 		transition:slide={{ duration: 200, axis: 'y' }}
 		onclick={(e) => e.stopPropagation()}
 		role="dialog"
@@ -162,7 +162,7 @@
 			<div class="mb-3 flex items-center gap-2">
 				<button
 					type="button"
-					class="flex h-9 w-9 items-center justify-center rounded-md hover:bg-white/10 focus-visible:ring-2 focus-visible:ring-white/80 focus-visible:outline-none"
+					class="flex h-9 w-9 items-center justify-center rounded-md hover:bg-(--win-hover) focus-visible:ring-2 focus-visible:ring-(--win-accent) focus-visible:outline-none"
 					onclick={() => (pane = 'tiles')}
 					aria-label="Πίσω"
 				>
@@ -176,7 +176,7 @@
 					aria-label="Wi-Fi ενεργό"
 					class={cn(
 						'relative ml-auto h-5 w-10 rounded-full transition-colors',
-						osState.wifiEnabled ? 'bg-[#4cc2ff]' : 'bg-white/20'
+						osState.wifiEnabled ? 'bg-(--win-accent)' : 'bg-(--win-press)'
 					)}
 					onclick={() => osState.toggleWifi(!osState.wifiEnabled)}
 				>
@@ -196,8 +196,8 @@
 							<button
 								type="button"
 								class={cn(
-									'flex min-h-11 w-full items-center gap-3 rounded-md px-3 py-2 text-left text-sm transition-colors hover:bg-white/10 focus-visible:ring-2 focus-visible:ring-white/80 focus-visible:outline-none',
-									(connected || pendingSsid === ssid) && 'bg-white/10'
+									'flex min-h-11 w-full items-center gap-3 rounded-md px-3 py-2 text-left text-sm transition-colors hover:bg-(--win-hover) focus-visible:ring-2 focus-visible:ring-(--win-accent) focus-visible:outline-none',
+									(connected || pendingSsid === ssid) && 'bg-(--win-hover)'
 								)}
 								onclick={() => pickNetwork(ssid)}
 								aria-label={connected ? `${ssid} (συνδεδεμένο)` : `Σύνδεση στο δίκτυο ${ssid}`}
@@ -205,15 +205,18 @@
 								<Wifi class="h-4 w-4" />
 								<span class="flex-1">
 									{ssid}
-									<span class="block text-xs text-slate-400">
+									<span class="block text-xs text-(--win-text-2)">
 										{connected ? 'Συνδεδεμένο, ασφαλές' : 'Ασφαλές'}
 									</span>
 								</span>
-								{#if connected}<Check class="h-4 w-4 text-[#4cc2ff]" />{/if}
+								{#if connected}<Check class="h-4 w-4 text-(--win-accent)" />{/if}
 							</button>
 							{#if pendingSsid === ssid}
-								<form class="mt-1 space-y-2 rounded-md bg-white/5 p-3" onsubmit={submitPassword}>
-									<label class="block text-xs text-slate-300" for="qs-wifi-password">
+								<form
+									class="mt-1 space-y-2 rounded-md bg-(--win-hover) p-3"
+									onsubmit={submitPassword}
+								>
+									<label class="block text-xs text-(--win-text-2)" for="qs-wifi-password">
 										Κωδικός δικτύου «{ssid}»
 									</label>
 									<!-- svelte-ignore a11y_autofocus -->
@@ -222,22 +225,22 @@
 										type="password"
 										bind:value={password}
 										autofocus
-										class="w-full rounded-md border border-white/20 bg-[#1f1f1f] px-3 py-2 text-sm text-white outline-none focus:ring-2 focus:ring-[#4cc2ff]"
+										class="w-full rounded-md border border-(--win-line) bg-(--win-field) px-3 py-2 text-sm text-(--win-text) outline-none focus:ring-2 focus:ring-(--win-accent)"
 									/>
 									{#if passwordError}
-										<p class="text-xs text-red-300" role="alert">{passwordError}</p>
+										<p class="text-xs text-(--win-error)" role="alert">{passwordError}</p>
 									{/if}
 									<div class="flex justify-end gap-2">
 										<button
 											type="button"
-											class="rounded-md px-3 py-1.5 text-sm hover:bg-white/10"
+											class="rounded-md px-3 py-1.5 text-sm hover:bg-(--win-hover)"
 											onclick={() => (pendingSsid = null)}
 										>
 											Άκυρο
 										</button>
 										<button
 											type="submit"
-											class="rounded-md bg-[#4cc2ff] px-3 py-1.5 text-sm font-medium text-slate-900 hover:bg-[#6dd0ff]"
+											class="rounded-md bg-(--win-accent) px-3 py-1.5 text-sm font-medium text-(--win-on-accent) hover:bg-(--win-accent-2)"
 										>
 											Σύνδεση
 										</button>
@@ -248,13 +251,13 @@
 					{/each}
 				</ul>
 			{:else}
-				<p class="rounded-md bg-white/5 p-3 text-sm text-slate-300">
+				<p class="rounded-md bg-(--win-hover) p-3 text-sm text-(--win-text-2)">
 					Το Wi-Fi είναι κλειστό. Άνοιξε τον διακόπτη για να δεις τα δίκτυα.
 				</p>
 			{/if}
 			<button
 				type="button"
-				class="mt-3 w-full rounded-md px-3 py-2 text-left text-sm text-[#4cc2ff] hover:bg-white/10"
+				class="mt-3 w-full rounded-md px-3 py-2 text-left text-sm text-(--win-accent) hover:bg-(--win-hover)"
 				onclick={() => onOpenSettings('network')}
 			>
 				Περισσότερες ρυθμίσεις Wi-Fi
@@ -279,10 +282,10 @@
 								<button
 									type="button"
 									class={cn(
-										'flex h-12 w-8 items-center justify-center rounded-r-md border border-l-0 transition-colors focus-visible:ring-2 focus-visible:ring-white/80 focus-visible:outline-none',
+										'flex h-12 w-8 items-center justify-center rounded-r-md border border-l-0 transition-colors focus-visible:ring-2 focus-visible:ring-(--win-accent) focus-visible:outline-none',
 										tile.on
-											? 'border-[#4cc2ff] bg-[#3db3f0] text-slate-900 hover:bg-[#2fa6e4]'
-											: 'border-white/10 bg-white/[0.06] text-slate-100 hover:bg-white/10'
+											? 'border-(--win-accent) bg-(--win-accent) text-(--win-on-accent) hover:bg-(--win-accent-2)'
+											: 'border-(--win-line) bg-(--win-field) text-(--win-text) hover:bg-(--win-hover)'
 									)}
 									onclick={tile.more}
 									aria-label="Διαθέσιμα δίκτυα Wi-Fi"
@@ -292,17 +295,17 @@
 								</button>
 							{/if}
 						</div>
-						<span class="w-full truncate text-xs text-slate-200">{tile.label}</span>
+						<span class="w-full truncate text-xs text-(--win-text)">{tile.label}</span>
 					</div>
 				{/each}
 			</div>
 
 			{#if accessibilityOpen}
-				<p class="mb-4 rounded-md bg-white/5 p-3 text-xs text-slate-300">
+				<p class="mb-4 rounded-md bg-(--win-hover) p-3 text-xs text-(--win-text-2)">
 					Μεγεθυντής, Αφηγητής, Υψηλή αντίθεση: ρυθμίζονται στις Ρυθμίσεις → Προσβασιμότητα.
 					<button
 						type="button"
-						class="ml-1 text-[#4cc2ff] underline-offset-2 hover:underline"
+						class="ml-1 text-(--win-accent) underline-offset-2 hover:underline"
 						onclick={() => onOpenSettings('accessibility')}
 					>
 						Άνοιγμα
@@ -314,7 +317,7 @@
 			<div class="space-y-4 px-1">
 				<!-- Brightness -->
 				<div class="flex items-center gap-3">
-					<Sun class="h-5 w-5 shrink-0 text-slate-200" aria-hidden="true" />
+					<Sun class="h-5 w-5 shrink-0 text-(--win-text)" aria-hidden="true" />
 					<input
 						type="range"
 						min="10"
@@ -322,9 +325,9 @@
 						value={osState.brightness}
 						oninput={(e) => osState.setBrightness(Number(e.currentTarget.value))}
 						aria-label="Φωτεινότητα"
-						class="h-1.5 w-full cursor-pointer appearance-none rounded-full bg-white/20 accent-[#4cc2ff]"
+						class="h-1.5 w-full cursor-pointer appearance-none rounded-full bg-(--win-press) accent-(--win-accent)"
 					/>
-					<span class="w-9 text-right text-xs text-slate-300 tabular-nums"
+					<span class="w-9 text-right text-xs text-(--win-text-2) tabular-nums"
 						>{osState.brightness}%</span
 					>
 				</div>
@@ -333,16 +336,16 @@
 				<div class="flex items-center gap-3">
 					<button
 						type="button"
-						class="flex h-8 w-8 shrink-0 items-center justify-center rounded-md hover:bg-white/10 focus-visible:ring-2 focus-visible:ring-white/80 focus-visible:outline-none"
+						class="flex h-8 w-8 shrink-0 items-center justify-center rounded-md hover:bg-(--win-hover) focus-visible:ring-2 focus-visible:ring-(--win-accent) focus-visible:outline-none"
 						onclick={() => (osState.muted = !osState.muted)}
 						aria-pressed={osState.muted}
 						aria-label="Σίγαση"
 						title={osState.muted ? 'Κατάργηση σίγασης' : 'Σίγαση'}
 					>
 						{#if osState.muted}
-							<VolumeX class="h-5 w-5 text-slate-400" />
+							<VolumeX class="h-5 w-5 text-(--win-text-2)" />
 						{:else}
-							<Volume2 class="h-5 w-5 text-slate-200" />
+							<Volume2 class="h-5 w-5 text-(--win-text)" />
 						{/if}
 					</button>
 					<input
@@ -352,9 +355,9 @@
 						value={osState.muted ? 0 : osState.volume}
 						oninput={(e) => osState.setVolume(Number(e.currentTarget.value))}
 						aria-label="Ένταση ήχου"
-						class="h-1.5 w-full cursor-pointer appearance-none rounded-full bg-white/20 accent-[#4cc2ff]"
+						class="h-1.5 w-full cursor-pointer appearance-none rounded-full bg-(--win-press) accent-(--win-accent)"
 					/>
-					<span class="w-9 text-right text-xs text-slate-300 tabular-nums">
+					<span class="w-9 text-right text-xs text-(--win-text-2) tabular-nums">
 						{osState.muted ? '0%' : `${osState.volume}%`}
 					</span>
 				</div>
@@ -362,14 +365,14 @@
 		{/if}
 
 		<!-- Footer -->
-		<div class="mt-5 flex items-center justify-between border-t border-white/10 pt-3">
-			<div class="flex items-center gap-2 text-xs text-slate-300">
+		<div class="mt-5 flex items-center justify-between border-t border-(--win-line) pt-3">
+			<div class="flex items-center gap-2 text-xs text-(--win-text-2)">
 				<Battery class="h-4 w-4" />
 				<span>{osState.batteryPercent}%</span>
 			</div>
 			<div class="flex items-center gap-1">
 				<span
-					class="flex h-8 w-8 items-center justify-center rounded-md text-slate-500"
+					class="flex h-8 w-8 items-center justify-center rounded-md text-(--win-text-2)"
 					title="Επεξεργασία πλακιδίων (δεν χρειάζεται στο μάθημα)"
 					aria-hidden="true"
 				>
@@ -377,12 +380,12 @@
 				</span>
 				<button
 					type="button"
-					class="flex h-8 w-8 items-center justify-center rounded-md hover:bg-white/10 focus-visible:ring-2 focus-visible:ring-white/80 focus-visible:outline-none"
+					class="flex h-8 w-8 items-center justify-center rounded-md hover:bg-(--win-hover) focus-visible:ring-2 focus-visible:ring-(--win-accent) focus-visible:outline-none"
 					onclick={() => onOpenSettings('system')}
 					title="Όλες οι ρυθμίσεις"
 					aria-label="Όλες οι ρυθμίσεις"
 				>
-					<Settings class="h-4 w-4 text-slate-200" />
+					<Settings class="h-4 w-4 text-(--win-text)" />
 				</button>
 			</div>
 		</div>

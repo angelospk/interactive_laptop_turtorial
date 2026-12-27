@@ -20,6 +20,7 @@
 	import CalendarFlyout from './CalendarFlyout.svelte';
 	import { osState } from '$lib/osState.svelte';
 	import { cn } from '$lib/utils';
+	import AppIcon from './AppIcon.svelte';
 
 	type TaskbarApp = { id: string; name: string; icon: typeof LucideIcon };
 
@@ -32,6 +33,8 @@
 	let {
 		apps = [],
 		openAppIds = [],
+		activeAppId,
+		startOpen = false,
 		highlightAppIds = [],
 		keepAppIds = [],
 		onAppClick,
@@ -45,6 +48,10 @@
 	} = $props<{
 		apps: TaskbarApp[];
 		openAppIds: string[];
+		/** The app in front: its running mark is wide and blue, the others' short and grey. */
+		activeAppId?: string;
+		/** Start is showing: its button stays pressed. */
+		startOpen?: boolean;
 		/** Apps the lesson points at, e.g. the minimised window to bring back. */
 		highlightAppIds?: string[];
 		/** Apps that must stay out of «•••», with no «Πατήστε εδώ» (a guide lights them up itself). */
@@ -193,7 +200,7 @@
 	);
 
 	const trayButton =
-		'flex h-10 items-center gap-1.5 rounded-md px-2 text-white transition-colors hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70';
+		'flex h-10 items-center gap-1.5 rounded-md px-2 text-(--win-text) transition-colors hover:bg-(--win-hover) focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--win-accent)';
 </script>
 
 <svelte:window onkeydown={onWindowKeydown} />
@@ -204,7 +211,7 @@
 	data-testid="taskbar"
 	data-guide="taskbar"
 	bind:clientWidth={barWidth}
-	class="absolute right-0 bottom-0 left-0 z-50 flex h-12 items-center border-t border-white/10 bg-[#202020]/85 px-2 [font-family:Segoe_UI,system-ui,sans-serif] backdrop-blur-xl"
+	class="absolute right-0 bottom-0 left-0 z-50 flex h-12 items-center border-t border-(--win-line) bg-(--win-bar) px-2 [font-family:Segoe_UI,system-ui,sans-serif] backdrop-blur-xl"
 	onclick={(e) => {
 		e.stopPropagation();
 		menuOpen = false;
@@ -219,12 +226,12 @@
 	{#if menuOpen}
 		<div
 			role="menu"
-			class="absolute bottom-14 left-1/2 w-60 -translate-x-1/2 rounded-lg border border-white/10 bg-[#2b2b2b]/95 p-1 text-sm text-white shadow-xl backdrop-blur-xl"
+			class="absolute bottom-14 left-1/2 w-60 -translate-x-1/2 rounded-lg border border-(--win-line) bg-(--win-flyout) p-1 text-sm text-(--win-text) shadow-xl backdrop-blur-xl"
 		>
 			<button
 				type="button"
 				role="menuitem"
-				class="w-full rounded px-3 py-2 text-left hover:bg-white/10"
+				class="w-full rounded px-3 py-2 text-left hover:bg-(--win-hover)"
 				onclick={(e) => {
 					e.stopPropagation();
 					menuOpen = false;
@@ -233,11 +240,11 @@
 			>
 				Διαχείριση εργασιών
 			</button>
-			<div class="my-1 h-px bg-white/10"></div>
+			<div class="my-1 h-px bg-(--win-hover)"></div>
 			<button
 				type="button"
 				role="menuitem"
-				class="w-full rounded px-3 py-2 text-left hover:bg-white/10"
+				class="w-full rounded px-3 py-2 text-left hover:bg-(--win-hover)"
 				onclick={(e) => {
 					e.stopPropagation();
 					menuOpen = false;
@@ -265,35 +272,38 @@
 	{/if}
 	{#if flyout === 'tray'}
 		<div
-			class="absolute right-24 bottom-14 z-50 rounded-lg border border-white/10 bg-[#2b2b2b]/95 p-3 text-sm text-white shadow-xl backdrop-blur-xl"
+			class="absolute right-24 bottom-14 z-50 rounded-lg border border-(--win-line) bg-(--win-flyout) p-3 text-sm text-(--win-text) shadow-xl backdrop-blur-xl"
 			role="dialog"
 			aria-label="Κρυφά εικονίδια"
 		>
-			<p class="mb-2 text-xs text-slate-300">Κρυφά εικονίδια</p>
+			<p class="mb-2 text-xs text-(--win-text-2)">Κρυφά εικονίδια</p>
 			<div class="flex gap-2">
-				<span class="flex h-9 w-9 items-center justify-center rounded bg-white/10" title="Antivirus"
-					>🛡️</span
+				<span
+					class="flex h-9 w-9 items-center justify-center rounded bg-(--win-hover)"
+					title="Antivirus">🛡️</span
 				>
-				<span class="flex h-9 w-9 items-center justify-center rounded bg-white/10" title="Εκτυπωτής"
-					>🖨️</span
+				<span
+					class="flex h-9 w-9 items-center justify-center rounded bg-(--win-hover)"
+					title="Εκτυπωτής">🖨️</span
 				>
-				<span class="flex h-9 w-9 items-center justify-center rounded bg-white/10" title="Cloud"
-					>☁️</span
+				<span
+					class="flex h-9 w-9 items-center justify-center rounded bg-(--win-hover)"
+					title="Cloud">☁️</span
 				>
 			</div>
-			<p class="mt-2 max-w-48 text-xs text-slate-400">
+			<p class="mt-2 max-w-48 text-xs text-(--win-text-2)">
 				Προγράμματα που τρέχουν στο παρασκήνιο. Δεν χρειάζονται σε αυτό το μάθημα.
 			</p>
 		</div>
 	{/if}
 	{#if flyout === 'bell'}
 		<div
-			class="absolute right-2 bottom-14 z-50 w-72 rounded-lg border border-white/10 bg-[#2b2b2b]/95 p-4 text-sm text-white shadow-xl backdrop-blur-xl"
+			class="absolute right-2 bottom-14 z-50 w-72 rounded-lg border border-(--win-line) bg-(--win-flyout) p-4 text-sm text-(--win-text) shadow-xl backdrop-blur-xl"
 			role="dialog"
 			aria-label="Ειδοποιήσεις"
 		>
 			<p class="mb-2 font-semibold">Ειδοποιήσεις</p>
-			<p class="text-slate-300">Δεν υπάρχουν νέες ειδοποιήσεις.</p>
+			<p class="text-(--win-text-2)">Δεν υπάρχουν νέες ειδοποιήσεις.</p>
 		</div>
 	{/if}
 
@@ -313,9 +323,11 @@
 				type="button"
 				data-guide="start-button"
 				class={cn(
-					'flex h-10 items-center justify-center rounded-md transition-colors hover:bg-white/10 focus-visible:ring-2 focus-visible:ring-white/70 focus-visible:outline-none',
-					compact ? 'w-9' : 'w-12'
+					'flex h-10 items-center justify-center rounded-md transition-colors hover:bg-(--win-hover) focus-visible:ring-2 focus-visible:ring-(--win-accent) focus-visible:outline-none',
+					compact ? 'w-9' : 'w-12',
+					startOpen && 'bg-(--win-hover)'
 				)}
+				aria-expanded={startOpen}
 				onclick={() => {
 					closeFlyouts();
 					onStartClick();
@@ -327,10 +339,10 @@
 			>
 				<!-- Windows 11 logo: four equal squares -->
 				<svg viewBox="0 0 24 24" class="h-6 w-6" aria-hidden="true">
-					<rect x="2" y="2" width="9.5" height="9.5" rx="0.5" fill="#4cc2ff" />
-					<rect x="12.5" y="2" width="9.5" height="9.5" rx="0.5" fill="#4cc2ff" />
-					<rect x="2" y="12.5" width="9.5" height="9.5" rx="0.5" fill="#4cc2ff" />
-					<rect x="12.5" y="12.5" width="9.5" height="9.5" rx="0.5" fill="#4cc2ff" />
+					<rect x="2" y="2" width="9.5" height="9.5" rx="0.5" fill="#0a78d4" />
+					<rect x="12.5" y="2" width="9.5" height="9.5" rx="0.5" fill="#0a78d4" />
+					<rect x="2" y="12.5" width="9.5" height="9.5" rx="0.5" fill="#0a78d4" />
+					<rect x="12.5" y="12.5" width="9.5" height="9.5" rx="0.5" fill="#0a78d4" />
 				</svg>
 			</button>
 
@@ -339,7 +351,7 @@
 				type="button"
 				data-guide="taskbar-search"
 				class={cn(
-					'h-10 items-center gap-2 rounded-full bg-white/90 pr-4 pl-3 text-sm text-slate-700 shadow-sm transition-colors hover:bg-white focus-visible:ring-2 focus-visible:ring-sky-400 focus-visible:outline-none',
+					'h-10 items-center gap-2 rounded-full border border-(--win-line) bg-(--win-field) pr-4 pl-3 text-sm text-(--win-text-2) transition-colors hover:bg-(--win-hover) focus-visible:ring-2 focus-visible:ring-(--win-accent) focus-visible:outline-none',
 					compact ? 'hidden' : 'flex'
 				)}
 				onclick={() => {
@@ -349,7 +361,7 @@
 				aria-label="Αναζήτηση"
 				title="Αναζήτηση"
 			>
-				<Search class="h-4 w-4 text-slate-500" />
+				<Search class="h-4 w-4 text-(--win-text-2)" />
 				<span class="hidden md:inline">Αναζήτηση</span>
 			</button>
 
@@ -359,7 +371,7 @@
 					type="button"
 					data-guide="task-view"
 					class={cn(
-						'flex h-10 items-center justify-center rounded-md text-slate-200 transition-colors hover:bg-white/10 hover:text-white focus-visible:ring-2 focus-visible:ring-white/70 focus-visible:outline-none',
+						'flex h-10 items-center justify-center rounded-md text-(--win-text) transition-colors hover:bg-(--win-hover) focus-visible:ring-2 focus-visible:ring-(--win-accent) focus-visible:outline-none',
 						compact ? 'w-9' : 'w-11'
 					)}
 					onclick={() => {
@@ -391,7 +403,7 @@
 				{:else}
 					<!-- Hover tooltip with the app name, as Windows shows -->
 					<div
-						class="pointer-events-none absolute bottom-full left-1/2 mb-1.5 -translate-x-1/2 rounded border border-white/10 bg-[#2b2b2b] px-2 py-1 text-xs whitespace-nowrap text-white opacity-0 shadow transition-opacity group-hover:opacity-100"
+						class="pointer-events-none absolute bottom-full left-1/2 mb-1.5 -translate-x-1/2 rounded border border-(--win-line) bg-(--win-field) px-2 py-1 text-xs whitespace-nowrap text-(--win-text) opacity-0 shadow transition-opacity group-hover:opacity-100"
 						aria-hidden="true"
 					>
 						{app.name}
@@ -402,11 +414,11 @@
 					data-guide={`taskbar-${app.id}`}
 					data-highlight={highlighted ? 'true' : undefined}
 					class={cn(
-						'flex h-10 items-center justify-center rounded-md transition-all focus-visible:ring-2 focus-visible:ring-white/70 focus-visible:outline-none active:scale-95',
+						'flex h-10 items-center justify-center rounded-md transition-all focus-visible:ring-2 focus-visible:ring-(--win-accent) focus-visible:outline-none active:scale-95',
 						compact ? 'w-9' : 'w-11',
-						isOpen
-							? 'bg-white/10 text-white hover:bg-white/20'
-							: 'text-slate-200 hover:bg-white/10 hover:text-white',
+						app.id === activeAppId
+							? 'bg-(--win-hover) text-(--win-text) hover:bg-(--win-press)'
+							: 'text-(--win-text) hover:bg-(--win-hover)',
 						highlighted && 'ring-2 ring-amber-400 motion-safe:animate-pulse'
 					)}
 					onclick={() => {
@@ -416,12 +428,16 @@
 					title={app.name}
 					aria-label={app.name}
 				>
-					<app.icon class="h-5 w-5" />
+					<AppIcon id={app.id} fallback={app.icon} class="h-7 w-7" />
 				</button>
 				{#if isOpen}
 					<!-- Running indicator pill under the icon -->
 					<div
-						class="absolute bottom-0.5 left-1/2 h-[3px] w-4 -translate-x-1/2 rounded-full bg-sky-300"
+						class={cn(
+							'pointer-events-none absolute bottom-0 left-1/2 h-[3px] -translate-x-1/2 rounded-full transition-[width] duration-150 motion-reduce:transition-none',
+							app.id === activeAppId ? 'w-4 bg-(--win-accent)' : 'w-1.5 bg-(--win-text-2)'
+						)}
+						data-running={app.id === activeAppId ? 'active' : 'background'}
 						aria-hidden="true"
 					></div>
 				{/if}
@@ -434,8 +450,8 @@
 					bind:this={moreButton}
 					type="button"
 					class={cn(
-						'flex h-10 w-9 items-center justify-center rounded-md text-slate-200 transition-colors hover:bg-white/10 hover:text-white focus-visible:ring-2 focus-visible:ring-white/70 focus-visible:outline-none',
-						flyout === 'overflow' && 'bg-white/10'
+						'flex h-10 w-9 items-center justify-center rounded-md text-(--win-text) transition-colors hover:bg-(--win-hover) focus-visible:ring-2 focus-visible:ring-(--win-accent) focus-visible:outline-none',
+						flyout === 'overflow' && 'bg-(--win-hover)'
 					)}
 					onclick={() => toggleFlyout('overflow')}
 					aria-label="Εμφάνιση περισσότερων"
@@ -450,7 +466,7 @@
 						role="menu"
 						tabindex="-1"
 						aria-label="Περισσότερες εφαρμογές"
-						class="absolute bottom-full left-1/2 mb-3 w-56 -translate-x-1/2 overflow-y-auto rounded-lg border border-white/10 bg-[#2b2b2b]/95 p-1 text-sm text-white shadow-xl backdrop-blur-xl"
+						class="absolute bottom-full left-1/2 mb-3 w-56 -translate-x-1/2 overflow-y-auto rounded-lg border border-(--win-line) bg-(--win-flyout) p-1 text-sm text-(--win-text) shadow-xl backdrop-blur-xl"
 						{@attach placeMenu}
 						onkeydown={onMenuKeydown}
 					>
@@ -458,13 +474,13 @@
 							<button
 								type="button"
 								role="menuitem"
-								class="flex w-full items-center gap-3 rounded px-3 py-2 text-left hover:bg-white/10 focus-visible:bg-white/10 focus-visible:outline-none"
+								class="flex w-full items-center gap-3 rounded px-3 py-2 text-left hover:bg-(--win-hover) focus-visible:bg-(--win-hover) focus-visible:outline-none"
 								onclick={() => {
 									closeFlyouts();
 									onAppClick(app.id);
 								}}
 							>
-								<app.icon class="h-5 w-5 shrink-0" />
+								<AppIcon id={app.id} fallback={app.icon} class="h-6 w-6 shrink-0" />
 								<span class="truncate">{app.name}</span>
 							</button>
 						{/each}
@@ -482,7 +498,7 @@
 				trayButton,
 				'w-8 justify-center px-0',
 				compact ? 'hidden' : 'flex',
-				flyout === 'tray' && 'bg-white/10'
+				flyout === 'tray' && 'bg-(--win-hover)'
 			)}
 			onclick={() => toggleFlyout('tray')}
 			aria-label="Κρυφά εικονίδια"
@@ -493,7 +509,7 @@
 		<button
 			type="button"
 			data-guide="quick-settings"
-			class={cn(trayButton, compact && 'gap-1 px-1.5', showQuickSettings && 'bg-white/10')}
+			class={cn(trayButton, compact && 'gap-1 px-1.5', showQuickSettings && 'bg-(--win-hover)')}
 			onclick={() => toggleFlyout('quick')}
 			aria-label="Γρήγορες ρυθμίσεις"
 			title={trayTitle}
@@ -502,10 +518,13 @@
 			data-muted={osState.muted ? 'true' : 'false'}
 		>
 			<NetIcon
-				class={cn('h-4 w-4', !osState.wifiEnabled && !osState.airplaneMode && 'text-slate-400')}
+				class={cn(
+					'h-4 w-4',
+					!osState.wifiEnabled && !osState.airplaneMode && 'text-(--win-text-2)'
+				)}
 			/>
-			<SoundIcon class={cn('h-4 w-4', osState.muted && 'text-slate-400')} />
-			<BatteryIcon class={cn('h-4 w-4', osState.batterySaver && 'text-emerald-300')} />
+			<SoundIcon class={cn('h-4 w-4', osState.muted && 'text-(--win-text-2)')} />
+			<BatteryIcon class={cn('h-4 w-4', osState.batterySaver && 'text-(--win-good)')} />
 		</button>
 		<button
 			type="button"
@@ -513,7 +532,7 @@
 			class={cn(
 				trayButton,
 				'flex-col items-end gap-0 text-xs leading-tight',
-				flyout === 'calendar' && 'bg-white/10'
+				flyout === 'calendar' && 'bg-(--win-hover)'
 			)}
 			onclick={() => toggleFlyout('calendar')}
 			aria-label="Ώρα και ημερομηνία"
@@ -532,7 +551,7 @@
 				trayButton,
 				'w-9 justify-center px-0',
 				compact && 'hidden',
-				flyout === 'bell' && 'bg-white/10'
+				flyout === 'bell' && 'bg-(--win-hover)'
 			)}
 			onclick={() => toggleFlyout('bell')}
 			aria-label="Ειδοποιήσεις"
