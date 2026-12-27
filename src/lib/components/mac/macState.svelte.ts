@@ -25,6 +25,10 @@ export class MacState {
 	/** Finder: the folder open in the front window (null = nothing picked yet). */
 	finderFolderId = $state<string | null>(null);
 	finderView = $state<'list' | 'icons'>('list');
+	/** Notes: the text of the note, kept while the window is hidden. */
+	noteText = $state('');
+	/** Safari: the opened address ('' = the start page). */
+	safariUrl = $state('');
 	/** Battery is display only; it never drains during a lesson. */
 	readonly batteryPercent = 86;
 

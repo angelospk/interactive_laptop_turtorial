@@ -1,5 +1,16 @@
 <script lang="ts">
 	import Search from '@lucide/svelte/icons/search';
+	import Wifi from '@lucide/svelte/icons/wifi';
+	import Bluetooth from '@lucide/svelte/icons/bluetooth';
+	import Globe from '@lucide/svelte/icons/globe';
+	import Bell from '@lucide/svelte/icons/bell';
+	import Volume2 from '@lucide/svelte/icons/volume-2';
+	import Settings from '@lucide/svelte/icons/settings';
+	import Contrast from '@lucide/svelte/icons/contrast';
+	import Accessibility from '@lucide/svelte/icons/accessibility';
+	import Monitor from '@lucide/svelte/icons/monitor';
+	import Image from '@lucide/svelte/icons/image';
+	import Hand from '@lucide/svelte/icons/hand';
 	import Check from '@lucide/svelte/icons/check';
 	import { cn } from '$lib/utils';
 	import { MacState, type MacSize } from '../macState.svelte';
@@ -43,18 +54,24 @@
 	const pointerPx = $derived(POINTER_SIZES.find((s) => s.id === machine.pointerSize)?.px ?? 28);
 
 	// Sidebar in the real order (abridged). `live` panes work; the rest explain.
-	const PANES: { id: string; label: string; icon: string; tint: string; live?: boolean }[] = [
-		{ id: 'wifi', label: 'Wi-Fi', icon: '📶', tint: 'bg-blue-500', live: true },
-		{ id: 'bluetooth', label: 'Bluetooth', icon: '🔵', tint: 'bg-blue-500', live: true },
-		{ id: 'network', label: 'Δίκτυο', icon: '🌐', tint: 'bg-blue-500' },
-		{ id: 'notifications', label: 'Γνωστοποιήσεις', icon: '🔔', tint: 'bg-red-500' },
-		{ id: 'sound', label: 'Ήχος', icon: '🔊', tint: 'bg-red-500', live: true },
-		{ id: 'general', label: 'Γενικά', icon: '⚙️', tint: 'bg-neutral-500' },
-		{ id: 'appearance', label: 'Εμφάνιση', icon: '🎨', tint: 'bg-neutral-800', live: true },
-		{ id: 'accessibility', label: 'Προσβασιμότητα', icon: '♿', tint: 'bg-blue-600', live: true },
-		{ id: 'displays', label: 'Οθόνες', icon: '🖥️', tint: 'bg-sky-500', live: true },
-		{ id: 'wallpaper', label: 'Ταπετσαρία', icon: '🌄', tint: 'bg-cyan-500' },
-		{ id: 'privacy', label: 'Απόρρητο & Ασφάλεια', icon: '🤚', tint: 'bg-blue-600' }
+	const PANES: { id: string; label: string; Icon: typeof Wifi; tint: string; live?: boolean }[] = [
+		{ id: 'wifi', label: 'Wi-Fi', Icon: Wifi, tint: 'bg-blue-500', live: true },
+		{ id: 'bluetooth', label: 'Bluetooth', Icon: Bluetooth, tint: 'bg-blue-500', live: true },
+		{ id: 'network', label: 'Δίκτυο', Icon: Globe, tint: 'bg-blue-500' },
+		{ id: 'notifications', label: 'Γνωστοποιήσεις', Icon: Bell, tint: 'bg-red-500' },
+		{ id: 'sound', label: 'Ήχος', Icon: Volume2, tint: 'bg-red-500', live: true },
+		{ id: 'general', label: 'Γενικά', Icon: Settings, tint: 'bg-neutral-500' },
+		{ id: 'appearance', label: 'Εμφάνιση', Icon: Contrast, tint: 'bg-neutral-800', live: true },
+		{
+			id: 'accessibility',
+			label: 'Προσβασιμότητα',
+			Icon: Accessibility,
+			tint: 'bg-blue-600',
+			live: true
+		},
+		{ id: 'displays', label: 'Οθόνες', Icon: Monitor, tint: 'bg-sky-500', live: true },
+		{ id: 'wallpaper', label: 'Ταπετσαρία', Icon: Image, tint: 'bg-cyan-500' },
+		{ id: 'privacy', label: 'Απόρρητο & Ασφάλεια', Icon: Hand, tint: 'bg-blue-600' }
 	];
 
 	let query = $state('');
@@ -84,11 +101,11 @@
 >
 	<!-- Sidebar -->
 	<nav
-		class="flex w-48 shrink-0 flex-col border-r border-black/10 bg-[#f1f0f0]/90"
+		class="flex w-48 shrink-0 flex-col border-r border-black/10 bg-[#ebebee]"
 		aria-label="Κατηγορίες ρυθμίσεων"
 	>
 		<label
-			class="m-2 flex h-8 items-center gap-1.5 rounded-md border border-black/10 bg-white px-2 focus-within:ring-2 focus-within:ring-[#0a60ff]"
+			class="mx-2 mb-2 flex h-8 items-center gap-1.5 rounded-md border border-black/10 bg-white px-2 focus-within:ring-2 focus-within:ring-[#0a60ff]"
 		>
 			<Search class="h-3.5 w-3.5 text-neutral-400" aria-hidden="true" />
 			<input
@@ -96,13 +113,13 @@
 				bind:value={query}
 				placeholder="Αναζήτηση"
 				aria-label="Αναζήτηση ρυθμίσεων"
-				class="w-full min-w-0 bg-transparent outline-none placeholder:text-neutral-400"
+				class="w-full min-w-0 border-0 bg-transparent p-0 text-[13px] outline-none placeholder:text-neutral-500 focus:ring-0"
 			/>
 		</label>
 		<div class="flex items-center gap-2 px-3 py-2">
 			<span
-				class="flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-b from-sky-300 to-indigo-400 text-lg"
-				aria-hidden="true">🙂</span
+				class="flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-b from-[#a3a3aa] to-[#74747b] font-semibold text-white"
+				aria-hidden="true">Μ</span
 			>
 			<span class="min-w-0"
 				><span class="block truncate font-semibold">Μαθητής</span><span
@@ -117,7 +134,7 @@
 						type="button"
 						data-guide={`settings-pane-${pane.id}`}
 						class={cn(
-							'flex min-h-8 w-full items-center gap-2 rounded-md px-2 py-1 text-left hover:bg-black/5 focus-visible:ring-2 focus-visible:ring-[#0a60ff] focus-visible:outline-none',
+							'flex min-h-8 w-full items-center gap-2 rounded-[6px] px-2 py-1 text-left hover:bg-black/5 focus-visible:ring-2 focus-visible:ring-[#0a60ff] focus-visible:outline-none',
 							machine.settingsSection === pane.id && 'bg-[#0a60ff] text-white hover:bg-[#0a60ff]'
 						)}
 						aria-current={machine.settingsSection === pane.id ? 'page' : undefined}
@@ -125,10 +142,10 @@
 					>
 						<span
 							class={cn(
-								'flex h-6 w-6 items-center justify-center rounded-md text-xs text-white',
+								'flex h-6 w-6 shrink-0 items-center justify-center rounded-[6px] text-white',
 								pane.tint
 							)}
-							aria-hidden="true">{pane.icon}</span
+							aria-hidden="true"><pane.Icon class="h-3.5 w-3.5" /></span
 						>
 						<span class="truncate">{pane.label}</span>
 					</button>
@@ -141,7 +158,7 @@
 
 	<!-- Pane -->
 	<section class="min-w-0 flex-1 overflow-y-auto bg-[#f6f6f6]" aria-labelledby="mac-pane-title">
-		<h3 id="mac-pane-title" class="px-6 pt-5 pb-3 text-lg font-bold text-neutral-800">
+		<h3 id="mac-pane-title" class="px-6 pb-3 text-lg font-bold text-neutral-800">
 			{current.label}
 		</h3>
 
@@ -273,7 +290,7 @@
 										aria-label={on ? `${ssid} (συνδεδεμένο)` : `Σύνδεση στο δίκτυο ${ssid}`}
 									>
 										<span class="flex items-center gap-2"
-											><span aria-hidden="true">📶</span>{ssid}</span
+											><Wifi class="h-4 w-4" aria-hidden="true" />{ssid}</span
 										>
 										{#if on}<span class="flex items-center gap-1 text-xs text-[#0a60ff]"
 												><Check class="h-4 w-4" aria-hidden="true" /> Συνδεδεμένο</span

@@ -11,8 +11,10 @@
 	import MacSettingsApp from '$lib/components/mac/apps/MacSettingsApp.svelte';
 	import SafariMacApp from '$lib/components/mac/apps/SafariMacApp.svelte';
 	import NotesMacApp from '$lib/components/mac/apps/NotesMacApp.svelte';
+	import MailMacApp from '$lib/components/mac/apps/MailMacApp.svelte';
+	import CalculatorMacApp from '$lib/components/mac/apps/CalculatorMacApp.svelte';
 	import { checkGoalMatch } from '$lib/lessons/goalHandlers';
-	import { parseMacSimConfig, type MacSimApp } from '$lib/lessons/macSim';
+	import { parseMacSimConfig, type MacSimApp, type MacSimFolder } from '$lib/lessons/macSim';
 	import { MacState } from '$lib/components/mac/macState.svelte';
 
 	/**
@@ -41,6 +43,24 @@
 	const targetApp = config.apps.find((a) => a.id === config.targetAppId) ?? null;
 	const finderApp = config.apps.find((a) => a.alwaysRunning) ?? null;
 	const settingsApp = config.apps.find((a) => a.kind === 'settings') ?? null;
+
+	// A lesson that is not about Finder has no folders of its own. A Mac is never
+	// without them, so show the usual ones; opening them there is only looking
+	// around, not an answer, so nothing is dispatched (see FinderMacApp below).
+	const USUAL_FOLDERS: MacSimFolder[] = [
+		{ id: 'documents', name: 'Έγγραφα' },
+		{ id: 'downloads', name: 'Λήψεις' },
+		{ id: 'pictures', name: 'Εικόνες' }
+	];
+
+	/** Sidebar width per app; the window paints it up behind the traffic lights. */
+	const SIDEBAR: Partial<Record<string, string>> = {
+		finder: 'w-44',
+		settings: 'w-48',
+		notes: 'w-44',
+		// Mail drops its sidebar in a narrow window.
+		mail: 'hidden w-44 @2xl:block'
+	};
 
 	// One owner for the simulated machine (Wi-Fi, brightness, Finder folder,
 	// Settings pane…): the menu bar, Control Center, Finder and System Settings
@@ -74,6 +94,9 @@
 	onDestroy(() => clearTimeout(completeTimer));
 
 	const runningAppIds = $derived(config.apps.filter((a) => running[a.id]).map((a) => a.id));
+	const minimizedAppIds = $derived(
+		config.apps.filter((a) => windowState[a.id] === 'minimized').map((a) => a.id)
+	);
 	// Only the frontmost app's window is drawn (single visible window model).
 	const frontAppId = $derived(
 		activeAppId && windowState[activeAppId] === 'open' ? activeAppId : null
@@ -235,7 +258,7 @@
 		<div class="flex h-full min-h-0 flex-col items-center gap-3 py-2">
 			<p class="max-w-xl text-center text-lg font-semibold text-foreground">{config.prompt}</p>
 
-			{@render desktop('max-w-3xl flex-1')}
+			{@render desktop('max-w-5xl flex-1')}
 
 			<p
 				class="min-h-[1.75rem] max-w-xl text-center text-base font-medium"
@@ -273,20 +296,29 @@
 		{#if frontApp}
 			<MacWindow
 				title={frontApp.label}
-				icon={frontApp.icon}
+				sidebarClass={SIDEBAR[frontApp.id === 'mail' ? 'mail' : (frontApp.kind ?? '')]}
+				compact={frontApp.id === 'calculator'}
 				zoomed={Boolean(zoomed[frontApp.id])}
 				onClose={() => closeWindow(frontApp.id)}
 				onMinimize={() => minimizeWindow(frontApp.id)}
 				onZoom={() => zoomWindow(frontApp.id)}
 			>
 				{#if frontApp.kind === 'finder'}
-					<FinderMacApp folders={config.folders ?? []} {machine} onEvent={dispatch} />
+					<FinderMacApp
+						folders={config.folders ?? USUAL_FOLDERS}
+						{machine}
+						onEvent={config.folders ? dispatch : () => {}}
+					/>
 				{:else if frontApp.kind === 'settings'}
 					<MacSettingsApp onEvent={dispatch} {machine} />
 				{:else if frontApp.kind === 'browser'}
-					<SafariMacApp onEvent={dispatch} />
+					<SafariMacApp onEvent={dispatch} {machine} />
 				{:else if frontApp.kind === 'notes'}
-					<NotesMacApp onEvent={dispatch} />
+					<NotesMacApp onEvent={dispatch} {machine} />
+				{:else if frontApp.id === 'mail'}
+					<MailMacApp />
+				{:else if frontApp.id === 'calculator'}
+					<CalculatorMacApp />
 				{:else}
 					<div
 						class="flex h-full flex-col items-center justify-center gap-3 px-6 text-center text-neutral-500"
@@ -306,6 +338,7 @@
 			apps={config.apps}
 			dockAppIds={config.dockAppIds}
 			{runningAppIds}
+			{minimizedAppIds}
 			highlightAppId={highlightDockAppId}
 			disabled={done}
 			onOpen={(id) => openApp(id, 'dock')}

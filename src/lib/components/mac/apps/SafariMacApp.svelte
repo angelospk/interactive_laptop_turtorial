@@ -1,53 +1,125 @@
 <script lang="ts">
-	let { onEvent }: { onEvent?: (action: string, data: Record<string, unknown>) => void } = $props();
-	let address = $state('https://www.apple.com');
-	let submitted = $state(false);
-	function go() {
-		submitted = true;
-		onEvent?.('mac-browser-opened', { url: address });
+	import ChevronLeft from '@lucide/svelte/icons/chevron-left';
+	import ChevronRight from '@lucide/svelte/icons/chevron-right';
+	import Search from '@lucide/svelte/icons/search';
+	import Globe from '@lucide/svelte/icons/globe';
+	import { MacState } from '../macState.svelte';
+
+	/**
+	 * Safari: the address field in the toolbar and the start page with favourites.
+	 * No real page loads; an opened address says so. The page lives in the machine
+	 * state, so it is still there after the learner switches apps.
+	 */
+	let { onEvent, machine = new MacState() } = $props<{
+		onEvent?: (action: string, data: Record<string, unknown>) => void;
+		machine?: MacState;
+	}>();
+
+	const FAVOURITES = [
+		{ label: 'gov.gr', url: 'https://www.gov.gr', letter: 'g', tint: 'bg-[#1d4f91]' },
+		{ label: 'Βικιπαίδεια', url: 'https://el.wikipedia.org', letter: 'W', tint: 'bg-[#4a4a4e]' },
+		{ label: 'Apple', url: 'https://www.apple.com', letter: 'A', tint: 'bg-[#6b6b70]' },
+		{ label: 'ΕΡΤ', url: 'https://www.ert.gr', letter: 'Ε', tint: 'bg-[#b3261e]' }
+	];
+
+	let address = $state(machine.safariUrl);
+	/** Where «Μπροστά» returns to after going back to the start page. */
+	let forwardUrl = $state('');
+
+	function go(url = address.trim()) {
+		if (!url) return;
+		address = url;
+		machine.safariUrl = url;
+		forwardUrl = '';
+		onEvent?.('mac-browser-opened', { url });
 	}
+	function back() {
+		forwardUrl = machine.safariUrl;
+		machine.safariUrl = '';
+		address = '';
+	}
+	function forward() {
+		machine.safariUrl = forwardUrl;
+		address = forwardUrl;
+		forwardUrl = '';
+	}
+
+	const toolBtn =
+		'flex h-9 w-9 shrink-0 items-center justify-center rounded-[6px] text-neutral-700 hover:bg-black/5 focus-visible:ring-2 focus-visible:ring-[#0a60ff] focus-visible:outline-none disabled:opacity-30 disabled:hover:bg-transparent';
 </script>
 
-<div class="flex h-full flex-col bg-[#f5f5f7] text-[#1d1d1f]" data-testid="mac-safari">
-	<div class="flex items-center gap-2 border-b border-black/10 bg-[#e8e8ed] px-3 py-2">
-		<button class="rounded-md px-2 text-lg" aria-label="Πίσω">‹</button>
-		<button class="rounded-md px-2 text-lg" aria-label="Μπροστά">›</button>
+<div class="flex h-full flex-col bg-[#f5f5f7] text-[13px] text-[#1d1d1f]" data-testid="mac-safari">
+	<div class="flex shrink-0 items-center gap-1 border-b border-black/10 bg-[#f6f6f6] px-2 pb-2">
+		<button
+			type="button"
+			class={toolBtn}
+			aria-label="Πίσω"
+			disabled={!machine.safariUrl}
+			onclick={back}><ChevronLeft class="h-5 w-5" /></button
+		>
+		<button
+			type="button"
+			class={toolBtn}
+			aria-label="Μπροστά"
+			disabled={!forwardUrl}
+			onclick={forward}><ChevronRight class="h-5 w-5" /></button
+		>
 		<form
-			class="flex flex-1"
+			class="mx-auto flex w-full max-w-xl items-center gap-2"
 			onsubmit={(e) => {
 				e.preventDefault();
 				go();
 			}}
 		>
-			<input
-				bind:value={address}
-				aria-label="Διεύθυνση ιστοσελίδας"
-				class="w-full rounded-lg border border-black/10 bg-white px-3 py-1.5 text-sm shadow-inner focus:ring-2 focus:ring-blue-400 focus:outline-none"
-			/>
-		</form>
-		<button onclick={go} class="rounded-lg bg-white px-3 py-1.5 text-sm font-semibold shadow-sm"
-			>Μετάβαση</button
-		>
-	</div>
-	<div
-		class="flex items-center gap-5 border-b border-black/5 bg-[#f8f8fa] px-4 py-2 text-xs text-neutral-500"
-	>
-		<span>Αγαπημένα</span><span>Ανάγνωση</span><span>Ιστορικό</span>
-	</div>
-	<div class="flex flex-1 items-center justify-center p-8 text-center">
-		<div class="max-w-md">
-			<div
-				class="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-sky-400 to-blue-700 text-3xl text-white shadow-lg"
+			<label
+				class="flex h-9 min-w-0 flex-1 items-center gap-2 rounded-[8px] bg-black/[0.07] px-3 focus-within:bg-white focus-within:ring-2 focus-within:ring-[#0a60ff]"
 			>
-				🧭
+				<Search class="h-3.5 w-3.5 shrink-0 text-neutral-500" aria-hidden="true" />
+				<input
+					bind:value={address}
+					aria-label="Διεύθυνση ιστοσελίδας"
+					placeholder="Αναζήτηση ή διεύθυνση ιστοσελίδας"
+					autocomplete="off"
+					spellcheck="false"
+					class="w-full min-w-0 border-0 bg-transparent p-0 text-[13px] outline-none select-text placeholder:text-neutral-500 focus:ring-0"
+				/>
+			</label>
+			<button
+				type="submit"
+				class="h-9 shrink-0 rounded-[8px] bg-white px-3 font-medium shadow-sm ring-1 ring-black/10 hover:bg-neutral-50 focus-visible:ring-2 focus-visible:ring-[#0a60ff] focus-visible:outline-none"
+				>Μετάβαση</button
+			>
+		</form>
+	</div>
+
+	<div class="min-h-0 flex-1 overflow-y-auto">
+		{#if machine.safariUrl}
+			<div class="flex h-full flex-col items-center justify-center gap-2 bg-white p-6 text-center">
+				<Globe class="h-10 w-10 text-neutral-400" aria-hidden="true" />
+				<p class="text-lg font-semibold break-all" role="status">Άνοιξε: {machine.safariUrl}</p>
+				<p class="text-neutral-600">Σε ένα πραγματικό Mac, εδώ θα έβλεπες τη σελίδα.</p>
 			</div>
-			<h2 class="text-2xl font-semibold">Safari</h2>
-			<p class="mt-2 text-sm text-neutral-500">
-				Πληκτρολόγησε μια διεύθυνση και πάτησε «Μετάβαση».
-			</p>
-			{#if submitted}<p class="mt-4 rounded-lg bg-white px-4 py-3 text-sm shadow" role="status">
-					Άνοιξε: {address}
-				</p>{/if}
-		</div>
+		{:else}
+			<div class="mx-auto max-w-lg px-6 py-8">
+				<h3 class="mb-4 text-lg font-bold">Αγαπημένα</h3>
+				<ul class="grid grid-cols-4 gap-3">
+					{#each FAVOURITES as f (f.url)}
+						<li>
+							<button
+								type="button"
+								class="flex w-full flex-col items-center gap-2 rounded-[10px] p-2 hover:bg-black/5 focus-visible:ring-2 focus-visible:ring-[#0a60ff] focus-visible:outline-none"
+								onclick={() => go(f.url)}
+							>
+								<span
+									class="flex h-14 w-14 items-center justify-center rounded-[13px] text-2xl font-semibold text-white {f.tint}"
+									aria-hidden="true">{f.letter}</span
+								>
+								{f.label}
+							</button>
+						</li>
+					{/each}
+				</ul>
+			</div>
+		{/if}
 	</div>
 </div>

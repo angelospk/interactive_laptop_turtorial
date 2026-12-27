@@ -4,8 +4,16 @@
 	import LayoutGrid from '@lucide/svelte/icons/layout-grid';
 	import List from '@lucide/svelte/icons/list';
 	import Search from '@lucide/svelte/icons/search';
+	import FileText from '@lucide/svelte/icons/file-text';
+	import CircleArrowDown from '@lucide/svelte/icons/circle-arrow-down';
+	import Image from '@lucide/svelte/icons/image';
+	import Monitor from '@lucide/svelte/icons/monitor';
+	import Folder from '@lucide/svelte/icons/folder';
+	import Cloud from '@lucide/svelte/icons/cloud';
+	import HardDrive from '@lucide/svelte/icons/hard-drive';
 	import type { MacSimFolder, MacSimFolderItem } from '$lib/lessons/macSim';
 	import type { MacState } from '../macState.svelte';
+	import MacFileIcon from '../MacFileIcon.svelte';
 	import { cn } from '$lib/utils';
 
 	/**
@@ -53,6 +61,16 @@
 	let query = $state('');
 	const fold = (t: string) => t.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
 
+	/** Sidebar glyph per well-known folder name, one colour as in Finder. */
+	function sidebarIcon(name: string): typeof Folder {
+		const n = fold(name);
+		if (n.includes('εγγραφα')) return FileText;
+		if (n.includes('ληψεις')) return CircleArrowDown;
+		if (n.includes('εικονες') || n.includes('φωτογραφ')) return Image;
+		if (n.includes('επιφανεια')) return Monitor;
+		return Folder;
+	}
+
 	/** Default contents per well-known folder name, so a folder is never a blank pane. */
 	function defaultItems(folder: MacSimFolder): MacSimFolderItem[] {
 		const n = fold(folder.name);
@@ -97,14 +115,6 @@
 		return q ? all.filter((i) => fold(i.name).includes(q)) : all;
 	});
 
-	const KIND_ICON: Record<MacSimFolderItem['kind'], string> = {
-		folder: '📁',
-		document: '📄',
-		image: '🖼️',
-		pdf: '📕',
-		sheet: '📊',
-		archive: '🗜️'
-	};
 	const KIND_LABEL: Record<MacSimFolderItem['kind'], string> = {
 		folder: 'Φάκελος',
 		document: 'Έγγραφο',
@@ -158,43 +168,44 @@
 	<div class="flex min-h-0 flex-1">
 		<!-- Sidebar -->
 		<nav
-			class="w-44 shrink-0 space-y-3 overflow-y-auto border-r border-black/10 bg-[#f1f0f0]/90 p-2"
+			class="w-44 shrink-0 space-y-3 overflow-y-auto border-r border-black/10 bg-[#ebebee] p-2 pt-0"
 			aria-label="Πλαϊνή στήλη Finder"
 		>
 			<div>
-				<p class="px-2 py-1 text-[11px] font-semibold text-neutral-400">Αγαπημένα</p>
+				<p class="px-2 py-1 text-[11px] font-semibold text-neutral-500">Αγαπημένα</p>
 				{#each folders as folder (folder.id)}
+					{@const Icon = sidebarIcon(folder.name)}
 					<button
 						type="button"
 						data-guide={`finder-${folder.id}`}
 						class={cn(
-							'flex min-h-9 w-full items-center gap-2 rounded-md px-2 py-1.5 text-left hover:bg-black/5 focus-visible:ring-2 focus-visible:ring-[#0a60ff] focus-visible:outline-none',
-							openFolderId === folder.id && 'bg-neutral-300/70 font-medium hover:bg-neutral-300/70'
+							'flex min-h-9 w-full items-center gap-2 rounded-[6px] px-2 py-1.5 text-left hover:bg-black/5 focus-visible:ring-2 focus-visible:ring-[#0a60ff] focus-visible:outline-none',
+							openFolderId === folder.id && 'bg-black/10 font-medium hover:bg-black/10'
 						)}
 						aria-current={openFolderId === folder.id ? 'true' : undefined}
 						onclick={() => open(folder.id)}
 					>
-						<span class="text-base" aria-hidden="true">{folder.icon ?? '📁'}</span>
+						<Icon class="h-4 w-4 shrink-0 text-[#0a60ff]" aria-hidden="true" />
 						<span class="truncate">{folder.name}</span>
 					</button>
 				{/each}
 			</div>
 			<div aria-label="iCloud">
-				<p class="px-2 py-1 text-[11px] font-semibold text-neutral-400">iCloud</p>
+				<p class="px-2 py-1 text-[11px] font-semibold text-neutral-500">iCloud</p>
 				<p
-					class="flex items-center gap-2 px-2 py-1.5 text-neutral-400"
+					class="flex items-center gap-2 px-2 py-1.5 text-neutral-500"
 					title="Αρχεία στο cloud της Apple — δεν χρειάζονται στο μάθημα"
 				>
-					<span aria-hidden="true">☁️</span> iCloud Drive
+					<Cloud class="h-4 w-4" aria-hidden="true" /> iCloud Drive
 				</p>
 			</div>
 			<div aria-label="Θέσεις">
-				<p class="px-2 py-1 text-[11px] font-semibold text-neutral-400">Θέσεις</p>
+				<p class="px-2 py-1 text-[11px] font-semibold text-neutral-500">Θέσεις</p>
 				<p
-					class="flex items-center gap-2 px-2 py-1.5 text-neutral-400"
+					class="flex items-center gap-2 px-2 py-1.5 text-neutral-500"
 					title="Ο δίσκος του υπολογιστή — δεν χρειάζεται στο μάθημα"
 				>
-					<span aria-hidden="true">💻</span> Macintosh HD
+					<HardDrive class="h-4 w-4" aria-hidden="true" /> Macintosh HD
 				</p>
 			</div>
 		</nav>
@@ -202,7 +213,7 @@
 		<div class="flex min-w-0 flex-1 flex-col">
 			<!-- Toolbar -->
 			<div
-				class="flex shrink-0 items-center gap-1 border-b border-black/10 bg-[#f6f6f6] px-2 py-1.5"
+				class="flex shrink-0 items-center gap-1 border-b border-black/10 bg-[#f6f6f6] px-2 pb-1.5"
 			>
 				<button type="button" class={toolBtn} onclick={back} disabled={!canBack} aria-label="Πίσω"
 					><ChevronLeft class="h-4 w-4" /></button
@@ -214,9 +225,7 @@
 					disabled={!canForward}
 					aria-label="Μπροστά"><ChevronRight class="h-4 w-4" /></button
 				>
-				<span class="ml-2 truncate font-semibold text-neutral-700"
-					>{openFolder?.name ?? 'Finder'}</span
-				>
+				<span class="ml-2 truncate font-semibold text-neutral-700">{openFolder?.name ?? ''}</span>
 				<div
 					class="ml-auto flex items-center rounded-md bg-black/5 p-0.5"
 					role="group"
@@ -247,7 +256,7 @@
 						placeholder="Αναζήτηση"
 						aria-label="Αναζήτηση στον φάκελο"
 						disabled={!openFolder}
-						class="w-full min-w-0 bg-transparent outline-none placeholder:text-neutral-400 disabled:cursor-not-allowed"
+						class="w-full min-w-0 border-0 bg-transparent p-0 text-[13px] outline-none placeholder:text-neutral-500 focus:ring-0 disabled:cursor-not-allowed"
 					/>
 				</label>
 			</div>
@@ -256,13 +265,13 @@
 			<div class="min-h-0 flex-1 overflow-auto bg-white">
 				{#if !openFolder}
 					<div
-						class="flex h-full flex-col items-center justify-center gap-2 p-6 text-center text-neutral-400"
+						class="flex h-full flex-col items-center justify-center gap-2 p-6 text-center text-neutral-500"
 					>
-						<span class="text-5xl" aria-hidden="true">🗂️</span>
+						<MacFileIcon kind="folder" class="h-16 w-16" />
 						<p>Διάλεξε έναν φάκελο από τα «Αγαπημένα» στα αριστερά.</p>
 					</div>
 				{:else if items.length === 0}
-					<p class="p-6 text-center text-neutral-400">
+					<p class="p-6 text-center text-neutral-500">
 						{query.trim()
 							? `Τίποτα για «${query.trim()}» σε αυτόν τον φάκελο.`
 							: 'Ο φάκελος είναι άδειος.'}
@@ -297,8 +306,8 @@
 											ondblclick={() => openItem(item)}
 											aria-label={`${item.name}, ${KIND_LABEL[item.kind]}`}
 										>
-											<span aria-hidden="true">{KIND_ICON[item.kind]}</span><span class="truncate"
-												>{item.name}</span
+											<MacFileIcon kind={item.kind} class="h-5 w-5 shrink-0" /><span
+												class="truncate">{item.name}</span
 											>
 										</button>
 									</td>
@@ -324,13 +333,13 @@
 								type="button"
 								class={cn(
 									'flex flex-col items-center gap-1 rounded-lg p-2 text-center focus-visible:ring-2 focus-visible:ring-[#0a60ff] focus-visible:outline-none',
-									selected === item.name ? 'bg-neutral-200' : 'hover:bg-neutral-100'
+									selected === item.name ? 'bg-black/10' : 'hover:bg-black/5'
 								)}
 								onclick={() => (selected = item.name)}
 								ondblclick={() => openItem(item)}
 								aria-label={`${item.name}, ${KIND_LABEL[item.kind]}`}
 							>
-								<span class="text-4xl" aria-hidden="true">{KIND_ICON[item.kind]}</span>
+								<MacFileIcon kind={item.kind} class="h-16 w-16" />
 								<span class="line-clamp-2 text-xs break-all text-neutral-700">{item.name}</span>
 							</button>
 						{/each}
@@ -342,7 +351,7 @@
 			<div
 				class="flex shrink-0 items-center gap-1 border-t border-black/10 bg-[#f6f6f6] px-3 py-1 text-[11px] text-neutral-500"
 			>
-				<span aria-hidden="true">💻</span><span>Macintosh HD</span>
+				<HardDrive class="h-3 w-3" aria-hidden="true" /><span>Macintosh HD</span>
 				<span aria-hidden="true">›</span><span>Χρήστες</span>
 				<span aria-hidden="true">›</span><span>Μαθητής</span>
 				{#if openFolder}

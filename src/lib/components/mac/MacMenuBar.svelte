@@ -6,7 +6,8 @@
 	import Bluetooth from '@lucide/svelte/icons/bluetooth';
 	import Moon from '@lucide/svelte/icons/moon';
 	import Sun from '@lucide/svelte/icons/sun';
-	import Volume2 from '@lucide/svelte/icons/volume-2';
+	import Radio from '@lucide/svelte/icons/radio';
+	import X from '@lucide/svelte/icons/x';
 	import Check from '@lucide/svelte/icons/check';
 	import { cn } from '$lib/utils';
 	import type { MacState } from './macState.svelte';
@@ -45,8 +46,10 @@
 	let open = $state<Menu | null>(null);
 	// Inline explanation for menu items that exist on a real Mac but do nothing here.
 	let notice = $state('');
+	let bar: HTMLElement;
 
 	function toggle(menu: Menu) {
+		notice = '';
 		open = open === menu ? null : menu;
 	}
 	function closeAll() {
@@ -69,11 +72,16 @@
 	});
 	const clockText = $derived(
 		clock ??
-			`${now.toLocaleDateString('el-GR', { weekday: 'short', day: 'numeric', month: 'short' }).replace(/\./g, '')} ${now.toLocaleTimeString('el-GR', { hour: '2-digit', minute: '2-digit' })}`
+			`${now.toLocaleDateString('el-GR', { weekday: 'short', day: 'numeric', month: 'short' }).replace(/\./g, '')} ${now.toLocaleTimeString('el-GR', { hour: '2-digit', minute: '2-digit', hour12: false })}`
 	);
 
 	function onKeydown(e: KeyboardEvent) {
 		if (e.key === 'Escape' && open) closeAll();
+	}
+
+	// The path is fixed when the click starts, so a row that redraws itself still counts as inside.
+	function onWindowClick(e: MouseEvent) {
+		if (open && !e.composedPath().includes(bar)) closeAll();
 	}
 
 	const STANDARD_MENUS: { id: Menu; label: string; items: string[] }[] = [
@@ -89,22 +97,26 @@
 	];
 
 	const menuItem =
-		'flex w-full items-center justify-between gap-6 rounded-md px-3 py-1.5 text-left text-[13px] hover:bg-[#0a60ff] hover:text-white focus-visible:bg-[#0a60ff] focus-visible:text-white focus-visible:outline-none disabled:cursor-not-allowed disabled:text-neutral-400 disabled:hover:bg-transparent disabled:hover:text-neutral-400';
+		'flex w-full items-center justify-between gap-6 rounded-[5px] px-3 py-1.5 text-left text-[13px] hover:bg-[#0a60ff] hover:text-white focus-visible:bg-[#0a60ff] focus-visible:text-white focus-visible:outline-none disabled:cursor-not-allowed disabled:text-neutral-400 disabled:hover:bg-transparent disabled:hover:text-neutral-400';
 	const dropdown =
-		'absolute top-7 left-0 z-30 min-w-56 rounded-lg border border-black/10 bg-white/95 p-1 text-neutral-800 shadow-2xl backdrop-blur';
+		'absolute top-[30px] left-0 z-30 min-w-60 rounded-[8px] bg-[#f4f4f6]/95 p-1.5 text-neutral-900 shadow-[0_0_0_0.5px_rgba(0,0,0,0.35),0_12px_36px_rgba(0,0,0,0.35)] backdrop-blur-2xl [text-shadow:none]';
 	const barButton =
-		'flex h-7 items-center gap-1 rounded px-2 text-[13px] hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70 disabled:opacity-60';
+		'flex h-7 items-center gap-1 rounded-[5px] px-2 text-[13px] whitespace-nowrap hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70 disabled:opacity-60';
 </script>
 
-<svelte:window onkeydown={onKeydown} />
+<svelte:window onkeydown={onKeydown} onclick={onWindowClick} />
 
 <div
-	class="absolute inset-x-0 top-0 z-20 flex h-8 items-center justify-between bg-white/25 px-2 text-sm text-white shadow-[0_1px_0_rgba(0,0,0,0.08)] backdrop-blur-md [text-shadow:0_0_2px_rgba(0,0,0,0.35)]"
+	bind:this={bar}
+	class="@container absolute inset-x-0 top-0 z-20 flex h-8 items-center justify-between px-2 text-sm text-white [text-shadow:0_0_2px_rgba(0,0,0,0.45)]"
 	role="menubar"
 	aria-label="Γραμμή μενού"
 	data-mac-menubar
 >
-	<div class="flex items-center gap-0.5">
+	<!-- The bar's blur is its own layer: on the bar itself it would switch off the blur of the menus inside. -->
+	<div class="absolute inset-0 bg-black/20 backdrop-blur-xl" aria-hidden="true"></div>
+
+	<div class="relative flex items-center gap-0.5">
 		<!-- Apple menu -->
 		<div class="relative">
 			<button
@@ -247,7 +259,12 @@
 
 		<!-- Standard menus: shown as on a real Mac, items explain themselves -->
 		{#each STANDARD_MENUS as menu (menu.id)}
-			<div class="relative hidden sm:block">
+			<div
+				class={cn(
+					'relative hidden @xl:block',
+					(menu.id === 'window' || menu.id === 'help') && '@xl:hidden @4xl:block'
+				)}
+			>
 				<button
 					type="button"
 					{disabled}
@@ -277,15 +294,22 @@
 		{/each}
 	</div>
 
-	<div class="flex items-center gap-0.5">
+	<div class="relative flex items-center gap-0.5">
 		{#if notice}
-			<p
-				class="absolute inset-x-2 top-full mt-2 rounded-lg bg-slate-900/95 p-3 text-left text-sm leading-relaxed whitespace-normal text-white shadow-lg"
-				role="status"
-				aria-live="polite"
+			<!-- Looks and sits like a macOS notification -->
+			<div
+				class="absolute top-full right-0 mt-3 flex w-80 max-w-[80cqw] items-start gap-2 rounded-[14px] bg-[#f4f4f6]/95 py-3 pr-2 pl-4 text-neutral-900 shadow-[0_0_0_0.5px_rgba(0,0,0,0.35),0_12px_36px_rgba(0,0,0,0.35)] backdrop-blur-2xl [text-shadow:none]"
 			>
-				{notice}
-			</p>
+				<p class="flex-1 text-left text-sm leading-relaxed" role="status" aria-live="polite">
+					{notice}
+				</p>
+				<button
+					type="button"
+					aria-label="Κλείσιμο μηνύματος"
+					class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full hover:bg-black/10 focus-visible:ring-2 focus-visible:ring-[#0a60ff] focus-visible:outline-none"
+					onclick={() => (notice = '')}><X class="h-4 w-4" /></button
+				>
+			</div>
 		{/if}
 
 		<!-- Wi-Fi -->
@@ -309,7 +333,7 @@
 				</button>
 				{#if open === 'wifi'}
 					<div
-						class="absolute top-8 right-0 z-30 w-64 rounded-xl border border-black/10 bg-white/95 p-2 text-neutral-800 shadow-2xl backdrop-blur [text-shadow:none]"
+						class="absolute top-8 right-0 z-30 w-64 rounded-[12px] bg-[#f4f4f6]/95 p-2 text-neutral-900 shadow-[0_0_0_0.5px_rgba(0,0,0,0.35),0_12px_36px_rgba(0,0,0,0.35)] backdrop-blur-2xl [text-shadow:none]"
 						role="dialog"
 						aria-label="Wi-Fi"
 						tabindex="-1"
@@ -363,7 +387,7 @@
 				{/if}
 			</div>
 			<span
-				class="hidden items-center gap-1 px-1 text-xs tabular-nums sm:flex"
+				class="hidden items-center gap-1 px-1 text-xs tabular-nums @xl:flex"
 				aria-label={`Μπαταρία ${machine.batteryPercent}%`}
 			>
 				{machine.batteryPercent}%
@@ -411,7 +435,7 @@
 				</button>
 				{#if open === 'control'}
 					<div
-						class="absolute top-8 right-0 z-30 w-72 space-y-2 rounded-2xl border border-black/10 bg-neutral-100/95 p-2.5 text-neutral-800 shadow-2xl backdrop-blur [text-shadow:none]"
+						class="absolute top-8 right-0 z-30 w-72 space-y-2 rounded-[16px] bg-[#e6e6ea]/90 p-2.5 text-neutral-900 shadow-[0_0_0_0.5px_rgba(0,0,0,0.35),0_12px_36px_rgba(0,0,0,0.35)] backdrop-blur-2xl [text-shadow:none]"
 						role="dialog"
 						aria-label="Κέντρο ελέγχου"
 						tabindex="-1"
@@ -466,7 +490,7 @@
 								{@render ccToggle(
 									'AirDrop',
 									machine.airdropOn,
-									Volume2,
+									Radio,
 									() => (machine.airdropOn = !machine.airdropOn),
 									machine.airdropOn ? 'Μόνο επαφές' : 'Κλειστό'
 								)}
@@ -555,6 +579,7 @@
 			</div>
 		{/if}
 
-		<span class="px-2 text-[13px] tabular-nums" aria-label="Ώρα">{clockText}</span>
+		<span class="px-2 text-[13px] whitespace-nowrap tabular-nums" aria-label="Ώρα">{clockText}</span
+		>
 	</div>
 </div>

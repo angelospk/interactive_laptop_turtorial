@@ -14,8 +14,9 @@
 	 */
 	let {
 		title,
-		icon,
 		zoomed = false,
+		sidebarClass,
+		compact = false,
 		onClose,
 		onMinimize,
 		onZoom,
@@ -23,8 +24,11 @@
 		class: className
 	} = $props<{
 		title: string;
-		icon?: string;
 		zoomed?: boolean;
+		/** Width class of the app's sidebar: its colour then runs up behind the traffic lights. */
+		sidebarClass?: string;
+		/** A small fixed-width window (Calculator) instead of one that fills the desktop. */
+		compact?: boolean;
 		onClose: () => void;
 		onMinimize: () => void;
 		onZoom: () => void;
@@ -33,15 +37,19 @@
 	}>();
 
 	const light =
-		'group flex h-9 w-9 items-center justify-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0a60ff]';
+		'flex h-9 w-9 items-center justify-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0a60ff]';
 	const dot =
 		'flex h-3.5 w-3.5 items-center justify-center rounded-full ring-1 ring-black/15 ring-inset transition group-hover:brightness-95 text-[9px] leading-none font-bold text-black/60';
 </script>
 
 <div
 	class={cn(
-		'absolute flex flex-col overflow-hidden rounded-xl border border-black/10 bg-white shadow-[0_18px_50px_rgba(0,0,0,0.35)] transition-[inset] duration-150',
-		zoomed ? 'inset-x-1 top-9 bottom-[5.25rem]' : 'inset-x-6 top-12 bottom-24 sm:inset-x-10',
+		'mac-window @container absolute flex flex-col overflow-hidden rounded-[11px] bg-white shadow-[0_0_0_0.5px_rgba(0,0,0,0.35),0_22px_60px_rgba(0,0,0,0.45)] transition-[inset] duration-150 motion-reduce:transition-none',
+		zoomed
+			? 'inset-x-0 top-8 bottom-[5.25rem]'
+			: compact
+				? 'top-12 bottom-24 left-1/2 w-64 -translate-x-1/2'
+				: 'inset-x-6 top-12 bottom-24 sm:inset-x-12',
 		className
 	)}
 	role="application"
@@ -51,12 +59,19 @@
 >
 	<!-- Title bar with traffic lights. Double-click zooms, as on a Mac; the green button is the keyboard path. -->
 	<div
-		class="flex h-11 shrink-0 items-center gap-0 border-b border-black/10 bg-[#ececec] pr-4 pl-2"
+		class="relative flex h-11 shrink-0 items-center bg-[#f6f6f6] pr-4 pl-1.5"
 		ondblclick={onZoom}
 		role="group"
 		aria-label="Γραμμή τίτλου"
 	>
-		<div class="flex items-center">
+		{#if sidebarClass}
+			<div
+				class={cn('absolute inset-y-0 left-0 border-r border-black/10 bg-[#ebebee]', sidebarClass)}
+				aria-hidden="true"
+			></div>
+		{/if}
+		<!-- Hovering any light shows the sign of all three, as on a Mac. -->
+		<div class="group relative flex items-center">
 			<button
 				type="button"
 				data-guide="mac-close"
@@ -71,7 +86,7 @@
 			>
 				<span class={cn(dot, 'bg-[#ff5f57]')}>
 					<span
-						class="opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100"
+						class="opacity-0 group-focus-within:opacity-100 group-hover:opacity-100"
 						aria-hidden="true">✕</span
 					>
 				</span>
@@ -90,7 +105,7 @@
 			>
 				<span class={cn(dot, 'bg-[#febc2e]')}>
 					<span
-						class="opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100"
+						class="opacity-0 group-focus-within:opacity-100 group-hover:opacity-100"
 						aria-hidden="true">–</span
 					>
 				</span>
@@ -109,19 +124,18 @@
 			>
 				<span class={cn(dot, 'bg-[#28c840]')}>
 					<span
-						class="opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100"
+						class="opacity-0 group-focus-within:opacity-100 group-hover:opacity-100"
 						aria-hidden="true">{zoomed ? '−' : '+'}</span
 					>
 				</span>
 			</button>
 		</div>
 		<div
-			class="flex flex-1 items-center justify-center gap-1.5 text-[13px] font-semibold text-neutral-700"
+			class="relative flex min-w-0 flex-1 items-center justify-center text-[13px] font-semibold text-neutral-700"
 		>
-			{#if icon}<span aria-hidden="true">{icon}</span>{/if}
-			<span>{title}</span>
+			<span class="truncate">{title}</span>
 		</div>
-		<div class="w-[6.75rem]" aria-hidden="true"></div>
+		{#if !compact}<div class="w-[6.75rem] shrink-0" aria-hidden="true"></div>{/if}
 	</div>
 
 	<!-- Content -->
@@ -129,3 +143,16 @@
 		{@render children?.()}
 	</div>
 </div>
+
+<style>
+	@media (prefers-reduced-motion: no-preference) {
+		.mac-window {
+			animation: mac-window-in 140ms ease-out;
+		}
+	}
+	@keyframes mac-window-in {
+		from {
+			opacity: 0;
+		}
+	}
+</style>

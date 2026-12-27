@@ -18,7 +18,8 @@
   μενού δεξιού κλικ, σκοτεινή λειτουργία. Ένα παράθυρο που ελαχιστοποιείται κρατά
   ό,τι έγραψε ο μαθητής.
 - Mac: Apple/App/File… μενού, Wi-Fi popover, Κέντρο ελέγχου, Finder με
-  λίστα/εικονίδια/αναζήτηση/ιστορικό, System Settings με sidebar, zoom παραθύρου.
+  λίστα/εικονίδια/αναζήτηση/ιστορικό, System Settings με sidebar, zoom παραθύρου, ελαχιστοποιημένα παράθυρα στο Dock,
+  Safari/Mail/Σημειώσεις/Αριθμομηχανή με δική τους οθόνη.
 - Κινητά: `variant` σε κάθε component — Google Phone/Messages/Chrome vs iOS
   Phone/Messages/Safari, Android QS vs iOS Control Center, Dynamic Island.
 
