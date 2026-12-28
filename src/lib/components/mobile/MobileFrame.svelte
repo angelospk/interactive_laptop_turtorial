@@ -1,28 +1,33 @@
 <script lang="ts">
 	import { cn } from '$lib/utils';
 	import { onDestroy, type Snippet } from 'svelte';
-	import Wifi from '@lucide/svelte/icons/wifi';
 	import Plane from '@lucide/svelte/icons/plane';
-	import SignalHigh from '@lucide/svelte/icons/signal-high';
 	import Flashlight from '@lucide/svelte/icons/flashlight';
 	import type { PhoneState } from './phoneState.svelte';
+	import { phoneTime } from './phoneTime';
+	import type { MobileVariant } from '$lib/lessons/mobileSim';
 
 	/**
 	 * Phone-screen simulation frame — the mobile counterpart of Desktop.svelte.
-	 * Wraps interactive mobile-lesson content in a realistic phone bezel so
-	 * Android/iPhone lessons can be practised the same way desktop ones are
-	 * (ROADMAP Φάση 2.5). Android: status bar with the time on the left and the
-	 * signal/Wi-Fi/battery cluster on the right, a gesture pill at the bottom.
-	 * iPhone: Dynamic Island, bold time left, icons right, home indicator.
+	 * Draws the device (metal rim, bezel, side buttons, Dynamic Island or punch
+	 * hole) and the system chrome (status bar, navigation) around the lesson
+	 * content (ROADMAP Φάση 2.5). iPhone and stock Android navigate with the
+	 * bottom line; Samsung and Xiaomi show their three buttons.
+	 *
+	 * The screen is edge to edge, like the real thing: content runs under the
+	 * status bar and the navigation, and pads itself with the safe-area variables
+	 * `--sat` / `--sab`. A screen with a dark top marks itself
+	 * `data-chrome="light"` and the clock, icons and navigation turn white
+	 * (`light-top`: only the status bar, for apps with just a coloured header).
 	 *
 	 * The chrome is presentational, except that when the lesson hands over its
 	 * `phone` state the status bar reflects it (Wi-Fi off, airplane mode, torch,
-	 * battery) and the screen dims with the brightness slider.
+	 * battery) and the screen follows the brightness slider and the night light.
 	 */
 	let {
 		children,
 		variant = 'android',
-		time = '9:41',
+		time = phoneTime(new Date()),
 		phone,
 		onHome,
 		onRecents,
@@ -32,18 +37,18 @@
 		class: className
 	}: {
 		children?: Snippet;
-		/** Subtle chrome differences between the two mobile tracks. */
-		variant?: 'android' | 'samsung' | 'xiaomi' | 'ios';
+		/** Which phone is drawn. */
+		variant?: MobileVariant;
 		/** Status-bar clock text. */
 		time?: string;
 		/** Host-owned phone state; the status bar and the dim layer read it. */
 		phone?: PhoneState;
 		/**
-		 * When provided, the home indicator becomes a real "go home" button
-		 * (used by goal-driven simulations); otherwise it stays decorative.
+		 * When provided, the navigation works: "go home", and on Samsung/Xiaomi
+		 * also "back". Otherwise it stays decorative.
 		 */
 		onHome?: () => void;
-		/** When provided, adds a «recent apps» button next to the home indicator. */
+		/** When provided, the «recent apps» button is there and works. */
 		onRecents?: () => void;
 		/** Show the physical Power/Volume buttons on the bezel (screenshot lesson). */
 		showSystemButtons?: boolean;
@@ -95,6 +100,22 @@
 		'volume-down': 'Ένταση κάτω'
 	});
 
+	// The three-button order both brands ship with: recents, home, back.
+	const threeButtons = $derived(isSamsung || isXiaomi);
+	let screenEl: HTMLDivElement | undefined = $state();
+
+	/** System «back»: the open screen's own back control if it has one, else home. */
+	function goBack() {
+		const own = screenEl?.querySelector<HTMLElement>('[data-phone-back]');
+		if (own) own.click();
+		else onHome?.();
+	}
+
+	// Below this width icons and keys would overlap, so the whole screen zooms out.
+	const MIN_LAYOUT_WIDTH = 324;
+	let frameWidth = $state(0);
+	const fit = $derived(frameWidth ? Math.min(1, frameWidth / MIN_LAYOUT_WIDTH) : 1);
+
 	let pullStartY: number | null = null;
 	// A swipe already opened the panel; swallow the click that follows the pointerup.
 	let swiped = false;
@@ -105,24 +126,178 @@
 	const torch = $derived(phone ? phone.torchOn : false);
 	const battery = $derived(phone ? phone.batteryPercent : 100);
 	const dim = $derived(phone ? Math.min(0.75, (100 - phone.brightness) / 100) : 0);
+	const warm = $derived(phone ? phone.nightMode : false);
 	const pullLabel = $derived(isIos ? 'Κέντρο ελέγχου' : 'Γρήγορες ρυθμίσεις');
 </script>
 
+{#snippet hardware(id: string, place: string)}
+	{#if showSystemButtons}
+		<!-- Screenshot lesson: real buttons. The visible key is slim, the hit area is not. -->
+		<button
+			type="button"
+			data-testid={`bezel-${id}`}
+			data-guide={`bezel-${id}`}
+			data-armed={armed === id}
+			onclick={() => pressButton(id)}
+			aria-label={BUTTON_LABEL[id]}
+			aria-pressed={armed === id}
+			class={cn(
+				'group absolute z-20 flex w-7 rounded-md focus-visible:ring-4 focus-visible:ring-blue-400 focus-visible:outline-none',
+				place,
+				place.includes('left') ? '-ml-3 justify-start' : '-mr-3 justify-end'
+			)}
+		>
+			<span
+				aria-hidden="true"
+				class={cn(
+					'h-full w-3 rounded-[4px] bg-slate-600 shadow-md ring-1 ring-slate-800 transition group-hover:bg-slate-500',
+					armed === id && 'bg-emerald-400 ring-2 ring-emerald-500'
+				)}
+			></span>
+		</button>
+	{:else}
+		<span
+			aria-hidden="true"
+			class={cn(
+				'key absolute w-[5px] rounded-[2px]',
+				place,
+				place.includes('left') ? '-ml-[3px]' : '-mr-[3px]'
+			)}
+		></span>
+	{/if}
+{/snippet}
+
+{#snippet statusContent()}
+	<span
+		class={cn('tabular-nums', isIos ? 'pl-4 text-[16px] font-semibold' : 'text-[13px] font-medium')}
+		>{time}</span
+	>
+	<span
+		class={cn('flex items-center', isIos ? 'gap-[5px] pr-1' : 'gap-1')}
+		data-testid="mobile-status-icons"
+	>
+		{#if torch}
+			<Flashlight class="h-3.5 w-3.5 text-amber-500" aria-hidden="true" data-status="torch" />
+		{/if}
+		{#if airplane}
+			<Plane class="h-3.5 w-3.5" aria-hidden="true" data-status="airplane" />
+		{:else}
+			{#if wifiOn && !isIos}{@render wifiGlyph()}{/if}
+			<svg viewBox="0 0 18 12" class="h-[11px]" fill="currentColor" aria-hidden="true">
+				<rect x="0" y="8" width="3" height="4" rx="1" />
+				<rect x="5" y="5.5" width="3" height="6.5" rx="1" />
+				<rect x="10" y="3" width="3" height="9" rx="1" />
+				<rect x="15" y="0" width="3" height="12" rx="1" opacity=".35" />
+			</svg>
+			{#if wifiOn && isIos}{@render wifiGlyph()}{/if}
+		{/if}
+		{#if variant === 'android'}
+			<span class="text-[12px] tabular-nums" aria-hidden="true">{battery}%</span>
+		{/if}
+		{#if isIos || threeButtons}
+			<!-- iOS, One UI and HyperOS write the percentage inside the battery. -->
+			<span
+				role="img"
+				aria-label={`Μπαταρία ${battery}%`}
+				class={cn(
+					'relative ml-px flex h-[14px] w-[27px] items-center justify-center overflow-hidden text-[10.5px] leading-none font-bold tabular-nums',
+					isXiaomi ? 'rounded-[4px]' : isSamsung ? 'rounded-full' : 'rounded-[4.5px]'
+				)}
+			>
+				<span class="absolute inset-0 bg-current opacity-40"></span>
+				<span
+					class={cn('absolute inset-y-0 left-0', battery < 20 ? 'bg-red-500' : 'bg-current')}
+					style:width={`${battery}%`}
+				></span>
+				<span class="battery-text relative">{battery}</span>
+			</span>
+		{:else}
+			<span
+				role="img"
+				aria-label={`Μπαταρία ${battery}%`}
+				class="relative inline-block h-[14px] w-[9px] rounded-[2px] border border-current"
+			>
+				<span
+					class={cn('absolute inset-x-0 bottom-0', battery < 20 ? 'bg-red-500' : 'bg-current')}
+					style:height={`${battery}%`}
+				></span>
+			</span>
+		{/if}
+	</span>
+{/snippet}
+
+{#snippet wifiGlyph()}
+	<svg
+		viewBox="0 0 18 13"
+		class="h-[11.5px]"
+		fill="currentColor"
+		aria-hidden="true"
+		data-status="wifi"
+	>
+		<path
+			d="M9 2.4c2.5 0 4.8 1 6.5 2.6l1.3-1.4A11.3 11.3 0 0 0 9 .5 11.3 11.3 0 0 0 1.2 3.6L2.5 5A9.4 9.4 0 0 1 9 2.4z"
+		/>
+		<path d="M9 6.5c1.4 0 2.7.5 3.7 1.4L14 6.5a7.4 7.4 0 0 0-10 0l1.3 1.4c1-.9 2.3-1.4 3.7-1.4z" />
+		<path d="M9 9.3c-.9 0-1.7.3-2.3.9L9 12.6l2.3-2.4c-.6-.6-1.4-.9-2.3-.9z" />
+	</svg>
+{/snippet}
+
+{#snippet recentsGlyph()}
+	{#if isSamsung}
+		<span class="flex gap-[5px]" aria-hidden="true">
+			{#each [0, 1, 2] as i (i)}<span class="h-[15px] w-[2px] rounded-full bg-current"
+				></span>{/each}
+		</span>
+	{:else}
+		<span class="h-[14px] w-[14px] rounded-[3px] border-2 border-current" aria-hidden="true"></span>
+	{/if}
+{/snippet}
+
+{#snippet homeGlyph()}
+	<span
+		data-testid="mobile-home-indicator"
+		aria-hidden="true"
+		class={cn(
+			isSamsung
+				? 'h-[17px] w-[17px] rounded-[6px] border-2 border-current'
+				: isXiaomi
+					? 'h-[16px] w-[16px] rounded-full border-2 border-current'
+					: cn('mb-2 self-end rounded-full bg-current', isIos ? 'h-[5px] w-[134px]' : 'h-1 w-28')
+		)}
+	></span>
+{/snippet}
+
+{#snippet backGlyph()}
+	<svg viewBox="0 0 16 16" class="h-4 w-4" aria-hidden="true">
+		{#if isSamsung}
+			<path
+				d="M11 2 5 8l6 6"
+				fill="none"
+				stroke="currentColor"
+				stroke-width="2"
+				stroke-linecap="round"
+				stroke-linejoin="round"
+			/>
+		{:else}
+			<path
+				d="M12.5 2.5v11L3 8z"
+				fill="none"
+				stroke="currentColor"
+				stroke-width="2"
+				stroke-linejoin="round"
+			/>
+		{/if}
+	</svg>
+{/snippet}
+
 <div
+	bind:clientWidth={frameWidth}
 	data-testid="mobile-frame"
 	data-variant={variant}
 	class={cn(
-		'relative mx-auto flex aspect-[9/19.5] w-full max-w-[22rem] flex-col overflow-hidden bg-white shadow-2xl select-none',
-		// iOS has more rounded corners and a thin titanium-like rim; Android is slightly squarer.
+		'phone relative mx-auto aspect-[9/19.5] w-[calc(100%-1.25rem)] max-w-[22rem] select-none',
 		isIos
-			? 'rounded-[2.75rem] border-[10px] border-[#2b2b2e] ring-1 ring-[#6b6b70]'
-			: isSamsung
-				? 'rounded-[2rem] border-8 border-[#18202a] ring-1 ring-[#536170]'
-				: isXiaomi
-					? 'rounded-[1.5rem] border-8 border-[#252525] ring-1 ring-[#777]'
-					: 'rounded-[2rem] border-8 border-[#111216] ring-1 ring-[#3a3b40]',
-		isIos
-			? '[font-family:-apple-system,BlinkMacSystemFont,system-ui,sans-serif]'
+			? '[font-family:-apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif]'
 			: '[font-family:Roboto,system-ui,sans-serif]',
 		className
 	)}
@@ -135,184 +310,263 @@
 				? 'Προσομοίωση οθόνης Xiaomi'
 				: 'Προσομοίωση οθόνης Android'}
 >
-	{#if showSystemButtons}
-		<!-- Physical bezel buttons (screenshot lesson). Recognisable placement,
-		     not photorealistic: volume on the left edge, power on the right. -->
-		{#snippet bezelButton(id: string, extra: string)}
-			<!-- Wide transparent hit area (≥24px, senior-friendly) with a narrow
-			     visual bar inside, so the bezel still looks slim. -->
-			<button
-				type="button"
-				data-testid={`bezel-${id}`}
-				data-guide={`bezel-${id}`}
-				data-armed={armed === id}
-				onclick={() => pressButton(id)}
-				aria-label={BUTTON_LABEL[id]}
-				aria-pressed={armed === id}
-				class={cn(
-					'absolute z-20 flex w-7 items-center justify-center rounded-md focus-visible:ring-4 focus-visible:ring-blue-400 focus-visible:outline-none',
-					extra
-				)}
-			>
-				<span
-					aria-hidden="true"
-					class={cn(
-						'h-full w-2.5 rounded-full bg-slate-700 shadow-md transition',
-						armed === id && 'bg-emerald-400 ring-2 ring-emerald-300'
-					)}
-				></span>
-			</button>
-		{/snippet}
-		{@render bezelButton('volume-up', 'left-0 top-[26%] h-12')}
-		{@render bezelButton('volume-down', 'left-0 top-[40%] h-12')}
-		{@render bezelButton('power', 'right-0 top-[30%] h-16')}
+	<!-- Side keys where each phone has them: iPhone (and the shipped Android
+	     lesson's wording) volume left, Samsung and Xiaomi everything right. -->
+	{#if threeButtons}
+		{@render hardware('volume-up', 'right-0 top-[19%] h-[7%]')}
+		{@render hardware('volume-down', 'right-0 top-[27%] h-[7%]')}
+		{@render hardware('power', 'right-0 top-[37%] h-[8%]')}
+	{:else}
+		{#if isIos}
+			<span
+				class="key absolute top-[15%] left-0 -ml-[3px] h-[4%] w-[5px] rounded-[2px]"
+				aria-hidden="true"
+			></span>
+		{/if}
+		{@render hardware('volume-up', 'left-0 top-[22%] h-[7.5%]')}
+		{@render hardware('volume-down', 'left-0 top-[31%] h-[7.5%]')}
+		{@render hardware('power', 'right-0 top-[25%] h-[11%]')}
 	{/if}
 
-	<!-- Status bar (also the quick-settings pull-down handle when onPullDown is set) -->
-	{#snippet statusContent()}
-		<span
-			class={cn('tabular-nums', isIos ? 'pl-2 text-[15px] font-semibold' : 'text-xs font-medium')}
-			>{time}</span
-		>
-		{#if isIos}
-			<!-- Dynamic Island -->
+	<div class="rim absolute inset-0" style:zoom={fit}>
+		<div class="glass relative h-full overflow-hidden bg-white">
+			<!-- z-0 keeps app layers below the system chrome. -->
+			<div
+				bind:this={screenEl}
+				data-testid="mobile-screen"
+				data-guide="phone-screen"
+				class="absolute inset-0 z-0 overflow-y-auto"
+			>
+				{@render children?.()}
+			</div>
+
+			{#if onPullDown}
+				<!-- The status bar is also the quick-settings pull-down handle. -->
+				<button
+					type="button"
+					aria-label={pullLabel}
+					data-guide="phone-statusbar"
+					data-testid="mobile-statusbar"
+					onclick={() => {
+						if (swiped) {
+							swiped = false;
+							return;
+						}
+						onPullDown?.();
+					}}
+					onpointerdown={(e) => {
+						// Capture so the release still reaches us after the finger slides down off the bar.
+						e.currentTarget.setPointerCapture(e.pointerId);
+						pullStartY = e.clientY;
+					}}
+					onpointerup={(e) => {
+						swiped = pullStartY !== null && e.clientY - pullStartY > 20;
+						if (swiped) onPullDown?.();
+						pullStartY = null;
+					}}
+					class="chrome status absolute inset-x-0 z-10 cursor-grab touch-none focus-visible:ring-4 focus-visible:ring-blue-400 focus-visible:outline-none focus-visible:ring-inset"
+					title={isIos
+						? 'Σύρε προς τα κάτω για το Κέντρο ελέγχου'
+						: 'Σύρε προς τα κάτω για τις γρήγορες ρυθμίσεις'}
+				>
+					{@render statusContent()}
+				</button>
+			{:else}
+				<div
+					data-testid="mobile-statusbar"
+					class="chrome status pointer-events-none absolute inset-x-0 z-10"
+				>
+					{@render statusContent()}
+				</div>
+			{/if}
+
+			<!-- Front camera: Dynamic Island or punch hole -->
 			<span
 				aria-hidden="true"
-				class="absolute top-1.5 left-1/2 h-[26px] w-[7.25rem] -translate-x-1/2 rounded-full bg-black"
-			></span>
-		{/if}
-		<span class="flex items-center gap-1.5" data-testid="mobile-status-icons">
-			{#if torch}
-				<Flashlight class="h-3.5 w-3.5 text-amber-500" aria-hidden="true" data-status="torch" />
-			{/if}
-			{#if airplane}
-				<Plane class="h-3.5 w-3.5" aria-hidden="true" data-status="airplane" />
-			{:else}
-				<SignalHigh class="h-3.5 w-3.5" aria-hidden="true" />
-				{#if wifiOn}
-					<Wifi class="h-3.5 w-3.5" aria-hidden="true" data-status="wifi" />
-				{/if}
-			{/if}
-			{#if !isIos}
-				<span class="text-[11px] tabular-nums" aria-hidden="true">{battery}%</span>
-			{/if}
-			<!-- Battery glyph: level proportional -->
-			<span
+				data-testid="mobile-front-camera"
 				class={cn(
-					'relative inline-block rounded-[3px] border border-current',
-					isIos ? 'h-[12px] w-[25px]' : 'h-[11px] w-[20px]'
+					'pointer-events-none absolute left-1/2 z-20 flex -translate-x-1/2 items-center justify-end rounded-full bg-black',
+					isIos
+						? 'top-[11px] h-[29px] w-[98px] pr-2'
+						: isXiaomi
+							? 'top-[11px] h-3 w-3'
+							: 'top-[9px] h-4 w-4'
 				)}
-				aria-label={`Μπαταρία ${battery}%`}
-				role="img"
 			>
 				<span
 					class={cn(
-						'absolute inset-y-[1px] left-[1px] rounded-[1px]',
-						battery < 20 ? 'bg-red-500' : 'bg-current'
+						'rounded-full bg-[radial-gradient(circle_at_40%_35%,#3d4c78,#0b0f1c_70%)]',
+						isIos ? 'h-3 w-3' : 'm-auto h-1/2 w-1/2'
 					)}
-					style:width={`${Math.max(2, Math.round((isIos ? 21 : 16) * (battery / 100)))}px`}
 				></span>
 			</span>
-		</span>
-	{/snippet}
-	{#if onPullDown}
-		<button
-			type="button"
-			aria-label={pullLabel}
-			data-guide="phone-statusbar"
-			data-testid="mobile-statusbar"
-			onclick={() => {
-				if (swiped) {
-					swiped = false;
-					return;
-				}
-				onPullDown?.();
-			}}
-			onpointerdown={(e) => {
-				// Capture so the release still reaches us after the finger slides down off the bar.
-				e.currentTarget.setPointerCapture(e.pointerId);
-				pullStartY = e.clientY;
-			}}
-			onpointerup={(e) => {
-				swiped = pullStartY !== null && e.clientY - pullStartY > 20;
-				if (swiped) onPullDown?.();
-				pullStartY = null;
-			}}
-			class={cn(
-				'relative z-10 flex w-full shrink-0 cursor-grab touch-none items-center justify-between bg-transparent px-5 text-slate-900',
-				isIos ? 'h-11 pt-1' : 'h-8'
-			)}
-			title={isIos
-				? 'Σύρε προς τα κάτω για το Κέντρο ελέγχου'
-				: 'Σύρε προς τα κάτω για τις γρήγορες ρυθμίσεις'}
-		>
-			{@render statusContent()}
-		</button>
-	{:else}
-		<div
-			data-testid="mobile-statusbar"
-			class={cn(
-				'relative z-10 flex shrink-0 items-center justify-between bg-transparent px-5 text-slate-900',
-				isIos ? 'h-11 pt-1' : 'h-8'
-			)}
-		>
-			{@render statusContent()}
-		</div>
-	{/if}
 
-	<!-- Screen content. -mt pulls it under the status bar so wallpapers run edge to edge. -->
-	<div
-		data-testid="mobile-screen"
-		data-guide="phone-screen"
-		class={cn('relative flex-1 overflow-y-auto bg-slate-50', isIos ? '-mt-11 pt-11' : '-mt-8 pt-8')}
-	>
-		{@render children?.()}
-	</div>
+			{#if threeButtons}
+				<div
+					class="chrome nav absolute inset-x-0 z-10 grid grid-cols-3"
+					data-testid="mobile-nav-buttons"
+				>
+					{#if onRecents}
+						<button
+							type="button"
+							data-testid="mobile-recents-button"
+							onclick={onRecents}
+							aria-label="Πρόσφατες εφαρμογές"
+							class="nav-button">{@render recentsGlyph()}</button
+						>
+					{:else}
+						<span class="nav-button">{@render recentsGlyph()}</span>
+					{/if}
+					{#if onHome}
+						<button
+							type="button"
+							onclick={onHome}
+							aria-label="Αρχική οθόνη"
+							data-guide="phone-home"
+							class="nav-button">{@render homeGlyph()}</button
+						>
+						<button type="button" onclick={goBack} aria-label="Πίσω" class="nav-button"
+							>{@render backGlyph()}</button
+						>
+					{:else}
+						<span class="nav-button">{@render homeGlyph()}</span>
+						<span class="nav-button">{@render backGlyph()}</span>
+					{/if}
+				</div>
+			{:else}
+				<div
+					class="chrome nav pointer-events-none absolute inset-x-0 z-10 flex items-end justify-center"
+				>
+					{#if onHome}
+						<button
+							type="button"
+							onclick={onHome}
+							aria-label="Αρχική οθόνη"
+							data-guide="phone-home"
+							class="pointer-events-auto flex h-11 justify-center rounded-xl px-6 focus-visible:ring-4 focus-visible:ring-blue-400 focus-visible:outline-none"
+							>{@render homeGlyph()}</button
+						>
+					{:else}
+						<span class="flex h-11 px-6">{@render homeGlyph()}</span>
+					{/if}
+					{#if onRecents}
+						<button
+							type="button"
+							data-testid="mobile-recents-button"
+							onclick={onRecents}
+							aria-label="Πρόσφατες εφαρμογές"
+							class="pointer-events-auto absolute right-3 bottom-0 flex h-11 w-11 items-center justify-center rounded-xl focus-visible:ring-4 focus-visible:ring-blue-400 focus-visible:outline-none"
+							>{@render recentsGlyph()}</button
+						>
+					{/if}
+				</div>
+			{/if}
 
-	<!-- Home indicator (iOS bar) / gesture pill (Android) -->
-	<div class="relative z-10 flex h-8 shrink-0 items-center justify-center bg-white">
-		{#if onRecents}
-			<button
-				type="button"
-				data-testid="mobile-recents-button"
-				onclick={onRecents}
-				aria-label="Πρόσφατες εφαρμογές"
-				class="absolute right-2 flex h-11 w-11 items-center justify-center rounded-md focus-visible:ring-4 focus-visible:ring-blue-400 focus-visible:outline-none"
-			>
-				<span
+			{#if warm}
+				<div
+					class="pointer-events-none absolute inset-0 z-30 bg-[#ff9d2e] opacity-20 mix-blend-multiply"
+					data-night-light
 					aria-hidden="true"
-					class="h-5 w-5 rounded-[3px] border-2 border-slate-700/80 bg-white/40"
-				></span>
-			</button>
-		{/if}
-		{#if onHome}
-			<button
-				type="button"
-				onclick={onHome}
-				aria-label="Αρχική οθόνη"
-				data-guide="phone-home"
-				class="flex min-h-11 items-center justify-center px-6 focus-visible:ring-4 focus-visible:ring-blue-400 focus-visible:outline-none"
-			>
-				<span
-					data-testid="mobile-home-indicator"
-					class={cn('rounded-full bg-slate-900/80', isIos ? 'h-[5px] w-32' : 'h-1 w-24')}
-				></span>
-			</button>
-		{:else}
-			<span
-				data-testid="mobile-home-indicator"
-				class={cn('rounded-full bg-slate-900/80', isIos ? 'h-[5px] w-32' : 'h-1 w-24')}
-			></span>
-		{/if}
+				></div>
+			{/if}
+			<!-- Brightness: dims everything inside the bezel, never blocks taps. -->
+			{#if dim > 0}
+				<div
+					class="pointer-events-none absolute inset-0 z-40 bg-black"
+					style:opacity={dim}
+					data-brightness-dim
+					aria-hidden="true"
+				></div>
+			{/if}
+		</div>
 	</div>
-
-	<!-- Brightness: dims everything inside the bezel, never blocks taps. -->
-	{#if dim > 0}
-		<div
-			class="pointer-events-none absolute inset-0 z-40 bg-black"
-			style:opacity={dim}
-			data-brightness-dim
-			aria-hidden="true"
-		></div>
-	{/if}
 </div>
+
+<style>
+	.phone {
+		--radius: 2.4rem;
+		--rim: linear-gradient(135deg, #6f737b, #2b2d32 30%, #191a1d 70%, #5c6068);
+		--key: #3a3c42;
+		--bezel: 8px;
+		--sat: 36px;
+		--sab: 40px;
+		--chrome-fg: #101318;
+		--chrome-bg: #fff;
+	}
+	.phone[data-variant='ios'] {
+		--radius: 3.5rem;
+		--rim: linear-gradient(135deg, #d9d2c7, #8f887d 28%, #6d675e 70%, #c9c1b4);
+		--key: #8f887d;
+		--sat: 52px;
+	}
+	.phone[data-variant='samsung'] {
+		--radius: 2.25rem;
+		--rim: linear-gradient(135deg, #cfd4de, #7f8796 28%, #5b6270 70%, #bcc3cf);
+		--key: #7f8796;
+		--bezel: 6px;
+		--sab: 48px;
+	}
+	.phone[data-variant='xiaomi'] {
+		--radius: 2.75rem;
+		--rim: linear-gradient(135deg, #4d5157, #202226 30%, #121315 70%, #44484e);
+		--key: #2a2c31;
+		--bezel: 7px;
+		--sab: 48px;
+	}
+	/* A dark screen asks for white system icons; `light-top` for the status bar only. */
+	.phone:has(:global([data-chrome='light'])) {
+		--chrome-fg: #fff;
+		--chrome-bg: #101318;
+	}
+	.phone:has(:global([data-chrome='light-top'])) .status {
+		--chrome-fg: #fff;
+		--chrome-bg: #101318;
+	}
+	.rim {
+		padding: 3px;
+		border-radius: var(--radius);
+		background: var(--rim);
+		box-shadow:
+			0 24px 48px -16px rgb(15 23 42 / 0.45),
+			0 6px 14px rgb(15 23 42 / 0.18);
+	}
+	.glass {
+		box-sizing: border-box;
+		border: var(--bezel) solid #050506;
+		border-radius: calc(var(--radius) - 3px);
+	}
+	.key {
+		background: var(--key);
+	}
+	.chrome {
+		color: var(--chrome-fg);
+	}
+	.status {
+		top: 0;
+		height: var(--sat);
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		padding-inline: 18px;
+	}
+	.nav {
+		bottom: 0;
+		height: var(--sab);
+	}
+	.nav-button {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		border-radius: 12px;
+	}
+	.nav-button:focus-visible {
+		outline: 3px solid #60a5fa;
+		outline-offset: -4px;
+	}
+	button.nav-button:active {
+		background: rgb(127 127 127 / 0.25);
+	}
+	.battery-text {
+		color: var(--chrome-bg);
+	}
+</style>

@@ -86,7 +86,7 @@
 </script>
 
 <LessonTemplate {lesson} {onBack}>
-	<div class="flex flex-col items-center gap-4 py-4">
+	<div class="flex w-full flex-col items-center gap-4 py-4">
 		<p class="max-w-md text-center text-lg font-semibold text-foreground">{config.prompt}</p>
 
 		<MobileFrame {variant} class="my-2">

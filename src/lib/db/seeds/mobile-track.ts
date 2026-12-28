@@ -115,6 +115,8 @@ export function mobileGuideConfig(variant: MobileVariant) {
 export function buildMobileTrackLessons(variant: MobileVariant): NewLesson[] {
 	const mod = MODULE_ID[variant];
 	const apps = homeApps(variant);
+	// Samsung and Xiaomi keep their keys and buttons elsewhere than stock Android.
+	const isBrandSkin = variant === 'samsung' || variant === 'xiaomi';
 
 	const defs = [
 		{
@@ -222,7 +224,9 @@ export function buildMobileTrackLessons(variant: MobileVariant): NewLesson[] {
 				hint:
 					variant === 'ios'
 						? 'Στο iPhone: Πλαϊνό κουμπί (δεξιά) + Ένταση πάνω (αριστερά), ταυτόχρονα.'
-						: 'Στο Android: Κουμπί λειτουργίας (δεξιά) + Ένταση κάτω (αριστερά), ταυτόχρονα.'
+						: isBrandSkin
+							? 'Και τα δύο κουμπιά είναι στη δεξιά πλευρά: Ένταση κάτω και, πιο χαμηλά, Κουμπί λειτουργίας. Πάτησέ τα ταυτόχρονα.'
+							: 'Στο Android: Κουμπί λειτουργίας (δεξιά) + Ένταση κάτω (αριστερά), ταυτόχρονα.'
 			}
 		},
 		{
@@ -235,7 +239,7 @@ export function buildMobileTrackLessons(variant: MobileVariant): NewLesson[] {
 				targetAppId: 'camera',
 				recentAppIds: ['messages', 'camera', 'settings'],
 				successMessage: 'Μπράβο! Έκλεισες την εφαρμογή που κόλλησε.',
-				hint: 'Πάτησε το κουμπί «Πρόσφατες εφαρμογές» (κάτω δεξιά)· βρες την «Κάμερα» και πάτησε «Κλείσιμο» ή σύρε την προς τα πάνω.'
+				hint: `Πάτησε το κουμπί «Πρόσφατες εφαρμογές» (κάτω ${isBrandSkin ? 'αριστερά' : 'δεξιά'})· βρες την «Κάμερα» και πάτησε «Κλείσιμο» ή σύρε την προς τα πάνω.`
 			}
 		},
 		{

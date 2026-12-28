@@ -7,6 +7,10 @@
 	import Grip from '@lucide/svelte/icons/grip';
 	import PhoneOff from '@lucide/svelte/icons/phone-off';
 	import PhoneIncoming from '@lucide/svelte/icons/phone-incoming';
+	import Mic from '@lucide/svelte/icons/mic';
+	import MicOff from '@lucide/svelte/icons/mic-off';
+	import Volume2 from '@lucide/svelte/icons/volume-2';
+	import type { Snippet } from 'svelte';
 	import { cn } from '$lib/utils';
 	import type { MobileSimContact, MobileVariant } from '$lib/lessons/mobileSim';
 
@@ -14,7 +18,9 @@
 	 * Dialer + contacts mini-app for the mobile simulation. Android: the Google
 	 * Phone look (green accents, tabs on top, big round keys with letters under
 	 * the digits). iPhone: the Phone app with its bottom tab bar (Αγαπημένα,
-	 * Πρόσφατα, Επαφές, Πληκτρολόγιο). Purely presentational state; lesson logic
+	 * Πρόσφατα, Επαφές, Πληκτρολόγιο). Samsung: tall centred title, flat keys and
+	 * text tabs at the bottom. Xiaomi: text tabs on top, flat keys and a wide call
+	 * button. Purely presentational state; lesson logic
 	 * listens to the semantic events:
 	 *   mobile-digit-typed { number }              — after every keypad tap
 	 *   mobile-call-placed { number, contactId? }  — the ONE canonical call
@@ -92,6 +98,8 @@
 
 	function hangUp() {
 		inCall = null;
+		muted = false;
+		speaker = false;
 		number = '';
 	}
 
@@ -103,136 +111,165 @@
 	];
 	// Without contacts the lesson is a pure dialler: keep only the keypad tab.
 	const tabs = $derived(contacts.length ? TABS : TABS.filter((t) => t.id === 'keypad'));
-	const accent = $derived(
-		isIos ? 'bg-[#34c759]' : isSamsung ? 'bg-[#1a73e8]' : isXiaomi ? 'bg-[#ff6900]' : 'bg-[#1e8e3e]'
+	// Every phone calls with a green button; only the shade differs.
+	const accent = $derived(isIos ? 'bg-[#34c759]' : isSamsung ? 'bg-[#12b559]' : 'bg-[#1e8e3e]');
+	const tabInk = $derived(
+		isIos
+			? 'text-[#007aff]'
+			: isSamsung
+				? 'text-slate-900'
+				: isXiaomi
+					? 'text-slate-900'
+					: 'text-[#0b57d0]'
 	);
+	let muted = $state(false);
+	let speaker = $state(false);
 </script>
+
+{#snippet tabBar(place: 'top' | 'bottom')}
+	<nav
+		class={cn(
+			'grid shrink-0',
+			place === 'top' ? 'mt-1' : 'border-t border-black/10',
+			isIos && 'bg-[#f9f9f9]'
+		)}
+		style:grid-template-columns={`repeat(${tabs.length}, auto)`}
+		aria-label="Καρτέλες"
+	>
+		{#each tabs as t (t.id)}
+			<button
+				type="button"
+				onclick={() => (tab = t.id)}
+				aria-pressed={tab === t.id}
+				class={cn(
+					'flex min-h-[50px] flex-col items-center justify-center gap-0.5 text-[11px] font-medium transition focus-visible:ring-4 focus-visible:ring-blue-400 focus-visible:outline-none focus-visible:ring-inset',
+					tab === t.id ? tabInk : 'text-slate-500'
+				)}
+			>
+				{#if isSamsung || isXiaomi}
+					<!-- One UI and HyperOS: words only, the open one bold and underlined -->
+					<span
+						class={cn(
+							'border-b-2 px-0.5 pb-0.5 text-[12px]',
+							tab === t.id ? 'border-current font-bold' : 'border-transparent'
+						)}>{t.label}</span
+					>
+				{:else}
+					<t.icon
+						class={cn(
+							'h-6 w-6',
+							!isIos && 'h-7 w-12 rounded-full p-1',
+							!isIos && tab === t.id && 'bg-[#d3e3fd]'
+						)}
+						aria-hidden="true"
+					/>
+					{t.label}
+				{/if}
+			</button>
+		{/each}
+	</nav>
+{/snippet}
+
+{#snippet avatar(name: string, size: string)}
+	<span
+		class={cn(
+			'flex shrink-0 items-center justify-center rounded-full font-semibold text-white',
+			size,
+			isIos
+				? 'bg-gradient-to-b from-[#a5abb8] to-[#858994]'
+				: isSamsung
+					? 'bg-[#6f8fd8]'
+					: isXiaomi
+						? 'bg-[#e08a4e]'
+						: 'bg-[#1e8e3e]'
+		)}
+		aria-hidden="true">{name.trim()[0]}</span
+	>
+{/snippet}
 
 <div
 	data-testid="phone-app"
 	data-variant={variant}
-	class={cn('flex h-full flex-col', isIos ? 'bg-white' : 'bg-[#f7f9fc]')}
+	data-chrome={inCall ? 'light' : undefined}
+	class={cn(
+		'flex h-full min-h-fit flex-col',
+		isIos ? 'bg-white' : isSamsung ? 'bg-[#f7f7fa]' : 'bg-white'
+	)}
 >
 	{#if inCall}
 		<!-- In-call screen -->
 		<div
-			class="flex flex-1 flex-col items-center justify-between bg-gradient-to-b from-slate-800 to-slate-900 px-6 py-10 text-white"
+			class={cn(
+				'flex flex-1 flex-col items-center justify-between px-8 pt-[calc(var(--sat)+2.5rem)] pb-[calc(var(--sab)+1.5rem)] text-white',
+				isIos
+					? 'bg-gradient-to-b from-[#4c5a6b] to-[#1b2027]'
+					: isSamsung
+						? 'bg-gradient-to-b from-[#39508f] to-[#141b33]'
+						: isXiaomi
+							? 'bg-gradient-to-b from-[#3d4654] to-[#15181d]'
+							: 'bg-[#1a2b21]'
+			)}
 		>
-			<div class="flex flex-col items-center gap-3 text-center">
-				<span
-					class="flex h-24 w-24 items-center justify-center rounded-full bg-slate-600 text-4xl"
-					aria-hidden="true">👤</span
-				>
-				<p class="text-2xl font-semibold">{inCall.name}</p>
-				<p class="text-sm text-slate-300 tabular-nums">{inCall.number}</p>
-				<p class="text-sm text-emerald-300" role="status" aria-live="polite">Καλεί…</p>
+			<div class="flex flex-col items-center gap-2 text-center">
+				<p class="text-[15px] text-white/80" role="status" aria-live="polite">Καλεί…</p>
+				<p class="text-[28px] leading-tight font-semibold">{inCall.name}</p>
+				<p class="text-base text-white/75 tabular-nums">{inCall.number}</p>
+				<div class="mt-6">{@render avatar(inCall.name, 'h-28 w-28 text-5xl')}</div>
 			</div>
-			<button
-				type="button"
-				onclick={hangUp}
-				aria-label="Τερματισμός κλήσης"
-				class="flex h-16 w-16 items-center justify-center rounded-full bg-red-600 shadow-lg focus-visible:ring-4 focus-visible:ring-blue-400 focus-visible:outline-none active:bg-red-700"
-			>
-				<PhoneOff class="h-7 w-7" aria-hidden="true" />
-			</button>
-		</div>
-	{:else}
-		{#if !isIos}
-			<header class="shrink-0 px-4 pt-3 pb-1 text-xl font-normal text-slate-800">Τηλέφωνο</header>
-			{#if tabs.length > 1}
-				<nav
-					class="grid shrink-0 grid-cols-4 border-b border-slate-200 text-xs font-medium"
-					aria-label="Καρτέλες"
-				>
-					{#each tabs as t (t.id)}
+			<div class="flex w-full flex-col items-center gap-8">
+				<div class="flex gap-12">
+					{#each [{ label: 'Σίγαση', on: muted, icon: muted ? MicOff : Mic, flip: () => (muted = !muted) }, { label: 'Ηχείο', on: speaker, icon: Volume2, flip: () => (speaker = !speaker) }] as c (c.label)}
 						<button
 							type="button"
-							onclick={() => (tab = t.id)}
-							aria-pressed={tab === t.id}
-							class={cn(
-								'flex min-h-[48px] flex-col items-center justify-center gap-0.5 px-1 transition focus-visible:ring-4 focus-visible:ring-blue-400 focus-visible:outline-none',
-								tab === t.id ? 'border-b-2 border-[#1e8e3e] text-[#1e8e3e]' : 'text-slate-500'
-							)}
+							onclick={c.flip}
+							aria-pressed={c.on}
+							class="flex flex-col items-center gap-1.5 rounded-xl text-[13px] focus-visible:ring-4 focus-visible:ring-blue-400 focus-visible:outline-none"
 						>
-							<t.icon class="h-4 w-4" aria-hidden="true" />
-							{t.label}
-						</button>
-					{/each}
-				</nav>
-			{/if}
-		{:else}
-			<header class="shrink-0 px-4 pt-3 pb-1 text-center text-base font-semibold text-slate-900">
-				{tabs.find((t) => t.id === tab)?.label ?? 'Τηλέφωνο'}
-			</header>
-		{/if}
-
-		{#if tab === 'contacts'}
-			<ul class="flex-1 divide-y divide-slate-100 overflow-y-auto bg-white">
-				{#each contacts as contact (contact.id)}
-					<li class="flex items-center justify-between gap-2 px-4 py-3">
-						<div class="flex min-w-0 items-center gap-3">
 							<span
 								class={cn(
-									'flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-sm font-semibold text-white',
-									isIos ? 'bg-slate-400' : 'bg-[#1e8e3e]'
+									'flex h-[66px] w-[66px] items-center justify-center rounded-full transition',
+									c.on ? 'bg-white text-slate-900' : 'bg-white/20'
 								)}
-								aria-hidden="true"
 							>
-								{contact.name.trim()[0]}
+								<c.icon class="h-7 w-7" aria-hidden="true" />
 							</span>
-							<div class="min-w-0">
-								<p class="truncate text-base font-semibold text-slate-900">{contact.name}</p>
-								<p class="text-sm text-slate-500 tabular-nums">{contact.number}</p>
-							</div>
-						</div>
-						<button
-							type="button"
-							onclick={() => callContact(contact)}
-							aria-label={`Κλήση ${contact.name}`}
-							class={cn(
-								'flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-white shadow transition focus-visible:ring-4 focus-visible:ring-blue-400 focus-visible:outline-none active:brightness-90',
-								accent
-							)}
-						>
-							<Phone class="h-5 w-5" aria-hidden="true" />
+							{c.label}
 						</button>
-					</li>
-				{/each}
-			</ul>
+					{/each}
+				</div>
+				<button
+					type="button"
+					onclick={hangUp}
+					aria-label="Τερματισμός κλήσης"
+					class="flex h-[70px] w-[70px] items-center justify-center rounded-full bg-[#e5342b] shadow-lg focus-visible:ring-4 focus-visible:ring-blue-400 focus-visible:outline-none active:brightness-90"
+				>
+					<PhoneOff class="h-8 w-8" aria-hidden="true" />
+				</button>
+			</div>
+		</div>
+	{:else}
+		<div class="shrink-0 pt-[var(--sat)]">
+			{#if isIos}
+				{#if tab !== 'keypad'}
+					<h2 class="px-4 pt-3 pb-2 text-[32px] leading-tight font-bold text-slate-900">
+						{tabs.find((t) => t.id === tab)?.label}
+					</h2>
+				{/if}
+			{:else if isSamsung}
+				<h2 class="pt-5 pb-4 text-center text-[26px] font-medium text-slate-900">Τηλέφωνο</h2>
+			{:else if isXiaomi && tabs.length > 1}
+				{@render tabBar('top')}
+			{:else}
+				<h2 class="px-4 pt-3 pb-2 text-[22px] text-slate-900">Τηλέφωνο</h2>
+			{/if}
+		</div>
+
+		{#if tab === 'contacts'}
+			{@render listShell(contactRows)}
 		{:else if tab === 'recents'}
-			<ul class="flex-1 divide-y divide-slate-100 overflow-y-auto bg-white">
-				{#each recents as r (r.id)}
-					<li class="flex items-center gap-3 px-4 py-3">
-						<PhoneIncoming
-							class={cn('h-5 w-5 shrink-0', r.missed ? 'text-red-500' : 'text-slate-400')}
-							aria-hidden="true"
-						/>
-						<div class="min-w-0 flex-1">
-							<p
-								class={cn(
-									'truncate text-base font-medium',
-									r.missed ? 'text-red-600' : 'text-slate-900'
-								)}
-							>
-								{r.name}
-							</p>
-							<p class="text-xs text-slate-500">{r.missed ? 'Αναπάντητη · ' : ''}{r.when}</p>
-						</div>
-						<button
-							type="button"
-							onclick={() => callContact(r)}
-							aria-label={`Κλήση ${r.name} από τα πρόσφατα`}
-							class="flex h-11 w-11 items-center justify-center rounded-full text-slate-600 focus-visible:ring-4 focus-visible:ring-blue-400 focus-visible:outline-none active:bg-slate-100"
-						>
-							<Phone class="h-5 w-5" aria-hidden="true" />
-						</button>
-					</li>
-				{:else}
-					<li class="px-4 py-8 text-center text-sm text-slate-500">Καμία πρόσφατη κλήση.</li>
-				{/each}
-			</ul>
+			{@render listShell(recentRows)}
 		{:else if tab === 'favorites'}
-			<div class="flex-1 overflow-y-auto bg-white p-4">
+			<div class="min-h-0 flex-1 overflow-y-auto p-4">
 				{#if contacts.length}
 					<div class="grid grid-cols-2 gap-3">
 						{#each contacts.slice(0, 2) as c (c.id)}
@@ -240,18 +277,18 @@
 								type="button"
 								onclick={() => callContact(c)}
 								aria-label={`Κλήση ${c.name} από τα αγαπημένα`}
-								class="flex flex-col items-center gap-2 rounded-2xl bg-slate-50 p-4 focus-visible:ring-4 focus-visible:ring-blue-400 focus-visible:outline-none active:bg-slate-100"
+								class={cn(
+									'flex flex-col items-center gap-2 rounded-[22px] p-4 focus-visible:ring-4 focus-visible:ring-blue-400 focus-visible:outline-none active:brightness-95',
+									isSamsung ? 'bg-white' : 'bg-[#f2f3f7]'
+								)}
 							>
-								<span
-									class="flex h-14 w-14 items-center justify-center rounded-full bg-slate-300 text-xl font-semibold text-white"
-									aria-hidden="true">{c.name.trim()[0]}</span
-								>
-								<span class="text-center text-sm font-medium text-slate-900">{c.name}</span>
+								{@render avatar(c.name, 'h-16 w-16 text-2xl')}
+								<span class="text-center text-[15px] font-medium text-slate-900">{c.name}</span>
 							</button>
 						{/each}
 					</div>
 				{:else}
-					<p class="py-8 text-center text-sm text-slate-500">
+					<p class="py-8 text-center text-base text-slate-600">
 						Πρόσθεσε αγαπημένες επαφές για να τις καλείς με ένα πάτημα.
 					</p>
 				{/if}
@@ -260,26 +297,44 @@
 			<!-- Number display -->
 			<output
 				aria-label="Αριθμός που πληκτρολογείς"
-				class="flex min-h-[3.5rem] items-center justify-center px-4 text-3xl font-light tracking-wider text-slate-900 tabular-nums"
+				class={cn(
+					'mt-auto flex min-h-[3.75rem] shrink-0 items-center justify-center px-4 text-slate-900 tabular-nums',
+					number.length > 11 ? 'text-[26px]' : 'text-[34px]'
+				)}
 			>
 				{shown}
 			</output>
 
 			<!-- Keypad -->
-			<div class="grid flex-1 grid-cols-3 content-center gap-x-4 gap-y-3 px-8 py-1">
+			<div
+				class={cn(
+					'grid shrink-0 grid-cols-3',
+					isIos ? 'gap-x-5 gap-y-3 px-9 pt-3' : 'gap-y-1 px-6 pt-2'
+				)}
+			>
 				{#each keys as [key, letters] (key)}
 					<button
 						type="button"
 						onclick={() => press(key)}
 						aria-label={/\d/.test(key) ? `Ψηφίο ${key}` : `Σύμβολο ${key}`}
 						class={cn(
-							'mx-auto flex h-[60px] w-[60px] flex-col items-center justify-center rounded-full text-slate-900 transition focus-visible:ring-4 focus-visible:ring-blue-400 focus-visible:outline-none',
-							isIos ? 'bg-[#e5e5ea] active:bg-[#d1d1d6]' : 'bg-white shadow-sm active:bg-slate-200'
+							'mx-auto flex flex-col items-center justify-center text-slate-900 transition focus-visible:ring-4 focus-visible:ring-blue-400 focus-visible:outline-none',
+							isIos
+								? 'h-[70px] w-[70px] rounded-full bg-[#e5e5ea] active:bg-[#c7c7cc]'
+								: isSamsung || isXiaomi
+									? 'h-[62px] w-full rounded-[20px] active:bg-slate-200'
+									: 'h-[60px] w-[84px] rounded-full bg-[#eef1f8] active:bg-[#d3e3fd]'
 						)}
 					>
-						<span class="text-2xl leading-none font-medium">{key}</span>
+						<span
+							class={cn(
+								isIos ? 'text-[32px]' : 'text-[28px]',
+								'leading-none',
+								key === '*' && 'pt-2'
+							)}>{key}</span
+						>
 						{#if letters}<span
-								class="text-[9px] leading-none font-semibold tracking-widest text-slate-500"
+								class="mt-px text-[10px] leading-none font-semibold tracking-[0.14em] text-slate-600"
 								aria-hidden="true">{letters}</span
 							>{/if}
 					</button>
@@ -287,50 +342,105 @@
 			</div>
 
 			<!-- Call / erase row -->
-			<div class="grid shrink-0 grid-cols-3 items-center px-8 pt-1 pb-3">
+			<div class={cn('grid shrink-0 grid-cols-3 items-center pt-3 pb-3', isIos ? 'px-9' : 'px-6')}>
 				<span></span>
 				<button
 					type="button"
 					onclick={call}
 					aria-label="Κλήση"
 					class={cn(
-						'mx-auto flex h-16 w-16 items-center justify-center rounded-full text-white shadow-lg transition focus-visible:ring-4 focus-visible:ring-blue-400 focus-visible:outline-none active:brightness-90',
+						'mx-auto flex items-center justify-center rounded-full text-white transition focus-visible:ring-4 focus-visible:ring-blue-400 focus-visible:outline-none active:brightness-90',
+						isIos ? 'h-[70px] w-[70px]' : isXiaomi ? 'h-14 w-full' : 'h-16 w-16',
 						accent
 					)}
 				>
-					<Phone class="h-7 w-7" aria-hidden="true" />
+					<Phone class="h-7 w-7 fill-current" strokeWidth={0.5} aria-hidden="true" />
 				</button>
 				<button
 					type="button"
 					onclick={erase}
 					aria-label="Διαγραφή ψηφίου"
-					class="mx-auto flex h-12 w-12 items-center justify-center rounded-full text-slate-500 transition focus-visible:ring-4 focus-visible:ring-blue-400 focus-visible:outline-none active:bg-slate-100"
+					class={cn(
+						'mx-auto flex h-12 w-12 items-center justify-center rounded-full text-slate-600 transition focus-visible:ring-4 focus-visible:ring-blue-400 focus-visible:outline-none active:bg-slate-200',
+						!number && 'opacity-40'
+					)}
 				>
 					<Delete class="h-6 w-6" aria-hidden="true" />
 				</button>
 			</div>
 		{/if}
 
-		{#if isIos && tabs.length > 1}
-			<nav
-				class="grid shrink-0 grid-cols-4 border-t border-slate-200 bg-[#f9f9f9] pt-1 pb-1 text-[10px] font-medium"
-				aria-label="Καρτέλες"
-			>
-				{#each tabs as t (t.id)}
-					<button
-						type="button"
-						onclick={() => (tab = t.id)}
-						aria-pressed={tab === t.id}
-						class={cn(
-							'flex min-h-[48px] flex-col items-center justify-center gap-0.5 transition focus-visible:ring-4 focus-visible:ring-blue-400 focus-visible:outline-none',
-							tab === t.id ? 'text-[#0a84ff]' : 'text-slate-500'
-						)}
-					>
-						<t.icon class="h-5 w-5" aria-hidden="true" />
-						{t.label}
-					</button>
-				{/each}
-			</nav>
-		{/if}
+		{#if tabs.length > 1 && !isXiaomi}{@render tabBar('bottom')}{/if}
+		<div class={cn('h-[var(--sab)] shrink-0', isIos && tabs.length > 1 && 'bg-[#f9f9f9]')}></div>
 	{/if}
 </div>
+
+{#snippet listShell(rows: Snippet)}
+	<div class="min-h-0 flex-1 overflow-y-auto">
+		<ul
+			class={cn(
+				'divide-y divide-slate-200/80 bg-white',
+				isSamsung && 'mx-3 overflow-hidden rounded-[24px]'
+			)}
+		>
+			{@render rows()}
+		</ul>
+	</div>
+{/snippet}
+
+{#snippet contactRows()}
+	{#each contacts as contact (contact.id)}
+		<li class="flex items-center justify-between gap-2 px-4 py-3">
+			<div class="flex min-w-0 items-center gap-3">
+				{@render avatar(contact.name, 'h-11 w-11 text-lg')}
+				<div class="min-w-0">
+					<p class="text-base leading-tight font-semibold text-slate-900">{contact.name}</p>
+					<p class="text-sm text-slate-600 tabular-nums">{contact.number}</p>
+				</div>
+			</div>
+			<button
+				type="button"
+				onclick={() => callContact(contact)}
+				aria-label={`Κλήση ${contact.name}`}
+				class={cn(
+					'flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-white transition focus-visible:ring-4 focus-visible:ring-blue-400 focus-visible:outline-none active:brightness-90',
+					accent
+				)}
+			>
+				<Phone class="h-5 w-5" aria-hidden="true" />
+			</button>
+		</li>
+	{/each}
+{/snippet}
+
+{#snippet recentRows()}
+	{#each recents as r (r.id)}
+		<li class="flex items-center gap-3 px-4 py-3">
+			<PhoneIncoming
+				class={cn('h-5 w-5 shrink-0', r.missed ? 'text-red-600' : 'text-slate-500')}
+				aria-hidden="true"
+			/>
+			<div class="min-w-0 flex-1">
+				<p
+					class={cn(
+						'text-base leading-tight font-medium',
+						r.missed ? 'text-red-600' : 'text-slate-900'
+					)}
+				>
+					{r.name}
+				</p>
+				<p class="text-[13px] text-slate-600">{r.missed ? 'Αναπάντητη · ' : ''}{r.when}</p>
+			</div>
+			<button
+				type="button"
+				onclick={() => callContact(r)}
+				aria-label={`Κλήση ${r.name} από τα πρόσφατα`}
+				class="flex h-11 w-11 items-center justify-center rounded-full text-slate-700 focus-visible:ring-4 focus-visible:ring-blue-400 focus-visible:outline-none active:bg-slate-100"
+			>
+				<Phone class="h-5 w-5" aria-hidden="true" />
+			</button>
+		</li>
+	{:else}
+		<li class="px-4 py-8 text-center text-base text-slate-600">Καμία πρόσφατη κλήση.</li>
+	{/each}
+{/snippet}

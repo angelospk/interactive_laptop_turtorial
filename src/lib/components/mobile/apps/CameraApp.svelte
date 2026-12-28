@@ -2,6 +2,8 @@
 	import QrCode from '@lucide/svelte/icons/qr-code';
 	import ScanLine from '@lucide/svelte/icons/scan-line';
 	import ExternalLink from '@lucide/svelte/icons/external-link';
+	import Zap from '@lucide/svelte/icons/zap';
+	import SwitchCamera from '@lucide/svelte/icons/switch-camera';
 	import { parseHost, evaluateLink } from '$lib/utils/mobileLink';
 	import MobileBrowser from './MobileBrowser.svelte';
 	import { cn } from '$lib/utils';
@@ -30,6 +32,9 @@
 		pageTitle?: string;
 		variant?: MobileVariant;
 	} = $props();
+
+	const isSamsung = $derived(variant === 'samsung');
+	const isXiaomi = $derived(variant === 'xiaomi');
 
 	let stage: 'viewfinder' | 'preview' | 'opened' = $state('viewfinder');
 	// Camera chrome: mode strip + shutter, like the real app. Only «Σάρωση»
@@ -66,49 +71,79 @@
 	}
 </script>
 
-<div data-testid="camera-app" data-variant={variant} class="flex h-full flex-col bg-black">
+<div
+	data-testid="camera-app"
+	data-variant={variant}
+	data-chrome={stage === 'viewfinder' ? 'light' : undefined}
+	class={cn('flex h-full flex-col', stage === 'viewfinder' ? 'bg-black' : 'bg-white')}
+>
 	{#if stage === 'viewfinder'}
-		<!-- Viewfinder: a dim "room" with the QR poster in the middle -->
 		<div
-			class="relative flex flex-1 flex-col items-center justify-center gap-5 bg-[radial-gradient(ellipse_at_center,#3b3f4a_0%,#15171c_70%)] p-6 text-white"
+			class="flex h-[calc(var(--sat)+2.75rem)] shrink-0 items-end justify-between px-4 pb-2 text-white"
 		>
-			<div class="absolute top-3 left-3 flex gap-2 text-[11px] text-white/80">
-				<span class="rounded-full bg-black/40 px-2 py-0.5">⚡ Αυτόματο</span>
-				<span class="rounded-full bg-black/40 px-2 py-0.5">1×</span>
-			</div>
-			<div
-				class="relative flex h-44 w-44 items-center justify-center rounded-lg bg-white p-3 shadow-2xl"
+			<span class="flex items-center gap-1 text-[13px]"
+				><Zap class="h-4 w-4" aria-hidden="true" /> Αυτόματο</span
 			>
+			<span class="rounded-full bg-white/15 px-2.5 py-1 text-[13px] font-semibold">1×</span>
+		</div>
+		<!-- What the lens sees: a wall above a table, with the poster (or a plant) on it -->
+		<div
+			class={cn(
+				'relative flex min-h-0 flex-1 flex-col items-center justify-center gap-4 overflow-hidden bg-[linear-gradient(180deg,#cfc6b8_0%,#b9ad9b_71%,#7a5b43_71%,#5e432f_100%)] px-4',
+				isSamsung && 'rounded-[20px]',
+				isXiaomi && 'rounded-[12px]'
+			)}
+		>
+			<div class="relative p-3">
 				{#if qrUrl}
-					<QrCode class="h-32 w-32 text-slate-900" aria-hidden="true" />
-					<span
-						class="absolute inset-x-3 top-1/2 h-0.5 bg-emerald-400/90 shadow-[0_0_8px_#34d399] motion-safe:animate-pulse"
-						aria-hidden="true"
-					></span>
+					<div
+						class="flex flex-col items-center bg-white px-5 pt-4 pb-3 shadow-[0_10px_24px_rgba(0,0,0,0.35)]"
+					>
+						<p class="mb-1 text-[13px] font-bold text-[#003476]">Ψηφιακές υπηρεσίες</p>
+						<QrCode class="h-32 w-32 text-slate-900" strokeWidth={1.6} aria-hidden="true" />
+					</div>
 				{:else}
-					<span class="text-5xl" aria-hidden="true">🪴</span>
+					<svg viewBox="0 0 80 110" class="h-48" aria-hidden="true">
+						<path
+							d="M40 70C36 40 14 44 8 18c22 0 32 18 32 34 0-22 8-42 30-44 0 26-20 32-26 62z"
+							fill="#3f7d4e"
+						/>
+						<path d="M40 70c-2-26-2-44 0-58 6 16 6 38 2 58z" fill="#5da06b" />
+						<path d="M20 68h40l-5 36H25z" fill="#d97b4f" />
+						<path d="M17 64h46v9H17z" fill="#c4683e" />
+					</svg>
 				{/if}
 				<!-- focus corners -->
-				<span
-					class="pointer-events-none absolute -inset-2 rounded-xl border-2 border-amber-300/90 [mask-composite:exclude] p-[22px] [mask:linear-gradient(#000,#000)_content-box,linear-gradient(#000,#000)]"
-					aria-hidden="true"
-				></span>
+				{#each ['top-0 left-0 border-t-[3px] border-l-[3px]', 'top-0 right-0 border-t-[3px] border-r-[3px]', 'bottom-0 left-0 border-b-[3px] border-l-[3px]', 'right-0 bottom-0 border-r-[3px] border-b-[3px]'] as corner (corner)}
+					<span
+						class={cn(
+							'pointer-events-none absolute h-6 w-6',
+							variant === 'ios' ? 'border-[#ffd60a]' : 'border-white',
+							corner
+						)}
+						aria-hidden="true"
+					></span>
+				{/each}
 			</div>
 			{#if qrUrl}
-				<p class="text-center text-sm text-slate-200">Στόχευσε τον κωδικό QR και σάρωσέ τον.</p>
+				<p class="rounded-full bg-black/55 px-3 py-1 text-center text-sm text-white">
+					Στόχευσε τον κωδικό QR και σάρωσέ τον.
+				</p>
 				<button
 					type="button"
 					onclick={scan}
-					class="flex min-h-[52px] items-center gap-2 rounded-full bg-white px-6 text-base font-semibold text-slate-900 shadow-lg focus-visible:ring-4 focus-visible:ring-blue-400 focus-visible:outline-none"
+					class="flex min-h-[52px] items-center gap-2 rounded-full bg-[#ffd60a] px-6 text-base font-semibold text-slate-900 shadow-lg focus-visible:ring-4 focus-visible:ring-blue-400 focus-visible:outline-none"
 				>
 					<ScanLine class="h-5 w-5" aria-hidden="true" /> Σάρωση κωδικού
 				</button>
 			{:else}
-				<p class="text-center text-sm text-slate-300">Στόχευσε και πάτησε το στρογγυλό κουμπί.</p>
+				<p class="rounded-full bg-black/55 px-3 py-1 text-center text-sm text-white">
+					Στόχευσε και πάτησε το στρογγυλό κουμπί.
+				</p>
 			{/if}
 			{#if notice}
 				<p
-					class="absolute inset-x-4 bottom-3 rounded-xl bg-black/60 px-3 py-1.5 text-center text-xs"
+					class="absolute inset-x-4 bottom-3 rounded-xl bg-black/75 px-3 py-2 text-center text-[13px] text-white"
 					role="status"
 					aria-live="polite"
 				>
@@ -117,9 +152,9 @@
 			{/if}
 		</div>
 		<!-- Mode strip + shutter row -->
-		<div class="shrink-0 bg-black px-4 pt-2 pb-3 text-white">
+		<div class="shrink-0 bg-black px-4 pt-2 pb-[calc(var(--sab)+0.5rem)] text-white">
 			<div
-				class="mb-3 flex justify-center gap-5 text-xs font-medium"
+				class="mb-2 flex justify-center gap-2 text-[13px] font-medium"
 				role="tablist"
 				aria-label="Λειτουργία κάμερας"
 			>
@@ -130,22 +165,33 @@
 						aria-selected={mode === m.id}
 						onclick={() => (mode = m.id)}
 						class={cn(
-							'min-h-8 rounded-full px-2 focus-visible:ring-4 focus-visible:ring-blue-400 focus-visible:outline-none',
+							'min-h-11 px-2 focus-visible:ring-4 focus-visible:ring-blue-400 focus-visible:outline-none',
 							mode === m.id
 								? variant === 'ios'
-									? 'text-amber-300'
-									: 'bg-white text-black'
-								: 'text-white/70'
-						)}>{m.label}</button
+									? 'text-[#ffd60a]'
+									: isXiaomi
+										? 'text-[#ffb340]'
+										: 'text-black'
+								: 'text-white/80'
+						)}
+						><span
+							class={cn(
+								'rounded-full px-2.5 py-1',
+								mode === m.id && (variant === 'android' || isSamsung) && 'bg-white'
+							)}>{m.label}</span
+						></button
 					>
 				{/each}
 			</div>
 			<div class="grid grid-cols-3 items-center">
 				<span
-					class="mx-auto flex h-11 w-11 items-center justify-center rounded-lg border border-white/40 bg-slate-700 text-xl"
+					class={cn(
+						'mx-auto h-12 w-12 border-2 border-white/80 bg-[linear-gradient(180deg,#8ecae6_0_45%,#219ebc_45%_70%,#f0d9a8_70%)]',
+						variant === 'ios' ? 'rounded-lg' : 'rounded-full'
+					)}
 					aria-label="Τελευταία φωτογραφία"
-					role="img">🖼️</span
-				>
+					role="img"
+				></span>
 				<button
 					type="button"
 					onclick={shutter}
@@ -164,20 +210,20 @@
 					type="button"
 					onclick={() => (notice = 'Αλλαγή κάμερας: μπροστά/πίσω. Δεν χρειάζεται στο μάθημα.')}
 					aria-label="Αλλαγή κάμερας"
-					class="mx-auto flex h-11 w-11 items-center justify-center rounded-full bg-white/15 text-lg focus-visible:ring-4 focus-visible:ring-blue-400 focus-visible:outline-none"
-					>🔄</button
+					class="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-white/15 focus-visible:ring-4 focus-visible:ring-blue-400 focus-visible:outline-none"
+					><SwitchCamera class="h-6 w-6" aria-hidden="true" /></button
 				>
 			</div>
 		</div>
 	{:else if stage === 'preview'}
-		<div class="flex flex-1 flex-col justify-center gap-4 bg-white p-6">
+		<div class="flex flex-1 flex-col justify-center gap-4 px-6 pt-[var(--sat)] pb-[var(--sab)]">
 			<p class="text-sm text-slate-500">Ο κωδικός QR οδηγεί σε αυτόν τον σύνδεσμο:</p>
 			<div class="rounded-xl border border-slate-200 bg-slate-50 p-4">
-				<p class="text-xs text-slate-400">Διεύθυνση</p>
+				<p class="text-xs text-slate-500">Διεύθυνση</p>
 				<p data-testid="qr-host" class="text-lg font-bold break-all text-slate-900">{host}</p>
-				<p class="mt-1 text-xs break-all text-slate-400">{qrUrl}</p>
+				<p class="mt-1 text-xs break-all text-slate-500">{qrUrl}</p>
 			</div>
-			<p class="text-sm text-slate-600">
+			<p class="text-base text-slate-700">
 				Πριν ανοίξεις: είναι η διεύθυνση το <strong>επίσημο gov.gr</strong>; Αν όχι, μην τη
 				εμπιστεύεσαι.
 			</p>
@@ -190,6 +236,7 @@
 			</button>
 			<button
 				type="button"
+				data-phone-back
 				onclick={() => (stage = 'viewfinder')}
 				class="min-h-[44px] text-base font-medium text-slate-600 focus-visible:ring-4 focus-visible:ring-blue-400 focus-visible:outline-none"
 			>

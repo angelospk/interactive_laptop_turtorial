@@ -9,6 +9,9 @@
 	import { checkGoalMatch } from '$lib/lessons/goalHandlers';
 	import { parseMobileSimConfig, mobilePlatformCapabilities } from '$lib/lessons/mobileSim';
 	import { PhoneState } from '$lib/components/mobile/phoneState.svelte';
+	import { phoneTime } from '$lib/components/mobile/phoneTime';
+	import { AppIcon } from '$lib/components/ui/app-icon';
+	import PhotosApp from '$lib/components/mobile/apps/PhotosApp.svelte';
 
 	// eslint-disable-next-line @typescript-eslint/no-explicit-any
 	type MobileAppComponent = Component<any>;
@@ -85,6 +88,11 @@
 	// read and write this instance, so a toggle survives closing a panel or
 	// switching apps. Fresh per lesson mount = a clean phone per lesson.
 	const phone = new PhoneState();
+
+	// One clock for the status bar and the home-screen widgets.
+	let now = $state(new Date());
+	const clockTimer = setInterval(() => (now = new Date()), 10_000);
+	onDestroy(() => clearInterval(clockTimer));
 
 	let currentAppId: string | null = $state(null);
 	const currentApp = $derived(config.apps.find((a) => a.id === currentAppId) ?? null);
@@ -176,6 +184,7 @@
 
 		if (action === 'mobile-app-opened') {
 			currentAppId = data.appId as string;
+			openedIds = [currentAppId, ...openedIds.filter((id) => id !== currentAppId)];
 		}
 		// A guide's phone is for trying things out: nothing scores or misses.
 		if (embedded) return;
@@ -225,6 +234,8 @@
 
 	function goHome() {
 		currentAppId = null;
+		showQuickSettings = false;
+		showRecents = false;
 		onEvent?.('mobile-home', {});
 	}
 
@@ -246,6 +257,10 @@
 	// Recent-apps layer (force-close lesson): the learner opens recents and
 	// dismisses the frozen app card. The event carries the appId (by design).
 	const isForceCloseLesson = config.goal === 'mobile-force-close';
+	// Samsung and Xiaomi always show a recents button, so there it always works:
+	// outside this lesson it lists what the learner opened and scores nothing.
+	const hasRecents = isForceCloseLesson || variant === 'samsung' || variant === 'xiaomi';
+	let openedIds = $state<string[]>([]);
 
 	// Quick-settings pull-down (esm001-c2-s6): only in lessons that need it.
 	const isQuickToggleLesson = embedded || config.goal === 'mobile-quick-toggle';
@@ -254,12 +269,27 @@
 
 	function dismissRecent(appId: string) {
 		if (done) return;
+		openedIds = openedIds.filter((id) => id !== appId);
+		if (currentAppId === appId) currentAppId = null;
+		if (!isForceCloseLesson) return;
 		dispatch('mobile-app-force-closed', { appId });
 		if (appId === config.targetAppId) {
 			showRecents = false; // frozen app closed → back to a responsive phone
 		} else {
 			miss('Έκλεισες άλλη εφαρμογή. Ψάξε αυτή που «κόλλησε».');
 		}
+	}
+
+	/** Back to an app from its recents card: navigation, not a new «app opened». */
+	function reopenRecent(appId: string) {
+		if (isForceCloseLesson && appId === config.targetAppId) {
+			// Guidance only: looking at the frozen app is not a mistake.
+			feedback =
+				'Αυτή η εφαρμογή κόλλησε και δεν ανοίγει. Πάτησε «Κλείσιμο» κάτω από την κάρτα της.';
+			return;
+		}
+		currentAppId = appId;
+		showRecents = false;
 	}
 </script>
 
@@ -292,7 +322,7 @@
 	</div>
 {:else}
 	<LessonTemplate {lesson} {onBack}>
-		<div class="flex flex-col items-center gap-4 py-4">
+		<div class="flex w-full flex-col items-center gap-4 py-4">
 			<p class="max-w-md text-center text-lg font-semibold text-foreground">{config.prompt}</p>
 
 			{@render phoneFrame()}
@@ -319,12 +349,18 @@
 	<MobileFrame
 		{variant}
 		{phone}
+		time={phoneTime(now)}
 		onHome={goHome}
-		onRecents={isForceCloseLesson && !done ? () => (showRecents = true) : undefined}
+		onRecents={hasRecents && !done
+			? () => {
+					showQuickSettings = false;
+					showRecents = true;
+				}
+			: undefined}
 		showSystemButtons={isScreenshotLesson}
 		onSystemChord={handleSystemChord}
 		onPullDown={isQuickToggleLesson && !done ? () => (showQuickSettings = true) : undefined}
-		class="my-2"
+		class={embedded ? 'my-2 w-[22rem]' : 'my-2'}
 	>
 		{#if showQuickSettings}
 			<QuickSettingsPanel
@@ -337,8 +373,10 @@
 		{#if showRecents}
 			<RecentApps
 				apps={config.apps}
-				recentAppIds={config.recentAppIds ?? []}
-				frozenAppId={config.targetAppId ?? null}
+				{variant}
+				recentAppIds={isForceCloseLesson ? (config.recentAppIds ?? []) : openedIds}
+				frozenAppId={isForceCloseLesson ? (config.targetAppId ?? null) : null}
+				onOpen={reopenRecent}
 				onDismiss={dismissRecent}
 				onClose={() => (showRecents = false)}
 			/>
@@ -346,6 +384,7 @@
 		{#if currentApp === null}
 			<MobileHomeScreen
 				{variant}
+				{now}
 				apps={config.apps}
 				dockAppIds={config.dockAppIds ?? []}
 				onOpenApp={(appId) => dispatch('mobile-app-opened', { appId })}
@@ -417,6 +456,7 @@
 				<AssistantComp
 					onEvent={dispatch}
 					intent={config.intent ?? ''}
+					variant={appVariant}
 					phrases={config.phrases ?? []}
 					greeting={config.assistantGreeting ?? undefined}
 					confirm={config.assistantConfirm ?? undefined}
@@ -437,14 +477,27 @@
 			{:else}
 				{@render mobileAppFallback('browser')}
 			{/if}
+		{:else if currentApp.id === 'photos'}
+			<PhotosApp {variant} title={currentApp.label} />
 		{:else}
 			<!-- Inert placeholder for apps that are scenery in this lesson -->
-			<div class="flex h-full flex-col items-center justify-center gap-3 bg-white px-6 text-center">
-				<span class="text-5xl" aria-hidden="true">{currentApp.icon}</span>
-				<p class="text-lg font-semibold text-slate-800">{currentApp.label}</p>
-				<p class="text-sm text-muted-foreground">
-					Αυτή η εφαρμογή δεν χρειάζεται σε αυτό το μάθημα. Πάτησε τη γραμμή κάτω για να γυρίσεις
-					στην αρχική οθόνη.
+			<div
+				class="flex min-h-full flex-col items-center justify-center gap-3 bg-white px-8 pt-[var(--sat)] pb-[var(--sab)] text-center"
+			>
+				<AppIcon
+					id={currentApp.id}
+					kind={currentApp.kind}
+					emoji={currentApp.icon}
+					platform={variant}
+					fallbackClass={currentApp.color}
+					class="h-20 w-20 rounded-[22px] text-4xl shadow-md"
+				/>
+				<p class="text-xl font-semibold text-slate-900">{currentApp.label}</p>
+				<p class="text-base text-slate-600">
+					Αυτή η εφαρμογή δεν χρειάζεται σε αυτό το μάθημα. {variant === 'samsung' ||
+					variant === 'xiaomi'
+						? 'Πάτησε το μεσαίο κουμπί κάτω'
+						: 'Πάτησε τη γραμμή κάτω'} για να γυρίσεις στην αρχική οθόνη.
 				</p>
 			</div>
 		{/if}
@@ -452,7 +505,9 @@
 {/snippet}
 
 {#snippet mobileAppFallback(key: MobileAppLoaderKey)}
-	<div class="flex h-full items-center justify-center bg-white p-4 text-center">
+	<div
+		class="flex h-full items-center justify-center bg-white px-4 pt-[var(--sat)] pb-[var(--sab)] text-center"
+	>
 		{#if failedApps[key]}
 			<div class="flex flex-col items-center gap-3" role="alert">
 				<p class="text-base text-slate-700">Δεν ήταν δυνατή η φόρτωση της εφαρμογής.</p>

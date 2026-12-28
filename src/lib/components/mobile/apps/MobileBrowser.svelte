@@ -34,11 +34,6 @@
 	} = $props();
 
 	const isIos = $derived(variant === 'ios');
-	const isSamsung = $derived(variant === 'samsung');
-	const isXiaomi = $derived(variant === 'xiaomi');
-	const browserName = $derived(
-		isIos ? 'Safari' : isSamsung ? 'Samsung Internet' : isXiaomi ? 'Mi Browser' : 'Chrome'
-	);
 	const parsedHost = $derived(parseHost(url));
 	const host = $derived(parsedHost ?? '—');
 	const page = $derived(classifyBrowserUrl(url));
@@ -59,15 +54,15 @@
 {#snippet addressBar()}
 	<div
 		class={cn(
-			'flex min-h-11 flex-1 items-center gap-2 px-3 text-sm',
-			isIos ? 'rounded-xl bg-white shadow-sm' : 'rounded-full bg-[#eef1f6]'
+			'flex min-h-11 min-w-0 flex-1 items-center gap-2 px-2 text-sm',
+			isIos ? 'rounded-[14px] bg-white shadow-md ring-1 ring-black/5' : 'rounded-full bg-[#eef1f6]'
 		)}
 		role="group"
 		aria-label="Γραμμή διεύθυνσης"
 	>
 		<span
 			class={cn(
-				'flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-xs font-semibold',
+				'flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-[13px] font-semibold',
 				https ? 'bg-emerald-100 text-emerald-700' : 'bg-red-100 text-red-700'
 			)}
 		>
@@ -97,14 +92,17 @@
 	data-variant={variant}
 	data-page-type={page.type}
 	data-page-title={page.title}
-	class="flex h-full flex-col bg-white"
+	class={cn(
+		'flex h-full flex-col pt-[var(--sat)] pb-[var(--sab)]',
+		isIos ? 'bg-[#f6f6f8]' : 'bg-white'
+	)}
 >
 	{#if !isIos}
 		<!-- Chrome: address bar on top -->
-		<div class="flex shrink-0 items-center gap-1 bg-white px-2 py-1.5 shadow-sm">
+		<div class="flex shrink-0 items-center border-b border-slate-200 bg-white px-1 pb-1.5">
 			<button
 				type="button"
-				onclick={() => explain(`Αρχική σελίδα του ${browserName}.`)}
+				onclick={() => explain(`Αρχική σελίδα του Chrome.`)}
 				aria-label="Αρχική σελίδα"
 				class={cn(toolBtn, 'text-slate-500')}><Home class="h-5 w-5" aria-hidden="true" /></button
 			>
@@ -117,9 +115,7 @@
 			<button
 				type="button"
 				onclick={() =>
-					explain(
-						`Μενού ${browserName}: αγαπημένα, ιστορικό, ρυθμίσεις. Δεν χρειάζεται στο μάθημα.`
-					)}
+					explain(`Μενού Chrome: αγαπημένα, ιστορικό, ρυθμίσεις. Δεν χρειάζεται στο μάθημα.`)}
 				aria-label="Μενού"
 				class={cn(toolBtn, 'text-slate-500')}
 				><EllipsisVertical class="h-5 w-5" aria-hidden="true" /></button
@@ -127,7 +123,7 @@
 		</div>
 	{/if}
 
-	<div class="min-h-0 flex-1 overflow-y-auto">
+	<div class="min-h-0 flex-1 overflow-y-auto bg-white">
 		{@render children?.()}
 	</div>
 
@@ -143,11 +139,11 @@
 
 	{#if isIos}
 		<!-- Safari: address bar + toolbar at the bottom -->
-		<div class="shrink-0 space-y-1 bg-[#f6f6f6] px-2 pt-2 pb-1">
+		<div class="shrink-0 space-y-1 border-t border-black/10 bg-[#f6f6f8] px-3 pt-2">
 			<div class="flex items-center gap-1">
 				{@render addressBar()}
 			</div>
-			<div class="flex items-center justify-between text-[#0a84ff]">
+			<div class="flex items-center justify-between text-[#007aff]">
 				<button
 					type="button"
 					onclick={() => explain('Πίσω: προηγούμενη σελίδα.')}

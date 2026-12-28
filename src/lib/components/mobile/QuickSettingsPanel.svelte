@@ -11,15 +11,19 @@
 	import Settings from '@lucide/svelte/icons/settings';
 	import Power from '@lucide/svelte/icons/power';
 	import Pencil from '@lucide/svelte/icons/pencil';
-	import ChevronDown from '@lucide/svelte/icons/chevron-down';
+	import ChevronUp from '@lucide/svelte/icons/chevron-up';
 	import { cn } from '$lib/utils';
 	import { PhoneState } from './phoneState.svelte';
+	import PhoneWallpaper from './PhoneWallpaper.svelte';
+	import { phoneTime } from './phoneTime';
 	import type { MobileVariant } from '$lib/lessons/mobileSim';
 
 	/**
 	 * Pull-down «Γρήγορες ρυθμίσεις» (Android) / «Κέντρο ελέγχου» (iPhone) — the
 	 * tiles the theory lists (esm001-c2-s6). Opened from the status bar in
-	 * MobileFrame. Semantic event: mobile-quick-toggle { tile, on }.
+	 * MobileFrame. Samsung: big clock, connection card, round toggles with their
+	 * names, thick brightness bar. Xiaomi: two large connection tiles next to tall
+	 * brightness/volume bars. Semantic event: mobile-quick-toggle { tile, on }.
 	 *
 	 * Tiles write the host-owned phone state, so Wi-Fi switched off here is off
 	 * in Settings and gone from the status bar; brightness dims the screen.
@@ -39,14 +43,6 @@
 	const isIos = $derived(variant === 'ios');
 	const isSamsung = $derived(variant === 'samsung');
 	const isXiaomi = $derived(variant === 'xiaomi');
-	const tileOnClass = $derived(
-		isSamsung
-			? 'bg-[#8ab4f8] text-[#062e6f]'
-			: isXiaomi
-				? 'bg-[#ffb07c] text-[#5b2400]'
-				: 'bg-[#a8c7fa] text-[#062e6f]'
-	);
-
 	const TILES = [
 		{
 			id: 'wifi',
@@ -97,40 +93,243 @@
 		onToggle(id, id === 'rotation' ? !on : on);
 	}
 
+	const wifi = TILES[0];
+	const bluetooth = TILES[1];
+	const smallTiles = TILES.slice(2);
+	const now = new Date();
+	const clock = phoneTime(now);
+	const date = now.toLocaleDateString('el-GR', { weekday: 'long', day: 'numeric', month: 'long' });
+
 	let notice = $state('');
+	const focus = 'focus-visible:ring-4 focus-visible:ring-white/80 focus-visible:outline-none';
 </script>
 
+{#snippet tallSlider(
+	label: string,
+	Icon: typeof Sun,
+	value: number,
+	min: number,
+	set: (v: number) => void
+)}
+	<!-- The fill is the picture; the native range on top keeps drag, keyboard and name. -->
+	<label
+		class="relative block h-full min-h-36 overflow-hidden rounded-[26px] bg-white/20 focus-within:ring-4 focus-within:ring-white/80"
+	>
+		<span class="absolute inset-x-0 bottom-0 bg-white" style:height={`${value}%`} aria-hidden="true"
+		></span>
+		<Icon
+			class={cn(
+				'pointer-events-none absolute bottom-4 left-1/2 h-6 w-6 -translate-x-1/2',
+				value > 18 ? 'text-slate-600' : 'text-white'
+			)}
+			aria-hidden="true"
+		/>
+		<input
+			type="range"
+			{min}
+			max="100"
+			{value}
+			oninput={(e) => set(Number(e.currentTarget.value))}
+			aria-label={label}
+			aria-orientation="vertical"
+			class="absolute inset-0 h-full w-full cursor-pointer opacity-0 [direction:rtl] [writing-mode:vertical-lr]"
+		/>
+	</label>
+{/snippet}
+
+{#snippet wideSlider(accent: string)}
+	<label
+		class="relative block h-12 shrink-0 overflow-hidden rounded-full bg-white/15 focus-within:ring-4 focus-within:ring-white/80"
+	>
+		<span
+			class={cn('absolute inset-y-0 left-0', accent)}
+			style:width={`${phone.brightness}%`}
+			aria-hidden="true"
+		></span>
+		<Sun
+			class={cn(
+				'pointer-events-none absolute top-1/2 left-4 h-5 w-5 -translate-y-1/2',
+				phone.brightness > 18 ? 'text-slate-900' : 'text-white'
+			)}
+			aria-hidden="true"
+		/>
+		<input
+			type="range"
+			min="10"
+			max="100"
+			value={phone.brightness}
+			oninput={(e) => (phone.brightness = Number(e.currentTarget.value))}
+			aria-label="Φωτεινότητα"
+			class="absolute inset-0 h-full w-full cursor-pointer opacity-0"
+		/>
+	</label>
+{/snippet}
+
+{#snippet noticeLine()}
+	{#if notice}
+		<p class="rounded-xl bg-black/50 px-3 py-2 text-[13px]" role="status" aria-live="polite">
+			{notice}
+		</p>
+	{/if}
+{/snippet}
+
+{#snippet closeButton()}
+	<button
+		type="button"
+		onclick={onClose}
+		data-phone-back
+		class={cn(
+			'flex min-h-11 items-center gap-1 rounded-full bg-white/20 px-6 text-[15px] font-medium active:bg-white/30',
+			focus
+		)}
+	>
+		<ChevronUp class="h-4 w-4" aria-hidden="true" /> Κλείσιμο
+	</button>
+{/snippet}
+
+{#snippet powerButton()}
+	<button
+		type="button"
+		aria-label="Κουμπί λειτουργίας"
+		onclick={() =>
+			(notice = 'Από εδώ σβήνει ή επανεκκινεί το κινητό. Στην εξάσκηση μένει ανοιχτό.')}
+		class={cn('flex h-11 w-11 items-center justify-center rounded-full active:bg-white/15', focus)}
+	>
+		<Power class="h-5 w-5" aria-hidden="true" />
+	</button>
+{/snippet}
+
+{#snippet settingsButton()}
+	<button
+		type="button"
+		aria-label="Όλες οι ρυθμίσεις"
+		onclick={() =>
+			(notice = 'Το γρανάζι ανοίγει τις πλήρεις Ρυθμίσεις — τις βρίσκεις και στην αρχική οθόνη.')}
+		class={cn('flex h-11 w-11 items-center justify-center rounded-full active:bg-white/15', focus)}
+	>
+		<Settings class="h-5 w-5" aria-hidden="true" />
+	</button>
+{/snippet}
+
+{#snippet editButton()}
+	<button
+		type="button"
+		aria-label="Επεξεργασία πλακιδίων"
+		onclick={() =>
+			(notice = 'Επεξεργασία: αλλάζεις τη σειρά των πλακιδίων. Δεν χρειάζεται στο μάθημα.')}
+		class={cn('flex h-11 w-11 items-center justify-center rounded-full active:bg-white/15', focus)}
+	>
+		<Pencil class="h-5 w-5" aria-hidden="true" />
+	</button>
+{/snippet}
+
+<!-- Name on the right of the icon: stock pills, Samsung's connection card, Xiaomi's big tiles. -->
+{#snippet namedTile(tile: (typeof TILES)[number], shape: string, onClass: string, iconOn = '')}
+	{@const on = tile.on()}
+	<button
+		type="button"
+		role="switch"
+		aria-checked={on}
+		aria-label={tile.label}
+		onclick={() => toggle(tile.id)}
+		class={cn(
+			'flex items-center gap-3 text-left transition active:brightness-110',
+			focus,
+			shape,
+			on ? onClass : 'bg-white/12 text-white'
+		)}
+	>
+		<span
+			class={cn(
+				'flex shrink-0 items-center justify-center rounded-full',
+				iconOn && 'h-11 w-11',
+				iconOn && (on ? iconOn : 'bg-white/15')
+			)}
+		>
+			<tile.icon class="h-5 w-5" aria-hidden="true" />
+		</span>
+		<span class="min-w-0">
+			<span class="line-clamp-2 text-[13px] leading-tight font-semibold">{tile.label}</span>
+			<span class="block truncate text-[12px] opacity-80">{tile.sub()}</span>
+		</span>
+	</button>
+{/snippet}
+
+<!-- Round toggle with its name underneath (Samsung, Xiaomi). -->
+{#snippet roundTile(tile: (typeof TILES)[number], onClass: string)}
+	{@const on = tile.on()}
+	<button
+		type="button"
+		role="switch"
+		aria-checked={on}
+		aria-label={tile.label}
+		onclick={() => toggle(tile.id)}
+		class={cn('flex flex-col items-center gap-1.5 rounded-2xl p-1', focus)}
+	>
+		<span
+			class={cn(
+				'flex h-[52px] w-[52px] items-center justify-center rounded-full transition',
+				on ? onClass : 'bg-white/15'
+			)}
+		>
+			<tile.icon class="h-6 w-6" aria-hidden="true" />
+		</span>
+		<span class="text-center text-[11px] leading-[13px] hyphens-auto" lang="el">{tile.label}</span>
+	</button>
+{/snippet}
+
+{#snippet iosToggle(
+	id: string,
+	label: string,
+	Icon: typeof Sun,
+	on: boolean,
+	onClass: string,
+	caption = ''
+)}
+	<button
+		type="button"
+		role="switch"
+		aria-checked={on}
+		aria-label={label}
+		onclick={() => toggle(id)}
+		class={cn(
+			'flex items-center justify-center transition active:scale-95',
+			focus,
+			caption
+				? 'h-full gap-1.5 rounded-[26px] px-2 text-left text-[12.5px] leading-tight font-semibold'
+				: 'aspect-square rounded-full',
+			on ? onClass : 'bg-white/20'
+		)}
+	>
+		<Icon class="h-6 w-6 shrink-0" aria-hidden="true" />{#if caption}<span class="min-w-0"
+				>{caption}</span
+			>{/if}
+	</button>
+{/snippet}
+
 {#if isIos}
-	<!-- iOS Control Center: translucent modules on a blurred wallpaper -->
+	<!-- iOS Control Center: translucent modules on the blurred wallpaper -->
 	<div
 		data-testid="quick-settings"
 		data-variant="ios"
-		class="absolute inset-0 z-30 flex flex-col gap-3 bg-slate-900/70 px-4 pt-14 pb-6 text-white backdrop-blur-xl"
+		data-chrome="light"
+		class="absolute inset-0 isolate z-30 flex flex-col gap-3.5 overflow-y-auto px-5 pt-[calc(var(--sat)+1rem)] pb-[calc(var(--sab)+0.5rem)] text-white"
 		role="dialog"
 		aria-label="Κέντρο ελέγχου"
 		tabindex="-1"
 	>
-		<div class="grid grid-cols-2 gap-3">
-			<div class="grid grid-cols-2 gap-2 rounded-3xl bg-white/15 p-3">
-				{#each [TILES[0], TILES[1], TILES[3]] as tile (tile.id)}
-					<button
-						type="button"
-						role="switch"
-						aria-checked={tile.on()}
-						aria-label={tile.label}
-						onclick={() => toggle(tile.id)}
-						class={cn(
-							'flex h-12 w-12 items-center justify-center rounded-full transition focus-visible:ring-4 focus-visible:ring-white/80 focus-visible:outline-none',
-							tile.on()
-								? tile.id === 'airplane'
-									? 'bg-orange-500'
-									: 'bg-[#0a84ff]'
-								: 'bg-white/25'
-						)}
-					>
-						<tile.icon class="h-5 w-5" aria-hidden="true" />
-					</button>
-				{/each}
+		<div class="absolute inset-0 -z-10 overflow-hidden bg-[#1c2140]">
+			<div class="absolute -inset-10 blur-2xl brightness-[.55]"><PhoneWallpaper {variant} /></div>
+		</div>
+		<div class="grid grid-cols-2 gap-3.5">
+			<div class="grid aspect-square grid-cols-2 gap-3 rounded-[32px] bg-white/20 p-3.5">
+				{@render iosToggle(
+					'airplane',
+					'Λειτουργία πτήσης',
+					Plane,
+					phone.airplaneMode,
+					'bg-[#ff9500]'
+				)}
 				<button
 					type="button"
 					aria-label="Δεδομένα κινητής"
@@ -138,216 +337,155 @@
 					onclick={() =>
 						(notice =
 							'Δεδομένα κινητής: το ίντερνετ μέσω της κάρτας SIM. Μένει ανοιχτό στο μάθημα.')}
-					class="flex h-12 w-12 items-center justify-center rounded-full bg-emerald-500 focus-visible:ring-4 focus-visible:ring-white/80 focus-visible:outline-none"
-				>
-					<span class="text-xs font-bold" aria-hidden="true">5G</span>
-				</button>
-			</div>
-			<div class="flex flex-col gap-3">
-				<button
-					type="button"
-					role="switch"
-					aria-checked={phone.doNotDisturb}
-					aria-label="Συγκέντρωση"
-					onclick={() => toggle('dnd')}
 					class={cn(
-						'flex flex-1 items-center gap-2 rounded-3xl px-4 text-left text-sm font-semibold focus-visible:ring-4 focus-visible:ring-white/80 focus-visible:outline-none',
-						phone.doNotDisturb ? 'bg-indigo-500' : 'bg-white/15'
+						'flex aspect-square items-center justify-center rounded-full bg-[#34c759]',
+						focus
 					)}
 				>
-					<Moon class="h-5 w-5" aria-hidden="true" /> Συγκέντρωση
+					<span class="text-sm font-bold" aria-hidden="true">5G</span>
 				</button>
-				<button
-					type="button"
-					role="switch"
-					aria-checked={!phone.rotationLock}
-					aria-label="Αυτόματη περιστροφή"
-					onclick={() => toggle('rotation')}
-					class={cn(
-						'flex flex-1 items-center gap-2 rounded-3xl px-4 text-left text-sm font-semibold focus-visible:ring-4 focus-visible:ring-white/80 focus-visible:outline-none',
-						phone.rotationLock ? 'bg-white/15' : 'bg-[#0a84ff]'
-					)}
-				>
-					<RotateCcw class="h-5 w-5" aria-hidden="true" /> Περιστροφή
-				</button>
+				{@render iosToggle('wifi', 'Wi-Fi', Wifi, phone.wifiOn, 'bg-[#0a84ff]')}
+				{@render iosToggle('bluetooth', 'Bluetooth', Bluetooth, phone.bluetoothOn, 'bg-[#0a84ff]')}
+			</div>
+			<div class="grid grid-cols-2 gap-3.5">
+				{@render tallSlider(
+					'Φωτεινότητα',
+					Sun,
+					phone.brightness,
+					10,
+					(v) => (phone.brightness = v)
+				)}
+				{@render tallSlider('Ένταση ήχου', Volume2, phone.volume, 0, (v) => (phone.volume = v))}
 			</div>
 		</div>
-
-		<div class="grid grid-cols-2 gap-3">
-			<label class="flex h-40 flex-col justify-end rounded-3xl bg-white/15 p-3">
-				<span class="sr-only">Φωτεινότητα</span>
-				<input
-					type="range"
-					min="10"
-					max="100"
-					value={phone.brightness}
-					oninput={(e) => (phone.brightness = Number(e.currentTarget.value))}
-					aria-label="Φωτεινότητα"
-					class="h-2 w-full cursor-pointer appearance-none rounded-full bg-white/30 accent-white"
-				/>
-				<span class="mt-2 flex items-center justify-between text-xs"
-					><Sun class="h-4 w-4" aria-hidden="true" /><span class="tabular-nums"
-						>{phone.brightness}%</span
-					></span
-				>
-			</label>
-			<label class="flex h-40 flex-col justify-end rounded-3xl bg-white/15 p-3">
-				<span class="sr-only">Ένταση ήχου</span>
-				<input
-					type="range"
-					min="0"
-					max="100"
-					value={phone.volume}
-					oninput={(e) => (phone.volume = Number(e.currentTarget.value))}
-					aria-label="Ένταση ήχου"
-					class="h-2 w-full cursor-pointer appearance-none rounded-full bg-white/30 accent-white"
-				/>
-				<span class="mt-2 flex items-center justify-between text-xs"
-					><Volume2 class="h-4 w-4" aria-hidden="true" /><span class="tabular-nums"
-						>{phone.volume}%</span
-					></span
-				>
-			</label>
+		<div class="grid h-[68px] shrink-0 grid-cols-2 gap-3.5">
+			{@render iosToggle(
+				'dnd',
+				'Συγκέντρωση',
+				Moon,
+				phone.doNotDisturb,
+				'bg-[#5e5ce6]',
+				'Συγκέντρωση'
+			)}
+			{@render iosToggle(
+				'rotation',
+				'Αυτόματη περιστροφή',
+				RotateCcw,
+				!phone.rotationLock,
+				'bg-[#ff3b30]',
+				'Αυτόματη περιστροφή'
+			)}
 		</div>
-
-		<div class="grid grid-cols-4 gap-3">
-			<button
-				type="button"
-				role="switch"
-				aria-checked={phone.torchOn}
-				aria-label="Φακός"
-				onclick={() => toggle('torch')}
-				class={cn(
-					'flex h-16 flex-col items-center justify-center gap-1 rounded-2xl text-[10px] focus-visible:ring-4 focus-visible:ring-white/80 focus-visible:outline-none',
-					phone.torchOn ? 'bg-white text-slate-900' : 'bg-white/15'
-				)}
-			>
-				<Flashlight class="h-5 w-5" aria-hidden="true" /> Φακός
-			</button>
-			<button
-				type="button"
-				role="switch"
-				aria-checked={phone.batterySaver}
-				aria-label="Εξοικονόμηση μπαταρίας"
-				onclick={() => toggle('saver')}
-				class={cn(
-					'flex h-16 flex-col items-center justify-center gap-1 rounded-2xl text-[10px] focus-visible:ring-4 focus-visible:ring-white/80 focus-visible:outline-none',
-					phone.batterySaver ? 'bg-amber-400 text-slate-900' : 'bg-white/15'
-				)}
-			>
-				<Leaf class="h-5 w-5" aria-hidden="true" /> Μπαταρία
-			</button>
+		<div class="grid h-[68px] shrink-0 grid-cols-2 gap-3.5">
+			{@render iosToggle(
+				'torch',
+				'Φακός',
+				Flashlight,
+				phone.torchOn,
+				'bg-white text-[#0a60d0]',
+				'Φακός'
+			)}
+			{@render iosToggle(
+				'saver',
+				'Εξοικονόμηση μπαταρίας',
+				Leaf,
+				phone.batterySaver,
+				'bg-[#ffcc00] text-slate-900',
+				'Εξοικονόμηση μπαταρίας'
+			)}
 		</div>
-
-		{#if notice}
-			<p class="rounded-xl bg-black/40 px-3 py-2 text-xs" role="status" aria-live="polite">
-				{notice}
-			</p>
-		{/if}
-
-		<button
-			type="button"
-			onclick={onClose}
-			class="mx-auto mt-auto flex min-h-11 items-center gap-1 rounded-full bg-white/20 px-6 text-sm focus-visible:ring-4 focus-visible:ring-white/80 focus-visible:outline-none"
-		>
-			<ChevronDown class="h-4 w-4" aria-hidden="true" /> Κλείσιμο
-		</button>
+		{@render noticeLine()}
+		<div class="mt-auto flex justify-center">{@render closeButton()}</div>
 	</div>
 {:else}
-	<!-- Android quick settings: pill tiles, brightness, footer -->
 	<div
 		data-testid="quick-settings"
 		data-variant={variant}
+		data-chrome="light"
 		class={cn(
-			'absolute inset-x-0 top-0 z-30 flex flex-col gap-3 rounded-b-[2rem] px-4 pt-3 pb-4 text-white shadow-2xl',
-			isSamsung ? 'bg-[#152238]' : isXiaomi ? 'bg-[#2b1d18]' : 'bg-[#1c1c1e]'
+			'absolute inset-x-0 top-0 z-30 flex flex-col gap-3 px-4 pt-[calc(var(--sat)+0.5rem)] text-white shadow-2xl',
+			isSamsung
+				? 'min-h-full bg-[#1b2340] pb-[calc(var(--sab)+0.5rem)]'
+				: isXiaomi
+					? 'min-h-full bg-[#2a2024] pb-[calc(var(--sab)+0.5rem)]'
+					: 'rounded-b-[2rem] bg-[#1a1c1e] pb-4'
 		)}
 		role="dialog"
 		aria-label="Γρήγορες ρυθμίσεις"
 		tabindex="-1"
 	>
-		<div class="flex items-center justify-between text-xs text-slate-300">
-			<span class="tabular-nums">{phone.batteryPercent}% μπαταρία</span>
-			<span>Γρήγορες ρυθμίσεις</span>
-		</div>
-		<label class="flex items-center gap-3 rounded-full bg-white/10 px-4 py-2">
-			<Sun class="h-4 w-4 shrink-0" aria-hidden="true" />
-			<input
-				type="range"
-				min="10"
-				max="100"
-				value={phone.brightness}
-				oninput={(e) => (phone.brightness = Number(e.currentTarget.value))}
-				aria-label="Φωτεινότητα"
-				class="h-2 w-full cursor-pointer appearance-none rounded-full bg-white/20 accent-[#a8c7fa]"
-			/>
-			<span class="w-9 text-right text-xs tabular-nums">{phone.brightness}%</span>
-		</label>
-		<div class="grid grid-cols-2 gap-2">
-			{#each TILES as tile (tile.id)}
-				{@const on = tile.on()}
-				<button
-					type="button"
-					role="switch"
-					aria-checked={on}
-					aria-label={tile.label}
-					onclick={() => toggle(tile.id)}
-					class={cn(
-						'flex min-h-[60px] items-center gap-3 rounded-full px-4 text-left transition focus-visible:ring-4 focus-visible:ring-blue-400 focus-visible:outline-none',
-						on ? tileOnClass : 'bg-white/10 text-slate-100'
-					)}
-				>
-					<tile.icon class="h-5 w-5 shrink-0" aria-hidden="true" />
-					<span class="min-w-0">
-						<span class="block truncate text-sm font-medium">{tile.label}</span>
-						<span class="block truncate text-[11px] opacity-80">{tile.sub()}</span>
-					</span>
-				</button>
-			{/each}
-		</div>
-		{#if notice}
-			<p class="rounded-xl bg-white/10 px-3 py-2 text-xs" role="status" aria-live="polite">
-				{notice}
-			</p>
-		{/if}
-		<div class="flex items-center justify-between pt-1">
-			<button
-				type="button"
-				aria-label="Επεξεργασία πλακιδίων"
-				onclick={() =>
-					(notice = 'Επεξεργασία: αλλάζεις τη σειρά των πλακιδίων. Δεν χρειάζεται στο μάθημα.')}
-				class="flex h-10 w-10 items-center justify-center rounded-full hover:bg-white/10 focus-visible:ring-4 focus-visible:ring-blue-400 focus-visible:outline-none"
-			>
-				<Pencil class="h-4 w-4" aria-hidden="true" />
-			</button>
-			<button
-				type="button"
-				onclick={onClose}
-				class="flex min-h-11 items-center gap-1 rounded-full bg-white/15 px-6 text-sm focus-visible:ring-4 focus-visible:ring-blue-400 focus-visible:outline-none"
-			>
-				<ChevronDown class="h-4 w-4" aria-hidden="true" /> Κλείσιμο
-			</button>
-			<div class="flex gap-1">
-				<button
-					type="button"
-					aria-label="Κουμπί λειτουργίας"
-					onclick={() =>
-						(notice = 'Από εδώ σβήνει ή επανεκκινεί το κινητό. Στην εξάσκηση μένει ανοιχτό.')}
-					class="flex h-10 w-10 items-center justify-center rounded-full hover:bg-white/10 focus-visible:ring-4 focus-visible:ring-blue-400 focus-visible:outline-none"
-				>
-					<Power class="h-4 w-4" aria-hidden="true" />
-				</button>
-				<button
-					type="button"
-					aria-label="Όλες οι ρυθμίσεις"
-					onclick={() =>
-						(notice =
-							'Το γρανάζι ανοίγει τις πλήρεις Ρυθμίσεις — τις βρίσκεις και στην αρχική οθόνη.')}
-					class="flex h-10 w-10 items-center justify-center rounded-full hover:bg-white/10 focus-visible:ring-4 focus-visible:ring-blue-400 focus-visible:outline-none"
-				>
-					<Settings class="h-4 w-4" aria-hidden="true" />
-				</button>
+		{#if isSamsung}
+			<div class="flex items-start justify-between px-1">
+				<div>
+					<p class="text-[34px] leading-none font-semibold tabular-nums">{clock}</p>
+					<p class="mt-1 text-[14px] text-white/80 first-letter:uppercase">{date}</p>
+				</div>
+				<div class="flex">
+					{@render editButton()}{@render powerButton()}{@render settingsButton()}
+				</div>
 			</div>
-		</div>
+			<div class="grid grid-cols-2 gap-2.5">
+				{#each [wifi, bluetooth] as tile (tile.id)}
+					{@render namedTile(
+						tile,
+						'min-h-[68px] gap-2 rounded-[24px] px-2.5',
+						'bg-white/12',
+						'bg-[#4b86ff]'
+					)}
+				{/each}
+			</div>
+			<div class="grid grid-cols-4 gap-1 rounded-[24px] bg-white/12 px-1.5 py-3">
+				{#each smallTiles as tile (tile.id)}{@render roundTile(tile, 'bg-[#4b86ff]')}{/each}
+			</div>
+			{@render wideSlider('bg-[#c9d6ff]')}
+			{@render noticeLine()}
+			<div class="mt-auto flex justify-center">{@render closeButton()}</div>
+		{:else if isXiaomi}
+			<div class="flex items-center justify-between px-1">
+				<p class="text-[15px] first-letter:uppercase">{date}</p>
+				<div class="flex">
+					{@render editButton()}{@render powerButton()}{@render settingsButton()}
+				</div>
+			</div>
+			<div class="grid grid-cols-2 gap-3">
+				<div class="grid gap-3">
+					{#each [wifi, bluetooth] as tile (tile.id)}
+						{@render namedTile(tile, 'min-h-[76px] rounded-[22px] px-4', 'bg-[#3482ff]')}
+					{/each}
+				</div>
+				<div class="grid grid-cols-2 gap-3">
+					{@render tallSlider(
+						'Φωτεινότητα',
+						Sun,
+						phone.brightness,
+						10,
+						(v) => (phone.brightness = v)
+					)}
+					{@render tallSlider('Ένταση ήχου', Volume2, phone.volume, 0, (v) => (phone.volume = v))}
+				</div>
+			</div>
+			<div class="grid grid-cols-4 gap-1 pt-1">
+				{#each smallTiles as tile (tile.id)}{@render roundTile(tile, 'bg-[#3482ff]')}{/each}
+			</div>
+			{@render noticeLine()}
+			<div class="mt-auto flex justify-center">{@render closeButton()}</div>
+		{:else}
+			{@render wideSlider('bg-[#a8c7fa]')}
+			<div class="grid grid-cols-2 gap-2">
+				{#each TILES as tile (tile.id)}
+					{@render namedTile(
+						tile,
+						'min-h-[64px] gap-2.5 rounded-[28px] px-3',
+						'bg-[#a8c7fa] text-[#062e6f]'
+					)}
+				{/each}
+			</div>
+			{@render noticeLine()}
+			<div class="flex items-center justify-between">
+				{@render editButton()}
+				{@render closeButton()}
+				<div class="flex">{@render powerButton()}{@render settingsButton()}</div>
+			</div>
+		{/if}
 	</div>
 {/if}

@@ -3,16 +3,23 @@
 	import Mic from '@lucide/svelte/icons/mic';
 	import { cn } from '$lib/utils';
 	import { AppIcon } from '$lib/components/ui/app-icon';
-	import type { MobileSimApp } from '$lib/lessons/mobileSim';
+	import CloudSun from '@lucide/svelte/icons/cloud-sun';
+	import type { MobileSimApp, MobileVariant } from '$lib/lessons/mobileSim';
+	import PhoneWallpaper from './PhoneWallpaper.svelte';
+	import { phoneTime } from './phoneTime';
 
 	/**
-	 * Phone home screen rendered inside MobileFrame. Android: the big clock and
-	 * «at a glance» date, a 4-column grid of round icons, a Google-style search
-	 * pill and the dock. iPhone: squircle icons on a 4-column grid, page dots and
-	 * the frosted dock. Icons come from AppIcon: vector glyphs in native colours
-	 * for the known apps, the config emoji otherwise — recognisable placement, no
-	 * brand assets (CURRICULUM_PLAN §4). Tapping an icon is the only lesson event; the search pill explains
-	 * itself inline.
+	 * Phone home screen rendered inside MobileFrame, laid out like each phone:
+	 * - iPhone: weather and calendar widgets, labelled squircles, the «Αναζήτηση»
+	 *   pill and a frosted dock.
+	 * - Samsung: clock/weather widget and Google bar on top, apps within thumb
+	 *   reach at the bottom, bare dock icons.
+	 * - Xiaomi: big thin clock, labelled rounded squares, bare dock icons.
+	 * - Stock Android: «at a glance», round icons, Google bar above the dock.
+	 * Icons come from AppIcon: vector glyphs in native colours for the known apps,
+	 * the config emoji otherwise — recognisable placement, no brand assets
+	 * (CURRICULUM_PLAN §4). Tapping an icon is the only lesson event; the search
+	 * pill explains itself inline and the widgets are scenery.
 	 */
 	let {
 		variant = 'android',
@@ -20,56 +27,69 @@
 		dockAppIds = [],
 		onOpenApp,
 		highlightAppId = null,
-		disabled = false
+		disabled = false,
+		now = new Date()
 	}: {
-		variant?: 'android' | 'samsung' | 'xiaomi' | 'ios';
+		variant?: MobileVariant;
 		apps: MobileSimApp[];
 		dockAppIds?: string[];
 		onOpenApp: (appId: string) => void;
 		/** App to visually hint at (after repeated wrong taps). */
 		highlightAppId?: string | null;
 		disabled?: boolean;
+		/** Clock widgets show this moment; pass the one the status bar shows. */
+		now?: Date;
 	} = $props();
 
 	const isIos = $derived(variant === 'ios');
 	const isSamsung = $derived(variant === 'samsung');
 	const isXiaomi = $derived(variant === 'xiaomi');
-	const iconPlatform = $derived(isIos ? 'ios' : 'android');
 	const dockApps = $derived(apps.filter((a) => dockAppIds.includes(a.id)));
 	const gridApps = $derived(apps.filter((a) => !dockAppIds.includes(a.id)));
+	const iconShape = $derived(
+		isIos
+			? 'h-[58px] w-[58px] rounded-[14px]'
+			: isSamsung
+				? 'h-14 w-14 rounded-[21px]'
+				: isXiaomi
+					? 'h-14 w-14 rounded-[17px]'
+					: 'h-14 w-14 rounded-full'
+	);
 
-	const now = new Date();
-	const clock = now.toLocaleTimeString('el-GR', { hour: '2-digit', minute: '2-digit' });
-	const date = now.toLocaleDateString('el-GR', { weekday: 'long', day: 'numeric', month: 'long' });
+	const clock = $derived(phoneTime(now));
+	const weekday = $derived.by(() => {
+		const day = now.toLocaleDateString('el-GR', { weekday: 'long' });
+		return day[0].toUpperCase() + day.slice(1);
+	});
+	const date = $derived(now.toLocaleDateString('el-GR', { day: 'numeric', month: 'long' }));
 
 	let searchNotice = $state('');
 </script>
 
-{#snippet appIcon(app: MobileSimApp, inDock = false)}
-	{@const isTarget = highlightAppId === app.id}
+{#snippet appIcon(app: MobileSimApp, labelled = true)}
 	<button
 		type="button"
 		onclick={() => onOpenApp(app.id)}
 		{disabled}
 		aria-label={`Άνοιγμα ${app.label}`}
 		data-guide={`app-${app.id}`}
-		class="flex min-h-[76px] flex-col items-center justify-start gap-1 p-1 transition focus-visible:ring-4 focus-visible:ring-white/80 focus-visible:outline-none active:scale-95 disabled:opacity-60"
+		class="flex flex-col items-center justify-start gap-1 rounded-2xl p-1 transition focus-visible:ring-4 focus-visible:ring-white/80 focus-visible:outline-none active:scale-95 active:brightness-75 disabled:opacity-60"
 	>
 		<AppIcon
 			id={app.id}
 			kind={app.kind}
 			emoji={app.icon}
-			platform={iconPlatform}
+			platform={variant}
 			fallbackClass={app.color ?? 'bg-white/90'}
 			class={cn(
-				'h-14 w-14 text-[28px] shadow-[0_2px_6px_rgba(0,0,0,0.25)]',
-				isIos ? 'rounded-[16px]' : 'rounded-full',
-				isTarget && 'animate-pulse ring-4 ring-emerald-400'
+				'text-[28px] shadow-[0_2px_6px_rgba(0,0,0,0.22)]',
+				iconShape,
+				highlightAppId === app.id && 'animate-pulse ring-4 ring-emerald-400'
 			)}
 		/>
-		{#if !inDock || !isIos}
+		{#if labelled}
 			<span
-				class="max-w-[5.25rem] truncate text-center text-[11px] font-medium text-white [text-shadow:0_1px_3px_rgba(0,0,0,0.7)]"
+				class="line-clamp-2 max-w-[5rem] text-center text-[12px] leading-[14px] font-medium text-white [text-shadow:0_1px_3px_rgba(0,0,0,0.6)]"
 			>
 				{app.label}
 			</span>
@@ -77,89 +97,164 @@
 	</button>
 {/snippet}
 
+{#snippet searchNote()}
+	{#if searchNotice}
+		<p
+			class="mx-2 rounded-xl bg-black/55 px-3 py-2 text-center text-xs text-white"
+			role="status"
+			aria-live="polite"
+		>
+			{searchNotice}
+		</p>
+	{/if}
+{/snippet}
+
+{#snippet googleBar()}
+	<button
+		type="button"
+		{disabled}
+		onclick={() =>
+			(searchNotice =
+				'Η αναζήτηση Google: γράφεις ή λες τι ψάχνεις. Δεν χρειάζεται σε αυτό το μάθημα.')}
+		aria-label="Αναζήτηση Google"
+		class="mx-1 flex h-12 w-[calc(100%-0.5rem)] items-center gap-3 rounded-full bg-white/95 px-4 text-sm text-slate-600 shadow-md focus-visible:ring-4 focus-visible:ring-white/80 focus-visible:outline-none"
+	>
+		<span class="text-lg font-bold text-[#4285f4]" aria-hidden="true">G</span>
+		<span class="flex-1 text-left">Αναζήτηση</span>
+		<Mic class="h-5 w-5 text-[#ea4335]" aria-hidden="true" />
+	</button>
+	{@render searchNote()}
+{/snippet}
+
+{#snippet grid()}
+	<div class="grid grid-cols-4 gap-x-1 gap-y-3">
+		{#each gridApps as app (app.id)}
+			{@render appIcon(app)}
+		{/each}
+	</div>
+{/snippet}
+
+{#snippet pageDots()}
+	<div class="flex items-center justify-center gap-1.5" aria-hidden="true">
+		<span class="h-1.5 w-1.5 rounded-full bg-white"></span>
+		<span class="h-1.5 w-1.5 rounded-full bg-white/40"></span>
+	</div>
+{/snippet}
+
 <div
 	data-testid="mobile-homescreen"
 	data-variant={variant}
-	class={cn(
-		'flex h-full min-h-full flex-col justify-between px-3 pt-3 pb-2',
-		isIos
-			? 'bg-[radial-gradient(ellipse_at_top,#7dd3fc_0%,#6366f1_45%,#312e81_100%)]'
-			: isSamsung
-				? 'bg-[radial-gradient(ellipse_at_top_left,#dbeafe_0%,#2563eb_42%,#172554_100%)]'
-				: isXiaomi
-					? 'bg-[radial-gradient(ellipse_at_top_left,#fed7aa_0%,#ea580c_45%,#431407_100%)]'
-					: 'bg-[radial-gradient(ellipse_at_top_left,#a7f3d0_0%,#0d9488_40%,#134e4a_100%)]'
-	)}
+	data-chrome="light"
+	class="relative isolate flex min-h-full flex-col justify-between gap-3 px-3 pt-[calc(var(--sat)+0.5rem)] pb-[var(--sab)] text-white"
 >
-	<div>
-		{#if !isIos}
-			<!-- Android: clock widget + «at a glance» -->
-			<div class="mb-3 px-2 text-white">
-				<p
-					class="text-[44px] leading-none font-light tabular-nums [text-shadow:0_1px_3px_rgba(0,0,0,0.5)]"
+	<div class="absolute inset-0 -z-10"><PhoneWallpaper {variant} /></div>
+
+	{#if isIos}
+		<div class="space-y-4">
+			<div class="grid grid-cols-2 gap-4 px-1.5" data-testid="mobile-widgets" aria-hidden="true">
+				<div
+					class="flex h-[132px] flex-col justify-between rounded-[22px] bg-gradient-to-b from-[#3f8fe0] to-[#7cbcf0] p-3.5 shadow-md"
 				>
-					{clock}
-				</p>
-				<p class="mt-1 text-sm capitalize [text-shadow:0_1px_3px_rgba(0,0,0,0.5)]">{date} · 21°</p>
+					<div>
+						<p class="text-[15px] leading-tight font-semibold">Αθήνα</p>
+						<p class="text-[40px] leading-none font-light">18°</p>
+					</div>
+					<div class="text-[12px] leading-tight font-medium">
+						<CloudSun class="mb-1 h-5 w-5" />
+						Λίγα σύννεφα
+					</div>
+				</div>
+				<div class="flex h-[132px] flex-col rounded-[22px] bg-white p-3.5 text-slate-900 shadow-md">
+					<p class="text-[12px] font-semibold text-[#d70015]">{weekday}</p>
+					<p class="text-[40px] leading-none">{now.getDate()}</p>
+					<p class="mt-auto text-[12px] leading-tight text-slate-500">Κανένα συμβάν σήμερα</p>
+				</div>
 			</div>
-		{:else}
-			<div class="mb-2 h-6"></div>
-		{/if}
-
-		<div class="grid grid-cols-4 gap-x-1 gap-y-2">
-			{#each gridApps as app (app.id)}
-				{@render appIcon(app)}
-			{/each}
+			{@render grid()}
 		</div>
-	</div>
 
-	<div class="space-y-2">
-		{#if isIos}
-			<!-- Page dots -->
-			<div class="flex justify-center gap-1.5" aria-hidden="true">
-				<span class="h-1.5 w-1.5 rounded-full bg-white"></span>
-				<span class="h-1.5 w-1.5 rounded-full bg-white/40"></span>
-			</div>
-		{:else}
-			<!-- Google-style search pill -->
+		<div class="space-y-3">
+			{@render searchNote()}
 			<button
 				type="button"
 				{disabled}
 				onclick={() =>
 					(searchNotice =
-						'Η αναζήτηση Google: γράφεις ή λες τι ψάχνεις. Δεν χρειάζεται σε αυτό το μάθημα.')}
-				aria-label="Αναζήτηση Google"
-				class="mx-1 flex h-12 w-[calc(100%-0.5rem)] items-center gap-3 rounded-full bg-white px-4 text-sm text-slate-500 shadow-md focus-visible:ring-4 focus-visible:ring-white/80 focus-visible:outline-none"
+						'Η αναζήτηση του iPhone βρίσκει εφαρμογές και επαφές. Δεν χρειάζεται σε αυτό το μάθημα.')}
+				class="mx-auto flex h-11 items-center rounded-full focus-visible:ring-4 focus-visible:ring-white/80 focus-visible:outline-none"
 			>
-				<span class="text-base font-bold text-[#4285f4]" aria-hidden="true">G</span>
-				<Search class="h-4 w-4" aria-hidden="true" />
-				<span class="flex-1 text-left">Αναζήτηση</span>
-				<Mic class="h-4 w-4 text-[#ea4335]" aria-hidden="true" />
-			</button>
-			{#if searchNotice}
-				<p
-					class="mx-2 rounded-lg bg-black/40 px-3 py-1.5 text-xs text-white"
-					role="status"
-					aria-live="polite"
+				<span
+					class="flex h-8 items-center gap-1 rounded-full bg-white/25 px-3.5 text-[13px] font-medium backdrop-blur-md"
 				>
-					{searchNotice}
-				</p>
-			{/if}
-		{/if}
-
-		{#if dockApps.length}
-			<div
-				data-testid="mobile-dock"
-				class={cn(
-					'grid gap-1 p-1.5',
-					isIos ? 'rounded-[28px] bg-white/25 backdrop-blur-md' : 'rounded-3xl bg-black/10'
-				)}
-				style:grid-template-columns={`repeat(${Math.min(dockApps.length, 4)}, minmax(0, 1fr))`}
-			>
-				{#each dockApps as app (app.id)}
-					{@render appIcon(app, true)}
-				{/each}
+					<Search class="h-3.5 w-3.5" aria-hidden="true" /> Αναζήτηση
+				</span>
+			</button>
+			{@render dock('rounded-[30px] bg-white/25 py-3 backdrop-blur-xl -mb-4')}
+		</div>
+	{:else if isSamsung}
+		<div class="space-y-4">
+			<div class="flex items-end justify-between px-3" data-testid="mobile-widgets">
+				<div>
+					<p class="text-[52px] leading-none font-semibold tracking-tight tabular-nums">{clock}</p>
+					<p class="mt-1.5 text-[15px] font-medium">{weekday}, {date}</p>
+				</div>
+				<div class="flex flex-col items-end pb-0.5" aria-hidden="true">
+					<CloudSun class="h-7 w-7" />
+					<p class="mt-1 text-[15px] font-medium">18° Αθήνα</p>
+				</div>
 			</div>
-		{/if}
-	</div>
+			{@render googleBar()}
+		</div>
+		<div class="space-y-4">
+			{@render grid()}
+			{@render pageDots()}
+			{@render dock('')}
+		</div>
+	{:else if isXiaomi}
+		<div class="space-y-6">
+			<div class="px-3 pt-3" data-testid="mobile-widgets">
+				<p class="text-[72px] leading-none font-extralight tracking-tight tabular-nums">{clock}</p>
+				<p class="mt-2 text-[15px]">
+					{weekday}, {date}
+					<span aria-hidden="true">| 18°</span>
+				</p>
+			</div>
+			{@render grid()}
+		</div>
+		<div class="space-y-4">
+			{@render googleBar()}
+			{@render pageDots()}
+			{@render dock('')}
+		</div>
+	{:else}
+		<div class="space-y-5">
+			<div class="px-3" data-testid="mobile-widgets">
+				<p class="text-[44px] leading-none font-light tabular-nums">{clock}</p>
+				<p class="mt-1.5 flex items-center gap-1.5 text-[15px]">
+					{weekday}, {date}
+					<CloudSun class="ml-1 h-4 w-4" aria-hidden="true" />
+					<span aria-hidden="true">18°</span>
+				</p>
+			</div>
+			{@render grid()}
+		</div>
+		<div class="space-y-3">
+			{@render dock('')}
+			{@render googleBar()}
+		</div>
+	{/if}
 </div>
+
+{#snippet dock(surface: string)}
+	{#if dockApps.length}
+		<div
+			data-testid="mobile-dock"
+			class={cn('grid', surface)}
+			style:grid-template-columns={`repeat(${Math.min(dockApps.length, 4)}, minmax(0, 1fr))`}
+		>
+			{#each dockApps as app (app.id)}
+				{@render appIcon(app, variant === 'android')}
+			{/each}
+		</div>
+	{/if}
+{/snippet}

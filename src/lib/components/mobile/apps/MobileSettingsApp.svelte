@@ -12,6 +12,8 @@
 	import Sun from '@lucide/svelte/icons/sun';
 	import Search from '@lucide/svelte/icons/search';
 	import Lock from '@lucide/svelte/icons/lock';
+	import CircleUser from '@lucide/svelte/icons/circle-user';
+	import Smartphone from '@lucide/svelte/icons/smartphone';
 	import { cn } from '$lib/utils';
 	import { PhoneState, type PhoneFontSize } from '../phoneState.svelte';
 	import type { MobileVariant } from '$lib/lessons/mobileSim';
@@ -22,7 +24,8 @@
 	 * everyday rows a real Settings app has (Bluetooth, sound, display,
 	 * notifications…) so the list looks like the phone in the learner's pocket.
 	 * Android: a search bar and a flat list with coloured icons. iPhone: grouped
-	 * inset lists. Semantic events (unchanged):
+	 * inset lists under the account card. Samsung: tall centred title and white
+	 * cards. Xiaomi: large light title, «Σχετικά με το τηλέφωνο» first. Semantic events (unchanged):
 	 *   mobile-font-size-set   { size: 'small'|'medium'|'large' }
 	 *   mobile-wifi-connected  { ssid }
 	 *   mobile-night-mode-set  { on }
@@ -45,7 +48,7 @@
 	const isSamsung = $derived(variant === 'samsung');
 	const isXiaomi = $derived(variant === 'xiaomi');
 	const androidAccent = $derived(
-		isSamsung ? 'bg-[#1a73e8]' : isXiaomi ? 'bg-[#ff6900]' : 'bg-[#0b57d0]'
+		isSamsung ? 'bg-[#2f6bf0]' : isXiaomi ? 'bg-[#3482ff]' : 'bg-[#0b57d0]'
 	);
 
 	type SettingsPage =
@@ -187,8 +190,76 @@
 		query.trim() ? ROWS.filter((r) => fold(r.label).includes(fold(query.trim()))) : ROWS
 	);
 
+	// Each phone groups its settings differently; a search shows one flat list.
+	const GROUPS: Record<MobileVariant, string[][]> = {
+		ios: [
+			['wifi', 'bluetooth'],
+			['display', 'font', 'night'],
+			['notifications', 'sound', 'security', 'find']
+		],
+		samsung: [
+			['wifi', 'bluetooth'],
+			['sound', 'notifications'],
+			['display', 'font', 'night'],
+			['security', 'find']
+		],
+		xiaomi: [
+			['wifi', 'bluetooth'],
+			['display', 'font', 'night', 'sound', 'notifications'],
+			['security', 'find']
+		],
+		android: [
+			[
+				'wifi',
+				'bluetooth',
+				'sound',
+				'display',
+				'font',
+				'night',
+				'find',
+				'notifications',
+				'security'
+			]
+		]
+	};
+	const groups = $derived(
+		query.trim()
+			? [visibleRows]
+			: GROUPS[variant].map((ids) => ids.flatMap((id) => ROWS.filter((r) => r.id === id)))
+	);
+	const topCard = $derived(
+		isXiaomi
+			? { label: 'Σχετικά με το τηλέφωνο', sub: 'Μοντέλο, χώρος, έκδοση' }
+			: {
+					label: isIos
+						? 'Λογαριασμός Apple'
+						: isSamsung
+							? 'Λογαριασμός Samsung'
+							: 'Λογαριασμός Google',
+					sub: 'Αντίγραφα και συγχρονισμός'
+				}
+	);
+
+	// The chosen letter size is visible here too, not only in the sample.
+	const labelSize = $derived(
+		phone.fontSize === 'large' ? 'text-xl' : phone.fontSize === 'small' ? 'text-sm' : 'text-base'
+	);
+	const pageBg = $derived(isIos ? 'bg-[#f2f2f7]' : isXiaomi ? 'bg-[#f5f5f7]' : 'bg-[#f4f5f9]');
+	/** The white card every group and sub-page sits on. */
+	const card = $derived(
+		cn(
+			'overflow-hidden bg-white',
+			isIos
+				? 'mx-4 rounded-[14px]'
+				: isSamsung
+					? 'mx-3 rounded-[26px]'
+					: isXiaomi
+						? 'mx-3 rounded-[18px]'
+						: 'mx-3 rounded-[22px]'
+		)
+	);
 	const rowClass =
-		'flex min-h-[56px] w-full items-center gap-3 px-4 py-3 text-left transition focus-visible:ring-4 focus-visible:ring-blue-400 focus-visible:outline-none active:bg-slate-50';
+		'flex min-h-[54px] w-full items-center gap-3 px-4 py-2.5 text-left transition focus-visible:ring-4 focus-visible:ring-blue-400 focus-visible:outline-none focus-visible:ring-inset active:bg-slate-100';
 	const switchClass = (on: boolean) =>
 		cn(
 			'relative h-8 w-14 shrink-0 rounded-full transition focus-visible:ring-4 focus-visible:ring-blue-400 focus-visible:outline-none',
@@ -201,98 +272,128 @@
 		);
 </script>
 
+{#snippet searchField()}
+	<label
+		class={cn(
+			'my-2 flex h-11 shrink-0 items-center gap-2 px-4',
+			isIos ? 'mx-4 rounded-xl bg-[#e3e3e8]' : 'mx-3 rounded-full bg-[#e6e9f1]'
+		)}
+	>
+		<Search class="h-4 w-4 text-slate-600" aria-hidden="true" />
+		<input
+			type="search"
+			bind:value={query}
+			placeholder="Αναζήτηση ρυθμίσεων"
+			aria-label="Αναζήτηση ρυθμίσεων"
+			class="min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-slate-600"
+		/>
+	</label>
+{/snippet}
+
 <div
 	data-testid="mobile-settings-app"
 	data-variant={variant}
-	class={cn(
-		'flex h-full flex-col',
-		isIos ? 'bg-[#f2f2f7]' : isSamsung ? 'bg-[#f5f7fb]' : isXiaomi ? 'bg-[#fff8f3]' : 'bg-[#f7f9fc]'
-	)}
+	class={cn('flex h-full flex-col pt-[var(--sat)] pb-[var(--sab)]', pageBg)}
 >
-	<header
-		class={cn(
-			'flex shrink-0 items-center gap-1 px-2 py-2 text-sm font-semibold',
-			isIos ? 'bg-[#f2f2f7] text-slate-900' : 'bg-[#f7f9fc] text-slate-800'
-		)}
-	>
-		{#if page !== 'root'}
+	{#if page === 'root'}
+		<div class="min-h-0 flex-1 space-y-3 overflow-y-auto pb-3">
+			<h2
+				class={cn(
+					'text-slate-900',
+					isIos
+						? 'px-4 pt-3 text-[32px] leading-tight font-bold'
+						: isSamsung
+							? 'pt-9 pb-7 text-center text-[30px] font-medium'
+							: isXiaomi
+								? 'px-5 pt-6 text-[32px] leading-tight font-light'
+								: 'px-4 pt-5 text-[28px] leading-tight'
+				)}
+			>
+				Ρυθμίσεις
+			</h2>
+			{@render searchField()}
+			{#if !query.trim()}
+				<button
+					type="button"
+					onclick={() => openOther(topCard.label)}
+					class={cn(rowClass, card, 'min-h-[72px] w-auto self-stretch')}
+					style="width: calc(100% - {isIos ? '2rem' : '1.5rem'})"
+				>
+					{#if isXiaomi}
+						<Smartphone class="h-9 w-9 text-[#3482ff]" strokeWidth={1.4} aria-hidden="true" />
+					{:else}
+						<CircleUser class="h-12 w-12 text-slate-400" strokeWidth={1.2} aria-hidden="true" />
+					{/if}
+					<span class="flex-1">
+						<span class="block text-[17px] font-semibold text-slate-900">{topCard.label}</span>
+						<span class="block text-[13px] text-slate-600">{topCard.sub}</span>
+					</span>
+					<ChevronRight class="h-5 w-5 text-slate-400" aria-hidden="true" />
+				</button>
+			{/if}
+			{#each groups as rows, g (g)}
+				<ul class={card}>
+					{#each rows as r (r.id)}
+						<li class="border-t border-slate-200/80 first:border-t-0">
+							<button type="button" onclick={r.go} class={rowClass}>
+								<span
+									class={cn(
+										'flex h-8 w-8 shrink-0 items-center justify-center text-white',
+										r.tint,
+										isIos ? 'rounded-[8px]' : isXiaomi ? 'rounded-[10px]' : 'rounded-full'
+									)}
+								>
+									<r.icon class="h-[18px] w-[18px]" aria-hidden="true" />
+								</span>
+								<span class={cn('min-w-0 flex-1 leading-tight text-slate-900', labelSize)}
+									>{r.label}</span
+								>
+								{#if r.value}<span class="max-w-[42%] shrink-0 truncate text-[14px] text-slate-600"
+										>{r.value}</span
+									>{/if}
+								{#if !isSamsung}
+									<ChevronRight class="h-5 w-5 shrink-0 text-slate-400" aria-hidden="true" />
+								{/if}
+							</button>
+						</li>
+					{:else}
+						<li class="px-4 py-6 text-center text-base text-slate-600">
+							Καμία ρύθμιση για «{query.trim()}».
+						</li>
+					{/each}
+				</ul>
+			{/each}
+		</div>
+	{:else}
+		<header class="flex min-h-12 shrink-0 items-center px-1 text-slate-900">
 			<button
 				type="button"
 				onclick={() => (page = 'root')}
 				aria-label="Πίσω στις Ρυθμίσεις"
+				data-phone-back
 				class={cn(
-					'flex h-9 items-center justify-center rounded-full focus-visible:ring-4 focus-visible:ring-blue-400 focus-visible:outline-none',
-					isIos ? 'gap-0.5 pr-2 text-[#0a84ff]' : 'w-9'
+					'flex h-11 min-w-11 items-center justify-center rounded-full focus-visible:ring-4 focus-visible:ring-blue-400 focus-visible:outline-none active:bg-black/5',
+					isIos && 'text-[#007aff]'
 				)}
 			>
-				<ChevronLeft class="h-5 w-5" aria-hidden="true" />
-				{#if isIos}<span class="text-base font-normal">Ρυθμίσεις</span>{/if}
+				<ChevronLeft class="h-6 w-6" aria-hidden="true" />
 			</button>
-		{/if}
-		<span
-			class={cn(
-				'flex-1',
-				isIos
-					? page === 'root'
-						? 'px-2 pt-6 text-3xl font-bold'
-						: 'text-center'
-					: page === 'root'
-						? 'px-2 pt-4 text-2xl font-normal'
-						: 'text-center'
-			)}>{title}</span
-		>
-		{#if page !== 'root'}<span class="w-9"></span>{/if}
-	</header>
+			<h2
+				class={cn(
+					'min-w-0 flex-1',
+					isIos ? 'pr-11 text-center text-[17px] font-semibold' : 'text-[20px] font-medium'
+				)}
+			>
+				{title}
+			</h2>
+		</header>
+		<div class="min-h-0 flex-1 overflow-y-auto pb-3">{@render subPage()}</div>
+	{/if}
+</div>
 
-	{#if page === 'root'}
-		<div class="min-h-0 flex-1 overflow-y-auto">
-			<label
-				class={cn(
-					'mx-4 my-2 flex h-11 items-center gap-2 px-4',
-					isIos ? 'rounded-xl bg-[#e3e3e8]' : 'rounded-full bg-[#e9eef6]'
-				)}
-			>
-				<Search class="h-4 w-4 text-slate-500" aria-hidden="true" />
-				<input
-					type="search"
-					bind:value={query}
-					placeholder="Αναζήτηση ρυθμίσεων"
-					aria-label="Αναζήτηση ρυθμίσεων"
-					class="min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-slate-500"
-				/>
-			</label>
-			<ul
-				class={cn(
-					'divide-y divide-slate-200 bg-white',
-					isIos ? 'mx-4 overflow-hidden rounded-xl' : 'mt-1'
-				)}
-			>
-				{#each visibleRows as r (r.id)}
-					<li>
-						<button type="button" onclick={r.go} class={rowClass}>
-							<span
-								class={cn(
-									'flex h-9 w-9 items-center justify-center text-white',
-									r.tint,
-									isIos ? 'rounded-lg' : 'rounded-full'
-								)}
-							>
-								<r.icon class="h-5 w-5" aria-hidden="true" />
-							</span>
-							<span class="flex-1 text-base font-medium text-slate-900">{r.label}</span>
-							{#if r.value}<span class="text-sm text-slate-500">{r.value}</span>{/if}
-							<ChevronRight class="h-5 w-5 text-slate-400" aria-hidden="true" />
-						</button>
-					</li>
-				{:else}
-					<li class="px-4 py-6 text-center text-sm text-slate-500">
-						Καμία ρύθμιση για «{query.trim()}».
-					</li>
-				{/each}
-			</ul>
-		</div>
-	{:else if page === 'font'}
-		<div class={cn('mt-2 space-y-2 bg-white p-4', isIos && 'mx-4 rounded-xl')}>
+{#snippet subPage()}
+	{#if page === 'font'}
+		<div class={cn(card, 'mt-2 space-y-2 p-4')}>
 			<p
 				class={cn(
 					'rounded-lg bg-slate-100 p-3 text-slate-700',
@@ -322,10 +423,8 @@
 			{/each}
 		</div>
 	{:else if page === 'wifi'}
-		<div class={cn('mt-2 space-y-2', isIos && 'mx-4')}>
-			<div
-				class={cn('flex items-center justify-between bg-white px-4 py-3', isIos && 'rounded-xl')}
-			>
+		<div class="mt-2 space-y-3">
+			<div class={cn(card, 'flex items-center justify-between px-4 py-3')}>
 				<span class="text-base font-medium text-slate-900">Wi-Fi</span>
 				<button
 					type="button"
@@ -337,8 +436,8 @@
 				>
 			</div>
 			{#if phone.wifiOn}
-				<p class="px-4 pt-1 text-xs font-semibold text-slate-500 uppercase">Διαθέσιμα δίκτυα</p>
-				<ul class={cn('divide-y divide-slate-200 bg-white', isIos && 'overflow-hidden rounded-xl')}>
+				<p class="px-7 pt-1 text-[14px] font-medium text-slate-600">Διαθέσιμα δίκτυα</p>
+				<ul class={cn(card, 'divide-y divide-slate-200')}>
 					{#each wifiNetworks as ssid (ssid)}
 						<li>
 							<button
@@ -362,12 +461,12 @@
 					{/each}
 				</ul>
 				{#if phone.connectedSsid}
-					<p class="px-4 text-sm text-emerald-700" role="status">
+					<p class="px-7 text-[15px] text-emerald-800" role="status">
 						Συνδέθηκε στο «{phone.connectedSsid}».
 					</p>
 				{/if}
 			{:else}
-				<p class="px-4 text-sm text-slate-500">
+				<p class="px-7 text-[15px] text-slate-600">
 					Το Wi-Fi είναι κλειστό. Άνοιξε τον διακόπτη για να δεις τα δίκτυα.
 				</p>
 			{/if}
@@ -398,18 +497,18 @@
 	{:else if page === 'display'}
 		{@render sliderPage('Φωτεινότητα', phone.brightness, (v) => (phone.brightness = v), 10)}
 	{:else}
-		<div class={cn('mt-2 bg-white p-4 text-slate-600', isIos && 'mx-4 rounded-xl')}>
+		<div class={cn(card, 'mt-2 p-4 text-slate-600')}>
 			<p class="text-base font-medium text-slate-900">{otherTitle}</p>
 			<p class="mt-1 text-sm">
 				Αυτή η ρύθμιση υπάρχει σε κάθε κινητό, αλλά δεν χρειάζεται σε αυτό το μάθημα.
 			</p>
 		</div>
 	{/if}
-</div>
+{/snippet}
 
 {#snippet togglePage(label: string, desc: string, on: boolean, toggle: () => void)}
-	<div class={cn('mt-2 space-y-4 bg-white p-4', isIos && 'mx-4 rounded-xl')}>
-		<div class="flex items-center justify-between rounded-xl border border-slate-200 p-4">
+	<div class={cn(card, 'mt-2 space-y-3 p-4')}>
+		<div class="flex items-center justify-between gap-3">
 			<span class="text-base font-medium text-slate-900">{label}</span>
 			<button
 				type="button"
@@ -422,12 +521,12 @@
 				<span class={knob(on)}></span>
 			</button>
 		</div>
-		<p class="text-sm text-slate-600">{desc}</p>
+		<p class="text-[15px] text-slate-600">{desc}</p>
 	</div>
 {/snippet}
 
 {#snippet sliderPage(label: string, value: number, set: (v: number) => void, min: number)}
-	<div class={cn('mt-2 space-y-3 bg-white p-4', isIos && 'mx-4 rounded-xl')}>
+	<div class={cn(card, 'mt-2 space-y-3 p-4')}>
 		<label class="block">
 			<span class="flex items-center justify-between text-base font-medium text-slate-900"
 				><span>{label}</span><span class="text-slate-500 tabular-nums">{value}%</span></span
@@ -439,11 +538,11 @@
 				{value}
 				oninput={(e) => set(Number(e.currentTarget.value))}
 				aria-label={label}
-				class="mt-3 h-2 w-full cursor-pointer appearance-none rounded-full bg-slate-200 accent-[#0a84ff]"
+				class="mt-3 h-2 w-full cursor-pointer appearance-none rounded-full bg-slate-200 accent-[#007aff]"
 			/>
 		</label>
-		<p class="text-sm text-slate-600">
-			Σύρε τον διακόπτη δεξιά-αριστερά. Η αλλαγή φαίνεται αμέσως.
+		<p class="text-[15px] text-slate-600">
+			Σύρε τη μπάρα δεξιά ή αριστερά. Η αλλαγή φαίνεται αμέσως.
 		</p>
 	</div>
 {/snippet}

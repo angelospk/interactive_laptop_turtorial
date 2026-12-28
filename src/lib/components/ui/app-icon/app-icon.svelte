@@ -24,11 +24,14 @@
 		kind?: string;
 		/** Config emoji, rendered only when no vector glyph is known for the app. */
 		emoji: string;
-		platform: 'mac' | 'ios' | 'android';
+		platform: 'mac' | 'ios' | 'android' | 'samsung' | 'xiaomi';
 		/** Tile background used with the emoji fallback (the config's `color`). */
 		fallbackClass?: string;
 		class?: string;
 	} = $props();
+
+	// Samsung and Xiaomi draw Android glyphs on their own tile colours.
+	const isAndroid = $derived(platform !== 'mac' && platform !== 'ios');
 
 	// Gradient ids must be unique per instance — two tiles on one page would
 	// otherwise share (and the second silently reuse) the first one's <defs>.
@@ -74,7 +77,7 @@
 		if (BY_ID[id]) return BY_ID[id];
 		switch (kind) {
 			case 'browser':
-				return platform === 'android' ? 'chrome' : 'safari';
+				return isAndroid ? 'chrome' : 'safari';
 			case 'store':
 				return platform === 'ios' ? 'appstore' : 'playstore';
 			case 'finder':
@@ -91,6 +94,21 @@
 		}
 	});
 
+	const BRAND_TILE: Partial<Record<typeof platform, Partial<Record<Glyph, string>>>> = {
+		samsung: {
+			phone: 'bg-gradient-to-br from-[#2fd573] to-[#0fae52]',
+			messages: 'bg-gradient-to-br from-[#4f9bff] to-[#2268f0]',
+			camera: 'bg-gradient-to-br from-[#ff6b6b] to-[#dc2f55]',
+			settings: 'bg-gradient-to-br from-[#7d8bb0] to-[#54618a]'
+		},
+		xiaomi: {
+			phone: 'bg-gradient-to-b from-[#56dc74] to-[#23b94a]',
+			messages: 'bg-gradient-to-b from-[#ffb03a] to-[#ff8a00]',
+			camera: 'bg-gradient-to-b from-[#4b515c] to-[#23262c]',
+			settings: 'bg-gradient-to-b from-[#8fa0bb] to-[#61728f]'
+		}
+	};
+
 	// Tile colours per platform: iOS/mac use vertical gradients (Apple's icons are
 	// lit from above), Android uses flat Material colours.
 	const TILE: Record<Glyph, string> = $derived({
@@ -99,22 +117,20 @@
 		chrome: 'bg-white',
 		mail: 'bg-gradient-to-b from-[#3fa8ff] to-[#0a60ff]',
 		notes: 'bg-white',
-		settings:
-			platform === 'android' ? 'bg-[#e8eaed]' : 'bg-gradient-to-b from-[#a9abb1] to-[#66686e]',
+		settings: isAndroid ? 'bg-[#e8eaed]' : 'bg-gradient-to-b from-[#a9abb1] to-[#66686e]',
 		calculator: 'bg-[#2c2c2e]',
-		phone: platform === 'android' ? 'bg-[#1a73e8]' : 'bg-gradient-to-b from-[#5ee36d] to-[#1cb438]',
-		messages:
-			platform === 'android' ? 'bg-[#1a73e8]' : 'bg-gradient-to-b from-[#5ee36d] to-[#1cb438]',
+		// Green on every phone: the call lesson's hint says «το πράσινο εικονίδιο».
+		phone: isAndroid ? 'bg-[#1e8e3e]' : 'bg-gradient-to-b from-[#5ee36d] to-[#1cb438]',
+		messages: isAndroid ? 'bg-[#1a73e8]' : 'bg-gradient-to-b from-[#5ee36d] to-[#1cb438]',
 		viber: 'bg-[#7360f2]',
 		facetime: 'bg-gradient-to-b from-[#5ee36d] to-[#1cb438]',
-		camera:
-			platform === 'android' ? 'bg-[#3c4043]' : 'bg-gradient-to-b from-[#a9abb1] to-[#66686e]',
+		camera: isAndroid ? 'bg-[#3c4043]' : 'bg-gradient-to-b from-[#e6e7ea] to-[#b9bbc1]',
 		photos: 'bg-white',
 		appstore: 'bg-gradient-to-b from-[#2bb3ff] to-[#0a6cff]',
 		playstore: 'bg-white',
-		assistant:
-			platform === 'android' ? 'bg-white' : 'bg-gradient-to-br from-[#1b1b3a] to-[#0b0b1a]',
-		trash: 'bg-transparent'
+		assistant: isAndroid ? 'bg-white' : 'bg-gradient-to-br from-[#1b1b3a] to-[#0b0b1a]',
+		trash: 'bg-transparent',
+		...(BRAND_TILE[platform] ?? {})
 	});
 
 	const PHOTOS_PETALS = [
@@ -211,7 +227,7 @@
 		<svg
 			viewBox="0 0 24 24"
 			class="h-[70%] w-[70%]"
-			fill={platform === 'android' ? '#5f6368' : '#2c2c2e'}
+			fill={platform === 'android' ? '#5f6368' : isAndroid ? '#fff' : '#2c2c2e'}
 		>
 			<path
 				d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.49.49 0 0 0-.59-.22l-2.39.96a7.03 7.03 0 0 0-1.62-.94l-.36-2.54a.48.48 0 0 0-.48-.41h-3.84a.48.48 0 0 0-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96a.49.49 0 0 0-.59.22L2.74 8.87a.48.48 0 0 0 .12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32a.49.49 0 0 0-.12-.61l-2.01-1.58zM12 15.6A3.6 3.6 0 1 1 12 8.4a3.6 3.6 0 0 1 0 7.2z"
@@ -239,7 +255,7 @@
 		</svg>
 	{:else if glyph === 'messages'}
 		<svg viewBox="0 0 24 24" class="h-[62%] w-[62%]" fill="#fff">
-			{#if platform === 'android'}
+			{#if isAndroid}
 				<path d="M20 2H4a2 2 0 0 0-2 2v18l4-4h14a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2z" />
 			{:else}
 				<path
@@ -265,11 +281,7 @@
 			/>
 		</svg>
 	{:else if glyph === 'camera'}
-		<svg
-			viewBox="0 0 24 24"
-			class="h-[62%] w-[62%]"
-			fill={platform === 'android' ? '#fff' : '#1c1c1e'}
-		>
+		<svg viewBox="0 0 24 24" class="h-[62%] w-[62%]" fill={isAndroid ? '#fff' : '#1c1c1e'}>
 			<path
 				d="M9 2 7.17 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-3.17L15 2H9zm3 15a5 5 0 1 1 0-10 5 5 0 0 1 0 10z"
 			/>
@@ -313,7 +325,7 @@
 		</svg>
 	{:else if glyph === 'assistant'}
 		<svg viewBox="0 0 24 24" class="h-[64%] w-[64%]">
-			{#if platform === 'android'}
+			{#if isAndroid}
 				<circle cx="8" cy="12" r="5.5" fill="#4285f4" />
 				<circle cx="17" cy="8" r="2.2" fill="#ea4335" />
 				<circle cx="17.5" cy="15" r="3.3" fill="#fbbc04" />

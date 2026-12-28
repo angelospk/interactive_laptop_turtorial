@@ -1,6 +1,7 @@
 <script lang="ts">
 	import Sparkles from '@lucide/svelte/icons/sparkles';
 	import { cn } from '$lib/utils';
+	import type { MobileVariant } from '$lib/lessons/mobileSim';
 
 	/**
 	 * «Ψηφιακός βοηθός» — an HONEST voice-assistant simulation (CURRICULUM_PLAN
@@ -22,13 +23,15 @@
 		intent,
 		phrases = [],
 		greeting = 'Πες μου τι θέλεις να κάνω. Διάλεξε πώς θα το έλεγες:',
-		confirm = 'Έγινε! (εκπαιδευτική προσομοίωση)'
+		confirm = 'Έγινε! (εκπαιδευτική προσομοίωση)',
+		variant = 'android'
 	}: {
 		onEvent: (action: string, data?: Record<string, unknown>) => void;
 		intent: string;
 		phrases?: AssistantPhrase[];
 		greeting?: string;
 		confirm?: string;
+		variant?: MobileVariant;
 	} = $props();
 
 	// The chip the learner picked, and whether the assistant "understood" it.
@@ -40,15 +43,20 @@
 	}
 </script>
 
-<div data-testid="assistant-app" class="flex h-full flex-col bg-slate-50">
-	<header class="shrink-0 bg-indigo-600 px-4 py-3 text-white">
-		<p class="flex items-center justify-center gap-2 text-sm font-semibold">
+<div
+	data-testid="assistant-app"
+	data-variant={variant}
+	data-chrome="light-top"
+	class="flex h-full flex-col bg-white pb-[var(--sab)]"
+>
+	<header class="shrink-0 bg-indigo-700 px-4 pt-[calc(var(--sat)+0.25rem)] pb-3 text-white">
+		<p class="flex items-center justify-center gap-2 text-base font-semibold">
 			<Sparkles class="h-4 w-4" aria-hidden="true" /> Ψηφιακός βοηθός
 		</p>
-		<p class="mt-0.5 text-center text-[11px] text-indigo-200">Εκπαιδευτική προσομοίωση</p>
+		<p class="mt-0.5 text-center text-[13px] text-indigo-100">Εκπαιδευτική προσομοίωση</p>
 	</header>
 
-	<div class="flex flex-1 flex-col gap-3 overflow-y-auto p-4">
+	<div class="flex min-h-24 flex-1 flex-col gap-3 overflow-y-auto bg-slate-50 p-4">
 		<!-- Assistant bubble -->
 		<p
 			class="max-w-[85%] self-start rounded-2xl rounded-tl-sm bg-white px-4 py-3 text-base text-slate-800 shadow-sm"
@@ -74,7 +82,7 @@
 
 	<!-- Phrase chips (the honest stand-in for "speaking") -->
 	<div class="shrink-0 space-y-2 border-t border-slate-200 bg-white p-3">
-		<p class="text-center text-xs text-slate-500">Πώς θα το έλεγες;</p>
+		<p class="text-center text-[13px] text-slate-600">Πώς θα το έλεγες;</p>
 		{#each phrases as phrase (phrase.id)}
 			<button
 				type="button"

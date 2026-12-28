@@ -22,6 +22,8 @@
   Safari/Mail/Σημειώσεις/Αριθμομηχανή με δική τους οθόνη.
 - Κινητά: `variant` σε κάθε component — Google Phone/Messages/Chrome vs iOS
   Phone/Messages/Safari, Android QS vs iOS Control Center, Dynamic Island.
+  Εμφανίσεις Samsung One UI και Xiaomi με δική τους αρχική, πάνελ, ρυθμίσεις και
+  τρία κουμπιά πλοήγησης (προς το παρόν στο `/demo/mobile-sim`).
 
 ## Οδηγός (guided tour)
 

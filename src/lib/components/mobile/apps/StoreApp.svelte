@@ -2,6 +2,8 @@
 	import Check from '@lucide/svelte/icons/check';
 	import ShieldCheck from '@lucide/svelte/icons/shield-check';
 	import Search from '@lucide/svelte/icons/search';
+	import CircleUser from '@lucide/svelte/icons/circle-user';
+	import { AppIcon } from '$lib/components/ui/app-icon';
 	import { cn } from '$lib/utils';
 	import { onDestroy } from 'svelte';
 	import type { MobileVariant } from '$lib/lessons/mobileSim';
@@ -37,16 +39,11 @@
 	} = $props();
 
 	const isIos = $derived(variant === 'ios');
-	const isSamsung = $derived(variant === 'samsung');
-	const isXiaomi = $derived(variant === 'xiaomi');
+	// Google's store looks the same on every Android brand; Apple's uses grey capsules.
 	const actionClass = $derived(
 		isIos
-			? 'bg-[#007aff] active:bg-[#0066d6]'
-			: isSamsung
-				? 'bg-[#1a73e8] active:bg-[#1558b0]'
-				: isXiaomi
-					? 'bg-[#ff6900] active:bg-[#d95700]'
-					: 'bg-emerald-600 active:bg-emerald-700'
+			? 'bg-[#e9e9eb] text-[#0064d6] active:bg-[#d8d8dc]'
+			: 'bg-[#01794f] text-white active:bg-[#015f3e]'
 	);
 	// Progress feel: an update/install takes a moment, like the real store.
 	let busy = $state<string[]>([]);
@@ -95,28 +92,35 @@
 	}
 </script>
 
-<div data-testid="store-app" data-variant={variant} class="flex h-full flex-col bg-white">
-	<header class={cn('shrink-0 px-4 pt-3 pb-2', isIos ? 'bg-white' : 'bg-white shadow-sm')}>
+<div
+	data-testid="store-app"
+	data-variant={variant}
+	class="flex h-full flex-col bg-white pb-[var(--sab)]"
+>
+	<header class="shrink-0 px-4 pt-[calc(var(--sat)+0.5rem)] pb-2">
 		<div class="flex items-center justify-between">
-			<p class={cn('font-semibold text-slate-900', isIos ? 'text-3xl font-bold' : 'text-xl')}>
+			<p
+				class={cn(
+					'font-semibold text-slate-900',
+					isIos ? 'text-[32px] leading-tight font-bold' : 'text-[22px]'
+				)}
+			>
 				{#if !isIos}<span
 						class="mr-1.5 inline-block h-5 w-5 bg-gradient-to-br from-[#00d7fe] via-[#00f076] to-[#ffce00] align-[-3px] [clip-path:polygon(0_0,100%_50%,0_100%)]"
 						aria-hidden="true"
 					></span>{/if}{storeName}
 			</p>
-			<span
-				class="flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-b from-sky-300 to-indigo-400 text-base"
-				aria-label="Λογαριασμός"
-				role="img">🙂</span
+			<span class={isIos ? 'text-[#007aff]' : 'text-slate-600'} aria-label="Λογαριασμός" role="img"
+				><CircleUser class="h-8 w-8" strokeWidth={1.5} aria-hidden="true" /></span
 			>
 		</div>
-		<p class="mt-1 flex items-center gap-1 text-xs text-emerald-700">
+		<p class="mt-1 flex items-center gap-1 text-[13px] text-emerald-800">
 			<ShieldCheck class="h-3.5 w-3.5" aria-hidden="true" /> Επίσημο κατάστημα εφαρμογών
 		</p>
 		<label
 			class={cn(
 				'mt-3 flex min-h-11 items-center gap-2 px-4 py-2',
-				isIos ? 'rounded-xl bg-[#e3e3e8]' : 'rounded-full bg-[#eef1f6]'
+				isIos ? 'rounded-xl bg-[#e9e9ec]' : 'rounded-full bg-[#eef1f6]'
 			)}
 		>
 			<Search class="h-4 w-4 text-slate-500" aria-hidden="true" />
@@ -130,36 +134,37 @@
 			/>
 		</label>
 	</header>
-	<p class="px-4 pt-3 pb-1 text-sm font-semibold text-slate-700">
+	<p class="px-4 pt-3 pb-1 text-lg font-bold text-slate-900">
 		{query.trim() ? `Αποτελέσματα για «${query.trim()}»` : 'Οι εφαρμογές σου'}
 	</p>
-	<ul class="flex-1 divide-y divide-slate-100 overflow-y-auto">
+	<ul class="min-h-0 flex-1 divide-y divide-slate-100 overflow-y-auto">
 		{#each visible as app (app.id)}
 			{@const isUpdated = updated.includes(app.id)}
 			{@const notInstalled = app.installed === false && !installedNow.includes(app.id)}
 			{@const isBusy = busy.includes(app.id)}
 			<li class="flex items-center gap-3 px-4 py-3">
-				<span
-					aria-hidden="true"
+				<AppIcon
+					id={app.id}
+					emoji={app.icon}
+					platform={isIos ? 'ios' : 'android'}
+					fallbackClass="bg-slate-100"
 					class={cn(
-						'flex h-12 w-12 items-center justify-center text-2xl shadow-sm',
-						isIos ? 'rounded-[12px] bg-slate-100' : 'rounded-xl bg-slate-100'
+						'h-14 w-14 shrink-0 text-3xl ring-1 ring-black/5',
+						isIos ? 'rounded-[13px]' : 'rounded-[15px]'
 					)}
-				>
-					{app.icon}
-				</span>
+				/>
 				<span class="flex min-w-0 flex-1 flex-col">
-					<span class="truncate text-base font-medium text-slate-900">{app.label}</span>
+					<span class="text-base leading-tight font-medium text-slate-900">{app.label}</span>
 					{#if app.developer}
-						<span class="truncate text-xs text-slate-500">{app.developer}</span>
+						<span class="text-[13px] leading-tight text-slate-600">{app.developer}</span>
 					{/if}
-					<span class="text-[11px] text-slate-400"
+					<span class="text-[12px] text-slate-500"
 						>★ {RATING(app.id)} · {app.installed === false ? '12 MB' : 'Εγκατεστημένη'}</span
 					>
 				</span>
 				{#if isBusy}
 					<span
-						class="flex min-h-[40px] items-center gap-2 text-sm text-slate-500"
+						class="flex min-h-11 items-center gap-2 text-sm text-slate-500"
 						role="status"
 						aria-live="polite"
 					>
@@ -175,7 +180,7 @@
 						onclick={() => install(app.id)}
 						aria-label={`Εγκατάσταση ${app.label}`}
 						class={cn(
-							'min-h-[40px] rounded-full px-4 text-sm font-semibold text-white transition focus-visible:ring-4 focus-visible:ring-blue-400 focus-visible:outline-none',
+							'min-h-11 rounded-full px-4 text-sm font-semibold transition focus-visible:ring-4 focus-visible:ring-blue-400 focus-visible:outline-none',
 							actionClass
 						)}
 					>
@@ -195,7 +200,7 @@
 						onclick={() => update(app.id)}
 						aria-label={`Ενημέρωση ${app.label}`}
 						class={cn(
-							'min-h-[40px] rounded-full px-4 text-sm font-semibold text-white transition focus-visible:ring-4 focus-visible:ring-blue-400 focus-visible:outline-none',
+							'min-h-11 rounded-full px-4 text-sm font-semibold transition focus-visible:ring-4 focus-visible:ring-blue-400 focus-visible:outline-none',
 							actionClass
 						)}
 					>
@@ -206,7 +211,7 @@
 						type="button"
 						onclick={() =>
 							(notice = `«${app.label}» είναι ήδη στην τελευταία έκδοση. Πατώντας «Άνοιγμα» θα άνοιγε η εφαρμογή.`)}
-						class="min-h-[40px] rounded-full bg-slate-100 px-4 text-sm font-semibold text-emerald-700 focus-visible:ring-4 focus-visible:ring-blue-400 focus-visible:outline-none"
+						class="min-h-11 rounded-full bg-slate-100 px-4 text-sm font-semibold text-emerald-800 focus-visible:ring-4 focus-visible:ring-blue-400 focus-visible:outline-none"
 						>Άνοιγμα</button
 					>
 				{/if}
