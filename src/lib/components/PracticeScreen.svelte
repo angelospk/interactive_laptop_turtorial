@@ -5,11 +5,12 @@
 	import X from '@lucide/svelte/icons/x';
 	import LessonSteps from './LessonSteps.svelte';
 	import { moduleIcon } from '$lib/config/moduleIcons';
+	import { getSimulationPlatform } from '$lib/config/moduleOrganization';
 	import * as m from '$lib/paraglide/messages.js';
 
-	// The practice computer, with the lesson that comes next open on it. The blue
-	// field with the light flower is the wallpaper of the simulated desktop
-	// (desktop/Desktop.svelte), so the learner meets the same screen in a lesson.
+	// The practice screen, with the lesson that comes next open on it. Its chrome
+	// follows the module's simulated platform, so an Android learner does not meet
+	// a Windows desktop here (the lesson itself uses the same platform).
 	let {
 		moduleId,
 		moduleTitle,
@@ -28,24 +29,45 @@
 	} = $props();
 
 	const Icon = $derived(moduleIcon(moduleId));
-	// Neighbours on the taskbar: the subjects of other modules.
+	const platform = $derived(getSimulationPlatform(moduleId));
+	const variant = $derived(
+		platform === 'android' || platform === 'iphone'
+			? 'phone'
+			: platform === 'mac'
+				? 'mac'
+				: 'windows'
+	);
+	// Neighbours on the taskbar/dock: the subjects of other modules.
 	const TASKBAR = ['module4', 'module5', 'module6', 'word'].map((id) => ({
 		id,
 		icon: moduleIcon(id)
 	}));
 </script>
 
-<div class="screen">
+<div class="screen" data-device={variant}>
 	<div class="wallpaper">
 		<div class="window">
 			<div class="title-bar">
+				{#if variant === 'mac'}
+					<span class="traffic-lights" aria-hidden="true">
+						<span class="dot red"></span>
+						<span class="dot yellow"></span>
+						<span class="dot green"></span>
+					</span>
+				{/if}
 				<Icon class="h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
 				<span class="truncate">{moduleTitle}</span>
-				<span class="ms-auto flex shrink-0 items-center gap-3" aria-hidden="true">
-					<Minus class="h-3.5 w-3.5" strokeWidth={1.5} />
-					<Square class="h-3 w-3" strokeWidth={1.5} />
-					<X class="h-4 w-4" strokeWidth={1.5} />
-				</span>
+				{#if variant === 'windows'}
+					<span class="ms-auto flex shrink-0 items-center gap-3" aria-hidden="true">
+						<Minus class="h-3.5 w-3.5" strokeWidth={1.5} />
+						<Square class="h-3 w-3" strokeWidth={1.5} />
+						<X class="h-4 w-4" strokeWidth={1.5} />
+					</span>
+				{:else if variant === 'phone'}
+					<span class="ms-auto shrink-0 text-xs font-medium text-muted-foreground">
+						{platform === 'android' ? 'Android' : 'iPhone'}
+					</span>
+				{/if}
 			</div>
 			<div class="p-4 sm:p-5">
 				<p class="text-sm text-muted-foreground">{label}</p>
@@ -59,16 +81,28 @@
 					</div>
 				{/if}
 			</div>
-			<MousePointer2 class="pointer" strokeWidth={1.5} aria-hidden="true" />
+			{#if variant !== 'phone'}
+				<MousePointer2 class="pointer" strokeWidth={1.5} aria-hidden="true" />
+			{/if}
 		</div>
-		<div class="taskbar" aria-hidden="true">
-			<svg viewBox="0 0 16 16" class="h-4 w-4" fill="var(--brand)">
-				<path d="M0 0h7.5v7.5H0zM8.5 0H16v7.5H8.5zM0 8.5h7.5V16H0zM8.5 8.5H16V16H8.5z" />
-			</svg>
-			{#each TASKBAR as app (app.id)}
-				<app.icon class="h-4 w-4 text-foreground/70" strokeWidth={1.75} />
-			{/each}
-		</div>
+		{#if variant === 'windows'}
+			<div class="taskbar" aria-hidden="true">
+				<svg viewBox="0 0 16 16" class="h-4 w-4" fill="var(--brand)">
+					<path d="M0 0h7.5v7.5H0zM8.5 0H16v7.5H8.5zM0 8.5h7.5V16H0zM8.5 8.5H16V16H8.5z" />
+				</svg>
+				{#each TASKBAR as app (app.id)}
+					<app.icon class="h-4 w-4 text-foreground/70" strokeWidth={1.75} />
+				{/each}
+			</div>
+		{:else if variant === 'mac'}
+			<div class="dock" aria-hidden="true">
+				{#each TASKBAR as app (app.id)}
+					<app.icon class="h-4 w-4 text-foreground/80" strokeWidth={1.75} />
+				{/each}
+			</div>
+		{:else}
+			<div class="home-indicator" aria-hidden="true"></div>
+		{/if}
 	</div>
 </div>
 
@@ -143,5 +177,85 @@
 		gap: 1rem;
 		block-size: 2.25rem;
 		background: rgb(243 246 251 / 0.94);
+	}
+
+	.traffic-lights {
+		display: flex;
+		align-items: center;
+		gap: 0.3rem;
+	}
+	.dot {
+		inline-size: 0.65rem;
+		block-size: 0.65rem;
+		border-radius: 999px;
+	}
+	.dot.red {
+		background: #ff5f57;
+	}
+	.dot.yellow {
+		background: #febc2e;
+	}
+	.dot.green {
+		background: #28c840;
+	}
+
+	/* Mac: brighter wallpaper, a Dock instead of the taskbar. */
+	.screen[data-device='mac'] .wallpaper {
+		background:
+			radial-gradient(ellipse 55% 45% at 50% 78%, rgb(214 188 255 / 0.9) 0%, transparent 70%),
+			linear-gradient(180deg, #2c2668 0%, #4c3a9b 55%, #7a56c9 100%);
+	}
+	.screen[data-device='mac'] .window {
+		border-radius: 0.75rem;
+	}
+	.screen[data-device='mac'] .title-bar {
+		border-start-start-radius: 0.75rem;
+		border-start-end-radius: 0.75rem;
+	}
+	.dock {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		gap: 0.9rem;
+		inline-size: fit-content;
+		block-size: 2.5rem;
+		margin-inline: auto;
+		padding-inline: 1rem;
+		border-radius: 0.9rem;
+		background: rgb(255 255 255 / 0.32);
+		backdrop-filter: blur(6px);
+	}
+
+	/* Phone: a rounded device frame, no desktop pointer or taskbar. */
+	.screen[data-device='phone'] {
+		padding: 0.6rem;
+		border-radius: 2rem;
+	}
+	.screen[data-device='phone'] .wallpaper {
+		min-block-size: 15rem;
+		gap: 1rem;
+		padding-block: 1rem 0.5rem;
+		border-radius: 1.5rem;
+		background:
+			radial-gradient(ellipse 75% 55% at 30% 80%, rgb(132 196 255 / 0.8) 0%, transparent 70%),
+			linear-gradient(180deg, #123a86 0%, #1f62c9 55%, #4f95ec 100%);
+	}
+	.screen[data-device='phone'] .window {
+		inline-size: min(100% - 1.5rem, 21rem);
+		border-radius: 1.1rem;
+	}
+	.screen[data-device='phone'] .title-bar {
+		block-size: 2.1rem;
+		border-start-start-radius: 1.1rem;
+		border-start-end-radius: 1.1rem;
+		background: rgb(255 255 255 / 0.86);
+		border-block-end-color: transparent;
+	}
+	.home-indicator {
+		inline-size: 7rem;
+		block-size: 0.3rem;
+		margin: 0 auto 0.25rem;
+		border-radius: 999px;
+		background: rgb(255 255 255 / 0.85);
 	}
 </style>

@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { page } from '$app/stores';
+	import TextSizeToggle from '$lib/components/TextSizeToggle.svelte';
 	import type { Lesson } from '$lib/db/schema';
 	import type { UserLessonProgress } from '$lib/types';
 	import { Button } from '$lib/components/ui/button';
@@ -10,7 +11,6 @@
 	import { reveal } from '$lib/actions/reveal';
 	import LessonSteps from '$lib/components/LessonSteps.svelte';
 	import { moduleIcon } from '$lib/config/moduleIcons';
-	import { isNavigableLesson, navigationPosition } from '$lib/lessons/lessonNavigation';
 	import { splitTrialTitle } from '$lib/utils/moduleTitle';
 	import { buildLessonSections, pickModuleNextLesson } from '$lib/config/moduleOrganization';
 
@@ -62,14 +62,17 @@
 <main class="min-h-[100dvh] bg-desk">
 	<div class="mx-auto max-w-6xl px-4 py-4 sm:px-6 md:py-6">
 		<header data-reveal use:reveal>
-			<Button
-				variant="ghost"
-				href="/"
-				class="-ms-3 h-11 gap-2 rounded-[10px] px-3 text-base hover:bg-foreground/5 has-[>svg]:px-3"
-			>
-				<ArrowLeft class="size-5 text-muted-foreground" strokeWidth={1.75} />
-				{m.back_to_modules()}
-			</Button>
+			<div class="flex flex-wrap items-center justify-between gap-3">
+				<Button
+					variant="ghost"
+					href="/"
+					class="-ms-3 h-11 gap-2 rounded-[10px] px-3 text-base hover:bg-foreground/5 has-[>svg]:px-3"
+				>
+					<ArrowLeft class="size-5 text-muted-foreground" strokeWidth={1.75} />
+					{m.back_to_modules()}
+				</Button>
+				<TextSizeToggle />
+			</div>
 
 			<div class="mt-6 flex flex-col gap-5 sm:flex-row sm:items-start">
 				<span class="key flex size-16 shrink-0 items-center justify-center">
@@ -159,7 +162,6 @@
 					progress={progress[lesson.id]}
 					isLocked={checkLocked(index, lesson)}
 					href={`/modules/${$page.params.id}/${encodeURIComponent(lesson.lessonKey)}`}
-					number={isNavigableLesson(lesson) ? navigationPosition(moduleLessons, index) : undefined}
 					recommended={nextLesson?.id === lesson.id}
 				/>
 			</li>

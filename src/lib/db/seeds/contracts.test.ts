@@ -496,3 +496,20 @@ describe('prerequisite metadata', () => {
 		}
 	});
 });
+
+describe('base path playability', () => {
+	it('never puts a disabled or unknown lesson in a base path that blocks completion', () => {
+		const byId = new Map(allLessons.map((l) => [l.id, l]));
+		for (const moduleId of Object.keys(moduleSections)) {
+			const base = getBasePathLessonIds(moduleId);
+			if (!base) continue;
+			expect(base.length, `${moduleId} base is non-empty`).toBeGreaterThan(0);
+			for (const id of base) {
+				const lesson = byId.get(id);
+				expect(lesson, `${moduleId} base lesson ${id} exists`).toBeDefined();
+				expect(lesson!.enabled, `${moduleId} base lesson ${id} is enabled`).toBe(true);
+				expect(lesson!.moduleId, `${moduleId} base lesson ${id} same module`).toBe(moduleId);
+			}
+		}
+	});
+});

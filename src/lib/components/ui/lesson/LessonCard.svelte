@@ -1,18 +1,16 @@
 <script lang="ts">
-	import { Lock, Check, ArrowRight, BookOpen, Compass } from '@lucide/svelte';
+	import { Lock, Check, ArrowRight, BookOpen, Compass, MousePointerClick } from '@lucide/svelte';
 	import type { Lesson } from '$lib/db/schema';
 	import type { UserLessonProgress } from '$lib/types';
 	import * as m from '$lib/paraglide/messages.js';
 
-	let { lesson, progress, isLocked, onclick, href, number, recommended = false } = $props<{
+	let { lesson, progress, isLocked, onclick, href, recommended = false } = $props<{
 		lesson: Omit<Lesson, 'config'>;
 		progress: UserLessonProgress | undefined;
 		isLocked: boolean;
 		onclick?: (e?: Event) => void;
 		/** When provided (and not locked) the card renders as a real link for deep-linking. */
 		href?: string;
-		/** The lesson's place in the module, as the lesson bar counts it. Guides have none. */
-		number?: number;
 		/** Highlight the lesson the module page suggests as the learner's next step. */
 		recommended?: boolean;
 	}>();
@@ -42,10 +40,10 @@
 	>
 		{#if lesson.lessonType === 'guide'}
 			<Compass class="size-5" strokeWidth={1.75} aria-hidden="true" />
-		{:else if number === undefined || lesson.lessonType === 'reading'}
+		{:else if lesson.lessonType === 'reading'}
 			<BookOpen class="size-5" strokeWidth={1.75} aria-hidden="true" />
 		{:else}
-			{number}
+			<MousePointerClick class="size-5" strokeWidth={1.75} aria-hidden="true" />
 		{/if}
 	</span>
 
