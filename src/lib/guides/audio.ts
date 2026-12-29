@@ -58,15 +58,24 @@ export function createGuideAudio(opts: {
 			};
 			current = clip;
 			if (muted) return fallback();
-			const audio = createAudio(`${base}${id}.mp3`);
+			let audio: HTMLAudioElement;
+			try {
+				audio = createAudio(`${base}${id}.mp3`);
+			} catch {
+				return fallback();
+			}
 			el = audio;
 			audio.onended = clip.done;
 			audio.onerror = fallback;
 			// A download that stalls fires neither event; the guide must not hang on it.
 			timer = setTimeout(clip.done, readingMs(caption) * 2 + 5000);
-			audio.play().catch(() => {
+			try {
+				audio.play().catch(() => {
+					if (el === audio) fallback();
+				});
+			} catch {
 				if (el === audio) fallback();
-			});
+			}
 		},
 		stop() {
 			current = null;

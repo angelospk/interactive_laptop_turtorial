@@ -89,6 +89,38 @@ describe('guide audio', () => {
 		expect(onEnd).not.toHaveBeenCalled();
 	});
 
+	it('an audio element that cannot be created falls back to the reading time', () => {
+		const onEnd = vi.fn();
+		const audio = createGuideAudio({
+			base: '/a/',
+			muted: false,
+			createAudio: () => {
+				throw new Error('no audio');
+			}
+		});
+		audio.play('x', 'Ωραία!', onEnd);
+		vi.advanceTimersByTime(2500);
+		expect(onEnd).toHaveBeenCalledTimes(1);
+	});
+
+	it('a play() that throws synchronously falls back too', () => {
+		const onEnd = vi.fn();
+		const audio = createGuideAudio({
+			base: '/a/',
+			muted: false,
+			createAudio: (src) => {
+				const a = new FakeAudio(src);
+				a.play = vi.fn(() => {
+					throw new Error('sync failure');
+				});
+				return a as unknown as HTMLAudioElement;
+			}
+		});
+		audio.play('x', 'Ωραία!', onEnd);
+		vi.advanceTimersByTime(2500);
+		expect(onEnd).toHaveBeenCalledTimes(1);
+	});
+
 	it('muting mid-clip stops the sound but still ends the clip', () => {
 		const onEnd = vi.fn();
 		const audio = make();
