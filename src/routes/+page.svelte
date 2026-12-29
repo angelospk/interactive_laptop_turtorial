@@ -13,6 +13,7 @@
 	import {
 		categoryTitle,
 		groupModulesForHome,
+		deviceResumeModuleOrder,
 		getModuleDevices,
 		getModuleCompletion,
 		isModuleForDevice,
@@ -86,16 +87,18 @@
 	// stale the moment a lesson is disabled or reordered.
 	let resume = $derived(
 		pickResumePoint((data.lessons ?? []) as ResumeLesson[], data.progress ?? {}, new Date(), {
-			moduleOrder: (data.modules ?? []).map((module) => module.id),
+			moduleOrder: deviceResumeModuleOrder(data.modules ?? [], preferredDevice),
 			isRelevant: preferredDevice
 				? (moduleId) => isModuleForDevice(moduleId, preferredDevice!)
 				: undefined
 		})
 	);
+	// Reading lessons carry their Greek title directly as titleKey; show it
+	// instead of the URL key when the next lesson is a reading.
 	const lessonTitle = (lesson: ResumeLesson) =>
 		typeof messages[lesson.titleKey] === 'function'
 			? messages[lesson.titleKey]()
-			: lesson.lessonKey;
+			: lesson.titleKey || lesson.lessonKey;
 
 	// The module "Συνέχεια" leads into, for the screen on the card.
 	let nextModule = $derived.by(() => {

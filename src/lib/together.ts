@@ -11,6 +11,7 @@
 
 import {
 	getBasePathLessonIds,
+	isDeviceDedicatedModule,
 	isModuleForDevice,
 	type ModuleDevice
 } from './config/moduleOrganization';
@@ -45,7 +46,16 @@ export function pickTogetherActivity(
 	// The learner's own device is finished first — basics, then extras — and
 	// only then does another device's basic route come up. Otherwise a Mac
 	// learner was handed Windows steps under a heading naming their Mac.
-	const own = device ? moduleIds.filter((m) => isModuleForDevice(m, device)) : [...moduleIds];
+	const relevant = device ? moduleIds.filter((m) => isModuleForDevice(m, device)) : [...moduleIds];
+	// Phone learners get their own track first; universal desktop modules such as
+	// the browser come after it, not before.
+	const own =
+		device === 'android' || device === 'iphone'
+			? [
+					...relevant.filter((m) => isDeviceDedicatedModule(m, device)),
+					...relevant.filter((m) => !isDeviceDedicatedModule(m, device))
+				]
+			: relevant;
 	const other = device ? moduleIds.filter((m) => !isModuleForDevice(m, device)) : [];
 	const ordered = [...own, ...other];
 

@@ -103,3 +103,33 @@ test('controls say what they do, in words the learner reads', async ({ page }) =
 	// Measured once the dialog's zoom-in has settled.
 	await expect.poll(async () => (await close.boundingBox())!.height).toBeGreaterThanOrEqual(44);
 });
+
+test('an Android learner continues on the Android track, not a desktop reading', async ({
+	page
+}) => {
+	await loginFresh(page, 'androidfirst');
+	const picker = page.getByRole('dialog').filter({ hasText: 'Τι θέλεις να μάθεις' });
+	await picker.getByRole('button', { name: /Κινητό Android/ }).click();
+	await expect(picker).toBeHidden();
+
+	const continueLink = page.getByTestId('resume-continue');
+	await expect(continueLink).toHaveAttribute('href', /^\/modules\/android\//);
+	// The practice preview is a phone, not a Windows desktop.
+	await expect(page.locator('[data-device="phone"]')).toBeVisible();
+	await expect(page.locator('[data-device="phone"] .taskbar')).toHaveCount(0);
+	// The lesson title is Greek, never a raw reading key.
+	await expect(page.getByText(/read-esm/)).toHaveCount(0);
+	await expect(page.getByText('Οδηγός: Κινητό Android')).toBeVisible();
+});
+
+test('Continue card shows the Greek title of a reading, not its URL key', async ({ page }) => {
+	await page.goto('/login');
+	await page.fill('#username', `reading_${Date.now()}`);
+	await page.getByRole('button', { name: loginButton }).click();
+	await expect(page).toHaveURL('/');
+	const picker = page.getByRole('dialog').filter({ hasText: 'Τι θέλεις να μάθεις' });
+	await picker.getByRole('button', { name: /Υπολογιστής Windows/ }).click();
+	await expect(picker).toBeHidden();
+	// Fresh Windows user: first lesson is the Windows 11 reading (literal key).
+	await expect(page.getByText('read-esm001-c1-s3')).toHaveCount(0);
+});

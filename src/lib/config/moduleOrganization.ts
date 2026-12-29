@@ -158,6 +158,31 @@ export interface GroupedModules<M extends { id: string }> {
 	modules: M[];
 }
 
+/** True when this module only exists for one device (e.g. android, mac). */
+export function isDeviceDedicatedModule(moduleId: string, device: ModuleDevice | null): boolean {
+	if (!device) return false;
+	const tags = moduleDevices[moduleId];
+	return tags?.length === 1 && tags[0] === device;
+}
+
+/**
+ * Curriculum order for "Συνέχεια" / helper suggestions. Phone learners see
+ * their own track first, so they do not land in a desktop browser module before
+ * their phone basics. Desktop learners keep the curriculum order (mouse and
+ * keyboard basics come first).
+ */
+export function deviceResumeModuleOrder<M extends { id: string }>(
+	modules: M[],
+	device: ModuleDevice | null
+): string[] {
+	const ids = modules.map((m) => m.id);
+	if (device !== 'android' && device !== 'iphone') return ids;
+	const dedicated = new Set(
+		modules.filter((m) => isDeviceDedicatedModule(m.id, device)).map((m) => m.id)
+	);
+	return [...ids.filter((id) => dedicated.has(id)), ...ids.filter((id) => !dedicated.has(id))];
+}
+
 export interface HomeModuleGroups<M extends { id: string }> {
 	/** Modules dedicated to the learner's device (shown once, up top). */
 	deviceModules: M[];
@@ -188,10 +213,7 @@ export function groupModulesForHome<M extends { id: string }>(
 		};
 	}
 
-	const deviceModules = modules.filter((m) => {
-		const tags = moduleDevices[m.id];
-		return tags?.length === 1 && tags[0] === device;
-	});
+	const deviceModules = modules.filter((m) => isDeviceDedicatedModule(m.id, device));
 	const shown = new Set(deviceModules.map((m) => m.id));
 	const primaryGroups: GroupedModules<M>[] = [];
 	const otherGroups: GroupedModules<M>[] = [];

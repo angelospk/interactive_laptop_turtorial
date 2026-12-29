@@ -11,7 +11,8 @@ import {
 	getModuleCompletion,
 	nextModuleIdForDevice,
 	groupModulesForHome,
-	pickModuleNextLesson
+	pickModuleNextLesson,
+	deviceResumeModuleOrder
 } from './moduleOrganization';
 import type { Lesson } from '$lib/db/schema';
 
@@ -553,5 +554,18 @@ describe('pickModuleNextLesson', () => {
 			(id) => ({ id, lessonKey: id })
 		);
 		expect(pickModuleNextLesson('module9', m9, {})?.id).toBe('module9-lesson2');
+	});
+});
+
+describe('phone learners start on their own track', () => {
+	const modsList = mods('module1', 'module3', 'module5', 'android', 'iphone', 'gov');
+	it('puts the Android/iPhone track first for Continue and the helper', () => {
+		expect(deviceResumeModuleOrder(modsList, 'android')[0]).toBe('android');
+		expect(deviceResumeModuleOrder(modsList, 'iphone')[0]).toBe('iphone');
+	});
+	it('keeps the curriculum order for desktop learners and no device', () => {
+		expect(deviceResumeModuleOrder(modsList, 'windows')[0]).toBe('module1');
+		expect(deviceResumeModuleOrder(modsList, 'mac')[0]).toBe('module1');
+		expect(deviceResumeModuleOrder(modsList, null)[0]).toBe('module1');
 	});
 });

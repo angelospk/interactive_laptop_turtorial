@@ -83,6 +83,19 @@ describe('pickTogetherActivity', () => {
 		expect(a?.moduleId).toBe('android');
 	});
 
+	it('starts a phone learner on their own track before an earlier universal module', () => {
+		const M5_BASE = getBasePathLessonIds('module5') ?? [];
+		expect(M5_BASE.length).toBeGreaterThan(0);
+		const lessons = {
+			module5: M5_BASE.map(meta),
+			android: ANDROID_BASE.map(meta)
+		};
+		// Curriculum order has module5 before android; the phone track still wins.
+		const a = pickTogetherActivity(['module5', 'android'], lessons, {}, 'android');
+		expect(a?.moduleId).toBe('android');
+		expect(a?.lesson.id).toBe(ANDROID_BASE[0]);
+	});
+
 	it("finishes the learner's own device, extras included, before another device's basics", () => {
 		const MAC_BASE = getBasePathLessonIds('mac') ?? [];
 		expect(MAC_BASE.length).toBeGreaterThan(0);
