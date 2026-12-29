@@ -98,3 +98,17 @@ module έχει τον δικό του Οδηγό (`src/lib/guides/<module>.ts`)
 2. `docs/guides/<module>.script.md` με `<module>.intro`, `<module>.step.<βήμα>`, `<module>.hint.<βήμα>`.
 3. Seed μάθημα `lessonType: 'guide'`, `config: { guideId }` και ενότητα «Οδηγός» στο `moduleSections`.
 4. `npx vitest run --project server src/lib/guides` — τα contract tests λένε τι λείπει.
+
+
+## Πρόοδος, επόμενο βήμα και αρχική
+
+- **Id-based sections σε όλα τα 20 modules** (`src/lib/config/moduleOrganization.ts`): κάθε section δηλώνει immutable lesson IDs και η βασική διαδρομή (`completionRole: 'base'`) υπολογίζεται από αυτές. Απενεργοποίηση ή προσθήκη μαθήματος δεν μετακινεί άλλο μάθημα σε λάθος ομάδα. Κανένα disabled μάθημα δεν βρίσκεται σε base path (contract test).
+- **Σειρά εμφάνισης ανά module**: Οδηγός → πράξη → θεωρία (κλειστή σε `<details>`) → υπόλοιπα. Η αρίθμηση πλοήγησης («Μάθημα X από Y») ακολουθεί ακόμα το `orderIndex`, γι' αυτό οι κάρτες δεν δείχνουν αριθμούς.
+- **«Συνέχισε από εδώ»** (`pickModuleNextLesson`): πρώτο ανολοκλήρωτο της βάσης, μετά τα υπόλοιπα· η κάρτα «Προτείνεται τώρα» δείχνει το ίδιο. Η αρχική δείχνει «Για τη συσκευή σου» (ενότητες μόνο για τη συσκευή), σχετικές κατηγορίες, και κλειστό «Άλλες συσκευές» — κάθε ενότητα μία φορά.
+- **Συσκευή**: ο υπότιτλος ακολουθεί τη συσκευή· το `PracticeScreen` της «Συνέχειας» δείχνει Windows/Mac/κινητό ανάλογα με το `moduleSimulationPlatform`· το `getNextModuleId` παραλείπει ενότητες άλλων συσκευών (Android → gov.gr, όχι iPhone).
+- **Typing**: σωστή απάντηση = 100, χωρίς bonus ταχύτητας ή κρυφό χρόνο· η ταχύτητα εμφανίζεται μόνο ως πληροφορία.
+- **Βιβλιοθήκη**: `<details>` ανά course (πρώτο ανοιχτό), προαιρετική αναζήτηση χωρίς τόνους, τίτλοι ενοτήτων στα «Σχετικές ασκήσεις», σύνδεσμος Αρχικής.
+
+## Ήχος Οδηγών — pipeline
+
+Το `scripts/generate-guide-audio.ts` είναι η μία πηγή αλήθειας για τα 196 clips που παίζουν: `--list`, `--missing [--json]`, `--clip <id>`, `--hash`, και `--generate [--execute]` (dry-run προεπιλογή) με ElevenLabs `text-to-speech`, concurrency/retries, έλεγχο mp3 magic bytes, ατομική εγγραφή και `manifest.json` με hashes κειμένου. Το `check-guide-audio.ts` μένει γρήγορος έλεγχος ύπαρξης/ονόματος. Ο ήχος φορτώνεται lazy στο `<id>.mp3` και κάθε αποτυχία (λείπει αρχείο, αργό δίκτυο, μπλοκαρισμένο autoplay, σφάλμα δημιουργίας/`play()`) πέφτει σε λεζάντα με χρόνο ανάγνωσης. Λεπτομέρειες: `docs/guides/audio-workflow.md`, `docs/audits/audio-pipeline-2026-12-29.md`. Αν λείπει `ELEVENLABS_VOICE_ID` (ή key), το script λέει ακριβώς τι λείπει και δεν καλεί TTS.
