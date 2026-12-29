@@ -52,7 +52,7 @@ Branch: `overnight/tutorial-overhaul-20261229` · base `9043503` (`main`/`origin
 - `bun run check` (svelte-check): **0 errors, 0 warnings**.
 - Server vitest: **873 tests passed** (67 files).
 - Playwright e2e: **79 passed** (production build + preview στο :4174· το :4173 ήταν πιασμένο από άλλη διεργασία και δεν το πειράξαμε).
-- Browser component tests: **360 tests passed σε 46/46 files** (έτρεξαν ανά file επειδή το multi-file `vitest run --project client` παρουσιάζει flake/hang στο περιβάλλον — Failed to fetch dynamically imported module / hang· όχι αποτυχία κώδικα).
+- Browser component tests: **360 tests passed σε 46/46 files** (πλήρες `vitest run --project client`, ~233s). Για να μη κλείνει/κολλάει το shared headless browser όταν τρέχουν πολλά files μαζί, μπήκε `fileParallelism: false` στο client project· το `check` τώρα κάνει και `paraglide-js compile` πριν το `svelte-check` (αλλιώς stale generated messages σπούσαν το pre-push σε νέο worktree).
 - ESLint clean στα changed code· Prettier clean στα changed files.
 
 ## Πώς να το δεις
