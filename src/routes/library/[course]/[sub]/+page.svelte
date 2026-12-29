@@ -10,7 +10,11 @@
 	import { Button } from '$lib/components/ui/button';
 	import ChevronLeft from '@lucide/svelte/icons/chevron-left';
 	import ChevronRight from '@lucide/svelte/icons/chevron-right';
+	import * as m from '$lib/paraglide/messages.js';
 	let { data } = $props();
+
+	const messages = m as unknown as Record<string, (() => string) | undefined>;
+	const moduleTitle = (id: string) => messages[`${id}_title`]?.() ?? id;
 
 	let toc = $state<TocEntry[]>([]);
 	// Noted for the offline page, which may only have this page's data cached.
@@ -29,7 +33,9 @@
 <div class="mx-auto max-w-6xl px-4 pt-20 pb-8 sm:px-6 lg:flex lg:gap-8">
 	<div class="min-w-0 flex-1 lg:max-w-3xl">
 		<!-- breadcrumb -->
-		<nav class="mb-4 text-base text-muted-foreground">
+		<nav class="mb-4 flex flex-wrap items-center gap-x-1 text-base text-muted-foreground">
+			<a class="hover:text-foreground hover:underline" href={resolve('/')}>{m.nav_home()}</a>
+			<span aria-hidden="true">›</span>
 			<a class="hover:text-foreground hover:underline" href={resolve('/library')}>Βιβλιοθήκη</a>
 			<span class="mx-1">›</span>
 			<span>{data.courseTitle}</span>
@@ -68,7 +74,7 @@
 						<li>
 							<a
 								class="inline-block rounded-lg bg-secondary px-4 py-2 text-base hover:bg-secondary/80 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none"
-								href={resolve('/modules/[id]', { id: mod })}>{mod}</a
+								href={resolve('/modules/[id]', { id: mod })}>{moduleTitle(mod)}</a
 							>
 						</li>
 					{/each}
