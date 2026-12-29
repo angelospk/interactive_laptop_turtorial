@@ -74,7 +74,8 @@ describe('groupModulesByCategory', () => {
 const lessons = (n: number) =>
 	Array.from({ length: n }, (_, i) => ({ id: `l${i}`, lessonKey: `key${i}` })) as Lesson[];
 
-const real = (ids: string[]) => ids.map((id, i) => ({ id, lessonKey: id, orderIndex: i })) as Lesson[];
+const real = (ids: string[]) =>
+	ids.map((id, i) => ({ id, lessonKey: id, orderIndex: i })) as Lesson[];
 
 describe('buildLessonSections', () => {
 	const MODULE2 = [
@@ -300,7 +301,11 @@ describe('base path completion (CURRICULUM_PLAN §4β δ)', () => {
 	});
 
 	it('an empty base (no base section) is never vacuously complete', () => {
-		const c = getModuleCompletion('module-does-not-exist', { 'module-does-not-exist': ['a', 'b'] }, {});
+		const c = getModuleCompletion(
+			'module-does-not-exist',
+			{ 'module-does-not-exist': ['a', 'b'] },
+			{}
+		);
 		expect(c.hasBase).toBe(false);
 		expect(c.baseComplete).toBe(false);
 	});
@@ -503,7 +508,6 @@ describe('groupModulesForHome', () => {
 	});
 });
 
-
 describe('pickModuleNextLesson', () => {
 	const ids = [
 		'module1-guide',
@@ -545,12 +549,9 @@ describe('pickModuleNextLesson', () => {
 	});
 
 	it('starts module9 from Wi-Fi (readability first), ignoring the guide', () => {
-		const m9 = [
-			'module9-guide',
-			'module9-lesson1',
-			'module9-lesson2',
-			'module9-lesson7'
-		].map((id) => ({ id, lessonKey: id }));
+		const m9 = ['module9-guide', 'module9-lesson1', 'module9-lesson2', 'module9-lesson7'].map(
+			(id) => ({ id, lessonKey: id })
+		);
 		expect(pickModuleNextLesson('module9', m9, {})?.id).toBe('module9-lesson2');
 	});
 });

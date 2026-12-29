@@ -99,7 +99,6 @@ module έχει τον δικό του Οδηγό (`src/lib/guides/<module>.ts`)
 3. Seed μάθημα `lessonType: 'guide'`, `config: { guideId }` και ενότητα «Οδηγός» στο `moduleSections`.
 4. `npx vitest run --project server src/lib/guides` — τα contract tests λένε τι λείπει.
 
-
 ## Πρόοδος, επόμενο βήμα και αρχική
 
 - **Id-based sections σε όλα τα 20 modules** (`src/lib/config/moduleOrganization.ts`): κάθε section δηλώνει immutable lesson IDs και η βασική διαδρομή (`completionRole: 'base'`) υπολογίζεται από αυτές. Απενεργοποίηση ή προσθήκη μαθήματος δεν μετακινεί άλλο μάθημα σε λάθος ομάδα. Κανένα disabled μάθημα δεν βρίσκεται σε base path (contract test).

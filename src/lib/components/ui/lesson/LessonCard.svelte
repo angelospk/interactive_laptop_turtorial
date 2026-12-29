@@ -4,7 +4,14 @@
 	import type { UserLessonProgress } from '$lib/types';
 	import * as m from '$lib/paraglide/messages.js';
 
-	let { lesson, progress, isLocked, onclick, href, recommended = false } = $props<{
+	let {
+		lesson,
+		progress,
+		isLocked,
+		onclick,
+		href,
+		recommended = false
+	} = $props<{
 		lesson: Omit<Lesson, 'config'>;
 		progress: UserLessonProgress | undefined;
 		isLocked: boolean;

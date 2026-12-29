@@ -58,7 +58,9 @@
 		<label for="library-search" class="block text-base font-medium text-foreground">
 			{m.library_search_label()}
 		</label>
-		<div class="mt-2 flex items-center gap-2 rounded-[12px] border border-hairline bg-card px-3 focus-within:outline-3 focus-within:outline-brand">
+		<div
+			class="mt-2 flex items-center gap-2 rounded-[12px] border border-hairline bg-card px-3 focus-within:outline-3 focus-within:outline-brand"
+		>
 			<Search class="size-5 shrink-0 text-muted-foreground" strokeWidth={1.75} aria-hidden="true" />
 			<input
 				id="library-search"
@@ -71,17 +73,17 @@
 	</div>
 
 	{#if searching && courses.length === 0}
-		<p class="mt-8 rounded-[14px] border border-hairline bg-card px-5 py-4 text-lg text-foreground" role="status">
+		<p
+			class="mt-8 rounded-[14px] border border-hairline bg-card px-5 py-4 text-lg text-foreground"
+			role="status"
+		>
 			{m.library_search_empty({ query: query.trim() })}
 		</p>
 	{/if}
 
 	<div class="mt-6 space-y-4">
 		{#each courses as course, ci (course.id)}
-			<details
-				class="rounded-[14px] border border-hairline bg-card"
-				open={searching || ci === 0}
-			>
+			<details class="rounded-[14px] border border-hairline bg-card" open={searching || ci === 0}>
 				<summary
 					class="flex min-h-14 cursor-pointer items-center justify-between gap-4 px-5 py-4 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-brand"
 				>

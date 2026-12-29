@@ -330,12 +330,7 @@ export const moduleSections: Record<string, LessonSection[]> = {
 		{
 			id: 'more',
 			title: 'Συντομεύσεις & πιο προχωρημένα',
-			lessonIds: [
-				'module2-lesson8',
-				'module2-lesson9',
-				'module2-lesson10',
-				'module2-lesson11'
-			]
+			lessonIds: ['module2-lesson8', 'module2-lesson9', 'module2-lesson10', 'module2-lesson11']
 		}
 	],
 	module3: [
@@ -484,12 +479,7 @@ export const moduleSections: Record<string, LessonSection[]> = {
 		{
 			id: 'calculations',
 			title: 'Μορφοποίηση & ακόμα υπολογισμοί',
-			lessonIds: [
-				'module7-lesson6',
-				'module7-lesson8',
-				'module7-lesson9',
-				'module7-lesson10'
-			]
+			lessonIds: ['module7-lesson6', 'module7-lesson8', 'module7-lesson9', 'module7-lesson10']
 		},
 		{ id: 'theory', title: 'Θεωρία', lessonIds: ['read-esm004-c1-s3-module7'] }
 	],
@@ -968,9 +958,7 @@ export function pickModuleNextLesson<L extends { id: string; lessonType?: string
 	const known = lessons
 		.filter((lesson) => rank.has(lesson.id))
 		.sort((a, b) => rank.get(a.id)! - rank.get(b.id)!);
-	const rest = lessons.filter(
-		(lesson) => !rank.has(lesson.id) && lesson.lessonType !== 'guide'
-	);
+	const rest = lessons.filter((lesson) => !rank.has(lesson.id) && lesson.lessonType !== 'guide');
 
 	return (
 		[...known, ...rest].find((lesson) => !isDone(lesson.id)) ??

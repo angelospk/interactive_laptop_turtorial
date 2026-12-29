@@ -81,10 +81,7 @@ describe('renderer registry', () => {
 
 	it('keeps renderer-only lesson types explicit', () => {
 		const seededTypes = new Set(allLessons.map((lesson) => lesson.lessonType));
-		const compatibilityOnlyTypes = new Set([
-			'window-management',
-			'file-explorer'
-		]);
+		const compatibilityOnlyTypes = new Set(['window-management', 'file-explorer']);
 		for (const type of Object.keys(lessonTypeRegistry)) {
 			expect(
 				seededTypes.has(type) || compatibilityOnlyTypes.has(type),
@@ -215,9 +212,7 @@ describe('module organization config', () => {
 
 	it('keeps every «Θεωρία» section made of reading lessons only', () => {
 		for (const [moduleId, sections] of Object.entries(moduleSections)) {
-			const byId = new Map(
-				allLessons.filter((l) => l.moduleId === moduleId).map((l) => [l.id, l])
-			);
+			const byId = new Map(allLessons.filter((l) => l.moduleId === moduleId).map((l) => [l.id, l]));
 			for (const section of sections) {
 				if (section.title !== 'Θεωρία') continue;
 				if (isIdSection(section)) {

@@ -34,9 +34,7 @@
 	// For long modules, split the lessons into labelled sub-sections (null = plain grid).
 	let sections = $derived(buildLessonSections($page.params.id!, moduleLessons));
 	// One clear next step for this module: first unfinished base lesson, then extras.
-	let nextLesson = $derived(
-		pickModuleNextLesson($page.params.id!, moduleLessons, progress)
-	);
+	let nextLesson = $derived(pickModuleNextLesson($page.params.id!, moduleLessons, progress));
 	let nextLessonTitle = $derived(
 		(nextLesson &&
 			(messages[nextLesson.titleKey]?.() ?? nextLesson.titleKey ?? nextLesson.lessonKey)) ||
