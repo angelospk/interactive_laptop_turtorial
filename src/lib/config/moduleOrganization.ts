@@ -37,7 +37,7 @@ export const moduleCategories: ModuleCategory[] = [
 		title: 'Windows υπολογιστής',
 		moduleIds: ['module3', 'module4', 'module9']
 	},
-	{ id: 'mobile', title: 'Κινητό τηλέφωνο', moduleIds: ['android', 'iphone'] },
+	{ id: 'mobile', title: 'Κινητό τηλέφωνο', moduleIds: ['android', 'iphone', 'mobile-help'] },
 	{ id: 'mac', title: 'Mac υπολογιστής', moduleIds: ['mac'] },
 	{
 		id: 'internet',
@@ -78,6 +78,7 @@ export const moduleDevices: Record<string, ModuleDevice[]> = {
 	word: ['windows', 'mac'], // Επεξεργασία Κειμένου
 	android: ['android'], // Android track (ROADMAP Φάση 2)
 	iphone: ['iphone'], // iPhone track (ROADMAP Φάση 2)
+	'mobile-help': ['android', 'iphone'], // Shared mobile troubleshooting readings
 	mac: ['mac'] // Mac track (CURRICULUM_PLAN §5): Dock/Finder/Spotlight, close≠quit
 };
 
@@ -578,11 +579,13 @@ export const moduleSections: Record<string, LessonSection[]> = {
 			]
 		},
 		{ id: 'more', title: 'Ακόμα ένα πρόβλημα', lessonIds: ['module9-lesson12'] },
+		{ id: 'theory', title: 'Θεωρία', lessonIds: ['read-esm001-c1-s4-module9'] }
+	],
+	'mobile-help': [
 		{
 			id: 'theory',
 			title: 'Θεωρία',
 			lessonIds: [
-				'read-esm001-c1-s4-module9',
 				'read-esm006-c1-s2-module9',
 				'read-esm006-c1-s3-module9',
 				'read-esm006-c1-s4-module9',

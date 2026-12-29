@@ -119,6 +119,13 @@ const _modules: Omit<NewModule, 'orderIndex' | 'createdAt'>[] = [
 		enabled: true
 	},
 	{
+		id: 'mobile-help',
+		titleKey: 'mobile_help_title',
+		descriptionKey: 'mobile_help_description',
+		iconName: 'LifeBuoy',
+		enabled: true
+	},
+	{
 		id: 'mac',
 		titleKey: 'mac_title',
 		descriptionKey: 'mac_description',

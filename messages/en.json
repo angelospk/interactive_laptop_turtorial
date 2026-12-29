@@ -198,7 +198,7 @@
 	"lesson_stuck_continue": "Keep going",
 	"lesson_help_title": "What to do here",
 	"lesson_bar_tip_mouse": "Tip: this bar appears when you move the mouse to the top of the screen.",
-	"lesson_bar_tip_touch": "Tip: this bar opens with the \u201cLesson menu\u201d button at the top of the screen.",
+	"lesson_bar_tip_touch": "Tip: this bar opens with the “Lesson menu” button at the top of the screen.",
 	"cancel": "Cancel",
 	"word_lesson1_title": "1. Open the Editor",
 	"word_lesson1_desc": "Learn how to open the word processing application",
@@ -761,5 +761,7 @@
 	"device_lessons_coming": "Separate lessons for {device} are coming soon. For now, all lessons below also apply to your device.",
 	"lesson_kind_guide": "Guide",
 	"lesson_kind_theory": "Theory",
-	"lesson_known": "You knew this"
+	"lesson_known": "You knew this",
+	"mobile_help_title": "Mobile help",
+	"mobile_help_description": "Step-by-step solutions for common phone problems"
 }

@@ -761,5 +761,7 @@
 	"device_lessons_coming": "Τα ξεχωριστά μαθήματα για {device} έρχονται σύντομα. Στο μεταξύ, όλα τα μαθήματα πιο κάτω ισχύουν και για τη δική σου συσκευή.",
 	"lesson_kind_guide": "Οδηγός",
 	"lesson_kind_theory": "Θεωρία",
-	"lesson_known": "Το ήξερες"
+	"lesson_known": "Το ήξερες",
+	"mobile_help_title": "Βοήθεια στο κινητό",
+	"mobile_help_description": "Λύσεις για συνηθισμένα προβλήματα κινητών, βήμα-βήμα"
 }

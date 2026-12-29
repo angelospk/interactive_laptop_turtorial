@@ -442,7 +442,7 @@ const _readingLessons: Omit<NewLesson, 'orderIndex' | 'requiredLessonId'>[] = [
 	},
 	{
 		id: 'read-esm006-c1-s2-module9',
-		moduleId: 'module9',
+		moduleId: 'mobile-help',
 		lessonKey: 'read-esm006-c1-s2',
 		titleKey: 'Κοινά προβλήματα υπολογιστή και πιθανές λύσεις',
 		descriptionKey: 'reading_theory_description',
@@ -457,7 +457,7 @@ const _readingLessons: Omit<NewLesson, 'orderIndex' | 'requiredLessonId'>[] = [
 	},
 	{
 		id: 'read-esm006-c1-s3-module9',
-		moduleId: 'module9',
+		moduleId: 'mobile-help',
 		lessonKey: 'read-esm006-c1-s3',
 		titleKey: 'Κοινά προβλήματα κινητών συσκευών και πιθανές λύσεις',
 		descriptionKey: 'reading_theory_description',
@@ -472,7 +472,7 @@ const _readingLessons: Omit<NewLesson, 'orderIndex' | 'requiredLessonId'>[] = [
 	},
 	{
 		id: 'read-esm006-c1-s4-module9',
-		moduleId: 'module9',
+		moduleId: 'mobile-help',
 		lessonKey: 'read-esm006-c1-s4',
 		titleKey: 'Απλοί τρόποι επίλυσης',
 		descriptionKey: 'reading_theory_description',
@@ -487,7 +487,7 @@ const _readingLessons: Omit<NewLesson, 'orderIndex' | 'requiredLessonId'>[] = [
 	},
 	{
 		id: 'read-esm006-c1-s5-module9',
-		moduleId: 'module9',
+		moduleId: 'mobile-help',
 		lessonKey: 'read-esm006-c1-s5',
 		titleKey: 'Άλλα χρήσιμα εργαλεία επίλυσης προβλημάτων',
 		descriptionKey: 'reading_theory_description',
@@ -502,7 +502,7 @@ const _readingLessons: Omit<NewLesson, 'orderIndex' | 'requiredLessonId'>[] = [
 	},
 	{
 		id: 'read-esm006-c1-s6-module9',
-		moduleId: 'module9',
+		moduleId: 'mobile-help',
 		lessonKey: 'read-esm006-c1-s6',
 		titleKey: 'Βοήθεια από το διαδίκτυο',
 		descriptionKey: 'reading_theory_description',
@@ -517,7 +517,7 @@ const _readingLessons: Omit<NewLesson, 'orderIndex' | 'requiredLessonId'>[] = [
 	},
 	{
 		id: 'read-esm006-c1-s7-module9',
-		moduleId: 'module9',
+		moduleId: 'mobile-help',
 		lessonKey: 'read-esm006-c1-s7',
 		titleKey: 'Συμβουλές για πρόληψη προβλημάτων',
 		descriptionKey: 'reading_theory_description',

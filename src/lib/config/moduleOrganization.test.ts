@@ -201,13 +201,7 @@ describe('buildLessonSections', () => {
 		const ids = [
 			'module9-guide',
 			...Array.from({ length: 14 }, (_, i) => `module9-lesson${i + 1}`),
-			'read-esm001-c1-s4-module9',
-			'read-esm006-c1-s2-module9',
-			'read-esm006-c1-s3-module9',
-			'read-esm006-c1-s4-module9',
-			'read-esm006-c1-s5-module9',
-			'read-esm006-c1-s6-module9',
-			'read-esm006-c1-s7-module9'
+			'read-esm001-c1-s4-module9'
 		];
 		const sections = buildLessonSections('module9', real(ids))!;
 		expect(sections.map((s) => s.title)).toEqual([
@@ -219,6 +213,20 @@ describe('buildLessonSections', () => {
 		]);
 		expect(sections[1].items[0].lesson.id).toBe('module9-lesson2');
 		expect(sections.flatMap((s) => s.items)).toHaveLength(ids.length);
+	});
+
+	it('places mobile troubleshooting readings in the shared mobile track', () => {
+		const mobileIds = [
+			'read-esm006-c1-s2-module9',
+			'read-esm006-c1-s3-module9',
+			'read-esm006-c1-s4-module9',
+			'read-esm006-c1-s5-module9',
+			'read-esm006-c1-s6-module9',
+			'read-esm006-c1-s7-module9'
+		];
+		const sections = buildLessonSections('mobile-help', real(mobileIds))!;
+		expect(sections).toHaveLength(1);
+		expect(sections[0].items.map((item) => item.lesson.id)).toEqual(mobileIds);
 	});
 
 	it('preserves original indices across sections', () => {
