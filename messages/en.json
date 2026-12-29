@@ -752,5 +752,6 @@
 	"library_search_label": "Search the library",
 	"library_search_placeholder": "e.g. password, email, photo",
 	"library_search_empty": "No theory found for “{query}”.",
-	"library_subsections_count": "{count} sections"
+	"library_subsections_count": "{count} sections",
+	"reading_theory_description": "Theory — read it whenever you like"
 }

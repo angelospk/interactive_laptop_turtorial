@@ -10,7 +10,7 @@ const _readingLessons: Omit<NewLesson, 'orderIndex' | 'requiredLessonId'>[] = [
 		moduleId: 'module3',
 		lessonKey: 'read-esm001-c1-s3',
 		titleKey: 'Περιήγηση στα Windows 11',
-		descriptionKey: 'Θεωρία ΕΑΨΙ',
+		descriptionKey: 'reading_theory_description',
 		difficulty: 'beginner',
 		lessonType: 'reading',
 		config: {
@@ -25,7 +25,7 @@ const _readingLessons: Omit<NewLesson, 'orderIndex' | 'requiredLessonId'>[] = [
 		moduleId: 'module1',
 		lessonKey: 'read-esm001-c1-s3',
 		titleKey: 'Περιήγηση στα Windows 11',
-		descriptionKey: 'Θεωρία ΕΑΨΙ',
+		descriptionKey: 'reading_theory_description',
 		difficulty: 'beginner',
 		lessonType: 'reading',
 		config: {
@@ -40,7 +40,7 @@ const _readingLessons: Omit<NewLesson, 'orderIndex' | 'requiredLessonId'>[] = [
 		moduleId: 'module9',
 		lessonKey: 'read-esm001-c1-s4',
 		titleKey: 'Ρυθμίσεις προσβασιμότητας',
-		descriptionKey: 'Θεωρία ΕΑΨΙ',
+		descriptionKey: 'reading_theory_description',
 		difficulty: 'beginner',
 		lessonType: 'reading',
 		config: {
@@ -55,7 +55,7 @@ const _readingLessons: Omit<NewLesson, 'orderIndex' | 'requiredLessonId'>[] = [
 		moduleId: 'module5',
 		lessonKey: 'read-esm002-c1-s2',
 		titleKey: 'Το διαδίκτυο',
-		descriptionKey: 'Θεωρία ΕΑΨΙ',
+		descriptionKey: 'reading_theory_description',
 		difficulty: 'beginner',
 		lessonType: 'reading',
 		config: {
@@ -70,7 +70,7 @@ const _readingLessons: Omit<NewLesson, 'orderIndex' | 'requiredLessonId'>[] = [
 		moduleId: 'module5',
 		lessonKey: 'read-esm002-c1-s3',
 		titleKey: 'Ιστοσελίδες και προγράμματα περιήγησης',
-		descriptionKey: 'Θεωρία ΕΑΨΙ',
+		descriptionKey: 'reading_theory_description',
 		difficulty: 'beginner',
 		lessonType: 'reading',
 		config: {
@@ -85,7 +85,7 @@ const _readingLessons: Omit<NewLesson, 'orderIndex' | 'requiredLessonId'>[] = [
 		moduleId: 'module5',
 		lessonKey: 'read-esm002-c1-s4',
 		titleKey: 'Λειτουργίες προγράμματος περιήγησης',
-		descriptionKey: 'Θεωρία ΕΑΨΙ',
+		descriptionKey: 'reading_theory_description',
 		difficulty: 'beginner',
 		lessonType: 'reading',
 		config: {
@@ -100,7 +100,7 @@ const _readingLessons: Omit<NewLesson, 'orderIndex' | 'requiredLessonId'>[] = [
 		moduleId: 'module5',
 		lessonKey: 'read-esm002-c2-s2',
 		titleKey: 'Μηχανές αναζήτησης',
-		descriptionKey: 'Θεωρία ΕΑΨΙ',
+		descriptionKey: 'reading_theory_description',
 		difficulty: 'beginner',
 		lessonType: 'reading',
 		config: {
@@ -115,7 +115,7 @@ const _readingLessons: Omit<NewLesson, 'orderIndex' | 'requiredLessonId'>[] = [
 		moduleId: 'module13',
 		lessonKey: 'read-esm002-c2-s3',
 		titleKey: 'Αναζήτηση πληροφοριών με Μεγάλα Γλωσσικά Μοντέλα',
-		descriptionKey: 'Θεωρία ΕΑΨΙ',
+		descriptionKey: 'reading_theory_description',
 		difficulty: 'beginner',
 		lessonType: 'reading',
 		config: {
@@ -130,7 +130,7 @@ const _readingLessons: Omit<NewLesson, 'orderIndex' | 'requiredLessonId'>[] = [
 		moduleId: 'module12',
 		lessonKey: 'read-esm002-c3-s2',
 		titleKey: 'Χρήση επιλεγμένων ιστότοπων',
-		descriptionKey: 'Θεωρία ΕΑΨΙ',
+		descriptionKey: 'reading_theory_description',
 		difficulty: 'beginner',
 		lessonType: 'reading',
 		config: {
@@ -145,7 +145,7 @@ const _readingLessons: Omit<NewLesson, 'orderIndex' | 'requiredLessonId'>[] = [
 		moduleId: 'module12',
 		lessonKey: 'read-esm002-c3-s3',
 		titleKey: 'Χρήση διαδικτυακών υπηρεσιών του δημοσίου',
-		descriptionKey: 'Θεωρία ΕΑΨΙ',
+		descriptionKey: 'reading_theory_description',
 		difficulty: 'beginner',
 		lessonType: 'reading',
 		config: {
@@ -160,7 +160,7 @@ const _readingLessons: Omit<NewLesson, 'orderIndex' | 'requiredLessonId'>[] = [
 		moduleId: 'module12',
 		lessonKey: 'read-esm002-c3-s4',
 		titleKey: 'Χρήση εξειδικευμένων ψηφιακών υπηρεσιών για άτομα με αναπηρία',
-		descriptionKey: 'Θεωρία ΕΑΨΙ',
+		descriptionKey: 'reading_theory_description',
 		difficulty: 'beginner',
 		lessonType: 'reading',
 		config: {
@@ -175,7 +175,7 @@ const _readingLessons: Omit<NewLesson, 'orderIndex' | 'requiredLessonId'>[] = [
 		moduleId: 'module8',
 		lessonKey: 'read-esm002-c4-s2',
 		titleKey: 'Ηλεκτρονικές αγορές',
-		descriptionKey: 'Θεωρία ΕΑΨΙ',
+		descriptionKey: 'reading_theory_description',
 		difficulty: 'beginner',
 		lessonType: 'reading',
 		config: {
@@ -190,7 +190,7 @@ const _readingLessons: Omit<NewLesson, 'orderIndex' | 'requiredLessonId'>[] = [
 		moduleId: 'module8',
 		lessonKey: 'read-esm002-c4-s3',
 		titleKey: 'Τραπεζικές συναλλαγές',
-		descriptionKey: 'Θεωρία ΕΑΨΙ',
+		descriptionKey: 'reading_theory_description',
 		difficulty: 'beginner',
 		lessonType: 'reading',
 		config: {
@@ -205,7 +205,7 @@ const _readingLessons: Omit<NewLesson, 'orderIndex' | 'requiredLessonId'>[] = [
 		moduleId: 'module6',
 		lessonKey: 'read-eapsi001-c1-s3',
 		titleKey: 'Το ηλεκτρονικό ταχυδρομείο',
-		descriptionKey: 'Θεωρία ΕΑΨΙ',
+		descriptionKey: 'reading_theory_description',
 		difficulty: 'beginner',
 		lessonType: 'reading',
 		config: {
@@ -219,8 +219,8 @@ const _readingLessons: Omit<NewLesson, 'orderIndex' | 'requiredLessonId'>[] = [
 		id: 'read-eapsi001-c1-s4-module11',
 		moduleId: 'module11',
 		lessonKey: 'read-eapsi001-c1-s4',
-		titleKey: 'H εφαρμογή Messenger',
-		descriptionKey: 'Θεωρία ΕΑΨΙ',
+		titleKey: 'Η εφαρμογή Messenger',
+		descriptionKey: 'reading_theory_description',
 		difficulty: 'beginner',
 		lessonType: 'reading',
 		config: {
@@ -234,8 +234,8 @@ const _readingLessons: Omit<NewLesson, 'orderIndex' | 'requiredLessonId'>[] = [
 		id: 'read-eapsi001-c1-s5-module11',
 		moduleId: 'module11',
 		lessonKey: 'read-eapsi001-c1-s5',
-		titleKey: 'H εφαρμογή Viber',
-		descriptionKey: 'Θεωρία ΕΑΨΙ',
+		titleKey: 'Η εφαρμογή Viber',
+		descriptionKey: 'reading_theory_description',
 		difficulty: 'beginner',
 		lessonType: 'reading',
 		config: {
@@ -250,7 +250,7 @@ const _readingLessons: Omit<NewLesson, 'orderIndex' | 'requiredLessonId'>[] = [
 		moduleId: 'module11',
 		lessonKey: 'read-eapsi001-c3-s3',
 		titleKey: 'Η εφαρμογή Microsoft Teams',
-		descriptionKey: 'Θεωρία ΕΑΨΙ',
+		descriptionKey: 'reading_theory_description',
 		difficulty: 'beginner',
 		lessonType: 'reading',
 		config: {
@@ -265,7 +265,7 @@ const _readingLessons: Omit<NewLesson, 'orderIndex' | 'requiredLessonId'>[] = [
 		moduleId: 'module11',
 		lessonKey: 'read-eapsi001-c3-s4',
 		titleKey: 'Η εφαρμογή Google Meet',
-		descriptionKey: 'Θεωρία ΕΑΨΙ',
+		descriptionKey: 'reading_theory_description',
 		difficulty: 'beginner',
 		lessonType: 'reading',
 		config: {
@@ -280,7 +280,7 @@ const _readingLessons: Omit<NewLesson, 'orderIndex' | 'requiredLessonId'>[] = [
 		moduleId: 'module11',
 		lessonKey: 'read-eapsi001-c3-s5',
 		titleKey: 'Η εφαρμογή Zoom',
-		descriptionKey: 'Θεωρία ΕΑΨΙ',
+		descriptionKey: 'reading_theory_description',
 		difficulty: 'beginner',
 		lessonType: 'reading',
 		config: {
@@ -295,7 +295,7 @@ const _readingLessons: Omit<NewLesson, 'orderIndex' | 'requiredLessonId'>[] = [
 		moduleId: 'word',
 		lessonKey: 'read-eapsi001-c3-s6',
 		titleKey: 'Η πλατφόρμα Google Docs',
-		descriptionKey: 'Θεωρία ΕΑΨΙ',
+		descriptionKey: 'reading_theory_description',
 		difficulty: 'beginner',
 		lessonType: 'reading',
 		config: {
@@ -310,7 +310,7 @@ const _readingLessons: Omit<NewLesson, 'orderIndex' | 'requiredLessonId'>[] = [
 		moduleId: 'module8',
 		lessonKey: 'read-eapsi001-c4-s2',
 		titleKey: 'Προσωπικά δεδομένα',
-		descriptionKey: 'Θεωρία ΕΑΨΙ',
+		descriptionKey: 'reading_theory_description',
 		difficulty: 'beginner',
 		lessonType: 'reading',
 		config: {
@@ -325,7 +325,7 @@ const _readingLessons: Omit<NewLesson, 'orderIndex' | 'requiredLessonId'>[] = [
 		moduleId: 'module8',
 		lessonKey: 'read-eapsi001-c4-s3',
 		titleKey: 'Βασικές έννοιες και κανόνες καλής συμπεριφοράς στο διαδίκτυο',
-		descriptionKey: 'Θεωρία ΕΑΨΙ',
+		descriptionKey: 'reading_theory_description',
 		difficulty: 'beginner',
 		lessonType: 'reading',
 		config: {
@@ -340,7 +340,7 @@ const _readingLessons: Omit<NewLesson, 'orderIndex' | 'requiredLessonId'>[] = [
 		moduleId: 'word',
 		lessonKey: 'read-esm004-c1-s2',
 		titleKey: 'Επεξεργαστής κειμένου',
-		descriptionKey: 'Θεωρία ΕΑΨΙ',
+		descriptionKey: 'reading_theory_description',
 		difficulty: 'beginner',
 		lessonType: 'reading',
 		config: {
@@ -355,7 +355,7 @@ const _readingLessons: Omit<NewLesson, 'orderIndex' | 'requiredLessonId'>[] = [
 		moduleId: 'module7',
 		lessonKey: 'read-esm004-c1-s3',
 		titleKey: 'Εφαρμογή υπολογιστικών φύλλων',
-		descriptionKey: 'Θεωρία ΕΑΨΙ',
+		descriptionKey: 'reading_theory_description',
 		difficulty: 'beginner',
 		lessonType: 'reading',
 		config: {
@@ -370,7 +370,7 @@ const _readingLessons: Omit<NewLesson, 'orderIndex' | 'requiredLessonId'>[] = [
 		moduleId: 'module10',
 		lessonKey: 'read-esm004-c3-s5',
 		titleKey: 'Προκλήσεις στο ψηφιακό περιβάλλον',
-		descriptionKey: 'Θεωρία ΕΑΨΙ',
+		descriptionKey: 'reading_theory_description',
 		difficulty: 'beginner',
 		lessonType: 'reading',
 		config: {
@@ -385,7 +385,7 @@ const _readingLessons: Omit<NewLesson, 'orderIndex' | 'requiredLessonId'>[] = [
 		moduleId: 'module8',
 		lessonKey: 'read-esm005-c1-s2',
 		titleKey: 'Βασικές έννοιες της κυβερνοασφάλειας',
-		descriptionKey: 'Θεωρία ΕΑΨΙ',
+		descriptionKey: 'reading_theory_description',
 		difficulty: 'beginner',
 		lessonType: 'reading',
 		config: {
@@ -400,7 +400,7 @@ const _readingLessons: Omit<NewLesson, 'orderIndex' | 'requiredLessonId'>[] = [
 		moduleId: 'module8',
 		lessonKey: 'read-esm005-c1-s3',
 		titleKey: 'Ασφαλής χρήση ψηφιακών τεχνολογιών',
-		descriptionKey: 'Θεωρία ΕΑΨΙ',
+		descriptionKey: 'reading_theory_description',
 		difficulty: 'beginner',
 		lessonType: 'reading',
 		config: {
@@ -415,7 +415,7 @@ const _readingLessons: Omit<NewLesson, 'orderIndex' | 'requiredLessonId'>[] = [
 		moduleId: 'module10',
 		lessonKey: 'read-esm005-c1-s3',
 		titleKey: 'Ασφαλής χρήση ψηφιακών τεχνολογιών',
-		descriptionKey: 'Θεωρία ΕΑΨΙ',
+		descriptionKey: 'reading_theory_description',
 		difficulty: 'beginner',
 		lessonType: 'reading',
 		config: {
@@ -430,7 +430,7 @@ const _readingLessons: Omit<NewLesson, 'orderIndex' | 'requiredLessonId'>[] = [
 		moduleId: 'module8',
 		lessonKey: 'read-esm005-c1-s4',
 		titleKey: 'Αντιμετώπιση περιστατικών παραβίασης δεδομένων',
-		descriptionKey: 'Θεωρία ΕΑΨΙ',
+		descriptionKey: 'reading_theory_description',
 		difficulty: 'beginner',
 		lessonType: 'reading',
 		config: {
@@ -445,7 +445,7 @@ const _readingLessons: Omit<NewLesson, 'orderIndex' | 'requiredLessonId'>[] = [
 		moduleId: 'module9',
 		lessonKey: 'read-esm006-c1-s2',
 		titleKey: 'Κοινά προβλήματα υπολογιστή και πιθανές λύσεις',
-		descriptionKey: 'Θεωρία ΕΑΨΙ',
+		descriptionKey: 'reading_theory_description',
 		difficulty: 'beginner',
 		lessonType: 'reading',
 		config: {
@@ -460,7 +460,7 @@ const _readingLessons: Omit<NewLesson, 'orderIndex' | 'requiredLessonId'>[] = [
 		moduleId: 'module9',
 		lessonKey: 'read-esm006-c1-s3',
 		titleKey: 'Κοινά προβλήματα κινητών συσκευών και πιθανές λύσεις',
-		descriptionKey: 'Θεωρία ΕΑΨΙ',
+		descriptionKey: 'reading_theory_description',
 		difficulty: 'beginner',
 		lessonType: 'reading',
 		config: {
@@ -475,7 +475,7 @@ const _readingLessons: Omit<NewLesson, 'orderIndex' | 'requiredLessonId'>[] = [
 		moduleId: 'module9',
 		lessonKey: 'read-esm006-c1-s4',
 		titleKey: 'Απλοί τρόποι επίλυσης',
-		descriptionKey: 'Θεωρία ΕΑΨΙ',
+		descriptionKey: 'reading_theory_description',
 		difficulty: 'beginner',
 		lessonType: 'reading',
 		config: {
@@ -490,7 +490,7 @@ const _readingLessons: Omit<NewLesson, 'orderIndex' | 'requiredLessonId'>[] = [
 		moduleId: 'module9',
 		lessonKey: 'read-esm006-c1-s5',
 		titleKey: 'Άλλα χρήσιμα εργαλεία επίλυσης προβλημάτων',
-		descriptionKey: 'Θεωρία ΕΑΨΙ',
+		descriptionKey: 'reading_theory_description',
 		difficulty: 'beginner',
 		lessonType: 'reading',
 		config: {
@@ -505,7 +505,7 @@ const _readingLessons: Omit<NewLesson, 'orderIndex' | 'requiredLessonId'>[] = [
 		moduleId: 'module9',
 		lessonKey: 'read-esm006-c1-s6',
 		titleKey: 'Βοήθεια από το διαδίκτυο',
-		descriptionKey: 'Θεωρία ΕΑΨΙ',
+		descriptionKey: 'reading_theory_description',
 		difficulty: 'beginner',
 		lessonType: 'reading',
 		config: {
@@ -520,7 +520,7 @@ const _readingLessons: Omit<NewLesson, 'orderIndex' | 'requiredLessonId'>[] = [
 		moduleId: 'module9',
 		lessonKey: 'read-esm006-c1-s7',
 		titleKey: 'Συμβουλές για πρόληψη προβλημάτων',
-		descriptionKey: 'Θεωρία ΕΑΨΙ',
+		descriptionKey: 'reading_theory_description',
 		difficulty: 'beginner',
 		lessonType: 'reading',
 		config: {

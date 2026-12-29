@@ -475,3 +475,24 @@ describe('desktop-simulation playability', () => {
 		expect(missing).toEqual([]);
 	});
 });
+
+describe('prerequisite metadata', () => {
+	it('never makes an enabled lesson depend on a disabled, missing or later lesson', () => {
+		const byId = new Map(allLessons.map((l) => [l.id, l]));
+		for (const lesson of allLessons) {
+			const requiredId = lesson.requiredLessonId;
+			if (!requiredId) continue;
+			const required = byId.get(requiredId);
+			expect(required, `${lesson.id} requires missing ${requiredId}`).toBeDefined();
+			expect(required!.moduleId, `${lesson.id} requires another module's ${requiredId}`).toBe(
+				lesson.moduleId
+			);
+			expect(required!.orderIndex, `${lesson.id} requires later ${requiredId}`).toBeLessThan(
+				lesson.orderIndex
+			);
+			if (lesson.enabled) {
+				expect(required!.enabled, `${lesson.id} requires disabled ${requiredId}`).toBe(true);
+			}
+		}
+	});
+});

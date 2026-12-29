@@ -161,7 +161,7 @@ export const module2Lessons: NewLesson[] = [
 		lessonType: 'typing',
 		config: { text: 'special-chars', timeLimit: 60 },
 		enabled: true,
-		requiredLessonId: 'module2-lesson6'
+		requiredLessonId: 'module2-lesson6c'
 	},
 
 	// Lesson 8: Keyboard Shortcuts

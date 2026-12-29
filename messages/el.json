@@ -752,5 +752,6 @@
 	"library_search_label": "Αναζήτηση στη βιβλιοθήκη",
 	"library_search_placeholder": "Π.χ. κωδικός, email, φωτογραφία",
 	"library_search_empty": "Δεν βρέθηκε θεωρία για «{query}».",
-	"library_subsections_count": "{count} υποενότητες"
+	"library_subsections_count": "{count} υποενότητες",
+	"reading_theory_description": "Θεωρία — διάβασέ τη όποτε θέλεις"
 }

@@ -167,7 +167,9 @@ export const module1Lessons: NewLesson[] = [
 			instructions: 'Πιάστε τις μικρές μύγες κάνοντας κλικ πάνω τους.'
 		},
 		enabled: true,
-		requiredLessonId: 'module1-lesson6'
+		// Independent of the disabled scroll lesson so enabling the lock later
+		// never blocks this exercise behind a lesson that cannot be played.
+		requiredLessonId: null
 	},
 
 	// Lesson 8: Puzzle (Drag & Drop)

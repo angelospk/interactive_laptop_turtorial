@@ -251,9 +251,11 @@ export const module10Lessons: NewLesson[] = [
 					text: 'Ποιο από τα παρακάτω είναι σημάδι phishing;',
 					options: [
 						{ id: 'a', text: 'Ορθογραφικά λάθη και επείγουσα γλώσσα', correct: true },
-						{ id: 'b', text: 'Προσωπική προσφωνηση (π.χ. "Αγαπητέ Γιάννη")', correct: false },
+						{ id: 'b', text: 'Προσωπική προσφώνηση (π.χ. "Αγαπητέ Γιάννη")', correct: false },
 						{ id: 'c', text: 'Αποστολέας από γνωστή διεύθυνση', correct: false }
-					]
+					],
+					explanation:
+						'Τα ορθογραφικά λάθη και το επείγον ύφος είναι συχνά σημάδια απάτης. Έλεγξε πάντα τη διεύθυνση του αποστολέα και μη βιάζεσαι να απαντήσεις.'
 				}
 			]
 		},
@@ -280,7 +282,9 @@ export const module10Lessons: NewLesson[] = [
 						{ id: 'a', text: '123456', correct: false },
 						{ id: 'b', text: 'password', correct: false },
 						{ id: 'c', text: 'Kwd!k0s2024$', correct: true }
-					]
+					],
+					explanation:
+						'Ο πιο ασφαλής κωδικός είναι μεγάλος και έχει κεφαλαία, πεζά, αριθμούς και σύμβολα. Μην χρησιμοποιείς εύκολους κωδικούς όπως «123456» ή «password».'
 				}
 			]
 		},
