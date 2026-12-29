@@ -170,7 +170,7 @@
 				<!-- Long module: lessons grouped into labelled sub-sections -->
 				<div class="mt-8 divide-y divide-hairline border-t border-hairline">
 					{#each sections as section (section.id ?? section.title)}
-						{#if section.id === 'theory' || section.title === 'Θεωρία'}
+						{#if section.id === 'theory'}
 							<!-- Theory stays available but folded, so the page leads with doing. -->
 							<section class="py-8">
 								<details class="rounded-[14px] border border-hairline bg-card">

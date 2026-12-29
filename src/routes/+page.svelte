@@ -51,12 +51,15 @@
 		'grid grid-cols-1 gap-5 py-8 lg:grid-cols-[13rem_minmax(0,1fr)] lg:gap-10 lg:py-10';
 
 	// ── Device-aware prioritisation (ROADMAP Φάση 1) ──────────────────────────
-	const DEVICE_META: Record<ModuleDevice, { label: string }> = {
-		windows: { label: 'Windows' },
-		mac: { label: 'Mac' },
-		android: { label: 'Android' },
-		iphone: { label: 'iPhone' }
+	const DEVICE_META: Record<ModuleDevice, { messageKey: string }> = {
+		windows: { messageKey: 'device_windows' },
+		mac: { messageKey: 'device_mac' },
+		android: { messageKey: 'device_android' },
+		iphone: { messageKey: 'device_iphone' }
 	};
+	function deviceLabel(device: ModuleDevice) {
+		return messages[DEVICE_META[device].messageKey]?.() ?? device;
+	}
 
 	let preferredDevice = $derived((data.user?.preferredDevice ?? null) as ModuleDevice | null);
 	// Each module appears once: device-specific modules up top, relevant ones in
@@ -122,7 +125,7 @@
 					class="-ms-1 h-11 justify-start gap-2 rounded-[10px] text-base hover:bg-foreground/5 has-[>svg]:px-1 sm:-ms-3 sm:has-[>svg]:px-3"
 				>
 					<BookOpen class="size-5 text-muted-foreground" strokeWidth={1.75} />
-					Βιβλιοθήκη
+					{messages.nav_library()}
 				</Button>
 				{#if data.user}
 					<Button
@@ -131,7 +134,7 @@
 						class="h-11 justify-start gap-2 rounded-[10px] text-base hover:bg-foreground/5 has-[>svg]:px-1 sm:has-[>svg]:px-3"
 					>
 						<HeartHandshake class="size-5 text-muted-foreground" strokeWidth={1.75} />
-						Για τον βοηθό μου
+						{messages.nav_companion()}
 					</Button>
 				{/if}
 			</div>
@@ -209,7 +212,7 @@
 						{#if deviceTags || heading.trial}
 							<p class="mt-2 text-sm text-muted-foreground">
 								{[
-									...(deviceTags ?? []).map((tag) => DEVICE_META[tag].label),
+									...(deviceTags ?? []).map(deviceLabel),
 									...(heading.trial ? [messages.module_trial()] : [])
 								].join(' · ')}
 							</p>
@@ -232,11 +235,14 @@
 							{:else if baseDone}
 								<span class="inline-flex items-center gap-1 font-medium text-success">
 									<Check class="size-4" strokeWidth={2} aria-hidden="true" />
-									Βασική διαδρομή
+									{messages.base_path_complete()}
 								</span>
 								{#if completion.extensionCompleted < completion.extensionTotal}
 									<span class="ms-1">
-										+{completion.extensionCompleted}/{completion.extensionTotal} επιπλέον
+										{messages.extra_lessons_count({
+											completed: String(completion.extensionCompleted),
+											total: String(completion.extensionTotal)
+										})}
 									</span>
 								{/if}
 							{:else}
@@ -266,11 +272,10 @@
 		<div class="mt-4 divide-y divide-hairline">
 			<!-- "Για τη συσκευή σου" — device-aware prioritisation (not hiding, ROADMAP §1) -->
 			{#if preferredDevice}
-				{@const dm = DEVICE_META[preferredDevice]}
 				<section class={sectionClass}>
 					<div class="flex flex-wrap items-center justify-between gap-2 lg:block">
 						<h2 class="text-xl leading-7 font-semibold text-foreground">
-							{messages.for_your_device()} · {dm.label}
+							{messages.for_your_device()} · {deviceLabel(preferredDevice)}
 						</h2>
 						<Button
 							variant="outline"
@@ -288,10 +293,7 @@
 						</div>
 					{:else}
 						<p class="max-w-2xl text-base text-muted-foreground">
-							Τα ξεχωριστά μαθήματα για <strong class="font-medium text-foreground"
-								>{dm.label}</strong
-							>
-							έρχονται σύντομα. Στο μεταξύ, όλα τα μαθήματα πιο κάτω ισχύουν και για τη δική σου συσκευή.
+							{messages.device_lessons_coming({ device: deviceLabel(preferredDevice) })}
 						</p>
 					{/if}
 				</section>

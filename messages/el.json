@@ -753,5 +753,13 @@
 	"library_search_placeholder": "Π.χ. κωδικός, email, φωτογραφία",
 	"library_search_empty": "Δεν βρέθηκε θεωρία για «{query}».",
 	"library_subsections_count": "{count} υποενότητες",
-	"reading_theory_description": "Θεωρία — διάβασέ τη όποτε θέλεις"
+	"reading_theory_description": "Θεωρία — διάβασέ τη όποτε θέλεις",
+	"nav_library": "Βιβλιοθήκη",
+	"nav_companion": "Για τον βοηθό μου",
+	"base_path_complete": "Βασική διαδρομή",
+	"extra_lessons_count": "+{completed}/{total} επιπλέον",
+	"device_lessons_coming": "Τα ξεχωριστά μαθήματα για {device} έρχονται σύντομα. Στο μεταξύ, όλα τα μαθήματα πιο κάτω ισχύουν και για τη δική σου συσκευή.",
+	"lesson_kind_guide": "Οδηγός",
+	"lesson_kind_theory": "Θεωρία",
+	"lesson_known": "Το ήξερες"
 }

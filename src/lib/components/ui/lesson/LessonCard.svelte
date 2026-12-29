@@ -34,7 +34,11 @@
 	);
 
 	const kind = $derived(
-		lesson.lessonType === 'guide' ? 'Οδηγός' : lesson.lessonType === 'reading' ? 'Θεωρία' : null
+		lesson.lessonType === 'guide'
+			? m.lesson_kind_guide()
+			: lesson.lessonType === 'reading'
+				? m.lesson_kind_theory()
+				: null
 	);
 </script>
 
@@ -70,7 +74,7 @@
 			<span>{getMessage(`difficulty_${lesson.difficulty}`)}</span>
 			{#if progress?.completed && progress.source === 'guide'}
 				<span aria-hidden="true">·</span>
-				<span class="text-success">Το ήξερες</span>
+				<span class="text-success">{m.lesson_known()}</span>
 			{/if}
 			{#if progress?.completed && progress.score}
 				<span class="sm:hidden" aria-hidden="true">·</span>

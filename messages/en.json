@@ -753,5 +753,13 @@
 	"library_search_placeholder": "e.g. password, email, photo",
 	"library_search_empty": "No theory found for “{query}”.",
 	"library_subsections_count": "{count} sections",
-	"reading_theory_description": "Theory — read it whenever you like"
+	"reading_theory_description": "Theory — read it whenever you like",
+	"nav_library": "Library",
+	"nav_companion": "For my helper",
+	"base_path_complete": "Core path",
+	"extra_lessons_count": "+{completed}/{total} extra",
+	"device_lessons_coming": "Separate lessons for {device} are coming soon. For now, all lessons below also apply to your device.",
+	"lesson_kind_guide": "Guide",
+	"lesson_kind_theory": "Theory",
+	"lesson_known": "You knew this"
 }
