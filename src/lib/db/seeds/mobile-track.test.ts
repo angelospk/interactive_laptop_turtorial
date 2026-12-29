@@ -25,3 +25,13 @@ describe('iPhone hints name iPhone gestures', () => {
 		expect(JSON.stringify(byKey('android', 'quick-torch').config)).toContain('γραμμή με την ώρα');
 	});
 });
+
+describe('QR link', () => {
+	it('uses the working gov.gr category URL, not the dead /ipiresies path', () => {
+		for (const variant of ['android', 'ios'] as const) {
+			const url = String(byKey(variant, 'scan-qr').config.qrUrl);
+			expect(url).toContain('gov.gr');
+			expect(url).not.toContain('polites-kai-kathimerinotita');
+		}
+	});
+});

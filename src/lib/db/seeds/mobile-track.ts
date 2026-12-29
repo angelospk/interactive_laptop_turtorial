@@ -254,7 +254,7 @@ export function buildMobileTrackLessons(variant: MobileVariant): NewLesson[] {
 				prompt:
 					'Σκάναρε τον κωδικό QR με την Κάμερα και άνοιξε τον σύνδεσμο, αφού βεβαιωθείς ότι είναι το επίσημο gov.gr.',
 				targetAppId: 'camera',
-				qrUrl: 'https://www.gov.gr/ipiresies/polites-kai-kathimerinotita',
+				qrUrl: 'https://www.gov.gr/el/categories/polites-kai-kathemerinoteta',
 				targetHost: 'gov.gr',
 				successMessage: 'Μπράβο! Έλεγξες τη διεύθυνση και άνοιξες τον επίσημο σύνδεσμο.',
 				hint: 'Άνοιξε την «Κάμερα», πάτησε «Σάρωση» και διάβασε τη διεύθυνση: πρέπει να λέει gov.gr.'
