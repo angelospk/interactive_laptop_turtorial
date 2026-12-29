@@ -729,8 +729,8 @@ async function main(): Promise<number> {
 		const failures: { id: string; error: string }[] = [];
 		let done = 0;
 		await runPool(targets, cfg.concurrency, async (clip) => {
-			done++;
 			const result = await synthesizeClip(clip, cfg);
+			done++;
 			if (result.ok) {
 				generated.push({
 					clip,

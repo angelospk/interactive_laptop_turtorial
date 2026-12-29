@@ -866,6 +866,7 @@ export const moduleSections: Record<string, LessonSection[]> = {
 };
 
 export interface BuiltSection<L extends { id: string } = Lesson> {
+	id?: string;
 	title: string;
 	/** Lessons in this section, each carrying its original index in the full list. */
 	items: { lesson: L; index: number }[];
@@ -907,7 +908,7 @@ function buildPositionalSections<L extends { id: string }>(
 		const isLast = i === spec.length - 1;
 		const end = isLast ? lessons.length : Math.min(cursor + section.count, lessons.length);
 		const items = lessons.slice(cursor, end).map((lesson, j) => ({ lesson, index: cursor + j }));
-		if (items.length) sections.push({ title: section.title, items });
+		if (items.length) sections.push({ id: section.id, title: section.title, items });
 		cursor = end;
 	});
 	return sections;
@@ -930,14 +931,15 @@ function buildIdSections<L extends { id: string }>(
 				return { lesson: lessons[index], index };
 			})
 			.filter((x): x is { lesson: L; index: number } => x !== null);
-		if (items.length) sections.push({ title: section.title, items });
+		if (items.length) sections.push({ id: section.id, title: section.title, items });
 	}
 
 	// Any seeded/live lesson not named by a section still shows up (never hidden).
 	const leftovers = lessons
 		.map((lesson, index) => ({ lesson, index }))
 		.filter(({ lesson }) => !placed.has(lesson.id));
-	if (leftovers.length) sections.push({ title: 'Επιπλέον μαθήματα', items: leftovers });
+	if (leftovers.length)
+		sections.push({ id: 'leftovers', title: 'Επιπλέον μαθήματα', items: leftovers });
 
 	return sections;
 }
@@ -973,7 +975,7 @@ export function pickModuleNextLesson<L extends { id: string; lessonType?: string
 	const spec = moduleSections[moduleId] ?? [];
 	const displayIds = spec
 		.filter(isIdSection)
-		.filter((section) => section.title !== 'Οδηγός')
+		.filter((section) => section.id !== 'guide' && section.title !== 'Οδηγός')
 		.flatMap((section) => section.lessonIds);
 	const rank = new Map(displayIds.map((id, index) => [id, index]));
 

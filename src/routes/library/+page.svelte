@@ -11,6 +11,7 @@
 	const fold = (text: string) =>
 		text
 			.toLocaleLowerCase('el-GR')
+			.replace(/ς/g, 'σ')
 			.normalize('NFD')
 			.replace(/\p{Diacritic}/gu, '');
 
@@ -32,7 +33,8 @@
 							: chapter.subsections
 					}))
 					.filter((chapter) => chapter.subsections.length > 0);
-				return { ...course, chapters, total };
+				const shown = chapters.reduce((n, ch) => n + ch.subsections.length, 0);
+				return { ...course, chapters, total, count: searching ? shown : total };
 			})
 			.filter((course) => !searching || course.chapters.length > 0)
 	);
@@ -89,7 +91,7 @@
 				>
 					<span class="text-xl leading-7 font-semibold text-foreground">{course.title}</span>
 					<span class="shrink-0 text-base text-muted-foreground tabular-nums">
-						{m.library_subsections_count({ count: String(course.total) })}
+						{m.library_subsections_count({ count: String(course.count) })}
 					</span>
 				</summary>
 				<div class="border-t border-hairline px-5 py-4">
