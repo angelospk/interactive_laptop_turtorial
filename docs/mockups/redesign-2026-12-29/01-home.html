@@ -1,0 +1,97 @@
+<!doctype html><html lang="el"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>1. Αρχική και «Συνέχεια»</title><style>
+:root{--brand:#1355b5;--brand-edge:#043785;--desk:#f2f4f7;--card:#fff;--fg:#020618;--muted:#505c6c;--hair:#dde1e8;--control:#6b7480;--success:#156f41;--success-bg:#ddf6e4;--sel:#dfecff;--warn:#7a4a00;--warn-bg:#fff4d6}
+*{box-sizing:border-box}
+body{margin:0;background:#dfe3ea;color:var(--fg);font:18px/1.5 Commissioner,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.page{max-width:1240px;margin:0 auto;padding:24px 16px 64px}
+.page>h1{font-size:28px;margin:8px 0}.page>p{max-width:75ch;margin:4px 0 0}
+.cap{font-size:16px;font-weight:600;margin:32px 0 8px}
+.desk{container-type:inline-size;background:var(--desk);border:1px solid #9aa3b2;border-radius:14px;overflow:hidden}
+.phone{container-type:inline-size;width:390px;max-width:100%;background:var(--desk);border:10px solid #1d2230;border-radius:36px;overflow:hidden;margin:0 auto}
+.pair{display:grid;gap:24px;align-items:start}@media(min-width:1100px){.pair{grid-template-columns:minmax(0,1fr) 410px}.pair .cap{margin-top:24px}}
+.stack>.desk{margin-bottom:8px}
+h2,h3,h4,p,ul,ol{margin:0;padding:0}ul,ol{list-style:none}
+a{color:var(--brand)}
+.top{display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:#fff;border-bottom:1px solid var(--hair);padding:8px 24px}
+.top nav{display:flex;gap:4px;margin-right:auto}
+.tab{display:inline-flex;min-height:48px;align-items:center;padding:0 14px;border-radius:10px;font-weight:600;color:var(--fg);text-decoration:none}
+.tab[aria-current]{background:var(--sel);color:var(--brand);box-shadow:inset 0 -3px var(--brand)}
+.bottom{display:none;grid-template-columns:repeat(4,1fr);background:#fff;border-top:1px solid var(--hair)}
+.bottom .tab{justify-content:center;border-radius:0;padding:0 2px;font-size:14px;min-height:60px}
+.wrap{padding:28px 32px;max-width:1040px;margin:0 auto}
+h2.h1{font-size:34px;line-height:1.2}h3{font-size:22px;line-height:1.3}
+.muted{color:var(--muted)}.small{font-size:16px}
+.card{background:#fff;border:1px solid var(--hair);border-radius:16px;padding:24px}
+.key{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:0 22px;border:1px solid #c4c9d3;border-radius:10px;background:#fff;box-shadow:inset 0 -3px #d9dce3;font-family:inherit;font-size:18px;font-weight:600;line-height:1.2;color:var(--fg);text-decoration:none;cursor:pointer;text-align:center}
+.key.pri{background:var(--brand);border-color:var(--brand-edge);box-shadow:inset 0 -3px var(--brand-edge);color:#fff;min-height:56px;font-size:20px}
+.key.done{background:var(--success-bg);border-color:#9fceb2;box-shadow:none;color:var(--success)}
+.key:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible+span,.focus-demo{outline:3px solid var(--brand);outline-offset:3px}
+.key:disabled{background:#eceef2;border-color:var(--hair);box-shadow:none;color:var(--muted);cursor:not-allowed}
+.quiet{background:none;border:0;box-shadow:none;text-decoration:underline;padding:0 10px}
+.num{width:48px;height:48px;min-height:48px;padding:0;flex:none}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}.mt{margin-top:16px}.mt2{margin-top:28px}
+.two{display:grid;grid-template-columns:1.3fr 1fr;gap:28px}.three{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.half{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.blocks{display:flex;gap:3px;height:10px;margin:14px 0 6px}.blocks i{flex:1;background:#d5d8df;border-radius:2px}.blocks i.on{background:var(--brand)}
+.list{background:#fff;border:1px solid var(--hair);border-radius:16px;overflow:hidden}
+.list>li{display:flex;gap:16px;align-items:center;padding:14px 18px;border-top:1px solid var(--hair);flex-wrap:wrap}.list>li:first-child{border:0}
+.list .grow{flex:1;min-width:150px}
+li.now{background:var(--sel);box-shadow:inset 5px 0 var(--brand)}
+.state{font-size:16px;font-weight:600}.ok{color:var(--success)}.nowt{color:var(--brand)}
+details{background:#fff;border:1px solid var(--hair);border-radius:14px}details+details{margin-top:10px}
+summary{min-height:60px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 18px;font-weight:600;cursor:pointer}
+summary .small{font-weight:400}summary::after{white-space:nowrap;content:"Άνοιγμα";font-size:16px;color:var(--brand);text-decoration:underline}details[open]>summary::after{content:"Κλείσιμο"}
+details>.in{padding:0 18px 16px}details>.list{border:0;border-top:1px solid var(--hair);border-radius:0}
+.goal{display:block;background:#fff;border:1px solid var(--hair);border-radius:14px;padding:18px;min-height:96px;text-decoration:none;color:var(--fg)}.goal b{display:block}
+.mini{background:linear-gradient(150deg,#1b62c4,#0b3479);border-radius:14px;padding:18px;display:grid;place-items:center}
+.mini>div{width:170px;background:#fff;border:6px solid #111;border-radius:24px;padding:14px;text-align:center}
+.mini .ico{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}.mini .ico i{aspect-ratio:1;border-radius:50%;background:#cfd8ea}.mini .ico i:nth-child(2){background:var(--brand);box-shadow:0 0 0 3px #f5b301}
+.opt{display:flex;gap:14px;align-items:flex-start;background:#fff;border:2px solid var(--control);border-radius:14px;padding:18px;cursor:pointer;min-height:96px}
+.opt.sel{border-color:var(--brand);border-width:3px;background:var(--sel)}
+.radio{width:26px;height:26px;border-radius:50%;border:2px solid var(--control);flex:none;background:#fff}.sel .radio{border:8px solid var(--brand)}
+.strip{display:flex;gap:14px;align-items:center;background:#fff;border-bottom:2px solid var(--brand);padding:10px 16px;flex-wrap:wrap}
+.strip .task{flex:1;min-width:200px}.strip .task b{font-size:21px;display:block;line-height:1.35}
+.stage{padding:28px;background:#e8ebf1;min-height:330px;display:grid;place-items:center}
+.sim{width:min(620px,100%);background:#fff;border:2px dashed #8c95a6;border-radius:12px;padding:22px;text-align:center}
+.input{display:block;width:100%;min-height:64px;border:2px solid var(--control);border-radius:10px;font:600 26px/60px ui-monospace,monospace;margin:14px 0}
+.foot{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#fff;border-top:1px solid var(--hair);padding:10px 16px;flex-wrap:wrap}
+.help{background:var(--warn-bg);border:2px solid var(--warn);border-radius:14px;padding:18px;text-align:left}
+.note{background:var(--warn-bg);color:var(--warn);border-radius:10px;padding:10px 14px;font-size:16px;font-weight:600}
+.andro{width:260px;margin:0 auto;border:8px solid #111;border-radius:28px;background:linear-gradient(#34507c,#152238);padding:22px 14px;color:#fff;font-size:16px}
+.andro .g{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:80px}.andro .g span{display:grid;justify-items:center;font-size:12px}.andro .g i{width:46px;height:46px;border-radius:50%;background:#fff}
+.sw{display:inline-block;width:100%;height:56px;border-radius:8px;border:1px solid #0002}
+@container (max-width:700px){
+ .top nav{display:none}.top{padding:8px 12px}.bottom{display:grid}
+ .wrap{padding:20px 14px}.two,.three,.half{grid-template-columns:1fr}
+ h2.h1{font-size:28px}.card{padding:18px}.row>.key{width:100%}.row>.key.quiet{width:auto}
+ .mini{display:none}.list>li .key:not(.num){width:100%}
+ .strip .task{order:-1;flex-basis:100%}.strip>.key{flex:1}
+ .stage{padding:14px;min-height:300px}.foot .key{flex:1}.foot .mid{width:100%;order:-1;text-align:center}
+}
+.pair{grid-template-columns:minmax(0,1fr)}@media(min-width:1100px){.pair{grid-template-columns:minmax(0,1fr) 410px}}.pair>div{min-width:0}.page{overflow-wrap:anywhere}@media(max-width:700px){.page>.three,.page>.list li{grid-template-columns:1fr}.page .mt.three,.page .mt2.three{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style></head><body><div class="page"><a class="key" href="index.html">Όλες οι προτάσεις</a><h1>1. Αρχική και «Συνέχεια»</h1><p>Μία κύρια ενέργεια, τρεις στόχοι, κάθε ενότητα μία φορά. Ο πλήρης κατάλογος πάει στην καρτέλα «Μαθήματα».</p><div class="pair"><div><p class="cap">Υπολογιστής / tablet — Αρχική</p><div class="desk"><div class="top"><nav aria-label="Κύρια πλοήγηση"><a class="tab" href="#" aria-current=page>Αρχική</a><a class="tab" href="#">Μαθήματα</a><a class="tab" href="#">Βιβλιοθήκη</a><a class="tab" href="#">Βοήθεια</a></nav><button class="key" aria-pressed="false">A<span style="font-size:24px">A</span> Μεγαλύτερα γράμματα</button></div><div class="wrap">
+<h2 class="h1">Καλώς ήρθες πάλι, Μαρία</h2>
+<p class="muted">Σταμάτησες στο «2. Κάλεσε έναν αριθμό».</p>
+<section class="card mt"><div class="two"><div>
+<p class="small muted">Επόμενο μάθημα · Κινητό Android</p><h3>3. Κάλεσε μια επαφή</h3>
+<p class="mt">Βρες ένα αγαπημένο πρόσωπο στις Επαφές και κάλεσέ το.</p>
+<div class="blocks" aria-hidden="true"><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></div><p class="small muted">Βασικά βήματα: έκανες 2 από 7</p>
+<div class="row mt"><a class="key pri" href="#">Συνέχεια</a><a class="key" href="#">Να το θυμηθούμε μαζί</a></div></div>
+<div class="mini" aria-hidden="true"><div><b>Επαφές</b><div class="ico"><i></i><i></i><i></i><i></i><i></i><i></i></div></div></div></div></section>
+<h3 class="mt2">Θέλεις κάτι συγκεκριμένο;</h3>
+<div class="three mt"><a class="goal" href="#"><b>Να στείλω μήνυμα</b><span class="small muted">4. Στείλε μήνυμα (SMS)</span></a>
+<a class="goal" href="#"><b>Να βλέπω πιο εύκολα</b><span class="small muted">6. Μεγάλωσε τα γράμματα</span></a>
+<a class="goal" href="#"><b>Να μην με ξεγελάσουν</b><span class="small muted">18. Ύποπτο SMS</span></a></div>
+<div class="row mt2"><a class="key" href="#">Όλα τα μαθήματα</a><button class="key quiet">Άλλαξε συσκευή (τώρα: Android)</button></div></div><nav class="bottom" aria-label="Κύρια πλοήγηση"><a class="tab" href="#" aria-current=page>Αρχική</a><a class="tab" href="#">Μαθήματα</a><a class="tab" href="#">Βιβλιοθήκη</a><a class="tab" href="#">Βοήθεια</a></nav></div></div><div><p class="cap">Κινητό 390px — Αρχική</p><div class="phone"><div class="top"><nav aria-label="Κύρια πλοήγηση"><a class="tab" href="#" aria-current=page>Αρχική</a><a class="tab" href="#">Μαθήματα</a><a class="tab" href="#">Βιβλιοθήκη</a><a class="tab" href="#">Βοήθεια</a></nav><button class="key" aria-pressed="false">A<span style="font-size:24px">A</span> Μεγαλύτερα γράμματα</button></div><div class="wrap">
+<h2 class="h1">Καλώς ήρθες πάλι, Μαρία</h2>
+<p class="muted">Σταμάτησες στο «2. Κάλεσε έναν αριθμό».</p>
+<section class="card mt"><div class="two"><div>
+<p class="small muted">Επόμενο μάθημα · Κινητό Android</p><h3>3. Κάλεσε μια επαφή</h3>
+<p class="mt">Βρες ένα αγαπημένο πρόσωπο στις Επαφές και κάλεσέ το.</p>
+<div class="blocks" aria-hidden="true"><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></div><p class="small muted">Βασικά βήματα: έκανες 2 από 7</p>
+<div class="row mt"><a class="key pri" href="#">Συνέχεια</a><a class="key" href="#">Να το θυμηθούμε μαζί</a></div></div>
+<div class="mini" aria-hidden="true"><div><b>Επαφές</b><div class="ico"><i></i><i></i><i></i><i></i><i></i><i></i></div></div></div></div></section>
+<h3 class="mt2">Θέλεις κάτι συγκεκριμένο;</h3>
+<div class="three mt"><a class="goal" href="#"><b>Να στείλω μήνυμα</b><span class="small muted">4. Στείλε μήνυμα (SMS)</span></a>
+<a class="goal" href="#"><b>Να βλέπω πιο εύκολα</b><span class="small muted">6. Μεγάλωσε τα γράμματα</span></a>
+<a class="goal" href="#"><b>Να μην με ξεγελάσουν</b><span class="small muted">18. Ύποπτο SMS</span></a></div>
+<div class="row mt2"><a class="key" href="#">Όλα τα μαθήματα</a><button class="key quiet">Άλλαξε συσκευή (τώρα: Android)</button></div></div><nav class="bottom" aria-label="Κύρια πλοήγηση"><a class="tab" href="#" aria-current=page>Αρχική</a><a class="tab" href="#">Μαθήματα</a><a class="tab" href="#">Βιβλιοθήκη</a><a class="tab" href="#">Βοήθεια</a></nav></div></div></div><div class="pair"><div><p class="cap">Υπολογιστής / tablet — Μαθήματα</p><div class="desk"><div class="top"><nav aria-label="Κύρια πλοήγηση"><a class="tab" href="#">Αρχική</a><a class="tab" href="#" aria-current=page>Μαθήματα</a><a class="tab" href="#">Βιβλιοθήκη</a><a class="tab" href="#">Βοήθεια</a></nav><button class="key" aria-pressed="false">A<span style="font-size:24px">A</span> Μεγαλύτερα γράμματα</button></div><div class="wrap"><h2 class="h1">Όλα τα μαθήματα</h2><p class="muted">Όλα είναι ανοιχτά. Διάλεξε ό,τι θέλεις.</p><div class="mt"><details open><summary><span>Κινητό τηλέφωνο<br><span class="small muted">Η συσκευή σου</span></span></summary><ul class="list"><li><div class="grow"><b>Κινητό Android</b><br><span class="small muted">2 από 7 βασικά</span></div><a class="key" href="#">Συνέχεια</a></li></ul></details><details><summary><span>Ασφάλεια & Προστασία<br><span class="small muted">3 ενότητες</span></span></summary><div class="in muted">Οι ενότητες της ομάδας, μία φορά η καθεμία.</div></details><details><summary><span>Διαδίκτυο & Επικοινωνία<br><span class="small muted">3 ενότητες</span></span></summary><div class="in muted">Οι ενότητες της ομάδας, μία φορά η καθεμία.</div></details><details><summary><span>Ψηφιακή ζωή & υπηρεσίες<br><span class="small muted">4 ενότητες</span></span></summary><div class="in muted">Οι ενότητες της ομάδας, μία φορά η καθεμία.</div></details><details><summary><span>Για άλλες συσκευές<br><span class="small muted">Windows, Mac, iPhone</span></span></summary><div class="in muted">Οι ενότητες της ομάδας, μία φορά η καθεμία.</div></details></div></div><nav class="bottom" aria-label="Κύρια πλοήγηση"><a class="tab" href="#">Αρχική</a><a class="tab" href="#" aria-current=page>Μαθήματα</a><a class="tab" href="#">Βιβλιοθήκη</a><a class="tab" href="#">Βοήθεια</a></nav></div></div><div><p class="cap">Κινητό 390px — Μαθήματα</p><div class="phone"><div class="top"><nav aria-label="Κύρια πλοήγηση"><a class="tab" href="#">Αρχική</a><a class="tab" href="#" aria-current=page>Μαθήματα</a><a class="tab" href="#">Βιβλιοθήκη</a><a class="tab" href="#">Βοήθεια</a></nav><button class="key" aria-pressed="false">A<span style="font-size:24px">A</span> Μεγαλύτερα γράμματα</button></div><div class="wrap"><h2 class="h1">Όλα τα μαθήματα</h2><p class="muted">Όλα είναι ανοιχτά. Διάλεξε ό,τι θέλεις.</p><div class="mt"><details open><summary><span>Κινητό τηλέφωνο<br><span class="small muted">Η συσκευή σου</span></span></summary><ul class="list"><li><div class="grow"><b>Κινητό Android</b><br><span class="small muted">2 από 7 βασικά</span></div><a class="key" href="#">Συνέχεια</a></li></ul></details><details><summary><span>Ασφάλεια & Προστασία<br><span class="small muted">3 ενότητες</span></span></summary><div class="in muted">Οι ενότητες της ομάδας, μία φορά η καθεμία.</div></details><details><summary><span>Διαδίκτυο & Επικοινωνία<br><span class="small muted">3 ενότητες</span></span></summary><div class="in muted">Οι ενότητες της ομάδας, μία φορά η καθεμία.</div></details><details><summary><span>Ψηφιακή ζωή & υπηρεσίες<br><span class="small muted">4 ενότητες</span></span></summary><div class="in muted">Οι ενότητες της ομάδας, μία φορά η καθεμία.</div></details><details><summary><span>Για άλλες συσκευές<br><span class="small muted">Windows, Mac, iPhone</span></span></summary><div class="in muted">Οι ενότητες της ομάδας, μία φορά η καθεμία.</div></details></div></div><nav class="bottom" aria-label="Κύρια πλοήγηση"><a class="tab" href="#">Αρχική</a><a class="tab" href="#" aria-current=page>Μαθήματα</a><a class="tab" href="#">Βιβλιοθήκη</a><a class="tab" href="#">Βοήθεια</a></nav></div></div></div></div></body></html>
