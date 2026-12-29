@@ -8,7 +8,8 @@ import {
 	isModuleForDevice,
 	modulesSpecificToDevice,
 	getBasePathLessonIds,
-	getModuleCompletion
+	getModuleCompletion,
+	nextModuleIdForDevice
 } from './moduleOrganization';
 import type { Lesson } from '$lib/db/schema';
 
@@ -275,5 +276,57 @@ describe('device tags', () => {
 		const all = mods('module1', 'module3', 'module10', 'word');
 		expect(modulesSpecificToDevice(all, 'android')).toEqual([]);
 		expect(modulesSpecificToDevice(all, 'iphone')).toEqual([]);
+	});
+});
+
+describe('device-aware next module', () => {
+	const ordered = mods(
+		'module1',
+		'module2',
+		'module3',
+		'module4',
+		'module5',
+		'module6',
+		'word',
+		'module7',
+		'module8',
+		'module9',
+		'module10',
+		'module11',
+		'module12',
+		'module13',
+		'android',
+		'iphone',
+		'mac',
+		'gov',
+		'health',
+		'bank'
+	);
+
+	it('does not send an Android learner to the iPhone track', () => {
+		// After the Android track the next relevant module is a universal one (gov).
+		expect(nextModuleIdForDevice(ordered, 'android', 'android')).toBe('gov');
+	});
+
+	it('does not send an iPhone learner to the Mac track', () => {
+		expect(nextModuleIdForDevice(ordered, 'iphone', 'iphone')).toBe('gov');
+	});
+
+	it('skips other-device tracks for a Windows learner but keeps universal modules', () => {
+		expect(nextModuleIdForDevice(ordered, 'module2', 'windows')).toBe('module3');
+		// After module13 the Android/iPhone/Mac tracks are skipped; gov is relevant.
+		expect(nextModuleIdForDevice(ordered, 'module13', 'windows')).toBe('gov');
+	});
+
+	it('continues to the next module when no device preference is set', () => {
+		expect(nextModuleIdForDevice(ordered, 'android', null)).toBe('iphone');
+	});
+
+	it('returns null when this is the last relevant module', () => {
+		expect(nextModuleIdForDevice(ordered, 'bank', 'windows')).toBeNull();
+		// With only other-device tracks after the current one, there is no next module.
+		expect(
+			nextModuleIdForDevice(mods('module1', 'android', 'iphone', 'mac'), 'module1', 'windows')
+		).toBeNull();
 	});
 });

@@ -37,7 +37,10 @@ export const load: PageServerLoad = async ({ parent, params }) => {
 
 	const sortedModuleIds = allModules.map((m) => m.id);
 	const currentIndex = sortedModuleIds.indexOf(moduleId);
-	const nextModuleId = getNextModuleId(allModules, moduleId);
+	const preferredDevice =
+		(layoutData as { user?: { preferredDevice?: 'windows' | 'mac' | 'android' | 'iphone' | null } })
+			.user?.preferredDevice ?? null;
+	const nextModuleId = getNextModuleId(allModules, moduleId, preferredDevice);
 
 	return {
 		moduleId,

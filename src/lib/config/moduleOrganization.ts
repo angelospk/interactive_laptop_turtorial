@@ -132,6 +132,27 @@ export function modulesSpecificToDevice<M extends { id: string }>(
 	return modules.filter((m) => moduleDevices[m.id]?.includes(device));
 }
 
+/**
+ * The next enabled module after `moduleId` that is meaningful for `device`.
+ * Modules tagged only for another device (e.g. the iPhone track at the end of
+ * Android) are skipped, so finishing a device track never drops the learner
+ * into a different device's lessons. Universal modules still count as relevant.
+ * Without a device preference the plain flat order is kept.
+ */
+export function nextModuleIdForDevice<M extends { id: string }>(
+	enabledModules: M[],
+	moduleId: string,
+	device: ModuleDevice | null
+): string | null {
+	const start = enabledModules.findIndex((m) => m.id === moduleId);
+	if (start === -1) return null;
+	for (let i = start + 1; i < enabledModules.length; i++) {
+		const candidate = enabledModules[i];
+		if (!device || isModuleForDevice(candidate.id, device)) return candidate.id;
+	}
+	return null;
+}
+
 export interface GroupedModules<M extends { id: string }> {
 	category: ModuleCategory | null;
 	modules: M[];

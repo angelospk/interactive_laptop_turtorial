@@ -1,6 +1,7 @@
 import { and, asc, eq } from 'drizzle-orm';
 import { db, lessons, modules } from '$lib/db/client';
 import type { Module } from '$lib/db/schema';
+import { nextModuleIdForDevice, type ModuleDevice } from '$lib/config/moduleOrganization';
 
 export type LessonQueryDatabase = typeof db;
 
@@ -68,10 +69,10 @@ export function listEnabledModuleIds(database: LessonQueryDatabase = db) {
 
 export function getNextModuleId(
 	enabledModules: Pick<Module, 'id'>[],
-	moduleId: string
+	moduleId: string,
+	device: ModuleDevice | null = null
 ): string | null {
-	const index = enabledModules.findIndex((module) => module.id === moduleId);
-	return index >= 0 && index < enabledModules.length - 1 ? enabledModules[index + 1].id : null;
+	return nextModuleIdForDevice(enabledModules, moduleId, device);
 }
 
 export function groupLessonMeta<
