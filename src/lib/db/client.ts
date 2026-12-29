@@ -1,19 +1,24 @@
-import 'dotenv/config';
+import { env } from '$env/dynamic/private';
 import { drizzle as drizzleSQLite } from 'drizzle-orm/better-sqlite3';
 import { drizzle as drizzleLibSQL } from 'drizzle-orm/libsql';
 import type { BaseSQLiteDatabase } from 'drizzle-orm/sqlite-core';
-import Database from 'better-sqlite3';
 import { createClient } from '@libsql/client';
 import * as schema from './schema';
 import { resolveDatabaseTarget } from './target';
 
-const target = resolveDatabaseTarget(process.env);
-let dbInstance: Database.Database | ReturnType<typeof createClient>;
+const target = resolveDatabaseTarget(env);
+type LocalDatabase = import('better-sqlite3').Database;
+let dbInstance: LocalDatabase | ReturnType<typeof createClient>;
+let isLocalDatabase = false;
 
 if (target.kind === 'turso') {
 	dbInstance = createClient({ url: target.url, authToken: target.authToken });
 } else {
+	// Keep the native SQLite driver out of Cloudflare Workers. It is loaded only
+	// for local development, where the database target is explicitly local.
+	const { default: Database } = await import('better-sqlite3');
 	dbInstance = new Database(target.path);
+	isLocalDatabase = true;
 }
 
 // Determine which drizzle function to use and create db.
@@ -21,13 +26,11 @@ if (target.kind === 'turso') {
 // TypeScript's overload resolution (e.g. `.select(fields)` looks like a 0-arg
 // call), so we expose a single unified BaseSQLiteDatabase type. Consumers always
 // `await` queries, matching the async result kind.
-export const db = (dbInstance instanceof Database
-	? drizzleSQLite(dbInstance, { schema })
-	: drizzleLibSQL(dbInstance, { schema })) as unknown as BaseSQLiteDatabase<
-	'async',
-	unknown,
-	typeof schema
->;
+export const db = (isLocalDatabase
+	? drizzleSQLite(dbInstance as LocalDatabase, { schema })
+	: drizzleLibSQL(dbInstance as ReturnType<typeof createClient>, {
+			schema
+		})) as unknown as BaseSQLiteDatabase<'async', unknown, typeof schema>;
 
 /** A write query that can be executed with `.run()` inside `runAtomic`. */
 export type AtomicOp = { run(): unknown };
@@ -41,7 +44,7 @@ export type AtomicOp = { run(): unknown };
  * helper executes them with the right awaiting for the active driver.
  */
 export async function runAtomic(build: (tx: typeof db) => AtomicOp[]): Promise<void> {
-	if (dbInstance instanceof Database) {
+	if (isLocalDatabase) {
 		const syncDb = db as unknown as {
 			transaction: (fn: (tx: typeof db) => void) => void;
 		};

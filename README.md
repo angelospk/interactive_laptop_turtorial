@@ -148,6 +148,13 @@ bun run db:push
 vercel --prod
 ```
 
+## Δοκιμή αλλαγών πριν το merge
+
+Τα pull requests δημιουργούν αυτόματα Cloudflare Pages preview. Το link και
+μια σύντομη λίστα βημάτων εμφανίζονται ως σχόλιο στο pull request. Για τις
+οδηγίες του ανθρώπινου ελέγχου και τα GitHub secrets, δες το
+[`docs/TRYING_CHANGES.md`](docs/TRYING_CHANGES.md).
+
 ## Tech Stack
 
 - **Framework**: SvelteKit + Svelte 5 (runes)

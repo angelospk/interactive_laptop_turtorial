@@ -32,6 +32,7 @@
 		"@internationalized/date": "^3.8.1",
 		"@lucide/svelte": "^0.554.0",
 		"@playwright/test": "^1.56.1",
+		"@sveltejs/adapter-cloudflare": "7.2.10",
 		"@sveltejs/adapter-vercel": "^6.3.2",
 		"@sveltejs/kit": "^2.70.3",
 		"@sveltejs/vite-plugin-svelte": "^6.2.1",
@@ -74,7 +75,8 @@
 		"vaul-svelte": "^1.0.0-next.7",
 		"vite": "^7.3.8",
 		"vitest": "^4.1.12",
-		"vitest-browser-svelte": "^2.0.1"
+		"vitest-browser-svelte": "^2.0.1",
+		"wrangler": "^4.177.0"
 	},
 	"dependencies": {
 		"@libsql/client": "^0.15.15",
