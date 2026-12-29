@@ -908,7 +908,7 @@ function buildPositionalSections<L extends { id: string }>(
 		const isLast = i === spec.length - 1;
 		const end = isLast ? lessons.length : Math.min(cursor + section.count, lessons.length);
 		const items = lessons.slice(cursor, end).map((lesson, j) => ({ lesson, index: cursor + j }));
-		if (items.length) sections.push({ id: section.id, title: section.title, items });
+		if (items.length) sections.push({ title: section.title, items });
 		cursor = end;
 	});
 	return sections;
