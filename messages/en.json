@@ -746,7 +746,7 @@
 	"other_devices_heading": "Other devices",
 	"badge_recommended": "Suggested now",
 	"module_next_step": "Continue from here",
-	"module_all_done": "You have completed every lesson in this module.",
+	"module_all_done": "There is no next lesson in sequence. You can revisit any lesson.",
 	"lessons_count": "{count} lessons",
 	"library_intro": "Theory behind the lessons. Open a chapter or search with a word.",
 	"library_search_label": "Search the library",

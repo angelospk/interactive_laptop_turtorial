@@ -973,22 +973,27 @@ export function pickModuleNextLesson<L extends { id: string; lessonType?: string
 ): L | null {
 	const isDone = (id: string) => progress?.[id]?.completed === true;
 	const spec = moduleSections[moduleId] ?? [];
-	const displayIds = spec
-		.filter(isIdSection)
-		.filter((section) => section.id !== 'guide' && section.title !== 'Οδηγός')
+	const idSections = spec.filter(isIdSection);
+	const guideIds = new Set(
+		idSections
+			.filter((section) => section.id === 'guide' || section.title === 'Οδηγός')
+			.flatMap((section) => section.lessonIds)
+	);
+	const displayIds = idSections
+		.filter((section) => !guideIds.has(section.lessonIds[0]))
 		.flatMap((section) => section.lessonIds);
 	const rank = new Map(displayIds.map((id, index) => [id, index]));
 
 	const known = lessons
 		.filter((lesson) => rank.has(lesson.id))
 		.sort((a, b) => rank.get(a.id)! - rank.get(b.id)!);
-	const rest = lessons.filter((lesson) => !rank.has(lesson.id) && lesson.lessonType !== 'guide');
-
-	return (
-		[...known, ...rest].find((lesson) => !isDone(lesson.id)) ??
-		lessons.find((lesson) => !isDone(lesson.id)) ??
-		null
+	const rest = lessons.filter(
+		(lesson) => !rank.has(lesson.id) && !guideIds.has(lesson.id) && lesson.lessonType !== 'guide'
 	);
+
+	// A guide tour is never the "next lesson" here: once practice is done the
+	// module page should offer a review/nothing rather than push the tour.
+	return [...known, ...rest].find((lesson) => !isDone(lesson.id)) ?? null;
 }
 
 export interface ModuleCompletion {

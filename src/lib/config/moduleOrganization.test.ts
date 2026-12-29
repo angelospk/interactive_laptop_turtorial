@@ -549,6 +549,12 @@ describe('pickModuleNextLesson', () => {
 		expect(pickModuleNextLesson('module1', lessons, done(...ids))).toBeNull();
 	});
 
+	it('does not fall back to the guide when practice is done but the guide is not', () => {
+		// All practice + theory done, only the guide lesson unfinished.
+		const p = done(...ids.filter((id) => id !== 'module1-guide'));
+		expect(pickModuleNextLesson('module1', lessons, p)).toBeNull();
+	});
+
 	it('starts module9 from Wi-Fi (readability first), ignoring the guide', () => {
 		const m9 = ['module9-guide', 'module9-lesson1', 'module9-lesson2', 'module9-lesson7'].map(
 			(id) => ({ id, lessonKey: id })
