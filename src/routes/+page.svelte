@@ -12,9 +12,8 @@
 	import { reveal } from '$lib/actions/reveal';
 	import {
 		categoryTitle,
-		groupModulesByCategory,
+		groupModulesForHome,
 		getModuleDevices,
-		modulesSpecificToDevice,
 		getModuleCompletion,
 		isModuleForDevice,
 		type ModuleDevice
@@ -50,9 +49,6 @@
 	const sectionClass =
 		'grid grid-cols-1 gap-5 py-8 lg:grid-cols-[13rem_minmax(0,1fr)] lg:gap-10 lg:py-10';
 
-	// Group the flat module list into themed categories for easier navigation.
-	let groupedModules = $derived(groupModulesByCategory(data.modules ?? []));
-
 	// ── Device-aware prioritisation (ROADMAP Φάση 1) ──────────────────────────
 	const DEVICE_META: Record<ModuleDevice, { label: string }> = {
 		windows: { label: 'Windows' },
@@ -62,9 +58,17 @@
 	};
 
 	let preferredDevice = $derived((data.user?.preferredDevice ?? null) as ModuleDevice | null);
-	// Focused shortlist of modules made specifically for the user's device.
-	let deviceModules = $derived(
-		preferredDevice ? modulesSpecificToDevice(data.modules ?? [], preferredDevice) : []
+	// Each module appears once: device-specific modules up top, relevant ones in
+	// their themed categories, other-device modules folded away below.
+	let homeGroups = $derived(groupModulesForHome(data.modules ?? [], preferredDevice));
+	let deviceModules = $derived(homeGroups.deviceModules);
+	let groupedModules = $derived(homeGroups.primaryGroups);
+	let otherGroups = $derived(homeGroups.otherGroups);
+	let otherModuleCount = $derived(
+		otherGroups.reduce((count, group) => count + group.modules.length, 0)
+	);
+	let subtitleKey = $derived(
+		preferredDevice ? `device_subtitle_${preferredDevice}` : 'app_subtitle'
 	);
 
 	let changeDeviceOpen = $state(false);
@@ -145,7 +149,7 @@
 						{messages.app_title()}
 					</h1>
 					<p class="mt-3 text-lg text-muted-foreground sm:text-xl">
-						{messages.app_subtitle()}
+						{messages[subtitleKey]?.() ?? messages.app_subtitle()}
 					</p>
 				</div>
 				{#if data.user}
@@ -302,6 +306,39 @@
 					</div>
 				</section>
 			{/each}
+
+			{#if preferredDevice && otherGroups.length}
+				<section class={sectionClass}>
+					<h2 class="text-xl leading-7 font-semibold text-foreground">
+						{messages.other_devices_heading()}
+					</h2>
+					<details class="rounded-[14px] border border-hairline bg-card">
+						<summary
+							class="flex min-h-14 cursor-pointer items-center justify-between gap-4 px-5 py-4 text-lg font-medium text-foreground focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-brand"
+						>
+							<span>{messages.other_modules_title()}</span>
+							<span class="text-base font-normal text-muted-foreground tabular-nums">
+								{otherModuleCount}
+							</span>
+						</summary>
+						<div class="space-y-8 border-t border-hairline px-5 py-6">
+							<p class="text-base text-muted-foreground">{messages.other_modules_hint()}</p>
+							{#each otherGroups as group (group.category?.id)}
+								<div>
+									<h3 class="text-lg leading-6 font-semibold text-foreground">
+										{group.category ? categoryTitle(group.category, m) : ''}
+									</h3>
+									<div class="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2">
+										{#each group.modules as module (module.id)}
+											{@render moduleCard(module)}
+										{/each}
+									</div>
+								</div>
+							{/each}
+						</div>
+					</details>
+				</section>
+			{/if}
 		</div>
 
 		{#if data.user}
