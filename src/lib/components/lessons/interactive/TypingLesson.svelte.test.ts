@@ -72,4 +72,17 @@ describe('TypingLesson', () => {
 		await userEvent.keyboard('καλημέρα{Enter}');
 		expect(p.onComplete).toHaveBeenCalledOnce();
 	});
+
+	it('a slow, correct answer still gets full marks (no hidden speed penalty)', async () => {
+		const p = props();
+		const screen = render(TypingLesson, p);
+		let now = 1000;
+		const spy = vi.spyOn(Date, 'now').mockImplementation(() => now);
+		await userEvent.keyboard('κ');
+		now = 61_000;
+		await userEvent.keyboard('αλημέρα');
+		await screen.getByRole('button', { name: /Enter/ }).click();
+		expect(p.onComplete).toHaveBeenCalledWith(100);
+		spy.mockRestore();
+	});
 });

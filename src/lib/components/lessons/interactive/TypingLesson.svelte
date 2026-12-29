@@ -69,7 +69,6 @@
 
 	let inputValue = $state('');
 	let isCorrect = $derived(inputValue === challenge.target);
-	let startTime = $state<number | null>(null);
 
 	// Initialize with correction text if needed
 	$effect(() => {
@@ -96,28 +95,12 @@
 		inputEl?.focus();
 	}
 
-	function handleInput() {
-		if (!startTime) {
-			startTime = Date.now();
-		}
-	}
-
 	function checkAnswer() {
 		if (isCorrect) {
-			// completed = true; // No need to set completed state for UI, just finish
-			const timeTaken = startTime ? (Date.now() - startTime) / 1000 : 0;
-
-			// Calculate score
-			// Base score 60, plus speed bonus up to 40
-			// Assume 2 chars per second is "good" speed for beginners
-			const charsPerSec = challenge.target.length / Math.max(timeTaken, 1);
-			const speedBonus = Math.min(40, Math.round(charsPerSec * 10));
-			const finalScore = 60 + speedBonus;
-
+			// Correctness is the whole success criterion. Speed is not a skill
+			// these learners need and a slow, careful answer is never penalised.
 			toast.success(m.very_good ? m.very_good() : 'Very good!');
-
-			// Immediately complete
-			onComplete(finalScore);
+			onComplete(100);
 		} else {
 			toast.error(m.try_again ? m.try_again() : 'Try again');
 			focusBox();
@@ -185,7 +168,6 @@
 					type="text"
 					bind:ref={inputEl}
 					bind:value={inputValue}
-					oninput={handleInput}
 					onfocus={() => (focused = true)}
 					onblur={() => (focused = false)}
 					onkeydown={(e) => {
