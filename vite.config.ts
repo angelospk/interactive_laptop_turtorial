@@ -23,6 +23,10 @@ export default defineConfig({
 				extends: './vite.config.ts',
 				test: {
 					name: 'client',
+					// One test file at a time in the shared browser: running many
+					// files concurrently exhausted the headless browser here and
+					// closed its connection mid-run.
+					fileParallelism: false,
 					browser: {
 						enabled: true,
 						provider: playwright(),
