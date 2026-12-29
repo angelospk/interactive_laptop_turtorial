@@ -293,8 +293,7 @@ export const moduleSections: Record<string, LessonSection[]> = {
 				'module1-lesson2',
 				'module1-lesson3',
 				'module1-lesson4',
-				'module1-lesson5',
-				'module1-lesson7'
+				'module1-lesson5'
 			]
 		},
 		{
@@ -302,6 +301,7 @@ export const moduleSections: Record<string, LessonSection[]> = {
 			title: 'Επιπλέον εξάσκηση (προαιρετική)',
 			lessonIds: [
 				'module1-lesson6',
+				'module1-lesson7',
 				'module1-lesson8',
 				'module1-lesson9',
 				'module1-lesson10'
@@ -323,14 +323,14 @@ export const moduleSections: Record<string, LessonSection[]> = {
 				'module2-lesson5',
 				'module2-lesson6',
 				'module2-lesson6b',
-				'module2-lesson6c'
+				'module2-lesson6c',
+				'module2-lesson7'
 			]
 		},
 		{
 			id: 'more',
 			title: 'Συντομεύσεις & πιο προχωρημένα',
 			lessonIds: [
-				'module2-lesson7',
 				'module2-lesson8',
 				'module2-lesson9',
 				'module2-lesson10',
@@ -342,7 +342,7 @@ export const moduleSections: Record<string, LessonSection[]> = {
 		{ id: 'guide', title: 'Οδηγός', lessonIds: ['module3-guide'] },
 		{
 			id: 'base',
-			title: 'Βασικά των Windows',
+			title: 'Άνοιγμα & χειρισμός παραθύρων',
 			completionRole: 'base',
 			lessonIds: [
 				'module3-lesson1',
@@ -350,10 +350,13 @@ export const moduleSections: Record<string, LessonSection[]> = {
 				'module3-lesson3',
 				'module3-lesson4',
 				'module3-lesson5',
-				'module3-lesson6',
-				'module3-lesson7',
-				'module3-lesson8'
+				'module3-lesson7'
 			]
+		},
+		{
+			id: 'more',
+			title: 'Γρήγορες ρυθμίσεις & Προβολή Εργασιών',
+			lessonIds: ['module3-lesson6', 'module3-lesson8']
 		},
 		{ id: 'theory', title: 'Θεωρία', lessonIds: ['read-esm001-c1-s3-module3'] }
 	],
@@ -368,32 +371,41 @@ export const moduleSections: Record<string, LessonSection[]> = {
 				'module4-lesson2',
 				'module4-lesson3',
 				'module4-lesson4',
-				'module4-lesson5',
 				'module4-lesson6',
-				'module4-lesson7',
-				'module4-lesson8'
+				'module4-lesson7'
 			]
+		},
+		{
+			id: 'more',
+			title: 'Προχωρημένα: μετακίνηση & σύρσιμο',
+			lessonIds: ['module4-lesson5', 'module4-lesson8']
 		}
 	],
 	module5: [
 		{ id: 'guide', title: 'Οδηγός', lessonIds: ['module5-guide'] },
 		{
 			id: 'base',
-			title: 'Εξάσκηση στον browser',
+			title: 'Βασική περιήγηση',
 			completionRole: 'base',
 			lessonIds: [
 				'module5-lesson1',
 				'module5-lesson2',
 				'module5-lesson3',
+				'module5-lesson9',
+				'module5-lesson11',
+				'module5-lesson12'
+			]
+		},
+		{
+			id: 'more',
+			title: 'Καρτέλες, αγαπημένα & λήψεις',
+			lessonIds: [
 				'module5-lesson4',
 				'module5-lesson5',
 				'module5-lesson6',
 				'module5-lesson7',
 				'module5-lesson8',
-				'module5-lesson9',
-				'module5-lesson10',
-				'module5-lesson11',
-				'module5-lesson12'
+				'module5-lesson10'
 			]
 		},
 		{
@@ -411,17 +423,20 @@ export const moduleSections: Record<string, LessonSection[]> = {
 		{ id: 'guide', title: 'Οδηγός', lessonIds: ['module6-guide'] },
 		{
 			id: 'base',
-			title: 'Email βήμα-βήμα',
+			title: 'Διαβάζω, απαντώ & επισυνάπτω',
 			completionRole: 'base',
 			lessonIds: [
 				'module6-lesson1',
 				'module6-lesson2',
 				'module6-lesson3',
-				'module6-lesson4',
-				'module6-lesson5',
 				'module6-lesson6',
 				'module6-lesson7'
 			]
+		},
+		{
+			id: 'more',
+			title: 'Προώθηση & διαγραφή',
+			lessonIds: ['module6-lesson4', 'module6-lesson5']
 		},
 		{ id: 'theory', title: 'Θεωρία', lessonIds: ['read-eapsi001-c1-s3-module6'] }
 	],
@@ -455,22 +470,22 @@ export const moduleSections: Record<string, LessonSection[]> = {
 		{ id: 'guide', title: 'Οδηγός', lessonIds: ['module7-guide'] },
 		{
 			id: 'base',
-			title: 'Λίστα εξόδων βήμα-βήμα',
+			title: 'Λίστα εξόδων & σύνολο',
 			completionRole: 'base',
 			lessonIds: [
 				'module7-lesson1',
 				'module7-lesson2',
 				'module7-lesson3',
 				'module7-lesson4',
-				'module7-lesson5'
+				'module7-lesson5',
+				'module7-lesson7'
 			]
 		},
 		{
 			id: 'calculations',
-			title: 'Υπολογισμοί & μορφοποίηση',
+			title: 'Μορφοποίηση & ακόμα υπολογισμοί',
 			lessonIds: [
 				'module7-lesson6',
-				'module7-lesson7',
 				'module7-lesson8',
 				'module7-lesson9',
 				'module7-lesson10'
@@ -482,26 +497,26 @@ export const moduleSections: Record<string, LessonSection[]> = {
 		{ id: 'guide', title: 'Οδηγός', lessonIds: ['module8-guide'] },
 		{
 			id: 'base',
-			title: 'Ασφαλής περιήγηση',
+			title: 'Κανόνες ασφαλείας',
 			completionRole: 'base',
 			lessonIds: [
 				'module8-lesson1',
 				'module8-lesson2',
 				'module8-lesson3',
-				'module8-lesson4',
-				'module8-lesson5'
+				'module8-lesson5',
+				'module8-lesson9',
+				'module8-lesson11'
 			]
 		},
 		{
 			id: 'protection',
 			title: 'Συναλλαγές & προστασία λογαριασμού',
 			lessonIds: [
+				'module8-lesson4',
 				'module8-lesson6',
 				'module8-lesson7',
 				'module8-lesson8',
-				'module8-lesson9',
 				'module8-lesson10',
-				'module8-lesson11',
 				'module8-lesson12',
 				'module8-lesson13'
 			]
@@ -520,8 +535,8 @@ export const moduleSections: Record<string, LessonSection[]> = {
 			]
 		}
 	],
-	// 9: readability & Wi-Fi first — the settings a beginner needs — then apps,
-	// troubleshooting and optional extras. Theory stays folded.
+	// 9: readability & Wi-Fi first — the settings a beginner needs — then apps
+	// and optional extras. Theory stays folded.
 	module9: [
 		{ id: 'guide', title: 'Οδηγός', lessonIds: ['module9-guide'] },
 		{
@@ -533,7 +548,8 @@ export const moduleSections: Record<string, LessonSection[]> = {
 				'module9-lesson7',
 				'module9-lesson8',
 				'module9-lesson9',
-				'module9-lesson13'
+				'module9-lesson13',
+				'module9-lesson14'
 			]
 		},
 		{
@@ -541,22 +557,15 @@ export const moduleSections: Record<string, LessonSection[]> = {
 			title: 'Εφαρμογές & συνδέσεις',
 			lessonIds: [
 				'module9-lesson1',
+				'module9-lesson3',
+				'module9-lesson4',
 				'module9-lesson5',
 				'module9-lesson6',
 				'module9-lesson10',
 				'module9-lesson11'
 			]
 		},
-		{
-			id: 'troubleshoot',
-			title: 'Λύνω προβλήματα',
-			lessonIds: ['module9-lesson12', 'module9-lesson14']
-		},
-		{
-			id: 'more',
-			title: 'Περισσότερα',
-			lessonIds: ['module9-lesson3', 'module9-lesson4']
-		},
+		{ id: 'more', title: 'Ακόμα ένα πρόβλημα', lessonIds: ['module9-lesson12'] },
 		{
 			id: 'theory',
 			title: 'Θεωρία',
@@ -575,27 +584,27 @@ export const moduleSections: Record<string, LessonSection[]> = {
 		{ id: 'guide', title: 'Οδηγός', lessonIds: ['module10-guide'] },
 		{
 			id: 'base',
-			title: 'Πρακτικά σενάρια απάτης',
+			title: 'Πρώτα σενάρια απάτης',
 			completionRole: 'base',
 			lessonIds: [
 				'module10-lesson1',
 				'module10-lesson2',
-				'module10-lesson3',
-				'module10-lesson4',
-				'module10-lesson5',
-				'module10-lesson6'
+				'module10-lesson9',
+				'module10-lesson10',
+				'module10-lesson12'
 			]
 		},
 		{
 			id: 'practice',
-			title: 'Κουίζ & Απάτη ή Όχι;',
+			title: 'Κι άλλα σενάρια & κουίζ',
 			lessonIds: [
+				'module10-lesson3',
+				'module10-lesson4',
+				'module10-lesson5',
+				'module10-lesson6',
 				'module10-lesson7',
 				'module10-lesson8',
-				'module10-lesson9',
-				'module10-lesson10',
 				'module10-lesson11',
-				'module10-lesson12',
 				'module10-lesson13'
 			]
 		},
@@ -617,9 +626,13 @@ export const moduleSections: Record<string, LessonSection[]> = {
 				'module11-lesson3',
 				'module11-lesson4',
 				'module11-lesson5',
-				'module11-lesson6',
-				'module11-lesson7'
+				'module11-lesson6'
 			]
+		},
+		{
+			id: 'more',
+			title: 'Σύσκεψη από πρόσκληση',
+			lessonIds: ['module11-lesson7']
 		},
 		{
 			id: 'theory',
@@ -655,15 +668,14 @@ export const moduleSections: Record<string, LessonSection[]> = {
 		{ id: 'guide', title: 'Οδηγός', lessonIds: ['module13-guide'] },
 		{
 			id: 'base',
-			title: 'Πρώτα βήματα με AI',
+			title: 'Ρωτώ έναν βοηθό AI',
 			completionRole: 'base',
-			lessonIds: [
-				'module13-lesson1',
-				'module13-lesson2',
-				'module13-lesson3',
-				'module13-lesson4',
-				'module13-lesson5'
-			]
+			lessonIds: ['module13-lesson1', 'module13-lesson2', 'module13-lesson3']
+		},
+		{
+			id: 'more',
+			title: 'Όρια & σύγκριση',
+			lessonIds: ['module13-lesson4', 'module13-lesson5']
 		},
 		{ id: 'theory', title: 'Θεωρία', lessonIds: ['read-esm002-c2-s3-module13'] }
 	],

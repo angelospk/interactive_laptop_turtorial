@@ -146,7 +146,7 @@ describe('buildLessonSections', () => {
 			'Βασική πληκτρολόγηση',
 			'Συντομεύσεις & πιο προχωρημένα'
 		]);
-		expect(sections.map((s) => s.items.length)).toEqual([1, 8, 5]);
+		expect(sections.map((s) => s.items.length)).toEqual([1, 9, 4]);
 	});
 
 	it('puts module1 guide and core practice before optional extras and theory', () => {
@@ -157,7 +157,7 @@ describe('buildLessonSections', () => {
 			'Επιπλέον εξάσκηση (προαιρετική)',
 			'Θεωρία'
 		]);
-		expect(sections.map((s) => s.items.length)).toEqual([1, 6, 4, 1]);
+		expect(sections.map((s) => s.items.length)).toEqual([1, 5, 5, 1]);
 	});
 
 	it('keeps module1 base practice intact when a lesson is disabled', () => {
@@ -171,21 +171,28 @@ describe('buildLessonSections', () => {
 			'Επιπλέον εξάσκηση (προαιρετική)',
 			'Θεωρία'
 		]);
-		expect(sections.map((s) => s.items.length)).toEqual([1, 6, 3, 1]);
+		expect(sections.map((s) => s.items.length)).toEqual([1, 5, 4, 1]);
 		const base = sections.find((s) => s.title === 'Βασική εξάσκηση')!;
-		expect(base.items.map((i) => i.lesson.id)).toContain('module1-lesson7');
-		expect(base.items.map((i) => i.lesson.id)).not.toContain('module1-lesson8');
+		expect(base.items.map((i) => i.lesson.id)).toContain('module1-lesson5');
+		expect(base.items.map((i) => i.lesson.id)).not.toContain('module1-lesson7');
+		const extra = sections.find((s) => s.title.startsWith('Επιπλέον'))!;
+		expect(extra.items.map((i) => i.lesson.id)).toEqual([
+			'module1-lesson7',
+			'module1-lesson8',
+			'module1-lesson9',
+			'module1-lesson10'
+		]);
 	});
 
 	it('groups module8 practice before the folded theory section', () => {
 		const sections = buildLessonSections('module8', real(MODULE8))!;
 		expect(sections.map((s) => s.title)).toEqual([
 			'Οδηγός',
-			'Ασφαλής περιήγηση',
+			'Κανόνες ασφαλείας',
 			'Συναλλαγές & προστασία λογαριασμού',
 			'Θεωρία'
 		]);
-		expect(sections.map((s) => s.items.length)).toEqual([1, 5, 8, 7]);
+		expect(sections.map((s) => s.items.length)).toEqual([1, 6, 7, 7]);
 	});
 
 	it('groups module9 with readability/Wi-Fi first and theory last', () => {
@@ -205,8 +212,7 @@ describe('buildLessonSections', () => {
 			'Οδηγός',
 			'Ρυθμίζω τον υπολογιστή για μένα',
 			'Εφαρμογές & συνδέσεις',
-			'Λύνω προβλήματα',
-			'Περισσότερα',
+			'Ακόμα ένα πρόβλημα',
 			'Θεωρία'
 		]);
 		expect(sections[1].items[0].lesson.id).toBe('module9-lesson2');
@@ -217,7 +223,7 @@ describe('buildLessonSections', () => {
 		const sections = buildLessonSections('module2', real(MODULE2))!;
 		expect(sections[0].items[0].index).toBe(0);
 		expect(sections[1].items[0].index).toBe(1);
-		expect(sections[2].items[0].index).toBe(9);
+		expect(sections[2].items[0].index).toBe(10);
 		expect(sections[2].items.at(-1)!.index).toBe(13);
 	});
 
@@ -529,10 +535,9 @@ describe('pickModuleNextLesson', () => {
 			'module1-lesson2',
 			'module1-lesson3',
 			'module1-lesson4',
-			'module1-lesson5',
-			'module1-lesson7'
+			'module1-lesson5'
 		);
-		expect(pickModuleNextLesson('module1', lessons, p)?.id).toBe('module1-lesson8');
+		expect(pickModuleNextLesson('module1', lessons, p)?.id).toBe('module1-lesson7');
 	});
 
 	it('returns null when every lesson is done', () => {
