@@ -213,24 +213,21 @@ describe('module organization config', () => {
 		}
 	});
 
-	it('keeps «Θεωρία» section boundaries aligned with actual reading lessons', () => {
-		// Positional counts are fragile by design — this pins them to reality:
-		// where a module declares a leading «Θεωρία» section of N lessons, the
-		// first N seeded lessons (by orderIndex) must actually be readings.
+	it('keeps every «Θεωρία» section made of reading lessons only', () => {
 		for (const [moduleId, sections] of Object.entries(moduleSections)) {
-			const first = sections[0];
-			if (!first || isIdSection(first) || first.title !== 'Θεωρία') continue;
-			const ordered = allLessons
-				.filter((l) => l.moduleId === moduleId)
-				.sort((a, b) => a.orderIndex - b.orderIndex);
-			const theory = ordered.slice(0, first.count);
-			for (const l of theory) {
-				expect(l.lessonType, `module ${moduleId}: ${l.id} in «Θεωρία»`).toBe('reading');
+			const byId = new Map(
+				allLessons.filter((l) => l.moduleId === moduleId).map((l) => [l.id, l])
+			);
+			for (const section of sections) {
+				if (section.title !== 'Θεωρία') continue;
+				if (isIdSection(section)) {
+					for (const id of section.lessonIds) {
+						expect(byId.get(id)?.lessonType, `module ${moduleId}: ${id} in «Θεωρία»`).toBe(
+							'reading'
+						);
+					}
+				}
 			}
-			expect(
-				ordered[first.count]?.lessonType,
-				`module ${moduleId}: first lesson after «Θεωρία»`
-			).not.toBe('reading');
 		}
 	});
 
@@ -261,15 +258,17 @@ describe('module organization config', () => {
 		}
 	});
 
-	it('flattens id-based sections in the same order as (orderIndex) seeding', () => {
+	it('groups by stable display order: guide first, theory last', () => {
 		for (const [moduleId, sections] of Object.entries(moduleSections)) {
-			if (!sections.every(isIdSection)) continue;
-			const orderedIds = allLessons
-				.filter((l) => l.moduleId === moduleId)
-				.sort((a, b) => a.orderIndex - b.orderIndex)
-				.map((l) => l.id);
-			const flattened = sections.filter(isIdSection).flatMap((s) => s.lessonIds);
-			expect(flattened, `module ${moduleId} flattened section order`).toEqual(orderedIds);
+			const idSections = sections.filter(isIdSection);
+			if (idSections.length !== sections.length) continue;
+			if (idSections.some((s) => s.id === 'guide')) {
+				expect(idSections[0].id, `module ${moduleId}: guide section first`).toBe('guide');
+			}
+			const theory = idSections.findIndex((s) => s.title === 'Θεωρία');
+			if (theory >= 0) {
+				expect(theory, `module ${moduleId}: theory section last`).toBe(idSections.length - 1);
+			}
 		}
 	});
 

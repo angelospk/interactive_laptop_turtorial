@@ -9,7 +9,9 @@ import {
 	modulesSpecificToDevice,
 	getBasePathLessonIds,
 	getModuleCompletion,
-	nextModuleIdForDevice
+	nextModuleIdForDevice,
+	groupModulesForHome,
+	pickModuleNextLesson
 } from './moduleOrganization';
 import type { Lesson } from '$lib/db/schema';
 
@@ -72,55 +74,158 @@ describe('groupModulesByCategory', () => {
 const lessons = (n: number) =>
 	Array.from({ length: n }, (_, i) => ({ id: `l${i}`, lessonKey: `key${i}` })) as Lesson[];
 
+const real = (ids: string[]) => ids.map((id, i) => ({ id, lessonKey: id, orderIndex: i })) as Lesson[];
+
 describe('buildLessonSections', () => {
-	it('returns null for modules without configured sections', () => {
-		expect(buildLessonSections('module6', lessons(7))).toBeNull();
-	});
+	const MODULE2 = [
+		'module2-guide',
+		'module2-lesson1',
+		'module2-lesson2',
+		'module2-lesson3',
+		'module2-lesson4',
+		'module2-lesson5',
+		'module2-lesson6',
+		'module2-lesson6b',
+		'module2-lesson6c',
+		'module2-lesson7',
+		'module2-lesson8',
+		'module2-lesson9',
+		'module2-lesson10',
+		'module2-lesson11'
+	];
+	const MODULE1 = [
+		'module1-guide',
+		'module1-lesson1',
+		'module1-lesson2',
+		'module1-lesson3',
+		'module1-lesson4',
+		'module1-lesson5',
+		'module1-lesson6',
+		'module1-lesson7',
+		'module1-lesson8',
+		'module1-lesson9',
+		'module1-lesson10',
+		'read-esm001-c1-s3-module1'
+	];
+	const MODULE8 = [
+		'module8-guide',
+		'module8-lesson1',
+		'module8-lesson2',
+		'module8-lesson3',
+		'module8-lesson4',
+		'module8-lesson5',
+		'module8-lesson6',
+		'module8-lesson7',
+		'module8-lesson8',
+		'module8-lesson9',
+		'module8-lesson10',
+		'module8-lesson11',
+		'module8-lesson12',
+		'module8-lesson13',
+		'read-esm002-c4-s2-module8',
+		'read-esm002-c4-s3-module8',
+		'read-eapsi001-c4-s2-module8',
+		'read-eapsi001-c4-s3-module8',
+		'read-esm005-c1-s2-module8',
+		'read-esm005-c1-s3-module8',
+		'read-esm005-c1-s4-module8'
+	];
 
 	it('returns null for an empty lesson list', () => {
 		expect(buildLessonSections('module2', [])).toBeNull();
 	});
 
-	it('splits module2 (14) into the guide and the two configured sections', () => {
-		const sections = buildLessonSections('module2', lessons(14))!;
+	it('returns null for a module with no configured sections of its own', () => {
+		expect(buildLessonSections('module-does-not-exist', lessons(7))).toBeNull();
+	});
+
+	it('splits module2 into guide, base typing and advanced/shortcuts sections', () => {
+		const sections = buildLessonSections('module2', real(MODULE2))!;
 		expect(sections.map((s) => s.title)).toEqual([
 			'Οδηγός',
 			'Βασική πληκτρολόγηση',
-			'Συντομεύσεις Windows & ταχύτητα'
+			'Συντομεύσεις & πιο προχωρημένα'
 		]);
-		expect(sections.map((s) => s.items.length)).toEqual([1, 9, 4]);
+		expect(sections.map((s) => s.items.length)).toEqual([1, 8, 5]);
 	});
 
-	it('splits module1 into theory / guide / core practice / optional extra practice', () => {
-		const sections = buildLessonSections('module1', lessons(12))!;
+	it('puts module1 guide and core practice before optional extras and theory', () => {
+		const sections = buildLessonSections('module1', real(MODULE1))!;
 		expect(sections.map((s) => s.title)).toEqual([
-			'Θεωρία',
 			'Οδηγός',
 			'Βασική εξάσκηση',
-			'Επιπλέον εξάσκηση (προαιρετική)'
+			'Επιπλέον εξάσκηση (προαιρετική)',
+			'Θεωρία'
 		]);
-		expect(sections.map((s) => s.items.length)).toEqual([1, 1, 7, 3]);
+		expect(sections.map((s) => s.items.length)).toEqual([1, 6, 4, 1]);
 	});
 
-	it('labels the module8 theory wall and the guide separately from the two practice groups', () => {
-		const sections = buildLessonSections('module8', lessons(21))!;
-		expect(sections.map((s) => s.items.length)).toEqual([7, 1, 5, 8]);
-		expect(sections[0].title).toBe('Θεωρία');
-		expect(sections[1].title).toBe('Οδηγός');
+	it('keeps module1 base practice intact when a lesson is disabled', () => {
+		// module1-lesson6 (scroll) is disabled in the seeds; it must not shift the
+		// other cards between sections (the old positional-count bug).
+		const enabled = real(MODULE1.filter((id) => id !== 'module1-lesson6'));
+		const sections = buildLessonSections('module1', enabled)!;
+		expect(sections.map((s) => s.title)).toEqual([
+			'Οδηγός',
+			'Βασική εξάσκηση',
+			'Επιπλέον εξάσκηση (προαιρετική)',
+			'Θεωρία'
+		]);
+		expect(sections.map((s) => s.items.length)).toEqual([1, 6, 3, 1]);
+		const base = sections.find((s) => s.title === 'Βασική εξάσκηση')!;
+		expect(base.items.map((i) => i.lesson.id)).toContain('module1-lesson7');
+		expect(base.items.map((i) => i.lesson.id)).not.toContain('module1-lesson8');
+	});
+
+	it('groups module8 practice before the folded theory section', () => {
+		const sections = buildLessonSections('module8', real(MODULE8))!;
+		expect(sections.map((s) => s.title)).toEqual([
+			'Οδηγός',
+			'Ασφαλής περιήγηση',
+			'Συναλλαγές & προστασία λογαριασμού',
+			'Θεωρία'
+		]);
+		expect(sections.map((s) => s.items.length)).toEqual([1, 5, 8, 7]);
+	});
+
+	it('groups module9 with readability/Wi-Fi first and theory last', () => {
+		const ids = [
+			'module9-guide',
+			...Array.from({ length: 14 }, (_, i) => `module9-lesson${i + 1}`),
+			'read-esm001-c1-s4-module9',
+			'read-esm006-c1-s2-module9',
+			'read-esm006-c1-s3-module9',
+			'read-esm006-c1-s4-module9',
+			'read-esm006-c1-s5-module9',
+			'read-esm006-c1-s6-module9',
+			'read-esm006-c1-s7-module9'
+		];
+		const sections = buildLessonSections('module9', real(ids))!;
+		expect(sections.map((s) => s.title)).toEqual([
+			'Οδηγός',
+			'Ρυθμίζω τον υπολογιστή για μένα',
+			'Εφαρμογές & συνδέσεις',
+			'Λύνω προβλήματα',
+			'Περισσότερα',
+			'Θεωρία'
+		]);
+		expect(sections[1].items[0].lesson.id).toBe('module9-lesson2');
+		expect(sections.flatMap((s) => s.items)).toHaveLength(ids.length);
 	});
 
 	it('preserves original indices across sections', () => {
-		const sections = buildLessonSections('module2', lessons(14))!;
+		const sections = buildLessonSections('module2', real(MODULE2))!;
 		expect(sections[0].items[0].index).toBe(0);
 		expect(sections[1].items[0].index).toBe(1);
-		expect(sections[2].items[0].index).toBe(10);
+		expect(sections[2].items[0].index).toBe(9);
 		expect(sections[2].items.at(-1)!.index).toBe(13);
 	});
 
-	it('appends extra lessons to the last section (never hides any)', () => {
-		const sections = buildLessonSections('module2', lessons(15))!;
+	it('appends unknown lessons to «Επιπλέον μαθήματα» (never hides any)', () => {
+		const sections = buildLessonSections('module2', real([...MODULE2, 'module2-mystery']))!;
 		const total = sections.reduce((n, s) => n + s.items.length, 0);
 		expect(total).toBe(15);
+		expect(sections.at(-1)!.title).toBe('Επιπλέον μαθήματα');
 		expect(sections.at(-1)!.items.at(-1)!.index).toBe(14);
 	});
 
@@ -140,24 +245,6 @@ describe('buildLessonSections', () => {
 		expect(sections[0].items).toHaveLength(7);
 		expect(sections[1].items).toHaveLength(1);
 		expect(sections[1].items[0].index).toBe(7); // original index in the flat list
-	});
-
-	it('drops an unknown id-based lesson into «Επιπλέον μαθήματα» (never hidden)', () => {
-		const withMystery = [
-			'android-open-viber',
-			'android-call-number',
-			'android-call-contact',
-			'android-send-sms',
-			'android-send-viber',
-			'android-font-size',
-			'android-connect-wifi',
-			'android-videocall-viber',
-			'android-not-in-config'
-		].map((id, i) => ({ id, orderIndex: i + 1 })) as Lesson[];
-		const sections = buildLessonSections('android', withMystery)!;
-		const shown = sections.flatMap((s) => s.items.map((i) => i.lesson.id));
-		expect(shown).toContain('android-not-in-config');
-		expect(sections.at(-1)!.title).toBe('Επιπλέον μαθήματα');
 	});
 });
 
@@ -179,9 +266,8 @@ describe('base path completion (CURRICULUM_PLAN §4β δ)', () => {
 		expect(getBasePathLessonIds('android')).toEqual(ANDROID_BASE);
 	});
 
-	it('returns null for a module without a base section', () => {
-		expect(getBasePathLessonIds('module8')).toBeNull(); // positional sections
-		expect(getBasePathLessonIds('module6')).toBeNull(); // no sections at all
+	it('returns null for a module without a configured base section', () => {
+		expect(getBasePathLessonIds('module-does-not-exist')).toBeNull();
 	});
 
 	it('marks the base path complete after 7/7 without demoting to «ημιτελές»', () => {
@@ -208,7 +294,7 @@ describe('base path completion (CURRICULUM_PLAN §4β δ)', () => {
 	});
 
 	it('an empty base (no base section) is never vacuously complete', () => {
-		const c = getModuleCompletion('module6', { module6: ['a', 'b'] }, {});
+		const c = getModuleCompletion('module-does-not-exist', { 'module-does-not-exist': ['a', 'b'] }, {});
 		expect(c.hasBase).toBe(false);
 		expect(c.baseComplete).toBe(false);
 	});
@@ -328,5 +414,138 @@ describe('device-aware next module', () => {
 		expect(
 			nextModuleIdForDevice(mods('module1', 'android', 'iphone', 'mac'), 'module1', 'windows')
 		).toBeNull();
+	});
+});
+
+describe('groupModulesForHome', () => {
+	const all = mods(
+		'module1',
+		'module2',
+		'module3',
+		'module4',
+		'android',
+		'iphone',
+		'mac',
+		'module5',
+		'module6',
+		'module11',
+		'word',
+		'module7',
+		'module8',
+		'module10',
+		'bank',
+		'module12',
+		'module13',
+		'gov',
+		'health',
+		'module9'
+	);
+	const flattened = (r: ReturnType<typeof groupModulesForHome>) => [
+		...r.deviceModules.map((m) => m.id),
+		...r.primaryGroups.flatMap((g) => g.modules.map((m) => m.id)),
+		...r.otherGroups.flatMap((g) => g.modules.map((m) => m.id))
+	];
+
+	it('without a device keeps the full catalog as before', () => {
+		const r = groupModulesForHome(all, null);
+		expect(r.deviceModules).toEqual([]);
+		expect(r.otherGroups).toEqual([]);
+		expect(r.primaryGroups.flatMap((g) => g.modules)).toHaveLength(all.length);
+	});
+
+	it('shows Windows-only modules in the device section, and never twice', () => {
+		const r = groupModulesForHome(all, 'windows');
+		expect(r.deviceModules.map((m) => m.id)).toEqual(['module3', 'module4', 'module9']);
+		// Shared desktop basics/apps stay in the main catalog, not in the device shortlist.
+		expect(r.deviceModules.map((m) => m.id)).not.toContain('module1');
+		const ids = flattened(r);
+		expect(new Set(ids).size).toBe(all.length);
+		expect(ids.sort()).toEqual(all.map((m) => m.id).sort());
+		// Android/iPhone/Mac are folded away, not in the primary view.
+		const primaryIds = r.primaryGroups.flatMap((g) => g.modules.map((m) => m.id));
+		expect(primaryIds).not.toContain('android');
+		expect(primaryIds).not.toContain('mac');
+		expect(r.otherGroups.flatMap((g) => g.modules.map((m) => m.id)).sort()).toEqual([
+			'android',
+			'iphone',
+			'mac'
+		]);
+	});
+
+	it('Android gets its own module and universal modules; desktop-only tracks are folded', () => {
+		const r = groupModulesForHome(all, 'android');
+		expect(r.deviceModules.map((m) => m.id)).toEqual(['android']);
+		const primaryIds = r.primaryGroups.flatMap((g) => g.modules.map((m) => m.id));
+		expect(primaryIds).not.toContain('iphone');
+		expect(primaryIds).not.toContain('module3');
+		expect(primaryIds).toContain('module8');
+		expect(primaryIds).toContain('gov');
+		const otherIds = r.otherGroups.flatMap((g) => g.modules.map((m) => m.id));
+		expect(otherIds).toContain('module1');
+		expect(otherIds).toContain('iphone');
+		expect(otherIds).toContain('mac');
+		expect(new Set(flattened(r)).size).toBe(all.length);
+	});
+
+	it('Mac gets the mac track and folds Windows-only modules', () => {
+		const r = groupModulesForHome(all, 'mac');
+		expect(r.deviceModules.map((m) => m.id)).toEqual(['mac']);
+		const otherIds = r.otherGroups.flatMap((g) => g.modules.map((m) => m.id));
+		expect(otherIds).toContain('module3');
+		expect(otherIds).not.toContain('module1'); // shared desktop basics stay primary
+		expect(new Set(flattened(r)).size).toBe(all.length);
+	});
+});
+
+
+describe('pickModuleNextLesson', () => {
+	const ids = [
+		'module1-guide',
+		'module1-lesson1',
+		'module1-lesson2',
+		'module1-lesson3',
+		'module1-lesson4',
+		'module1-lesson5',
+		'module1-lesson7',
+		'module1-lesson8',
+		'module1-lesson9',
+		'module1-lesson10',
+		'read-esm001-c1-s3-module1'
+	];
+	const lessons = ids.map((id) => ({ id, lessonKey: id }));
+	const done = (...doneIds: string[]) =>
+		Object.fromEntries(doneIds.map((id) => [id, { completed: true }]));
+
+	it('sends the learner to the first unfinished base lesson, not the guide/theory', () => {
+		expect(pickModuleNextLesson('module1', lessons, {})?.id).toBe('module1-lesson1');
+		expect(
+			pickModuleNextLesson('module1', lessons, done('module1-lesson1', 'module1-lesson2'))?.id
+		).toBe('module1-lesson3');
+	});
+
+	it('falls back to the first unfinished extra lesson after the base path is complete', () => {
+		const p = done(
+			'module1-lesson1',
+			'module1-lesson2',
+			'module1-lesson3',
+			'module1-lesson4',
+			'module1-lesson5',
+			'module1-lesson7'
+		);
+		expect(pickModuleNextLesson('module1', lessons, p)?.id).toBe('module1-lesson8');
+	});
+
+	it('returns null when every lesson is done', () => {
+		expect(pickModuleNextLesson('module1', lessons, done(...ids))).toBeNull();
+	});
+
+	it('starts module9 from Wi-Fi (readability first), ignoring the guide', () => {
+		const m9 = [
+			'module9-guide',
+			'module9-lesson1',
+			'module9-lesson2',
+			'module9-lesson7'
+		].map((id) => ({ id, lessonKey: id }));
+		expect(pickModuleNextLesson('module9', m9, {})?.id).toBe('module9-lesson2');
 	});
 });

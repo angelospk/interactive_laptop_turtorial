@@ -4,7 +4,7 @@
 	import type { UserLessonProgress } from '$lib/types';
 	import * as m from '$lib/paraglide/messages.js';
 
-	let { lesson, progress, isLocked, onclick, href, number } = $props<{
+	let { lesson, progress, isLocked, onclick, href, number, recommended = false } = $props<{
 		lesson: Omit<Lesson, 'config'>;
 		progress: UserLessonProgress | undefined;
 		isLocked: boolean;
@@ -13,6 +13,8 @@
 		href?: string;
 		/** The lesson's place in the module, as the lesson bar counts it. Guides have none. */
 		number?: number;
+		/** Highlight the lesson the module page suggests as the learner's next step. */
+		recommended?: boolean;
 	}>();
 
 	// Helper to get message safely
@@ -22,8 +24,9 @@
 	}
 
 	// Shared visual style for both the link and the disabled-button variants.
-	const wrapperClass =
-		'flex w-full items-start gap-4 px-4 py-4 text-left transition-colors duration-150 hover:bg-foreground/[0.03] focus-visible:outline-3 focus-visible:-outline-offset-3 focus-visible:outline-brand disabled:cursor-not-allowed disabled:text-muted-foreground disabled:hover:bg-transparent sm:items-center sm:px-5';
+	const wrapperClass = $derived(
+		`flex w-full items-start gap-4 px-4 py-4 text-left transition-colors duration-150 hover:bg-foreground/[0.03] focus-visible:outline-3 focus-visible:-outline-offset-3 focus-visible:outline-brand disabled:cursor-not-allowed disabled:text-muted-foreground disabled:hover:bg-transparent sm:items-center sm:px-5 ${recommended && !progress?.completed ? 'bg-brand/[0.05]' : ''}`
+	);
 
 	const kind = $derived(
 		lesson.lessonType === 'guide' ? 'Οδηγός' : lesson.lessonType === 'reading' ? 'Θεωρία' : null
@@ -48,6 +51,9 @@
 
 	<span class="min-w-0 flex-1">
 		<h3 class="text-lg leading-6 font-medium text-foreground">{getMessage(lesson.titleKey)}</h3>
+		{#if recommended && !progress?.completed}
+			<span class="mt-1 inline-flex text-sm font-medium text-brand">{m.badge_recommended()}</span>
+		{/if}
 		<span class="mt-0.5 line-clamp-2 text-base leading-6 text-muted-foreground">
 			{getMessage(lesson.descriptionKey)}
 		</span>

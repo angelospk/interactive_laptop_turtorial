@@ -158,6 +158,56 @@ export interface GroupedModules<M extends { id: string }> {
 	modules: M[];
 }
 
+export interface HomeModuleGroups<M extends { id: string }> {
+	/** Modules dedicated to the learner's device (shown once, up top). */
+	deviceModules: M[];
+	/** Relevant modules in their themed categories (no duplicates). */
+	primaryGroups: GroupedModules<M>[];
+	/** Modules meant for other devices, folded away but still reachable. */
+	otherGroups: GroupedModules<M>[];
+}
+
+/**
+ * The home page's module layout for one learner.
+ *
+ * Without a device preference this is the full catalog, unchanged. With one:
+ * modules that exist *only* for that device go in the "Για τη συσκευή σου"
+ * shortlist; shared or universal modules stay in their categories; modules
+ * meant for other devices are grouped separately (the page folds them behind
+ * a closed <details>). Every module appears exactly once.
+ */
+export function groupModulesForHome<M extends { id: string }>(
+	modules: M[],
+	device: ModuleDevice | null
+): HomeModuleGroups<M> {
+	if (!device) {
+		return {
+			deviceModules: [],
+			primaryGroups: groupModulesByCategory(modules),
+			otherGroups: []
+		};
+	}
+
+	const deviceModules = modules.filter((m) => {
+		const tags = moduleDevices[m.id];
+		return tags?.length === 1 && tags[0] === device;
+	});
+	const shown = new Set(deviceModules.map((m) => m.id));
+	const primaryGroups: GroupedModules<M>[] = [];
+	const otherGroups: GroupedModules<M>[] = [];
+
+	for (const group of groupModulesByCategory(modules)) {
+		const primary = group.modules.filter(
+			(m) => !shown.has(m.id) && isModuleForDevice(m.id, device)
+		);
+		const other = group.modules.filter((m) => !shown.has(m.id) && !isModuleForDevice(m.id, device));
+		if (primary.length) primaryGroups.push({ category: group.category, modules: primary });
+		if (other.length) otherGroups.push({ category: group.category, modules: other });
+	}
+
+	return { deviceModules, primaryGroups, otherGroups };
+}
+
 /**
  * Group modules by category, preserving the category order above and the
  * module order within each category. Any module not listed in a category
@@ -228,41 +278,394 @@ export function isIdSection(s: LessonSection): s is IdSection {
  * `buildLessonSections` tolerates drift defensively either way.
  */
 export const moduleSections: Record<string, LessonSection[]> = {
-	// 1 reading + 7 core skills + 3 arcade-style drills (χαμηλή διδακτική αξία —
-	// μένουν διαθέσιμα ως προαιρετική εξάσκηση, δεν σβήνονται: audit A3).
+	// Every module now uses id-based sections: immutable lesson ids are the source
+	// of truth, so disabling or adding a lesson never shifts another lesson into
+	// the wrong group. Display order follows the teaching order (guide → core
+	// practice → theory → extras); navigation numbering still follows orderIndex.
 	module1: [
-		{ title: 'Θεωρία', count: 1 },
-		{ title: 'Οδηγός', count: 1 },
-		{ title: 'Βασική εξάσκηση', count: 7 },
-		{ title: 'Επιπλέον εξάσκηση (προαιρετική)', count: 3 }
+		{ id: 'guide', title: 'Οδηγός', lessonIds: ['module1-guide'] },
+		{
+			id: 'base',
+			title: 'Βασική εξάσκηση',
+			completionRole: 'base',
+			lessonIds: [
+				'module1-lesson1',
+				'module1-lesson2',
+				'module1-lesson3',
+				'module1-lesson4',
+				'module1-lesson5',
+				'module1-lesson7'
+			]
+		},
+		{
+			id: 'extra',
+			title: 'Επιπλέον εξάσκηση (προαιρετική)',
+			lessonIds: [
+				'module1-lesson6',
+				'module1-lesson8',
+				'module1-lesson9',
+				'module1-lesson10'
+			]
+		},
+		{ id: 'theory', title: 'Θεωρία', lessonIds: ['read-esm001-c1-s3-module1'] }
 	],
 	module2: [
-		{ title: 'Οδηγός', count: 1 },
-		{ title: 'Βασική πληκτρολόγηση', count: 9 },
-		{ title: 'Συντομεύσεις Windows & ταχύτητα', count: 4 }
+		{ id: 'guide', title: 'Οδηγός', lessonIds: ['module2-guide'] },
+		{
+			id: 'base',
+			title: 'Βασική πληκτρολόγηση',
+			completionRole: 'base',
+			lessonIds: [
+				'module2-lesson1',
+				'module2-lesson2',
+				'module2-lesson3',
+				'module2-lesson4',
+				'module2-lesson5',
+				'module2-lesson6',
+				'module2-lesson6b',
+				'module2-lesson6c'
+			]
+		},
+		{
+			id: 'more',
+			title: 'Συντομεύσεις & πιο προχωρημένα',
+			lessonIds: [
+				'module2-lesson7',
+				'module2-lesson8',
+				'module2-lesson9',
+				'module2-lesson10',
+				'module2-lesson11'
+			]
+		}
 	],
-	// Τα ΕΑΨΙ readings μπαίνουν πρώτα (orderIndex −1000) — χωρίς section label
-	// ο μαθητής βλέπει «τοίχο θεωρίας» πριν από κάθε άσκηση (audit A5).
+	module3: [
+		{ id: 'guide', title: 'Οδηγός', lessonIds: ['module3-guide'] },
+		{
+			id: 'base',
+			title: 'Βασικά των Windows',
+			completionRole: 'base',
+			lessonIds: [
+				'module3-lesson1',
+				'module3-lesson2',
+				'module3-lesson3',
+				'module3-lesson4',
+				'module3-lesson5',
+				'module3-lesson6',
+				'module3-lesson7',
+				'module3-lesson8'
+			]
+		},
+		{ id: 'theory', title: 'Θεωρία', lessonIds: ['read-esm001-c1-s3-module3'] }
+	],
+	module4: [
+		{ id: 'guide', title: 'Οδηγός', lessonIds: ['module4-guide'] },
+		{
+			id: 'base',
+			title: 'Αρχεία & Φάκελοι',
+			completionRole: 'base',
+			lessonIds: [
+				'module4-lesson1',
+				'module4-lesson2',
+				'module4-lesson3',
+				'module4-lesson4',
+				'module4-lesson5',
+				'module4-lesson6',
+				'module4-lesson7',
+				'module4-lesson8'
+			]
+		}
+	],
 	module5: [
-		{ title: 'Θεωρία', count: 4 },
-		{ title: 'Οδηγός', count: 1 },
-		{ title: 'Εξάσκηση', count: 12 }
+		{ id: 'guide', title: 'Οδηγός', lessonIds: ['module5-guide'] },
+		{
+			id: 'base',
+			title: 'Εξάσκηση στον browser',
+			completionRole: 'base',
+			lessonIds: [
+				'module5-lesson1',
+				'module5-lesson2',
+				'module5-lesson3',
+				'module5-lesson4',
+				'module5-lesson5',
+				'module5-lesson6',
+				'module5-lesson7',
+				'module5-lesson8',
+				'module5-lesson9',
+				'module5-lesson10',
+				'module5-lesson11',
+				'module5-lesson12'
+			]
+		},
+		{
+			id: 'theory',
+			title: 'Θεωρία',
+			lessonIds: [
+				'read-esm002-c1-s2-module5',
+				'read-esm002-c1-s3-module5',
+				'read-esm002-c1-s4-module5',
+				'read-esm002-c2-s2-module5'
+			]
+		}
+	],
+	module6: [
+		{ id: 'guide', title: 'Οδηγός', lessonIds: ['module6-guide'] },
+		{
+			id: 'base',
+			title: 'Email βήμα-βήμα',
+			completionRole: 'base',
+			lessonIds: [
+				'module6-lesson1',
+				'module6-lesson2',
+				'module6-lesson3',
+				'module6-lesson4',
+				'module6-lesson5',
+				'module6-lesson6',
+				'module6-lesson7'
+			]
+		},
+		{ id: 'theory', title: 'Θεωρία', lessonIds: ['read-eapsi001-c1-s3-module6'] }
+	],
+	word: [
+		{ id: 'guide', title: 'Οδηγός', lessonIds: ['word-guide'] },
+		{
+			id: 'base',
+			title: 'Γράφω & αποθηκεύω',
+			completionRole: 'base',
+			lessonIds: ['word-lesson1', 'word-lesson2', 'word-lesson3', 'word-lesson10']
+		},
+		{
+			id: 'formatting',
+			title: 'Μορφοποίηση κειμένου',
+			lessonIds: [
+				'word-lesson4',
+				'word-lesson5',
+				'word-lesson6',
+				'word-lesson7',
+				'word-lesson8',
+				'word-lesson9'
+			]
+		},
+		{
+			id: 'theory',
+			title: 'Θεωρία',
+			lessonIds: ['read-eapsi001-c3-s6-word', 'read-esm004-c1-s2-word']
+		}
+	],
+	module7: [
+		{ id: 'guide', title: 'Οδηγός', lessonIds: ['module7-guide'] },
+		{
+			id: 'base',
+			title: 'Λίστα εξόδων βήμα-βήμα',
+			completionRole: 'base',
+			lessonIds: [
+				'module7-lesson1',
+				'module7-lesson2',
+				'module7-lesson3',
+				'module7-lesson4',
+				'module7-lesson5'
+			]
+		},
+		{
+			id: 'calculations',
+			title: 'Υπολογισμοί & μορφοποίηση',
+			lessonIds: [
+				'module7-lesson6',
+				'module7-lesson7',
+				'module7-lesson8',
+				'module7-lesson9',
+				'module7-lesson10'
+			]
+		},
+		{ id: 'theory', title: 'Θεωρία', lessonIds: ['read-esm004-c1-s3-module7'] }
 	],
 	module8: [
-		{ title: 'Θεωρία', count: 7 },
-		{ title: 'Οδηγός', count: 1 },
-		{ title: 'Ασφαλής περιήγηση', count: 5 },
-		{ title: 'Συναλλαγές & προστασία λογαριασμού', count: 8 }
+		{ id: 'guide', title: 'Οδηγός', lessonIds: ['module8-guide'] },
+		{
+			id: 'base',
+			title: 'Ασφαλής περιήγηση',
+			completionRole: 'base',
+			lessonIds: [
+				'module8-lesson1',
+				'module8-lesson2',
+				'module8-lesson3',
+				'module8-lesson4',
+				'module8-lesson5'
+			]
+		},
+		{
+			id: 'protection',
+			title: 'Συναλλαγές & προστασία λογαριασμού',
+			lessonIds: [
+				'module8-lesson6',
+				'module8-lesson7',
+				'module8-lesson8',
+				'module8-lesson9',
+				'module8-lesson10',
+				'module8-lesson11',
+				'module8-lesson12',
+				'module8-lesson13'
+			]
+		},
+		{
+			id: 'theory',
+			title: 'Θεωρία',
+			lessonIds: [
+				'read-esm002-c4-s2-module8',
+				'read-esm002-c4-s3-module8',
+				'read-eapsi001-c4-s2-module8',
+				'read-eapsi001-c4-s3-module8',
+				'read-esm005-c1-s2-module8',
+				'read-esm005-c1-s3-module8',
+				'read-esm005-c1-s4-module8'
+			]
+		}
 	],
+	// 9: readability & Wi-Fi first — the settings a beginner needs — then apps,
+	// troubleshooting and optional extras. Theory stays folded.
 	module9: [
-		{ title: 'Θεωρία', count: 7 },
-		{ title: 'Οδηγός', count: 1 },
-		{ title: 'Εξάσκηση', count: 14 }
+		{ id: 'guide', title: 'Οδηγός', lessonIds: ['module9-guide'] },
+		{
+			id: 'base',
+			title: 'Ρυθμίζω τον υπολογιστή για μένα',
+			completionRole: 'base',
+			lessonIds: [
+				'module9-lesson2',
+				'module9-lesson7',
+				'module9-lesson8',
+				'module9-lesson9',
+				'module9-lesson13'
+			]
+		},
+		{
+			id: 'apps',
+			title: 'Εφαρμογές & συνδέσεις',
+			lessonIds: [
+				'module9-lesson1',
+				'module9-lesson5',
+				'module9-lesson6',
+				'module9-lesson10',
+				'module9-lesson11'
+			]
+		},
+		{
+			id: 'troubleshoot',
+			title: 'Λύνω προβλήματα',
+			lessonIds: ['module9-lesson12', 'module9-lesson14']
+		},
+		{
+			id: 'more',
+			title: 'Περισσότερα',
+			lessonIds: ['module9-lesson3', 'module9-lesson4']
+		},
+		{
+			id: 'theory',
+			title: 'Θεωρία',
+			lessonIds: [
+				'read-esm001-c1-s4-module9',
+				'read-esm006-c1-s2-module9',
+				'read-esm006-c1-s3-module9',
+				'read-esm006-c1-s4-module9',
+				'read-esm006-c1-s5-module9',
+				'read-esm006-c1-s6-module9',
+				'read-esm006-c1-s7-module9'
+			]
+		}
+	],
+	module10: [
+		{ id: 'guide', title: 'Οδηγός', lessonIds: ['module10-guide'] },
+		{
+			id: 'base',
+			title: 'Πρακτικά σενάρια απάτης',
+			completionRole: 'base',
+			lessonIds: [
+				'module10-lesson1',
+				'module10-lesson2',
+				'module10-lesson3',
+				'module10-lesson4',
+				'module10-lesson5',
+				'module10-lesson6'
+			]
+		},
+		{
+			id: 'practice',
+			title: 'Κουίζ & Απάτη ή Όχι;',
+			lessonIds: [
+				'module10-lesson7',
+				'module10-lesson8',
+				'module10-lesson9',
+				'module10-lesson10',
+				'module10-lesson11',
+				'module10-lesson12',
+				'module10-lesson13'
+			]
+		},
+		{
+			id: 'theory',
+			title: 'Θεωρία',
+			lessonIds: ['read-esm004-c3-s5-module10', 'read-esm005-c1-s3-module10']
+		}
 	],
 	module11: [
-		{ title: 'Θεωρία', count: 5 },
-		{ title: 'Οδηγός', count: 1 },
-		{ title: 'Εξάσκηση', count: 7 }
+		{ id: 'guide', title: 'Οδηγός', lessonIds: ['module11-guide'] },
+		{
+			id: 'base',
+			title: 'Βιντεοκλήση βήμα-βήμα',
+			completionRole: 'base',
+			lessonIds: [
+				'module11-lesson1',
+				'module11-lesson2',
+				'module11-lesson3',
+				'module11-lesson4',
+				'module11-lesson5',
+				'module11-lesson6',
+				'module11-lesson7'
+			]
+		},
+		{
+			id: 'theory',
+			title: 'Θεωρία',
+			lessonIds: [
+				'read-eapsi001-c1-s4-module11',
+				'read-eapsi001-c1-s5-module11',
+				'read-eapsi001-c3-s3-module11',
+				'read-eapsi001-c3-s4-module11',
+				'read-eapsi001-c3-s5-module11'
+			]
+		}
+	],
+	module12: [
+		{ id: 'guide', title: 'Οδηγός', lessonIds: ['module12-guide'] },
+		{
+			id: 'base',
+			title: 'Βρες υπηρεσία',
+			completionRole: 'base',
+			lessonIds: ['module12-lesson1']
+		},
+		{
+			id: 'theory',
+			title: 'Θεωρία',
+			lessonIds: [
+				'read-esm002-c3-s2-module12',
+				'read-esm002-c3-s3-module12',
+				'read-esm002-c3-s4-module12'
+			]
+		}
+	],
+	module13: [
+		{ id: 'guide', title: 'Οδηγός', lessonIds: ['module13-guide'] },
+		{
+			id: 'base',
+			title: 'Πρώτα βήματα με AI',
+			completionRole: 'base',
+			lessonIds: [
+				'module13-lesson1',
+				'module13-lesson2',
+				'module13-lesson3',
+				'module13-lesson4',
+				'module13-lesson5'
+			]
+		},
+		{ id: 'theory', title: 'Θεωρία', lessonIds: ['read-esm002-c2-s3-module13'] }
 	],
 	// Mobile tracks: id-based sections (grow across waves). «Βασικά» is the base
 	// path — its 7 lesson ids are the immutable original track (7/7 = «βασική
@@ -529,6 +932,39 @@ export function getBasePathLessonIds(moduleId: string): string[] | null {
 	const base = spec.filter(isIdSection).filter((s) => s.completionRole === 'base');
 	if (base.length === 0) return null;
 	return base.flatMap((s) => s.lessonIds);
+}
+
+/**
+ * Where a learner should continue inside one module: the first unfinished
+ * lesson of its base path, then the remaining sections in display order (guide
+ * tours and theory are not suggested ahead of practice), else null.
+ * Pure so the module page can show one clear next step.
+ */
+export function pickModuleNextLesson<L extends { id: string; lessonType?: string | null }>(
+	moduleId: string,
+	lessons: readonly L[],
+	progress: Readonly<Record<string, { completed?: boolean } | undefined>>
+): L | null {
+	const isDone = (id: string) => progress?.[id]?.completed === true;
+	const spec = moduleSections[moduleId] ?? [];
+	const displayIds = spec
+		.filter(isIdSection)
+		.filter((section) => section.title !== 'Οδηγός')
+		.flatMap((section) => section.lessonIds);
+	const rank = new Map(displayIds.map((id, index) => [id, index]));
+
+	const known = lessons
+		.filter((lesson) => rank.has(lesson.id))
+		.sort((a, b) => rank.get(a.id)! - rank.get(b.id)!);
+	const rest = lessons.filter(
+		(lesson) => !rank.has(lesson.id) && lesson.lessonType !== 'guide'
+	);
+
+	return (
+		[...known, ...rest].find((lesson) => !isDone(lesson.id)) ??
+		lessons.find((lesson) => !isDone(lesson.id)) ??
+		null
+	);
 }
 
 export interface ModuleCompletion {

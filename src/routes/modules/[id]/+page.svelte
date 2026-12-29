@@ -4,7 +4,7 @@
 	import type { UserLessonProgress } from '$lib/types';
 	import { Button } from '$lib/components/ui/button';
 	import LessonCard from '$lib/components/ui/lesson/LessonCard.svelte';
-	import { ArrowLeft, Info } from '@lucide/svelte';
+	import { ArrowLeft, ArrowRight, Check, Info } from '@lucide/svelte';
 	import * as m from '$lib/paraglide/messages.js';
 	import { isLessonLocked } from '$lib/utils/progress';
 	import { reveal } from '$lib/actions/reveal';
@@ -12,7 +12,7 @@
 	import { moduleIcon } from '$lib/config/moduleIcons';
 	import { isNavigableLesson, navigationPosition } from '$lib/lessons/lessonNavigation';
 	import { splitTrialTitle } from '$lib/utils/moduleTitle';
-	import { buildLessonSections } from '$lib/config/moduleOrganization';
+	import { buildLessonSections, pickModuleNextLesson } from '$lib/config/moduleOrganization';
 
 	let { data } = $props();
 
@@ -33,6 +33,15 @@
 
 	// For long modules, split the lessons into labelled sub-sections (null = plain grid).
 	let sections = $derived(buildLessonSections($page.params.id!, moduleLessons));
+	// One clear next step for this module: first unfinished base lesson, then extras.
+	let nextLesson = $derived(
+		pickModuleNextLesson($page.params.id!, moduleLessons, progress)
+	);
+	let nextLessonTitle = $derived(
+		(nextLesson &&
+			(messages[nextLesson.titleKey]?.() ?? nextLesson.titleKey ?? nextLesson.lessonKey)) ||
+			''
+	);
 
 	// Notice surfaced after a guarded redirect from a lesson URL (locked / missing).
 	let notice = $derived($page.url.searchParams.get('notice'));
@@ -109,6 +118,40 @@
 			</div>
 		{/if}
 
+		{#if moduleLessons.length > 0}
+			{#if nextLesson}
+				<section
+					class="mt-8 flex flex-wrap items-center justify-between gap-4 rounded-[14px] border border-brand/30 bg-brand/[0.05] px-5 py-4"
+					aria-labelledby="module-next-step"
+				>
+					<div class="min-w-0">
+						<p id="module-next-step" class="text-base font-medium text-brand">
+							{m.module_next_step()}
+						</p>
+						<p class="mt-1 text-lg font-semibold text-foreground sm:text-xl">
+							{nextLessonTitle}
+						</p>
+					</div>
+					<Button
+						href={`/modules/${$page.params.id}/${encodeURIComponent(nextLesson.lessonKey)}`}
+						class="key key-primary h-12 gap-2 px-6 text-base"
+						data-testid="module-next-lesson"
+					>
+						{m.module_continue()}
+						<ArrowRight class="size-5" strokeWidth={1.75} aria-hidden="true" />
+					</Button>
+				</section>
+			{:else}
+				<p
+					class="mt-8 flex items-center gap-3 rounded-[14px] border border-hairline bg-card px-5 py-4 text-base text-foreground"
+					role="status"
+				>
+					<Check class="size-5 shrink-0 text-success" strokeWidth={2} aria-hidden="true" />
+					{m.module_all_done()}
+				</p>
+			{/if}
+		{/if}
+
 		{#snippet lessonItem(lesson: ModuleLesson, index: number)}
 			<li>
 				<LessonCard
@@ -117,6 +160,7 @@
 					isLocked={checkLocked(index, lesson)}
 					href={`/modules/${$page.params.id}/${encodeURIComponent(lesson.lessonKey)}`}
 					number={isNavigableLesson(lesson) ? navigationPosition(moduleLessons, index) : undefined}
+					recommended={nextLesson?.id === lesson.id}
 				/>
 			</li>
 		{/snippet}
@@ -126,16 +170,39 @@
 				<!-- Long module: lessons grouped into labelled sub-sections -->
 				<div class="mt-8 divide-y divide-hairline border-t border-hairline">
 					{#each sections as section (section.title)}
-						<section
-							class="grid grid-cols-1 gap-5 py-8 lg:grid-cols-[13rem_minmax(0,1fr)] lg:gap-10"
-						>
-							<h2 class="text-xl leading-7 font-semibold text-foreground">{section.title}</h2>
-							<ul class={listClass}>
-								{#each section.items as { lesson, index } (lesson.id)}
-									{@render lessonItem(lesson, index)}
-								{/each}
-							</ul>
-						</section>
+						{#if section.title === 'Θεωρία'}
+							<!-- Theory stays available but folded, so the page leads with doing. -->
+							<section class="py-8">
+								<details class="rounded-[14px] border border-hairline bg-card">
+									<summary
+										class="flex min-h-14 cursor-pointer items-center justify-between gap-4 px-5 py-4 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-brand"
+									>
+										<span class="text-xl leading-7 font-semibold text-foreground"
+											>{section.title}</span
+										>
+										<span class="text-base text-muted-foreground tabular-nums">
+											{m.lessons_count({ count: String(section.items.length) })}
+										</span>
+									</summary>
+									<ul class="divide-y divide-hairline border-t border-hairline">
+										{#each section.items as { lesson, index } (lesson.id)}
+											{@render lessonItem(lesson, index)}
+										{/each}
+									</ul>
+								</details>
+							</section>
+						{:else}
+							<section
+								class="grid grid-cols-1 gap-5 py-8 lg:grid-cols-[13rem_minmax(0,1fr)] lg:gap-10"
+							>
+								<h2 class="text-xl leading-7 font-semibold text-foreground">{section.title}</h2>
+								<ul class={listClass}>
+									{#each section.items as { lesson, index } (lesson.id)}
+										{@render lessonItem(lesson, index)}
+									{/each}
+								</ul>
+							</section>
+						{/if}
 					{/each}
 				</div>
 			{:else}
