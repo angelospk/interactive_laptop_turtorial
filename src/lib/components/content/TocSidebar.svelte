@@ -2,6 +2,7 @@
 	import ContentToc from './ContentToc.svelte';
 	import type { TocEntry } from './renderMarkdown';
 	import List from '@lucide/svelte/icons/list';
+	import { localize } from '$lib/i18n/ui';
 
 	let { toc }: { toc: TocEntry[] } = $props();
 </script>
@@ -15,7 +16,7 @@
 	<p
 		class="mb-2 flex items-center gap-2 text-xs font-semibold tracking-wide text-muted-foreground uppercase"
 	>
-		<List class="h-4 w-4" /> Περιεχόμενα
+		<List class="h-4 w-4" /> {localize('Περιεχόμενα', 'Contents')}
 	</p>
 	<ContentToc {toc} />
 </div>

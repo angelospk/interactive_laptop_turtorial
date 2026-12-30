@@ -2,6 +2,7 @@
 	import MacSimLesson from '$lib/components/lessons/interactive/MacSimLesson.svelte';
 	import { macLessons } from '$lib/db/seeds/mac-lessons';
 	import type { Lesson } from '$lib/db/schema';
+	import { localize } from '$lib/i18n/ui';
 
 	/**
 	 * Dev playground for the Mac simulator (no DB involved): renders the six
@@ -41,7 +42,7 @@
 
 	{#if lastScore !== null}
 		<p class="mx-auto mb-4 max-w-xl text-center text-sm font-semibold text-green-700" role="status">
-			Ολοκληρώθηκε — σκορ: {lastScore}
+			{localize('Ολοκληρώθηκε — σκορ:', 'Completed — score:')} {lastScore}
 		</p>
 	{/if}
 

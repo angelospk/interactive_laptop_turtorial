@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import ArrowUp from '@lucide/svelte/icons/arrow-up';
+	import { localize } from '$lib/i18n/ui';
 
 	let visible = $state(false);
 	// The element that actually scrolled last (a fullscreen lesson container, an
@@ -41,7 +42,7 @@
 	<button
 		type="button"
 		onclick={toTop}
-		aria-label="Επιστροφή στην κορυφή"
+		aria-label={localize('Επιστροφή στην κορυφή', 'Back to top')}
 		class="fixed right-5 bottom-5 z-[60] flex h-11 w-11 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg transition hover:opacity-90"
 	>
 		<ArrowUp class="h-5 w-5" />

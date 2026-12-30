@@ -1,5 +1,6 @@
 <script lang="ts">
 	import type { TocEntry } from './renderMarkdown';
+	import { localize } from '$lib/i18n/ui';
 
 	interface Props {
 		toc: TocEntry[];
@@ -19,7 +20,7 @@
 	}
 </script>
 
-<nav aria-label="Περιεχόμενα" class="text-sm">
+<nav aria-label={localize('Περιεχόμενα', 'Contents')} class="text-sm">
 	<ul class="space-y-1">
 		{#each toc as item (item.id)}
 			<li class={item.level === 3 ? 'ms-3' : ''}>

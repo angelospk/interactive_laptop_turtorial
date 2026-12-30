@@ -4,6 +4,7 @@
 	import type { TocEntry } from './renderMarkdown';
 	import ChevronUp from '@lucide/svelte/icons/chevron-up';
 	import ChevronDown from '@lucide/svelte/icons/chevron-down';
+	import { localize } from '$lib/i18n/ui';
 
 	let { toc }: { toc: TocEntry[] } = $props();
 
@@ -52,7 +53,7 @@
 {#if toc.length}
 	<!-- Small and out of the way at the bottom, always in reach while reading. -->
 	<nav
-		aria-label="Πλοήγηση ενοτήτων"
+		aria-label={localize('Πλοήγηση ενοτήτων', 'Section navigation')}
 		class="sticky bottom-3 z-30 mx-auto mt-6 flex w-fit items-center gap-1 rounded-full border bg-background/90 p-1 shadow-md backdrop-blur supports-[backdrop-filter]:bg-background/75"
 	>
 		{#if sections.length > 1}
@@ -60,10 +61,10 @@
 				type="button"
 				class={buttonClass}
 				onclick={() => jump('prev')}
-				aria-label="Προηγούμενη ενότητα"
+				aria-label={localize('Προηγούμενη ενότητα', 'Previous section')}
 			>
 				<ChevronUp class="h-4 w-4" />
-				<span class="hidden sm:inline">Προηγούμενη</span>
+				<span class="hidden sm:inline">{localize('Προηγούμενη', 'Previous')}</span>
 			</button>
 		{/if}
 		<TocMenu {toc} placement="above" />
@@ -72,11 +73,11 @@
 				type="button"
 				class={buttonClass}
 				onclick={() => jump('next')}
-				aria-label="Επόμενη ενότητα"
+				aria-label={localize('Επόμενη ενότητα', 'Next section')}
 			>
-				<span class="hidden sm:inline">Επόμενη</span>
+				<span class="hidden sm:inline">{localize('Επόμενη', 'Next')}</span>
 				<ChevronDown class="h-4 w-4" />
-			</button>
+				</button>
 		{/if}
 	</nav>
 {/if}

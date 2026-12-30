@@ -1,10 +1,11 @@
 <script lang="ts">
 	import { tick } from 'svelte';
 	import { HelpCircle, X } from 'lucide-svelte';
+	import { localize } from '$lib/i18n/ui';
 
 	let {
 		instructions = null,
-		title = 'Βοηθός',
+		title = localize('Βοηθός', 'Assistant'),
 		visible = true,
 		lessonId = ''
 	} = $props<{
@@ -74,7 +75,7 @@
 						bind:this={closeEl}
 						class="icon-button"
 						onclick={() => close()}
-						aria-label="Κλείσιμο βοηθού"
+						aria-label={localize('Κλείσιμο βοηθού', 'Close assistant')}
 					>
 						<X class="h-5 w-5" aria-hidden="true" />
 					</button>
@@ -100,7 +101,7 @@
 			aria-controls={panelId}
 		>
 			<HelpCircle class="h-6 w-6" aria-hidden="true" />
-			<span>Βοήθεια</span>
+			<span>{localize('Βοήθεια', 'Help')}</span>
 		</button>
 	</div>
 {/if}

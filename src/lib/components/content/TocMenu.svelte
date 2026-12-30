@@ -3,6 +3,7 @@
 	import type { TocEntry } from './renderMarkdown';
 	import ChevronDown from '@lucide/svelte/icons/chevron-down';
 	import List from '@lucide/svelte/icons/list';
+	import { localize } from '$lib/i18n/ui';
 
 	interface Props {
 		toc: TocEntry[];
@@ -22,7 +23,7 @@
 		class="flex items-center gap-1.5 rounded-full bg-muted/60 px-3 py-1.5 text-sm font-medium hover:bg-muted"
 	>
 		<List class="h-4 w-4" />
-		<span>Περιεχόμενα</span>
+		<span>{localize('Περιεχόμενα', 'Contents')}</span>
 		<ChevronDown
 			class="h-4 w-4 transition-transform {open === (placement === 'below') ? 'rotate-180' : ''}"
 		/>
@@ -32,7 +33,7 @@
 		<button
 			type="button"
 			class="fixed inset-0 z-40 cursor-default"
-			aria-label="Κλείσιμο περιεχομένων"
+			aria-label={localize('Κλείσιμο περιεχομένων', 'Close contents')}
 			onclick={() => (open = false)}
 		></button>
 		<div
