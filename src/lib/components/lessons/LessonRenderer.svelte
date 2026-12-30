@@ -1,6 +1,7 @@
 <script lang="ts">
 	import type { Lesson } from '$lib/db/schema';
 	import { lessonTypeRegistry } from './lessonTypeRegistry';
+	import { localize } from '$lib/i18n/ui';
 
 	interface Props {
 		lesson: Lesson;
@@ -25,9 +26,9 @@
      on screen it only suggests the learner broke something. -->
 {#snippet failed()}
 	<div class="error-container" role="alert">
-		<h2>Αυτό το μάθημα δεν άνοιξε</h2>
-		<p>Δεν φταίτε εσείς. Δοκιμάστε ξανά αργότερα ή διαλέξτε ένα άλλο μάθημα.</p>
-		<button class="key key-primary" onclick={onBack}>Πίσω στα μαθήματα</button>
+		<h2>{localize('Αυτό το μάθημα δεν άνοιξε', "This lesson didn't open")}</h2>
+		<p>{localize('Δεν φταίτε εσείς. Δοκιμάστε ξανά αργότερα ή διαλέξτε ένα άλλο μάθημα.', "It's not your fault. Try again later or pick another lesson.")}</p>
+		<button class="key key-primary" onclick={onBack}>{localize('Πίσω στα μαθήματα', 'Back to lessons')}</button>
 	</div>
 {/snippet}
 

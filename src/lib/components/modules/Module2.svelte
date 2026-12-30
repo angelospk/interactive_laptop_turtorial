@@ -11,6 +11,7 @@
 	} from '$lib/components/ui/card';
 	import { Input } from '$lib/components/ui/input';
 	import { CheckCircle, XCircle } from '@lucide/svelte';
+	import { localize } from '$lib/i18n/ui';
 
 	type Challenge = {
 		id: number;
@@ -25,57 +26,57 @@
 	let challenges = $state<Challenge[]>([
 		{
 			id: 1,
-			title: 'Το Όνομά μου',
-			instruction: "Γράψε τη λέξη 'καλημέρα'",
-			target: 'καλημέρα',
+			title: localize('Το Όνομά μου', 'My Name'),
+			instruction: localize("Γράψε τη λέξη 'καλημέρα'", "Type the word 'morning'"),
+			target: localize('καλημέρα', 'morning'),
 			completed: false,
 			progressValue: 15
 		},
 		{
 			id: 2,
-			title: 'Φώναξέ το',
-			instruction: "Γράψε τη λέξη 'ΕΛΛΑΔΑ' με κεφαλαία",
-			target: 'ΕΛΛΑΔΑ',
+			title: localize('Φώναξέ το', 'Shout It'),
+			instruction: localize("Γράψε τη λέξη 'ΕΛΛΑΔΑ' με κεφαλαία", "Type the word 'GREECE' in capitals"),
+			target: localize('ΕΛΛΑΔΑ', 'GREECE'),
 			completed: false,
 			progressValue: 30
 		},
 		{
 			id: 3,
-			title: 'Αθήνα (Shift)',
-			instruction: "Γράψε τη λέξη 'Αθήνα' (Shift + 'α')",
-			target: 'Αθήνα',
+			title: localize('Αθήνα (Shift)', 'Athens (Shift)'),
+			instruction: localize("Γράψε τη λέξη 'Αθήνα' (Shift + 'α')", "Type the word 'Athens' (Shift + 'a')"),
+			target: localize('Αθήνα', 'Athens'),
 			completed: false,
 			progressValue: 40
 		},
 		{
 			id: 4,
-			title: 'Ο Τονισμός',
-			instruction: "Γράψε τη λέξη 'παιδί' (πάτα πρώτα τον τόνο ';', μετά το 'ι')",
-			target: 'παιδί',
+			title: localize('Ο Τονισμός', 'The Accent'),
+			instruction: localize("Γράψε τη λέξη 'παιδί' (πάτα πρώτα τον τόνο ';', μετά το 'ι')", "Type the word 'child' (press the accent key first, then 'i')"),
+			target: localize('παιδί', 'child'),
 			completed: false,
 			progressValue: 60
 		},
 		{
 			id: 5,
-			title: 'Ο Διορθωτής',
-			instruction: "Διόρθωσε τη λέξη 'Καλημέρραα' σε 'Καλημέρα'",
-			target: 'Καλημέρα',
+			title: localize('Ο Διορθωτής', 'The Fixer'),
+			instruction: localize("Διόρθωσε τη λέξη 'Καλημέρραα' σε 'Καλημέρα'", "Fix the word 'Mornning' to 'Morning'"),
+			target: localize('Καλημέρα', 'Morning'),
 			completed: false,
 			progressValue: 75,
-			validateFn: (input) => input === 'Καλημέρα'
+			validateFn: (input) => input === localize('Καλημέρα', 'Morning')
 		},
 		{
 			id: 6,
-			title: 'Ο Δίγλωσσος',
-			instruction: "Γράψε 'Hello' (ίσως χρειαστεί να αλλάξεις γλώσσα με Alt+Shift)",
+			title: localize('Ο Δίγλωσσος', 'The Bilingual'),
+			instruction: localize("Γράψε 'Hello' (ίσως χρειαστεί να αλλάξεις γλώσσα με Alt+Shift)", "Type 'Hello' (you may need to switch language with Alt+Shift)"),
 			target: 'Hello',
 			completed: false,
 			progressValue: 90
 		},
 		{
 			id: 7,
-			title: 'Το Παπάκι',
-			instruction: "Γράψε το email 'test@example.com' (Shift + 2 για το '@')",
+			title: localize('Το Παπάκι', 'The Rubber Duck'),
+			instruction: localize("Γράψε το email 'test@example.com' (Shift + 2 για το '@')", "Type the email 'test@example.com' (Shift + 2 for '@')"),
 			target: 'test@example.com',
 			completed: false,
 			progressValue: 100
@@ -93,7 +94,7 @@
 		inputValue = '';
 		if (currentChallenge.id === 5) {
 			// Correction challenge
-			initialValueForCorrection = 'Καλημέρραα';
+			initialValueForCorrection = localize('Καλημέρραα', 'Mornning');
 			inputValue = initialValueForCorrection;
 		}
 	}
@@ -108,17 +109,17 @@
 
 		if (isValid) {
 			currentChallenge.completed = true;
-			toast.success(`Άσκηση ${currentChallenge.id}: Επιτυχία!`);
+			toast.success(localize(`Άσκηση ${currentChallenge.id}: Επιτυχία!`, `Exercise ${currentChallenge.id}: Success!`));
 			appState.updateProgress('module2', currentChallenge.progressValue);
 
 			if (currentChallengeIndex < challenges.length - 1) {
 				currentChallengeIndex++;
 				setupCurrentChallenge();
 			} else {
-				toast.info('Ολοκλήρωσες όλες τις ασκήσεις πληκτρολογίου!');
+				toast.info(localize('Ολοκλήρωσες όλες τις ασκήσεις πληκτρολογίου!', 'You finished all the typing exercises!'));
 			}
 		} else {
-			toast.error('Δεν είναι σωστό. Προσπάθησε ξανά!');
+			toast.error(localize('Δεν είναι σωστό. Προσπάθησε ξανά!', "That's not right. Try again!"));
 		}
 	}
 
@@ -139,7 +140,7 @@
 					if (e.key === 'Enter') checkAnswer();
 				}}
 				class={`p-6 text-xl ${isCorrect ? 'border-green-500' : ''} ${!isCorrect && inputValue.length > 0 ? 'border-red-500' : ''}`}
-				placeholder="Γράψε εδώ..."
+				placeholder={localize('Γράψε εδώ...', 'Type here...')}
 				autocomplete="off"
 				autocorrect="off"
 				autocapitalize="off"
@@ -169,7 +170,7 @@
 					></button>
 				{/each}
 			</div>
-			<Button onclick={checkAnswer} disabled={!isCorrect}>Επόμενο</Button>
+			<Button onclick={checkAnswer} disabled={!isCorrect}>{localize('Επόμενο', 'Next')}</Button>
 		</div>
 	</CardContent>
 </Card>

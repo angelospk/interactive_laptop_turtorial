@@ -4,6 +4,7 @@
 	import type { Snippet } from 'svelte';
 	import TutorialAssistant from '$lib/components/ui/TutorialAssistant.svelte';
 	import { getAssistantContent } from '$lib/lessons/assistant';
+	import { localize } from '$lib/i18n/ui';
 
 	interface Props {
 		lesson: Lesson;
@@ -78,7 +79,7 @@
 		{@render children()}
 	</div>
 
-	<TutorialAssistant title="Βοηθός" lessonId={lesson.id} instructions={assistantContent} />
+	<TutorialAssistant title={localize('Βοηθός', 'Helper')} lessonId={lesson.id} instructions={assistantContent} />
 </div>
 
 <style>

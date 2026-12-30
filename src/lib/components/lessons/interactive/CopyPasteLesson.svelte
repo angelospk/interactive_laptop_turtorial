@@ -9,6 +9,7 @@
 	import * as m from '$lib/paraglide/messages.js';
 	import { page } from '$app/state';
 	import { formatShortcut, type LearnerDevice } from '$lib/lessons/shortcuts';
+	import { localize } from '$lib/i18n/ui';
 
 	interface Props {
 		lesson: Lesson;
@@ -35,7 +36,8 @@
 	const device = $derived((page.data?.user?.preferredDevice ?? null) as LearnerDevice);
 	const mod = $derived(config.modifierLabel ?? formatShortcut(['primary'], device));
 
-	let sourceValue = $state(config.sampleText || config.sourceText || 'Κείμενο για αντιγραφή');
+	const defaultSample = localize('Κείμενο για αντιγραφή', 'Text to copy');
+	let sourceValue = $state(config.sampleText || config.sourceText || defaultSample);
 	let targetValue = $state('');
 	let completed = $state(false);
 
@@ -43,7 +45,7 @@
 	const isCorrect = $derived(
 		isCopy
 			? targetValue === sourceValue
-			: targetValue === (config.sampleText || config.sourceText || 'Κείμενο για αντιγραφή') &&
+			: targetValue === (config.sampleText || config.sourceText || defaultSample) &&
 					sourceValue === ''
 	);
 
@@ -60,9 +62,9 @@
 			}, 1500);
 		} else {
 			if (isCopy) {
-				toast.error('Το κείμενο στο δεύτερο πεδίο πρέπει να είναι ίδιο με το πρώτο.');
+				toast.error(localize('Το κείμενο στο δεύτερο πεδίο πρέπει να είναι ίδιο με το πρώτο.', 'The text in the second field must match the first.'));
 			} else {
-				toast.error('Πρέπει να κάνεις αποκοπή από το πρώτο πεδίο και επικόλληση στο δεύτερο.');
+				toast.error(localize('Πρέπει να κάνεις αποκοπή από το πρώτο πεδίο και επικόλληση στο δεύτερο.', 'You need to cut from the first field and paste into the second.'));
 			}
 		}
 	}
@@ -74,21 +76,17 @@
 			<h3 class="mb-2 flex items-center gap-2 text-lg font-medium text-slate-900">
 				{#if isCopy}
 					<Copy class="h-5 w-5 text-blue-500" />
-					Αντιγραφή & Επικόλληση
+					{localize('Αντιγραφή & Επικόλληση', 'Copy & Paste')}
 				{:else}
 					<Scissors class="h-5 w-5 text-red-500" />
-					Αποκοπή & Επικόλληση
+					{localize('Αποκοπή & Επικόλληση', 'Cut & Paste')}
 				{/if}
 			</h3>
 			<p class="text-slate-600">
 				{#if isCopy}
-					Επέλεξε το κείμενο στο πρώτο πεδίο, πάτα <span class="font-bold">{mod}+C</span> για
-					αντιγραφή και μετά πάτα στο δεύτερο πεδίο και πάτα <span class="font-bold">{mod}+V</span> για
-					επικόλληση.
+					{localize('Επέλεξε το κείμενο στο πρώτο πεδίο, πάτα ', 'Select the text in the first field, press ')}<span class="font-bold">{mod}+C</span>{localize(' για αντιγραφή και μετά πάτα στο δεύτερο πεδίο και πάτα ', ' to copy, then click the second field and press ')}<span class="font-bold">{mod}+V</span>{localize(' για επικόλληση.', ' to paste.')}
 				{:else}
-					Επέλεξε το κείμενο στο πρώτο πεδίο, πάτα <span class="font-bold">{mod}+X</span> για
-					αποκοπή και μετά πάτα στο δεύτερο πεδίο και πάτα <span class="font-bold">{mod}+V</span> για
-					επικόλληση.
+					{localize('Επέλεξε το κείμενο στο πρώτο πεδίο, πάτα ', 'Select the text in the first field, press ')}<span class="font-bold">{mod}+X</span>{localize(' για αποκοπή και μετά πάτα στο δεύτερο πεδίο και πάτα ', ' to cut, then click the second field and press ')}<span class="font-bold">{mod}+V</span>{localize(' για επικόλληση.', ' to paste.')}
 				{/if}
 			</p>
 		</div>
@@ -96,7 +94,7 @@
 		<div class="space-y-6">
 			<div class="field-group">
 				<label for="copy-source" class="mb-2 block text-sm font-medium text-slate-500"
-					>1. Πηγή (Source)</label
+					>{localize('1. Πηγή (Source)', '1. Source')}</label
 				>
 				<Input
 					id="copy-source"
@@ -120,7 +118,7 @@
 
 			<div class="field-group">
 				<label for="copy-target" class="mb-2 block text-sm font-medium text-slate-500"
-					>2. Προορισμός (Target)</label
+					>{localize('2. Προορισμός (Target)', '2. Target')}</label
 				>
 				<Input
 					id="copy-target"
@@ -130,7 +128,7 @@
 						if (e.key === 'Enter') checkAnswer();
 					}}
 					class={`h-14 p-4 font-mono text-xl ${isCorrect ? 'border-green-500 ring-2 ring-green-100' : ''}`}
-					placeholder="Επικόλλησε εδώ..."
+					placeholder={localize('Επικόλλησε εδώ...', 'Paste here...')}
 				/>
 			</div>
 		</div>
@@ -139,9 +137,9 @@
 			<Button size="lg" onclick={checkAnswer} disabled={!isCorrect} class="gap-2">
 				{#if completed}
 					<CheckCircle class="h-5 w-5" />
-					Ολοκληρώθηκε
+					{localize('Ολοκληρώθηκε', 'Completed')}
 				{:else}
-					Επόμενο
+					{localize('Επόμενο', 'Next')}
 				{/if}
 			</Button>
 		</div>

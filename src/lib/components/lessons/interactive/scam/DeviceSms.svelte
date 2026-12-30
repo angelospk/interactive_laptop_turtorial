@@ -12,6 +12,7 @@
 	 * the integrator adds the small `{:else if}` branch described in the manifest.
 	 */
 	import { MessageSquare } from 'lucide-svelte';
+	import { localize } from '$lib/i18n/ui';
 
 	let {
 		deviceVariant = 'android',
@@ -52,16 +53,16 @@
 				{monogram}
 			</div>
 			<p class="text-sm font-semibold text-slate-900">
-				<span class="sr-only">Αποστολέας: </span>{from}
+				<span class="sr-only">{localize('Αποστολέας: ', 'Sender: ')}</span>{from}
 			</p>
-			<p class="text-[11px] text-slate-500">Μήνυμα SMS</p>
+			<p class="text-[11px] text-slate-500">{localize('Μήνυμα SMS', 'SMS message')}</p>
 		</div>
 		<div class="space-y-1 p-4">
 			<div class="max-w-[85%] rounded-2xl rounded-tl-md bg-[#e9e9eb] px-3.5 py-2.5 text-slate-900">
 				<p class="leading-relaxed whitespace-pre-line">{body}</p>
 				{#if link}
 					<p class="mt-1 font-mono text-sm break-all text-blue-600 underline">
-						<span class="sr-only">Σύνδεσμος: </span>{link}
+						<span class="sr-only">{localize('Σύνδεσμος: ', 'Link: ')}</span>{link}
 					</p>
 				{/if}
 			</div>
@@ -79,7 +80,7 @@
 			</div>
 			<div class="min-w-0 flex-1">
 				<p class="truncate font-semibold text-slate-900">
-					<span class="sr-only">Αποστολέας: </span>{from}
+					<span class="sr-only">{localize('Αποστολέας: ', 'Sender: ')}</span>{from}
 				</p>
 				<p class="flex items-center gap-1 text-xs text-slate-500">
 					<MessageSquare class="h-3 w-3" aria-hidden="true" /> SMS
@@ -91,7 +92,7 @@
 				<p class="leading-relaxed whitespace-pre-line">{body}</p>
 				{#if link}
 					<p class="mt-1 font-mono text-sm break-all text-blue-700 underline">
-						<span class="sr-only">Σύνδεσμος: </span>{link}
+						<span class="sr-only">{localize('Σύνδεσμος: ', 'Link: ')}</span>{link}
 					</p>
 				{/if}
 			</div>

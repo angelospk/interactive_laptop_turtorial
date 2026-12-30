@@ -16,6 +16,7 @@
 	import { checkGoalMatch } from '$lib/lessons/goalHandlers';
 	import { parseMacSimConfig, type MacSimApp, type MacSimFolder } from '$lib/lessons/macSim';
 	import { MacState } from '$lib/components/mac/macState.svelte';
+	import { localize } from '$lib/i18n/ui';
 
 	/**
 	 * Goal-driven Mac simulation (mac counterpart of MobileSimLesson,
@@ -48,9 +49,9 @@
 	// without them, so show the usual ones; opening them there is only looking
 	// around, not an answer, so nothing is dispatched (see FinderMacApp below).
 	const USUAL_FOLDERS: MacSimFolder[] = [
-		{ id: 'documents', name: 'Έγγραφα' },
-		{ id: 'downloads', name: 'Λήψεις' },
-		{ id: 'pictures', name: 'Εικόνες' }
+		{ id: 'documents', name: localize('Έγγραφα', 'Documents') },
+		{ id: 'downloads', name: localize('Λήψεις', 'Downloads') },
+		{ id: 'pictures', name: localize('Εικόνες', 'Pictures') }
 	];
 
 	/** Sidebar width per app; the window paints it up behind the traffic lights. */
@@ -114,7 +115,7 @@
 
 	function succeed() {
 		done = true;
-		feedback = config.successMessage ?? 'Μπράβο! Τα κατάφερες.';
+		feedback = config.successMessage ?? localize('Μπράβο! Τα κατάφερες.', 'Well done! You did it.');
 		clearTimeout(completeTimer);
 		completeTimer = setTimeout(() => onComplete(scoreFor(wrongTaps)), 900);
 	}
@@ -143,26 +144,26 @@
 
 		if (action === 'mac-app-opened') {
 			if (config.goal === 'mac-spotlight-search') {
-				miss('Δοκίμασε από το Spotlight (τον μεγεθυντικό φακό πάνω δεξιά) και άνοιξε το σωστό.');
+				miss(localize('Δοκίμασε από το Spotlight (τον μεγεθυντικό φακό πάνω δεξιά) και άνοιξε το σωστό.', 'Try from Spotlight (the magnifying glass at the top right) and open the right app.'));
 			} else if (config.targetAppId && data.appId !== config.targetAppId) {
-				miss(`Όχι αυτό. Ψάξε το «${targetApp?.label ?? ''}».`);
+				miss(localize(`Όχι αυτό. Ψάξε το «${targetApp?.label ?? ''}».`, `Not that one. Look for "${targetApp?.label ?? ''}".`));
 			}
 		} else if (action === 'mac-window-closed') {
 			// The teachable miss for the quit lesson: closing ≠ quitting.
 			miss(
-				'Έκλεισες μόνο το παράθυρο, το πρόγραμμα τρέχει ακόμα (δες την τελίτσα στο Dock). Χρησιμοποίησε το μενού «Τερματισμός».'
+				localize('Έκλεισες μόνο το παράθυρο, το πρόγραμμα τρέχει ακόμα (δες την τελίτσα στο Dock). Χρησιμοποίησε το μενού «Τερματισμός».', 'You only closed the window, the app is still running (look for the dot in the Dock). Use the "Quit" menu.')
 			);
 		} else if (
 			action === 'mac-window-control-used' &&
 			(config.goal === 'mac-close-window' || config.goal === 'mac-quit-app')
 		) {
-			miss('Αυτό το κουμπί δεν κλείνει το παράθυρο. Το κόκκινο (αριστερά) είναι το κλείσιμο.');
+			miss(localize('Αυτό το κουμπί δεν κλείνει το παράθυρο. Το κόκκινο (αριστερά) είναι το κλείσιμο.', "This button doesn't close the window. The red one (on the left) closes it."));
 		} else if (action === 'mac-app-quit') {
-			miss('Τερμάτισες άλλο πρόγραμμα. Δοκίμασε ξανά.');
+			miss(localize('Τερμάτισες άλλο πρόγραμμα. Δοκίμασε ξανά.', 'You quit a different app. Try again.'));
 		} else if (action === 'mac-folder-opened') {
-			miss('Άλλος φάκελος. Ψάξε αυτόν που ζητά το μάθημα.');
+			miss(localize('Άλλος φάκελος. Ψάξε αυτόν που ζητά το μάθημα.', 'Wrong folder. Look for the one the lesson asks for.'));
 		} else if (action === 'mac-size-changed') {
-			miss('Σχεδόν! Διάλεξε το σωστό μέγεθος.');
+			miss(localize('Σχεδόν! Διάλεξε το σωστό μέγεθος.', 'Almost! Pick the right size.'));
 		}
 	}
 
@@ -326,8 +327,7 @@
 						<span class="text-5xl" aria-hidden="true">{frontApp.icon}</span>
 						<p class="text-lg font-semibold text-neutral-800">{frontApp.label}</p>
 						<p class="text-sm">
-							Αυτό το πρόγραμμα είναι απλώς ανοιχτό για την άσκηση. Δοκίμασε τα τρία κουμπάκια πάνω
-							αριστερά ή το μενού με το όνομά του.
+							{localize('Αυτό το πρόγραμμα είναι απλώς ανοιχτό για την άσκηση. Δοκίμασε τα τρία κουμπάκια πάνω αριστερά ή το μενού με το όνομά του.', 'This app is open just for the exercise. Try the three buttons at the top left or the menu with its name.')}
 						</p>
 					</div>
 				{/if}

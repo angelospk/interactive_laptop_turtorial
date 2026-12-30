@@ -7,6 +7,7 @@
 	import { toast } from 'svelte-sonner';
 	import type { Lesson } from '$lib/db/schema';
 	import * as m from '$lib/paraglide/messages.js';
+	import { localize } from '$lib/i18n/ui';
 
 	let { lesson, onComplete, onBack } = $props<{
 		lesson: Lesson;
@@ -169,7 +170,7 @@
 					</Button>
 				{:else if isCorrect}
 					<Button size="lg" onclick={handleNext}>
-						{currentQuestionIndex < questions.length - 1 ? 'Επόμενη ερώτηση' : 'Τέλος'}
+						{currentQuestionIndex < questions.length - 1 ? localize('Επόμενη ερώτηση', 'Next question') : localize('Τέλος', 'Finish')}
 					</Button>
 				{:else}
 					<Button size="lg" variant="secondary" onclick={handleRetry}>

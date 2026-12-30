@@ -8,6 +8,7 @@
 		DOUBLE_CLICK_THEMES,
 		type DoubleClickTheme
 	} from '$lib/lessons/gameConfig';
+	import { localize } from '$lib/i18n/ui';
 
 	interface Props {
 		lesson: Lesson;
@@ -30,12 +31,12 @@
 	const themes: Record<DoubleClickTheme, { icon: string; label: string; bgClass: string }> = {
 		default: {
 			icon: '📂',
-			label: 'Φάκελος',
+			label: localize('Φάκελος', 'Folder'),
 			bgClass: 'bg-slate-50'
 		},
 		chests: {
 			icon: '🏴‍☠️', // Or a chest image if available
-			label: 'Θησαυρός',
+			label: localize('Θησαυρός', 'Treasure chest'),
 			bgClass: 'bg-yellow-50'
 		}
 	} satisfies Record<DoubleClickTheme, unknown>;
@@ -128,25 +129,25 @@
 		{#if isComplete}
 			<div class="complete-screen">
 				<h2 class="mb-2 text-3xl font-bold text-green-600">
-					✓ {m.lesson_complete?.() || 'Ολοκληρώθηκε'}!
+					✓ {m.lesson_complete?.() || localize('Ολοκληρώθηκε', 'Completed')}!
 				</h2>
 				<p class="mb-2 text-xl">
-					{m.successful_hovers?.() || 'Επιτυχίες'}: {successfulClicks}/{targetCount}
+					{m.successful_hovers?.() || localize('Επιτυχίες', 'Successes')}: {successfulClicks}/{targetCount}
 				</p>
-				<p class="text-lg text-slate-500">{m.final_score?.() || 'Βαθμολογία'}: {score}</p>
+				<p class="text-lg text-slate-500">{m.final_score?.() || localize('Βαθμολογία', 'Score')}: {score}</p>
 			</div>
 		{:else}
 			<div class="game-ui">
 				<p class="mx-4 mt-4 text-center text-lg font-semibold text-slate-700">
-					{config.instructions || 'Κάντε διπλό κλικ για να ανοίξετε τα αντικείμενα.'}
+					{config.instructions || localize('Κάντε διπλό κλικ για να ανοίξετε τα αντικείμενα.', 'Double-click to open the items.')}
 				</p>
 				<div
 					class="hud mx-4 mt-4 flex justify-between rounded-lg bg-white/80 p-4 shadow-sm backdrop-blur"
 				>
 					<div class="font-bold text-slate-700">
-						{m.progress?.() || 'Πρόοδος'}: {successfulClicks}/{targetCount}
+						{m.progress?.() || localize('Πρόοδος', 'Progress')}: {successfulClicks}/{targetCount}
 					</div>
-					<div class="font-bold text-green-600">{m.score?.() || 'Σκορ'}: {score}</div>
+					<div class="font-bold text-green-600">{m.score?.() || localize('Σκορ', 'Score')}: {score}</div>
 				</div>
 				<div
 					class="game-area relative m-4 flex-1 overflow-hidden rounded-lg border-2 border-slate-200/50"
@@ -169,7 +170,7 @@
 								{/if}
 							</div>
 							<span class="rounded bg-white/80 px-2 text-xs font-medium text-slate-700">
-								{target.opened ? 'Ανοιχτό' : currentTheme.label}
+								{target.opened ? localize('Ανοιχτό', 'Open') : currentTheme.label}
 							</span>
 						</button>
 					{/each}

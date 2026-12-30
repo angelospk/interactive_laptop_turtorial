@@ -5,6 +5,7 @@
 	import { CheckCircle, XCircle, MousePointerClick, CornerDownLeft } from '@lucide/svelte';
 	import { toast } from 'svelte-sonner';
 	import * as m from '$lib/paraglide/messages.js';
+	import { localize } from '$lib/i18n/ui';
 
 	interface Props {
 		lesson: Lesson;
@@ -25,37 +26,37 @@
 	// Challenge definitions
 	const challenges: Record<string, { target: string; instruction: string; initial?: string }> = {
 		simple: {
-			target: 'καλημέρα',
-			instruction: 'Γράψε τη λέξη "καλημέρα"'
+			target: localize('καλημέρα', 'morning'),
+			instruction: localize('Γράψε τη λέξη "καλημέρα"', 'Type the word "morning"')
 		},
 		capitals: {
-			target: 'ΕΛΛΑΔΑ',
-			instruction: 'Γράψε τη λέξη "ΕΛΛΑΔΑ" με κεφαλαία (Caps Lock ή Shift)'
+			target: localize('ΕΛΛΑΔΑ', 'GREECE'),
+			instruction: localize('Γράψε τη λέξη "ΕΛΛΑΔΑ" με κεφαλαία (Caps Lock ή Shift)', 'Type the word "GREECE" in capitals (Caps Lock or Shift)')
 		},
 		'mixed-case': {
-			target: 'Αθήνα',
-			instruction: 'Γράψε τη λέξη "Αθήνα" (Shift + Α)'
+			target: localize('Αθήνα', 'Athens'),
+			instruction: localize('Γράψε τη λέξη "Αθήνα" (Shift + Α)', 'Type the word "Athens" (Shift + A)')
 		},
 		accents: {
-			target: 'παιδί',
-			instruction: 'Γράψε τη λέξη "παιδί" (πάτα πρώτα τον τόνο ";", μετά το "ι")'
+			target: localize('παιδί', 'child'),
+			instruction: localize('Γράψε τη λέξη "παιδί" (πάτα πρώτα τον τόνο ";", μετά το "ι")', 'Type the word "child" (press the accent key ";" first, then "i")')
 		},
 		'with-errors': {
-			target: 'Καλημέρα',
-			instruction: 'Διόρθωσε τη λέξη "Καλημέρραα" σε "Καλημέρα"',
-			initial: 'Καλημέρραα'
+			target: localize('Καλημέρα', 'Morning'),
+			instruction: localize('Διόρθωσε τη λέξη "Καλημέρραα" σε "Καλημέρα"', 'Fix the word "Mornning" to "Morning"'),
+			initial: localize('Καλημέρραα', 'Mornning')
 		},
 		'special-chars': {
 			target: 'test@example.com',
-			instruction: 'Γράψε το email "test@example.com" (Shift + 2 για το @)'
+			instruction: localize('Γράψε το email "test@example.com" (Shift + 2 για το @)', 'Type the email "test@example.com" (Shift + 2 for @)')
 		},
 		paragraph: {
-			target: 'Ο καιρός είναι ωραίος σήμερα.',
-			instruction: 'Γράψε την πρόταση: "Ο καιρός είναι ωραίος σήμερα."'
+			target: localize('Ο καιρός είναι ωραίος σήμερα.', 'The weather is nice today.'),
+			instruction: localize('Γράψε την πρόταση: "Ο καιρός είναι ωραίος σήμερα."', 'Type the sentence: "The weather is nice today."')
 		},
 		'full-test': {
-			target: 'Η γρήγορη καφέ αλεπού πηδάει πάνω από το τεμπέλικο σκυλί.',
-			instruction: 'Γράψε την πρόταση: "Η γρήγορη καφέ αλεπού πηδάει πάνω από το τεμπέλικο σκυλί."'
+			target: localize('Η γρήγορη καφέ αλεπού πηδάει πάνω από το τεμπέλικο σκυλί.', 'The quick brown fox jumps over the lazy dog.'),
+			instruction: localize('Γράψε την πρόταση: "Η γρήγορη καφέ αλεπού πηδάει πάνω από το τεμπέλικο σκυλί."', 'Type the sentence: "The quick brown fox jumps over the lazy dog."')
 		}
 	};
 
@@ -83,7 +84,7 @@
 	// The learner sees where they are: click into the box, type, press Enter.
 	const step = $derived(!focused ? 'click' : isCorrect ? 'enter' : 'type');
 	const typeLabel = $derived(
-		challenge.target.includes(' ') ? 'Γράψτε την πρόταση' : 'Γράψτε τη λέξη'
+		challenge.target.includes(' ') ? localize('Γράψτε την πρόταση', 'Type the sentence') : localize('Γράψτε τη λέξη', 'Type the word')
 	);
 
 	// Put the cursor in the box on start, so the first key press already types.
@@ -127,13 +128,13 @@
 
 		<!-- One white card: text straight on the purple gradient reads poorly. -->
 		<div class="practice-card rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
-			<ol class="typing-steps" aria-label="Βήματα">
+			<ol class="typing-steps" aria-label={localize('Βήματα', 'Steps')}>
 				<li
 					class:current={step === 'click'}
 					class:done={step !== 'click'}
 					aria-current={step === 'click' ? 'step' : undefined}
 				>
-					<span class="step-num">{step !== 'click' ? '✓' : 1}</span><span>Κλικ μέσα στο κουτί</span>
+					<span class="step-num">{step !== 'click' ? '✓' : 1}</span><span>{localize('Κλικ μέσα στο κουτί', 'Click inside the box')}</span>
 				</li>
 				<li
 					class:current={step === 'type'}
@@ -143,7 +144,7 @@
 					<span class="step-num">{step === 'enter' ? '✓' : 2}</span><span>{typeLabel}</span>
 				</li>
 				<li class:current={step === 'enter'} aria-current={step === 'enter' ? 'step' : undefined}>
-					<span class="step-num">3</span><span>Πατήστε Enter</span>
+					<span class="step-num">3</span><span>{localize('Πατήστε Enter', 'Press Enter')}</span>
 				</li>
 			</ol>
 
@@ -152,14 +153,14 @@
 				{#if !focused}
 					<button type="button" class="click-hint" onclick={focusBox}>
 						<MousePointerClick class="h-6 w-6 shrink-0" aria-hidden="true" />
-						Πατήστε μέσα στο κουτί για να γράψετε
+						{localize('Πατήστε μέσα στο κουτί για να γράψετε', 'Click inside the box to type')}
 					</button>
 				{:else if !isCorrect}
 					<p class="cursor-note">
-						✓ Η γραμμή που αναβοσβήνει μέσα στο κουτί είναι ο κέρσορας. Ό,τι γράψετε μπαίνει εκεί.
+						{localize('✓ Η γραμμή που αναβοσβήνει μέσα στο κουτί είναι ο κέρσορας. Ό,τι γράψετε μπαίνει εκεί.', '✓ The blinking line inside the box is the cursor. Whatever you type goes there.')}
 					</p>
 				{:else}
-					<p class="cursor-note">✓ Σωστά! Τώρα πατήστε το πλήκτρο Enter.</p>
+					<p class="cursor-note">{localize('✓ Σωστά! Τώρα πατήστε το πλήκτρο Enter.', '✓ Correct! Now press the Enter key.')}</p>
 				{/if}
 			</div>
 
@@ -174,7 +175,7 @@
 						if (e.key === 'Enter') checkAnswer();
 					}}
 					class={`h-16 p-6 text-center font-mono text-2xl ${isCorrect ? 'border-green-500 ring-2 ring-green-200' : ''} ${!isCorrect && inputValue.length > 0 ? 'border-red-300' : ''}`}
-					placeholder="Γράψε εδώ..."
+					placeholder={localize('Γράψε εδώ...', 'Type here...')}
 					autocomplete="off"
 					autocorrect="off"
 					autocapitalize="off"
@@ -202,7 +203,7 @@
 					>Enter <CornerDownLeft class="inline h-5 w-5" aria-hidden="true" /></span
 				>
 				<span
-					>{isCorrect ? 'Πατήστε Enter για να τελειώσετε' : 'Όταν τελειώσετε, πατήστε Enter'}</span
+					>{isCorrect ? localize('Πατήστε Enter για να τελειώσετε', 'Press Enter to finish') : localize('Όταν τελειώσετε, πατήστε Enter', 'When you are done, press Enter')}</span
 				>
 			</button>
 		</div>

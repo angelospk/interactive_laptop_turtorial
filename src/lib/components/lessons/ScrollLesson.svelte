@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { toast } from 'svelte-sonner';
 	import type { Lesson } from '$lib/db/schema';
+	import { localize } from '$lib/i18n/ui';
 
 	let { onComplete } = $props<{
 		lesson: Lesson;
@@ -30,7 +31,7 @@
 		onscroll={handleScroll}
 		tabindex="0"
 		role="region"
-		aria-label="Περιοχή κύλισης"
+		aria-label={localize('Περιοχή κύλισης', 'Scroll area')}
 	>
 		<p class="mb-8 text-lg font-medium text-slate-700">Scroll down to find the secret code...</p>
 

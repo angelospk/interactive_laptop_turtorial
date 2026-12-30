@@ -7,6 +7,7 @@
 	import { CheckCircle } from '@lucide/svelte';
 	import { page } from '$app/state';
 	import { matchesStep, shortcutSteps } from '$lib/lessons/shortcuts';
+	import { localize } from '$lib/i18n/ui';
 
 	interface Props {
 		lesson: Lesson;
@@ -143,7 +144,7 @@
 
 			{#if !completed}
 				<div class="current-task py-8">
-					<p class="mb-4 text-lg text-slate-500">Πάτησε τα εξής πλήκτρα:</p>
+					<p class="mb-4 text-lg text-slate-500">{localize('Πάτησε τα εξής πλήκτρα:', 'Press these keys:')}</p>
 					<div class="key-display mb-2 animate-pulse text-5xl font-bold text-primary">
 						{currentTarget?.label}
 					</div>
@@ -157,22 +158,21 @@
 						<div
 							class="mx-auto mt-4 max-w-md rounded-lg border border-yellow-200 bg-yellow-50 p-3 text-sm text-yellow-800"
 						>
-							<span class="font-bold">Σε Mac:</span> ίσως χρειαστεί να κρατάς πατημένο το
-							<span class="rounded bg-yellow-100 px-1 font-mono">Fn</span> όσο πατάς τα F-πλήκτρα (π.χ.
-							Fn + F1).
+							<span class="font-bold">{localize('Σε Mac:', 'On a Mac:')}</span> {localize('ίσως χρειαστεί να κρατάς πατημένο το', 'you may need to hold')}
+							<span class="rounded bg-yellow-100 px-1 font-mono">Fn</span> {localize('όσο πατάς τα F-πλήκτρα (π.χ. Fn + F1).', 'while pressing the F-keys (e.g. Fn + F1).')}
 						</div>
 					{/if}
 
 					{#if lastPressed}
 						<div class="mt-4 text-sm text-slate-400">
-							Πάτησες: <span class="rounded bg-slate-100 px-2 py-1 font-mono">{lastPressed}</span>
+							{localize('Πάτησες:', 'You pressed:')} <span class="rounded bg-slate-100 px-2 py-1 font-mono">{lastPressed}</span>
 						</div>
 					{/if}
 				</div>
 			{:else}
 				<div class="completion-message py-8 text-green-600">
 					<CheckCircle class="mx-auto mb-4 h-16 w-16" />
-					<h2 class="text-3xl font-bold">{m.lesson_complete?.() || 'Ολοκληρώθηκε'}!</h2>
+					<h2 class="text-3xl font-bold">{m.lesson_complete?.() || localize('Ολοκληρώθηκε', 'Completed')}!</h2>
 				</div>
 			{/if}
 		</div>

@@ -17,6 +17,7 @@
 		Battery
 	} from '@lucide/svelte';
 	import LessonTemplate from '../LessonTemplate.svelte';
+	import { localize } from '$lib/i18n/ui';
 
 	let { lesson, onComplete, onBack } = $props<{
 		lesson: Lesson;
@@ -107,7 +108,7 @@
 	function completeLesson() {
 		if (!completed) {
 			completed = true;
-			toast.success('Μπράβο! Ολοκλήρωσες τη δραστηριότητα!');
+			toast.success(localize('Μπράβο! Ολοκλήρωσες τη δραστηριότητα!', 'Well done! You completed the activity!'));
 			clearTimeout(completeTimer);
 			completeTimer = setTimeout(() => {
 				onComplete(100);
@@ -139,13 +140,13 @@
 
 	// Get instruction text based on action
 	const instructions = {
-		open: 'Κάνε κλικ στο κουμπί "📝 Σημειωματάριο" στην μπάρα εργασιών για να ανοίξεις την εφαρμογή.',
-		minimize: 'Κάνε κλικ στο κουμπί (-) στην πάνω δεξιά γωνία για να ελαχιστοποιήσεις το παράθυρο.',
+		open: localize('Κάνε κλικ στο κουμπί "📝 Σημειωματάριο" στην μπάρα εργασιών για να ανοίξεις την εφαρμογή.', 'Click the "📝 Notepad" button on the taskbar to open the app.'),
+		minimize: localize('Κάνε κλικ στο κουμπί (-) στην πάνω δεξιά γωνία για να ελαχιστοποιήσεις το παράθυρο.', 'Click the (-) button in the top-right corner to minimize the window.'),
 		restore:
-			'Κάνε κλικ ξανά στο "📝 Σημειωματάριο" στην μπάρα εργασιών για να επαναφέρεις το παράθυρο.',
-		maximize: 'Κάνε κλικ στο κουμπί (☐) για να μεγιστοποιήσεις το παράθυρο.',
-		close: 'Κάνε κλικ στο κουμπί (X) για να κλείσεις το παράθυρο.',
-		'quick-settings': 'Άνοιξε τις Γρήγορες Ρυθμίσεις (κάτω δεξιά) και βάλε την ένταση στο 50%.'
+			localize('Κάνε κλικ ξανά στο "📝 Σημειωματάριο" στην μπάρα εργασιών για να επαναφέρεις το παράθυρο.', 'Click "📝 Notepad" on the taskbar again to restore the window.'),
+		maximize: localize('Κάνε κλικ στο κουμπί (☐) για να μεγιστοποιήσεις το παράθυρο.', 'Click the (☐) button to maximize the window.'),
+		close: localize('Κάνε κλικ στο κουμπί (X) για να κλείσεις το παράθυρο.', 'Click the (X) button to close the window.'),
+		'quick-settings': localize('Άνοιξε τις Γρήγορες Ρυθμίσεις (κάτω δεξιά) και βάλε την ένταση στο 50%.', 'Open Quick Settings (bottom right) and set the volume to 50%.')
 	};
 </script>
 
@@ -190,7 +191,7 @@
 							role="group"
 						>
 							<div class="flex items-center text-sm text-slate-600">
-								<GripHorizontal class="mr-2 h-4 w-4" /> Σημειωματάριο
+								<GripHorizontal class="mr-2 h-4 w-4" /> {localize('Σημειωματάριο', 'Notepad')}
 							</div>
 							<div class="flex gap-1">
 								<Button
@@ -218,7 +219,7 @@
 						<div class="flex-1 p-4">
 							<textarea
 								class="h-full w-full resize-none border-none font-mono text-sm outline-none"
-								placeholder="Γράψε εδώ τις σημειώσεις σου..."
+								placeholder={localize('Γράψε εδώ τις σημειώσεις σου...', 'Type your notes here...')}
 							></textarea>
 						</div>
 					</div>
@@ -284,7 +285,7 @@
 								<Battery class="h-4 w-4" />
 								<span>85%</span>
 							</div>
-							<button class="hover:text-white">Όλες οι ρυθμίσεις</button>
+							<button class="hover:text-white">{localize('Όλες οι ρυθμίσεις', 'All settings')}</button>
 						</div>
 					</div>
 				{/if}
@@ -301,7 +302,7 @@
 						<Button
 							variant="secondary"
 							class="rounded-sm bg-blue-600 text-white hover:bg-blue-500"
-							onclick={() => toast.info('Μενού Έναρξη')}
+							onclick={() => toast.info(localize('Μενού Έναρξη', 'Start Menu'))}
 						>
 							<div class="grid grid-cols-2 gap-[2px]">
 								<div class="h-1.5 w-1.5 bg-white"></div>
@@ -318,7 +319,7 @@
 								class="bg-slate-700 text-white hover:bg-slate-600"
 								onclick={windowState.isMinimized ? restoreFromTaskbar : openWindow}
 							>
-								📝 Σημειωματάριο
+								📝 {localize('Σημειωματάριο', 'Notepad')}
 							</Button>
 							{#if windowState.isOpen}
 								<div class="absolute bottom-0 h-1 w-full rounded-full bg-blue-400"></div>
@@ -340,13 +341,13 @@
 							class="flex h-full cursor-default flex-col items-end justify-center rounded px-2 text-xs text-white hover:bg-slate-700"
 						>
 							<span
-								>{new Date().toLocaleTimeString('el-GR', {
+								>{new Date().toLocaleTimeString(localize('el-GR', 'en-GB'), {
 									hour: '2-digit',
 									minute: '2-digit'
 								})}</span
 							>
 							<span
-								>{new Date().toLocaleDateString('el-GR', {
+								>{new Date().toLocaleDateString(localize('el-GR', 'en-GB'), {
 									day: '2-digit',
 									month: '2-digit',
 									year: 'numeric'

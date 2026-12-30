@@ -2,6 +2,7 @@
 	import { Button } from '$lib/components/ui/button';
 	import { X, HelpCircle } from 'lucide-svelte';
 	import { fade, fly } from 'svelte/transition';
+	import { localize } from '$lib/i18n/ui';
 
 	let {
 		title,
@@ -25,7 +26,7 @@
 			<div class="mb-4 flex items-center justify-between">
 				<div class="flex items-center gap-2 text-xl font-bold text-blue-600">
 					<HelpCircle class="h-6 w-6" />
-					<h2>Οδηγίες</h2>
+					<h2>{localize('Οδηγίες', 'Instructions')}</h2>
 				</div>
 				<Button variant="ghost" size="icon" onclick={onClose}>
 					<X class="h-5 w-5" />
@@ -38,7 +39,7 @@
 			</div>
 
 			<div class="flex justify-end">
-				<Button onclick={onClose} class="w-full sm:w-auto">Κατάλαβα!</Button>
+				<Button onclick={onClose} class="w-full sm:w-auto">{localize('Κατάλαβα!', 'Got it!')}</Button>
 			</div>
 		</div>
 	</div>

@@ -4,6 +4,7 @@
 	import LessonTemplate from '../LessonTemplate.svelte';
 	import HealthApp from '$lib/components/apps/HealthApp.svelte';
 	import { parseHealthSimConfig, matchHealthGoal } from '$lib/lessons/healthSim';
+	import { localize } from '$lib/i18n/ui';
 
 	/**
 	 * Goal-driven health-services simulation (issue B2). Self-contained: the goal
@@ -35,7 +36,7 @@
 
 	function succeed() {
 		done = true;
-		feedback = config.successMessage ?? 'Μπράβο! Τα καταφέρατε.';
+		feedback = config.successMessage ?? localize('Μπράβο! Τα καταφέρατε.', 'Well done! You did it.');
 		clearTimeout(completeTimer);
 		completeTimer = setTimeout(() => onComplete(scoreFor(wrongTaps)), 900);
 	}
@@ -55,12 +56,12 @@
 		}
 
 		if (action === 'health-wrong-message') {
-			miss('Αυτό είναι μήνυμα από φίλη. Ανοίξτε το επίσημο μήνυμα με τον κωδικό της συνταγής.');
+			miss(localize('Αυτό είναι μήνυμα από φίλη. Ανοίξτε το επίσημο μήνυμα με τον κωδικό της συνταγής.', 'This is a message from a friend. Open the official message with the prescription code.'));
 		} else if (action === 'health-wrong-section') {
-			miss('Όχι εδώ. Πατήστε «Οι συνταγές μου» για να δείτε τα φάρμακά σας.');
+			miss(localize('Όχι εδώ. Πατήστε «Οι συνταγές μου» για να δείτε τα φάρμακά σας.', 'Not here. Press "My prescriptions" to see your medicines.'));
 		} else if (action === 'health-appointment-booked') {
 			// Only fires here when a targetSlotId is set and the wrong slot was picked.
-			miss('Διαλέξτε την ώρα που ζητά το μάθημα και πατήστε ξανά «Κλείσε ραντεβού».');
+			miss(localize('Διαλέξτε την ώρα που ζητά το μάθημα και πατήστε ξανά «Κλείσε ραντεβού».', 'Pick the time the lesson asks for and press "Book appointment" again.'));
 		}
 	}
 </script>

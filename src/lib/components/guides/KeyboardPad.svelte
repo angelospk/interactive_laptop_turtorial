@@ -6,6 +6,7 @@
 	 * and "pad-cleared" (Backspace emptied it).
 	 */
 	import type { GuideEvent } from '$lib/guides';
+	import { localize } from '$lib/i18n/ui';
 
 	let { onEvent } = $props<{ onEvent: (event: GuideEvent) => void }>();
 
@@ -19,7 +20,7 @@
 	const language = $derived.by(() => {
 		const last = [...value].reverse().find((c) => /\p{L}/u.test(c));
 		if (!last) return null;
-		return /\p{Script=Greek}/u.test(last) ? 'ΕΛ' : 'EN';
+		return /\p{Script=Greek}/u.test(last) ? localize('ΕΛ', 'EL') : 'EN';
 	});
 
 	// Only a box the learner emptied counts as cleared, not one left with spaces.
@@ -48,7 +49,7 @@
 		{#each sent as line, i (i)}
 			<p class="bubble">{line}</p>
 		{:else}
-			<p class="empty">Ό,τι γράψετε και στείλετε με Enter, εμφανίζεται εδώ.</p>
+			<p class="empty">{localize('Ό,τι γράψετε και στείλετε με Enter, εμφανίζεται εδώ.', 'Whatever you type and send with Enter shows up here.')}</p>
 		{/each}
 	</div>
 
@@ -59,8 +60,8 @@
 			type="text"
 			class="box"
 			class:needs-click={!focused}
-			placeholder="Πατήστε εδώ και γράψτε…"
-			aria-label="Κουτί κειμένου"
+			placeholder={localize('Πατήστε εδώ και γράψτε…', 'Click here and type…')}
+			aria-label={localize('Κουτί κειμένου', 'Text box')}
 			autocomplete="off"
 			autocapitalize="off"
 			spellcheck="false"
@@ -72,21 +73,21 @@
 			}}
 			onblur={() => (focused = false)}
 		/>
-		<span data-guide="language" class="language" title="Γλώσσα πληκτρολογίου">
-			{language ?? 'ΕΛ / EN'}
+		<span data-guide="language" class="language" title={localize('Γλώσσα πληκτρολογίου', 'Keyboard language')}>
+			{language ?? localize('ΕΛ / EN', 'EL / EN')}
 		</span>
 	</div>
 	<p class="status">
 		{#if focused}
-			✓ Η γραμμή που αναβοσβήνει είναι ο κέρσορας. Ό,τι γράψετε μπαίνει εκεί.
+			{localize('✓ Η γραμμή που αναβοσβήνει είναι ο κέρσορας. Ό,τι γράψετε μπαίνει εκεί.', '✓ The blinking line is the cursor. Whatever you type goes there.')}
 		{:else}
 			<button type="button" class="click-hint" onclick={() => input?.focus()}>
-				👆 Πατήστε μέσα στο κουτί για να γράψετε
+				{localize('👆 Πατήστε μέσα στο κουτί για να γράψετε', '👆 Click inside the box to type')}
 			</button>
 		{/if}
 	</p>
 
-	<div class="keys" aria-label="Χρήσιμα πλήκτρα">
+	<div class="keys" aria-label={localize('Χρήσιμα πλήκτρα', 'Useful keys')}>
 		<div data-guide="shift-key" class="key wide">⇧ Shift</div>
 		<div data-guide="tonos-key" class="key">΄ ;</div>
 		<div data-guide="at-key" class="key">@ 2</div>

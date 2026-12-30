@@ -8,6 +8,7 @@
 	import type { Component } from 'svelte';
 	import type { Lesson } from '$lib/db/schema';
 	import type { GuideEvent, GuideSim } from '$lib/guides';
+	import { localize } from '$lib/i18n/ui';
 
 	// eslint-disable-next-line @typescript-eslint/no-explicit-any
 	type SimComponent = Component<any>;
@@ -100,13 +101,13 @@
 		class="flex h-full flex-col items-center justify-center gap-4 bg-slate-50 p-6 text-center text-base text-slate-700"
 		role="alert"
 	>
-		<p>Δεν ήταν δυνατή η φόρτωση της προσομοίωσης.</p>
+		<p>{localize('Δεν ήταν δυνατή η φόρτωση της προσομοίωσης.', "The simulation couldn't load.")}</p>
 		<button
 			type="button"
 			class="min-h-12 rounded-lg border-2 border-slate-400 bg-white px-5 py-2 text-base font-semibold hover:bg-slate-50 focus-visible:ring-4 focus-visible:ring-blue-300 focus-visible:outline-none"
 			onclick={retryLoad}
 		>
-			Δοκιμάστε ξανά
+			{localize('Δοκιμάστε ξανά', 'Try again')}
 		</button>
 	</div>
 {:else if !LoadedComponent || loadedSim !== sim}
@@ -115,7 +116,7 @@
 		role="status"
 		aria-live="polite"
 	>
-		Φόρτωση προσομοίωσης…
+		{localize('Φόρτωση προσομοίωσης…', 'Loading simulation…')}
 	</div>
 {:else if sim === 'browser'}
 	<LoadedComponent {config} onAction={report} />

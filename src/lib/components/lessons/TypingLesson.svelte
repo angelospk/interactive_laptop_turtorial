@@ -2,6 +2,7 @@
 	import { toast } from 'svelte-sonner';
 	import type { Lesson } from '$lib/db/schema';
 	import { Input } from '$lib/components/ui/input';
+	import { localize } from '$lib/i18n/ui';
 
 	let { lesson, onComplete } = $props<{
 		lesson: Lesson;
@@ -17,7 +18,7 @@
 		simple: 'hello world',
 		capitals: 'Hello World',
 		'mixed-case': 'Svelte is Awesome',
-		accents: 'καλημέρα',
+		accents: localize('καλημέρα', 'morning'),
 		'with-errors': 'Please fix this tpo', // Intentionally misspelled if we wanted correction logic, but for now simple match
 		'special-chars': 'user@example.com',
 		paragraph: 'The quick brown fox jumps over the lazy dog.',

@@ -4,6 +4,7 @@
 	import { toast } from 'svelte-sonner';
 	import { Card, CardContent, CardHeader, CardTitle } from '$lib/components/ui/card';
 	import * as ContextMenu from '$lib/components/ui/context-menu';
+	import { localize } from '$lib/i18n/ui';
 
 	// --- 1. Sniper Exercise (Hover) ---
 	let bubbles = $state(
@@ -27,7 +28,7 @@
 
 	function checkSniperCompletion() {
 		if (bubbles.every((b) => b.hovered)) {
-			toast.success('Άσκηση 1: Τέλειος σκοπευτής!');
+			toast.success(localize('Άσκηση 1: Τέλειος σκοπευτής!', 'Exercise 1: Perfect aim!'));
 			appState.updateProgress('module1', 15);
 		}
 	}
@@ -37,7 +38,7 @@
 	function handleClickTarget(index: number) {
 		clickTargets[index] = false;
 		if (clickTargets.every((t) => !t)) {
-			toast.success('Άσκηση 2: Εξαφάνισες τα κουμπιά!');
+			toast.success(localize('Άσκηση 2: Εξαφάνισες τα κουμπιά!', 'Exercise 2: You made the buttons disappear!'));
 			appState.updateProgress('module1', 30);
 		}
 	}
@@ -47,16 +48,16 @@
 	function handleDoubleClick() {
 		if (!folderOpen) {
 			folderOpen = true;
-			toast.success('Άσκηση 3: Ο φάκελος άνοιξε!');
+			toast.success(localize('Άσκηση 3: Ο φάκελος άνοιξε!', 'Exercise 3: The folder opened!'));
 			appState.updateProgress('module1', 45);
 		}
 	}
 
 	// --- 4. Drag & Drop Puzzle ---
 	let puzzlePieces = $state([
-		{ id: 'square', color: 'bg-red-500', name: 'Τετράγωνο', dropped: false },
-		{ id: 'circle', color: 'bg-blue-500', name: 'Κύκλος', dropped: false },
-		{ id: 'triangle', color: 'bg-green-500', name: 'Τρίγωνο', dropped: false }
+		{ id: 'square', color: 'bg-red-500', name: localize('Τετράγωνο', 'Square'), dropped: false },
+		{ id: 'circle', color: 'bg-blue-500', name: localize('Κύκλος', 'Circle'), dropped: false },
+		{ id: 'triangle', color: 'bg-green-500', name: localize('Τρίγωνο', 'Triangle'), dropped: false }
 	]);
 	let draggingItem: string | null = null;
 
@@ -79,18 +80,18 @@
 			if (piece) {
 				piece.dropped = true;
 				if (puzzlePieces.every((p) => p.dropped)) {
-					toast.success('Άσκηση 4: Το παζλ ολοκληρώθηκε!');
+					toast.success(localize('Άσκηση 4: Το παζλ ολοκληρώθηκε!', 'Exercise 4: The puzzle is complete!'));
 					appState.updateProgress('module1', 65);
 				}
 			}
 		} else {
-			toast.error('Λάθος σχήμα! Προσπάθησε ξανά.');
+			toast.error(localize('Λάθος σχήμα! Προσπάθησε ξανά.', 'Wrong shape! Try again.'));
 		}
 	}
 
 	// --- 5. Right Click Exercise ---
 	function handleRightClick() {
-		toast.success('Άσκηση 5: Βρήκες το κρυμμένο μενού!');
+		toast.success(localize('Άσκηση 5: Βρήκες το κρυμμένο μενού!', 'Exercise 5: You found the hidden menu!'));
 		appState.updateProgress('module1', 80);
 	}
 
@@ -99,7 +100,7 @@
 		const target = e.currentTarget as HTMLElement;
 		// Check if scrolled to the bottom
 		if (target.scrollHeight - target.scrollTop === target.clientHeight) {
-			toast.success('Άσκηση 6: Έφτασες στο τέλος!');
+			toast.success(localize('Άσκηση 6: Έφτασες στο τέλος!', 'Exercise 6: You reached the end!'));
 			appState.updateProgress('module1', 100);
 		}
 	}
@@ -109,10 +110,10 @@
 	<!-- 1. Sniper -->
 	<Card>
 		<CardHeader>
-			<CardTitle>1. Ο Σκοπευτής (Hover)</CardTitle>
+			<CardTitle>{localize('1. Ο Σκοπευτής (Hover)', '1. The Sniper (Hover)')}</CardTitle>
 		</CardHeader>
 		<CardContent>
-			<p class="mb-4 text-sm text-slate-600">Πέρνα τον κέρσορα πάνω από τις φούσκες.</p>
+			<p class="mb-4 text-sm text-slate-600">{localize('Πέρνα τον κέρσορα πάνω από τις φούσκες.', 'Move the cursor over the bubbles.')}</p>
 			<div class="relative h-48 w-full rounded-md bg-slate-100">
 				{#each bubbles as bubble (bubble.id)}
 					<!-- simulated surface / mouse-skill drill: the mouse gesture is the lesson -->
@@ -132,14 +133,14 @@
 	<!-- 2. Click -->
 	<Card>
 		<CardHeader>
-			<CardTitle>2. Το Μοναδικό Κλικ</CardTitle>
+			<CardTitle>{localize('2. Το Μοναδικό Κλικ', '2. The Single Click')}</CardTitle>
 		</CardHeader>
 		<CardContent>
-			<p class="mb-4 text-sm text-slate-600">Κάνε κλικ για να εξαφανίσεις τα κουμπιά.</p>
+			<p class="mb-4 text-sm text-slate-600">{localize('Κάνε κλικ για να εξαφανίσεις τα κουμπιά.', 'Click to make the buttons disappear.')}</p>
 			<div class="flex h-48 items-center justify-center gap-2">
 				{#each clickTargets as target, i (i)}
 					{#if target}
-						<Button onclick={() => handleClickTarget(i)}>Πάτησέ με</Button>
+						<Button onclick={() => handleClickTarget(i)}>{localize('Πάτησέ με', 'Click me')}</Button>
 					{/if}
 				{/each}
 			</div>
@@ -149,16 +150,16 @@
 	<!-- 3. Double Click -->
 	<Card>
 		<CardHeader>
-			<CardTitle>3. Ο Διπλός Πράκτορας</CardTitle>
+			<CardTitle>{localize('3. Ο Διπλός Πράκτορας', '3. The Double Agent')}</CardTitle>
 		</CardHeader>
 		<CardContent>
-			<p class="mb-4 text-sm text-slate-600">Κάνε διπλό κλικ για να ανοίξεις τον φάκελο.</p>
+			<p class="mb-4 text-sm text-slate-600">{localize('Κάνε διπλό κλικ για να ανοίξεις τον φάκελο.', 'Double-click to open the folder.')}</p>
 			<!-- simulated surface / mouse-skill drill: the mouse gesture is the lesson -->
 			<!-- svelte-ignore a11y_no_static_element_interactions -->
 			<div
 				class="flex h-48 items-center justify-center"
 				ondblclick={handleDoubleClick}
-				title="Κάνε διπλό κλικ εδώ"
+				title={localize('Κάνε διπλό κλικ εδώ', 'Double-click here')}
 			>
 				<span class="text-6xl transition-transform" class:scale-110={folderOpen}>
 					{folderOpen ? '📂' : '📁'}
@@ -170,10 +171,10 @@
 	<!-- 4. Drag & Drop -->
 	<Card class="lg:col-span-2">
 		<CardHeader>
-			<CardTitle>4. Το Παζλ (Drag & Drop)</CardTitle>
+			<CardTitle>{localize('4. Το Παζλ (Drag & Drop)', '4. The Puzzle (Drag & Drop)')}</CardTitle>
 		</CardHeader>
 		<CardContent>
-			<p class="mb-4 text-sm text-slate-600">Σύρε κάθε σχήμα στη σωστή του θέση.</p>
+			<p class="mb-4 text-sm text-slate-600">{localize('Σύρε κάθε σχήμα στη σωστή του θέση.', 'Drag each shape to its right place.')}</p>
 			<div class="flex h-48 items-center justify-around">
 				<!-- Pieces -->
 				<div class="flex flex-col gap-4">
@@ -233,12 +234,12 @@
 					}}
 				>
 					<span class="mb-2 text-4xl">🍎</span>
-					<p class="font-bold">Κάνε δεξί κλικ στο μήλο!</p>
+					<p class="font-bold">{localize('Κάνε δεξί κλικ στο μήλο!', 'Right-click the apple!')}</p>
 				</div>
 			</ContextMenu.Trigger>
 			<ContextMenu.Content>
-				<ContextMenu.Item>Φάε με</ContextMenu.Item>
-				<ContextMenu.Item>Ιδιότητες</ContextMenu.Item>
+				<ContextMenu.Item>{localize('Φάε με', 'Eat me')}</ContextMenu.Item>
+				<ContextMenu.Item>{localize('Ιδιότητες', 'Properties')}</ContextMenu.Item>
 			</ContextMenu.Content>
 		</ContextMenu.Root>
 	</Card>
@@ -246,20 +247,20 @@
 	<!-- 6. Scroll -->
 	<Card class="lg:col-span-3">
 		<CardHeader>
-			<CardTitle>6. Ο Τροχός (Scrolling)</CardTitle>
+			<CardTitle>{localize('6. Ο Τροχός (Scrolling)', '6. The Wheel (Scrolling)')}</CardTitle>
 		</CardHeader>
 		<CardContent>
-			<p class="mb-4 text-sm text-slate-600">Χρησιμοποίησε τη ροδέλα για να βρεις τον κωδικό.</p>
+			<p class="mb-4 text-sm text-slate-600">{localize('Χρησιμοποίησε τη ροδέλα για να βρεις τον κωδικό.', 'Use the scroll wheel to find the code.')}</p>
 			<div class="h-64 overflow-y-scroll rounded-md border bg-gray-100 p-4" onscroll={handleScroll}>
-				<p>Συνέχισε να σκρολάρεις...</p>
+				<p>{localize('Συνέχισε να σκρολάρεις...', 'Keep scrolling...')}</p>
 				<div class="h-32"></div>
-				<p>Ακόμα λίγο...</p>
+				<p>{localize('Ακόμα λίγο...', 'A little more...')}</p>
 				<div class="h-64"></div>
-				<p>Έχεις δυνατά δάχτυλα!</p>
+				<p>{localize('Έχεις δυνατά δάχτυλα!', 'You have strong fingers!')}</p>
 				<div class="h-96"></div>
-				<p>Είσαι κοντά!</p>
+				<p>{localize('Είσαι κοντά!', "You're close!")}</p>
 				<div class="h-32"></div>
-				<p class="text-center text-lg font-bold">Κωδικός: SVELTE-2025</p>
+				<p class="text-center text-lg font-bold">{localize('Κωδικός: SVELTE-2025', 'Code: SVELTE-2025')}</p>
 			</div>
 		</CardContent>
 	</Card>

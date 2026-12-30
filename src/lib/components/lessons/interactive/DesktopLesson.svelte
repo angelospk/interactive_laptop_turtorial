@@ -32,6 +32,7 @@
 		availableApps,
 		type DesktopAppComponent
 	} from '$lib/components/desktop/desktopAppRegistry';
+	import { localize } from '$lib/i18n/ui';
 
 	let {
 		lesson,
@@ -249,10 +250,10 @@
 	}
 
 	const desktopMenu = $derived([
-		{ label: 'Μεγάλα εικονίδια', checked: largeIcons, onSelect: () => (largeIcons = true) },
-		{ label: 'Μεσαία εικονίδια', checked: !largeIcons, onSelect: () => (largeIcons = false) },
+		{ label: localize('Μεγάλα εικονίδια', 'Large icons'), checked: largeIcons, onSelect: () => (largeIcons = true) },
+		{ label: localize('Μεσαία εικονίδια', 'Medium icons'), checked: !largeIcons, onSelect: () => (largeIcons = false) },
 		{
-			label: 'Ρυθμίσεις οθόνης',
+			label: localize('Ρυθμίσεις οθόνης', 'Display settings'),
 			onSelect: () => {
 				openSettingsToPage('display');
 				// The same place as Ρυθμίσεις → Οθόνη, so it counts the same.
@@ -326,7 +327,7 @@
 
 			if (checkGoalMatch(goal as GoalId, action, data, config)) {
 				completed = true;
-				toast.success('Μπράβο! Ολοκλήρωσες τη δραστηριότητα!');
+				toast.success(localize('Μπράβο! Ολοκλήρωσες τη δραστηριότητα!', 'Well done! You completed the activity!'));
 				clearTimeout(completeTimer);
 				completeTimer = setTimeout(() => {
 					onComplete(100);
@@ -334,7 +335,7 @@
 			}
 		} catch (err) {
 			console.error('Error checking goal:', err);
-			toast.error('Παρουσιάστηκε σφάλμα κατά τον έλεγχο της δραστηριότητας.');
+			toast.error(localize('Παρουσιάστηκε σφάλμα κατά τον έλεγχο της δραστηριότητας.', 'An error occurred while checking the activity.'));
 		}
 	}
 
@@ -452,19 +453,19 @@
 							<div class="flex h-full items-center justify-center bg-white p-4 text-center">
 								{#if appDef && appFailed}
 									<div class="flex flex-col items-center gap-3" role="alert">
-										<p class="text-base text-slate-700">Δεν ήταν δυνατή η φόρτωση της εφαρμογής.</p>
+										<p class="text-base text-slate-700">{localize('Δεν ήταν δυνατή η φόρτωση της εφαρμογής.', "The app couldn't load.")}</p>
 										<button
 											type="button"
 											class="min-h-11 rounded-lg border-2 border-slate-400 bg-white px-4 py-2 text-base font-semibold hover:bg-slate-50 focus-visible:ring-4 focus-visible:ring-blue-300 focus-visible:outline-none"
 											onclick={() => appDef && retryApp(appDef.id)}
 										>
-											Δοκιμάστε ξανά
+											{localize('Δοκιμάστε ξανά', 'Try again')}
 										</button>
 									</div>
 								{:else if appDef}
-									<p class="text-slate-600" role="status" aria-live="polite">Φόρτωση εφαρμογής…</p>
+									<p class="text-slate-600" role="status" aria-live="polite">{localize('Φόρτωση εφαρμογής…', 'Loading app…')}</p>
 								{:else}
-									<p class="text-slate-400">Η εφαρμογή δεν είναι διαθέσιμη</p>
+									<p class="text-slate-400">{localize('Η εφαρμογή δεν είναι διαθέσιμη', 'The app is not available')}</p>
 								{/if}
 							</div>
 						</Window>

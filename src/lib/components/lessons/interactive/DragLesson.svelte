@@ -4,6 +4,7 @@
 	import type { Lesson } from '$lib/db/schema';
 	import LessonTemplate from '../LessonTemplate.svelte';
 	import { coerceVariant, DRAG_THEMES, type DragTheme } from '$lib/lessons/gameConfig';
+	import { localize } from '$lib/i18n/ui';
 
 	let { lesson, onComplete, onBack } = $props<{
 		lesson: Lesson;
@@ -50,29 +51,29 @@
 	const themes: Record<DragTheme, ThemeConfig> = {
 		shapes: {
 			items: [
-				{ id: 'square', name: 'Τετράγωνο', color: 'bg-red-500', shapeClass: 'rounded-md' },
-				{ id: 'circle', name: 'Κύκλος', color: 'bg-blue-500', shapeClass: 'rounded-full' },
-				{ id: 'triangle', name: 'Τρίγωνο', color: 'bg-green-500', isTriangle: true }
+				{ id: 'square', name: localize('Τετράγωνο', 'Square'), color: 'bg-red-500', shapeClass: 'rounded-md' },
+				{ id: 'circle', name: localize('Κύκλος', 'Circle'), color: 'bg-blue-500', shapeClass: 'rounded-full' },
+				{ id: 'triangle', name: localize('Τρίγωνο', 'Triangle'), color: 'bg-green-500', isTriangle: true }
 			],
 			dropZoneLabel: (name: string) => name
 		},
 		recycle: {
 			items: [
-				{ id: 'paper', name: 'Χαρτί', icon: '📄', color: 'bg-white border', target: 'blue-bin' },
+				{ id: 'paper', name: localize('Χαρτί', 'Paper'), icon: '📄', color: 'bg-white border', target: 'blue-bin' },
 				{
 					id: 'plastic',
-					name: 'Πλαστικό',
+					name: localize('Πλαστικό', 'Plastic'),
 					icon: '🥤',
 					color: 'bg-transparent',
 					target: 'blue-bin'
 				},
-				{ id: 'glass', name: 'Γυαλί', icon: '🍾', color: 'bg-transparent', target: 'blue-bin' }, // Simplified recycling
-				{ id: 'banana', name: 'Φλούδα', icon: '🍌', color: 'bg-transparent', target: 'green-bin' },
-				{ id: 'apple', name: 'Μήλο', icon: '🍎', color: 'bg-transparent', target: 'green-bin' }
+				{ id: 'glass', name: localize('Γυαλί', 'Glass'), icon: '🍾', color: 'bg-transparent', target: 'blue-bin' }, // Simplified recycling
+				{ id: 'banana', name: localize('Φλούδα', 'Banana peel'), icon: '🍌', color: 'bg-transparent', target: 'green-bin' },
+				{ id: 'apple', name: localize('Μήλο', 'Apple'), icon: '🍎', color: 'bg-transparent', target: 'green-bin' }
 			],
 			dropZones: [
-				{ id: 'blue-bin', name: 'Ανακύκλωση', color: 'bg-blue-100 border-blue-500', icon: '♻️' },
-				{ id: 'green-bin', name: 'Οργανικά', color: 'bg-green-100 border-green-500', icon: '🗑️' }
+				{ id: 'blue-bin', name: localize('Ανακύκλωση', 'Recycling'), color: 'bg-blue-100 border-blue-500', icon: '♻️' },
+				{ id: 'green-bin', name: localize('Οργανικά', 'Organic'), color: 'bg-green-100 border-green-500', icon: '🗑️' }
 			]
 		},
 		puzzle: {
@@ -148,13 +149,13 @@
 			piece.dropped = true;
 			checkCompletion();
 		} else {
-			toast.error('Λάθος θέση! Προσπάθησε ξανά.');
+			toast.error(localize('Λάθος θέση! Προσπάθησε ξανά.', 'Wrong place! Try again.'));
 		}
 	}
 
 	function checkCompletion() {
 		if (pieces.every((p) => p.dropped)) {
-			toast.success('Μπράβο!');
+			toast.success(localize('Μπράβο!', 'Well done!'));
 			onComplete(100);
 		}
 	}
@@ -164,7 +165,7 @@
 	<div class="flex min-h-[400px] flex-col gap-8 p-4">
 		<div class="mb-4 text-center">
 			<p class="text-lg text-slate-700">
-				{config.instructions || 'Σύρετε τα αντικείμενα στη σωστή θέση.'}
+				{config.instructions || localize('Σύρετε τα αντικείμενα στη σωστή θέση.', 'Drag the items to the right place.')}
 			</p>
 		</div>
 

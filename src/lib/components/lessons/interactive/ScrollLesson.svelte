@@ -3,6 +3,7 @@
 	import type { Lesson } from '$lib/db/schema';
 	import LessonTemplate from '../LessonTemplate.svelte';
 	import * as m from '$lib/paraglide/messages.js';
+	import { localize } from '$lib/i18n/ui';
 
 	interface Props {
 		lesson: Lesson;
@@ -80,10 +81,10 @@
 				class="complete-screen flex flex-1 flex-col items-center justify-center rounded-lg bg-white p-8"
 			>
 				<h2 class="mb-2 text-3xl font-bold text-green-600">
-					✓ {m.lesson_complete?.() || 'Ολοκληρώθηκε'}!
+					✓ {m.lesson_complete?.() || localize('Ολοκληρώθηκε', 'Completed')}!
 				</h2>
 				<p class="text-lg text-slate-500">
-					{m.final_score?.() || 'Βαθμολογία'}: {scrollY >= targetDistance
+					{m.final_score?.() || localize('Βαθμολογία', 'Score')}: {scrollY >= targetDistance
 						? 100
 						: Math.round(progress)}
 				</p>
@@ -93,9 +94,9 @@
 				class="flex shrink-0 items-center justify-between rounded-t-lg bg-blue-600 p-4 text-white"
 			>
 				<div class="font-bold">
-					{config.instructions || 'Κυλήστε μέχρι το τέλος της σελίδας.'}
+					{config.instructions || localize('Κυλήστε μέχρι το τέλος της σελίδας.', 'Scroll to the bottom of the page.')}
 				</div>
-				<div class="font-mono">{m.progress?.() || 'Πρόοδος'}: {Math.round(progress)}%</div>
+				<div class="font-mono">{m.progress?.() || localize('Πρόοδος', 'Progress')}: {Math.round(progress)}%</div>
 			</div>
 
 			<!-- Scroll Container -->

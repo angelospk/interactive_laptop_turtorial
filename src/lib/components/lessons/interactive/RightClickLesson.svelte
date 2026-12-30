@@ -5,6 +5,7 @@
 	import * as m from '$lib/paraglide/messages.js';
 	import { fly } from 'svelte/transition';
 	import { coerceVariant, RIGHT_CLICK_THEMES, type RightClickTheme } from '$lib/lessons/gameConfig';
+	import { localize } from '$lib/i18n/ui';
 
 	interface Props {
 		lesson: Lesson;
@@ -26,12 +27,12 @@
 	const themes: Record<RightClickTheme, { icon: string; label: string; content: string }> = {
 		default: {
 			icon: '📦',
-			label: 'Κουτί',
-			content: 'Έκπληξη!'
+			label: localize('Κουτί', 'Box'),
+			content: localize('Έκπληξη!', 'Surprise!')
 		},
 		mystery: {
 			icon: '🎁',
-			label: 'Δώρο',
+			label: localize('Δώρο', 'Gift'),
 			content: '🎉'
 		}
 	} satisfies Record<RightClickTheme, unknown>;
@@ -121,25 +122,25 @@
 		{#if isComplete}
 			<div class="complete-screen">
 				<h2 class="mb-2 text-3xl font-bold text-green-600">
-					✓ {m.lesson_complete?.() || 'Ολοκληρώθηκε'}!
+					✓ {m.lesson_complete?.() || localize('Ολοκληρώθηκε', 'Completed')}!
 				</h2>
 				<p class="mb-2 text-xl">
-					{m.successful_hovers?.() || 'Επιτυχίες'}: {successCount}/{targetCount}
+					{m.successful_hovers?.() || localize('Επιτυχίες', 'Successes')}: {successCount}/{targetCount}
 				</p>
-				<p class="text-lg text-slate-500">{m.final_score?.() || 'Βαθμολογία'}: {score}</p>
+				<p class="text-lg text-slate-500">{m.final_score?.() || localize('Βαθμολογία', 'Score')}: {score}</p>
 			</div>
 		{:else}
 			<div class="game-ui">
 				<p class="mx-4 mt-4 text-center text-lg font-semibold text-slate-700">
-					{config.instructions || 'Κάντε δεξί κλικ για να αποκαλύψετε τα αντικείμενα.'}
+					{config.instructions || localize('Κάντε δεξί κλικ για να αποκαλύψετε τα αντικείμενα.', 'Right-click to reveal the items.')}
 				</p>
 				<div
 					class="hud mx-4 mt-4 flex justify-between rounded-lg bg-white/80 p-4 shadow-sm backdrop-blur"
 				>
 					<div class="font-bold text-slate-700">
-						{m.progress?.() || 'Πρόοδος'}: {successCount}/{targetCount}
+						{m.progress?.() || localize('Πρόοδος', 'Progress')}: {successCount}/{targetCount}
 					</div>
-					<div class="font-bold text-green-600">{m.score?.() || 'Σκορ'}: {score}</div>
+					<div class="font-bold text-green-600">{m.score?.() || localize('Σκορ', 'Score')}: {score}</div>
 				</div>
 				<!-- simulated surface / mouse-skill drill: the mouse gesture is the lesson -->
 				<!-- svelte-ignore a11y_no_static_element_interactions -->

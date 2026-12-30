@@ -6,6 +6,7 @@
 	import { checkGoalMatch } from '$lib/lessons/goalHandlers';
 	import { isValidGoalId, type GoalId } from '$lib/lessons/goals';
 	import { parseGovSimConfig } from '$lib/lessons/govSim';
+	import { localize } from '$lib/i18n/ui';
 
 	/**
 	 * Goal-driven gov.gr simulation (gov.gr track, issue B1). Sibling of
@@ -38,7 +39,7 @@
 
 	function succeed() {
 		done = true;
-		feedback = config.successMessage ?? 'Μπράβο! Τα καταφέρατε.';
+		feedback = config.successMessage ?? localize('Μπράβο! Τα καταφέρατε.', 'Well done! You did it.');
 		clearTimeout(completeTimer);
 		completeTimer = setTimeout(() => onComplete(scoreFor(wrongTaps)), 900);
 	}
@@ -64,11 +65,11 @@
 
 		// Contextual, gentle misses per screen.
 		if (action === 'gov-login' && !data.success) {
-			miss('Συμπληρώστε και τα δύο πεδία (Όνομα χρήστη και Κωδικός) και πατήστε «Σύνδεση».');
+			miss(localize('Συμπληρώστε και τα δύο πεδία (Όνομα χρήστη και Κωδικός) και πατήστε «Σύνδεση».', 'Fill in both fields (Username and Password) and press "Sign in".'));
 		} else if (action === 'gov-service-selected') {
-			miss('Δεν είναι αυτή η υπηρεσία. Δείτε ξανά τον τίτλο και διαλέξτε τη σωστή.');
+			miss(localize('Δεν είναι αυτή η υπηρεσία. Δείτε ξανά τον τίτλο και διαλέξτε τη σωστή.', 'That is not the right service. Check the title again and choose the correct one.'));
 		} else if (action === 'gov-authorize') {
-			miss('Σχεδόν! Ελέγξτε ότι συμπληρώσατε σωστά το Ονοματεπώνυμο και το ΑΦΜ.');
+			miss(localize('Σχεδόν! Ελέγξτε ότι συμπληρώσατε σωστά το Ονοματεπώνυμο και το ΑΦΜ.', 'Almost! Check that you filled in the full name and tax number (AFM) correctly.'));
 		}
 	}
 </script>

@@ -4,6 +4,7 @@
 	import LessonTemplate from '../LessonTemplate.svelte';
 	import MobileFrame from '$lib/components/mobile/MobileFrame.svelte';
 	import MobileHomeScreen from '$lib/components/mobile/MobileHomeScreen.svelte';
+	import { localize } from '$lib/i18n/ui';
 
 	interface App {
 		id: string;
@@ -71,7 +72,7 @@
 
 		if (app.id === config.targetAppId) {
 			done = true;
-			feedback = config.successMessage ?? 'Μπράβο! Το βρήκες.';
+			feedback = config.successMessage ?? localize('Μπράβο! Το βρήκες.', 'Well done! You found it.');
 			// Small pause so the success message is seen before advancing.
 			clearTimeout(completeTimer);
 			completeTimer = setTimeout(() => onComplete(scoreFor(wrongTaps)), 900);
@@ -79,7 +80,7 @@
 		}
 
 		wrongTaps += 1;
-		feedback = `Όχι αυτό. Ψάξε το «${target?.label ?? ''}».`;
+		feedback = localize(`Όχι αυτό. Ψάξε το «${target?.label ?? ''}».`, `Not that one. Look for "${target?.label ?? ''}".`);
 		// After a couple of misses, highlight the correct icon (never punish, guide).
 		if (wrongTaps >= 2) showHint = true;
 	}

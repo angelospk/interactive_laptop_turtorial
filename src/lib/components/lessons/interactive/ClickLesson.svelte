@@ -6,6 +6,7 @@
 	import * as m from '$lib/paraglide/messages.js';
 	import { toast } from 'svelte-sonner';
 	import { coerceVariant, CLICK_THEMES, type ClickTheme } from '$lib/lessons/gameConfig';
+	import { localize } from '$lib/i18n/ui';
 
 	interface Props {
 		lesson: Lesson;
@@ -53,7 +54,7 @@
 		},
 		moles: {
 			targetClass: 'bg-transparent border-none shadow-none',
-			content: 'Τυφλοπόντικας',
+			content: localize('Τυφλοπόντικας', 'Mole'),
 			bgClass: 'bg-card',
 			areaClass: 'garden',
 			size: '96px',
@@ -159,11 +160,11 @@
 	function getWrongClickMessage(): string {
 		switch (currentTheme.type) {
 			case 'click':
-				return m.wrong_click_need_single?.() || 'Χρειάζεται απλό κλικ!';
+				return m.wrong_click_need_single?.() || localize('Χρειάζεται απλό κλικ!', 'This needs a single click!');
 			case 'double-click':
-				return m.wrong_click_need_double?.() || 'Χρειάζεται διπλό κλικ!';
+				return m.wrong_click_need_double?.() || localize('Χρειάζεται διπλό κλικ!', 'This needs a double-click!');
 			case 'right-click':
-				return m.wrong_click_need_right?.() || 'Χρειάζεται δεξί κλικ!';
+				return m.wrong_click_need_right?.() || localize('Χρειάζεται δεξί κλικ!', 'This needs a right-click!');
 			default:
 				return '';
 		}
@@ -225,23 +226,23 @@
 		{#if isComplete}
 			<div class="complete-screen">
 				<h2 class="mb-2 text-3xl font-semibold text-success">
-					{m.lesson_complete?.() || 'Ολοκληρώθηκε'}
+					{m.lesson_complete?.() || localize('Ολοκληρώθηκε', 'Completed')}
 				</h2>
 				<p class="mb-2 text-xl">
-					{m.successful_hovers?.() || 'Επιτυχίες'}: {successfulClicks}/{targetCount}
+					{m.successful_hovers?.() || localize('Επιτυχίες', 'Successes')}: {successfulClicks}/{targetCount}
 				</p>
-				<p class="text-lg text-muted-foreground">{m.final_score?.() || 'Βαθμολογία'}: {score}</p>
+				<p class="text-lg text-muted-foreground">{m.final_score?.() || localize('Βαθμολογία', 'Score')}: {score}</p>
 			</div>
 		{:else}
 			<div class="game-ui">
 				<p class="text-center text-xl leading-7 font-semibold text-foreground">
-					{config.instructions || 'Κάντε κλικ στους στόχους.'}
+					{config.instructions || localize('Κάντε κλικ στους στόχους.', 'Click the targets.')}
 				</p>
 				<div class="hud text-base text-muted-foreground tabular-nums">
 					<div>
-						{m.progress?.() || 'Πρόοδος'}: {successfulClicks}/{targetCount}
+						{m.progress?.() || localize('Πρόοδος', 'Progress')}: {successfulClicks}/{targetCount}
 					</div>
-					<div>{m.score?.() || 'Σκορ'}: {score}</div>
+					<div>{m.score?.() || localize('Σκορ', 'Score')}: {score}</div>
 				</div>
 				<div
 					class="game-area relative flex-1 overflow-hidden rounded-[10px] border border-hairline {currentTheme.areaClass ??

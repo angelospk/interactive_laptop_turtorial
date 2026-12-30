@@ -5,6 +5,7 @@
 	 * "pad-double-click", "pad-right-click", "pad-drag-drop").
 	 */
 	import type { GuideEvent } from '$lib/guides';
+	import { localize } from '$lib/i18n/ui';
 
 	let { onEvent } = $props<{ onEvent: (event: GuideEvent) => void }>();
 
@@ -55,12 +56,12 @@
 
 <div class="mouse-pad">
 	<section data-guide="hover" class="spot">
-		<h3>Πέρασμα</h3>
+		<h3>{localize('Πέρασμα', 'Hover')}</h3>
 		<div
 			class="balloon"
 			class:popped
 			role="img"
-			aria-label="Μπαλόνι"
+			aria-label={localize('Μπαλόνι', 'Balloon')}
 			onpointerenter={() => {
 				popped = true;
 				onEvent({ type: 'pad-hover' });
@@ -68,11 +69,11 @@
 		>
 			{popped ? '💥' : '🎈'}
 		</div>
-		<p>Περάστε το βελάκι από πάνω</p>
+		<p>{localize('Περάστε το βελάκι από πάνω', 'Move the pointer over it')}</p>
 	</section>
 
 	<section data-guide="click" class="spot">
-		<h3>Κλικ</h3>
+		<h3>{localize('Κλικ', 'Click')}</h3>
 		<button
 			type="button"
 			class="big-button"
@@ -81,13 +82,13 @@
 				onEvent({ type: 'pad-click' });
 			}}
 		>
-			Πατήστε με
+			{localize('Πατήστε με', 'Click me')}
 		</button>
-		<p>{clicks ? `Πατήσατε ${clicks} φορές` : 'Ένα πάτημα, αριστερό κουμπί'}</p>
+		<p>{clicks ? localize(`Πατήσατε ${clicks} φορές`, `Clicked ${clicks} ${clicks === 1 ? 'time' : 'times'}`) : localize('Ένα πάτημα, αριστερό κουμπί', 'One press, left button')}</p>
 	</section>
 
 	<section data-guide="double-click" class="spot">
-		<h3>Διπλό κλικ</h3>
+		<h3>{localize('Διπλό κλικ', 'Double-click')}</h3>
 		<button
 			type="button"
 			class="folder"
@@ -97,13 +98,13 @@
 			}}
 		>
 			<span class="text-5xl" aria-hidden="true">{opened ? '📂' : '📁'}</span>
-			<span>Φάκελος</span>
+			<span>{localize('Φάκελος', 'Folder')}</span>
 		</button>
-		<p>{opened ? 'Άνοιξε!' : 'Δύο γρήγορα πατήματα'}</p>
+		<p>{opened ? localize('Άνοιξε!', 'It opened!') : localize('Δύο γρήγορα πατήματα', 'Two quick presses')}</p>
 	</section>
 
 	<section data-guide="right-click" class="spot">
-		<h3>Δεξί κλικ</h3>
+		<h3>{localize('Δεξί κλικ', 'Right-click')}</h3>
 		<div class="relative">
 			<button
 				type="button"
@@ -115,21 +116,21 @@
 				}}
 				onclick={() => (menuOpen = false)}
 			>
-				📄 Έγγραφο
+				📄 {localize('Έγγραφο', 'Document')}
 			</button>
 			{#if menuOpen}
 				<ul class="context-menu" role="menu">
-					<li role="menuitem">Άνοιγμα</li>
-					<li role="menuitem">Αντιγραφή</li>
-					<li role="menuitem">Μετονομασία</li>
+					<li role="menuitem">{localize('Άνοιγμα', 'Open')}</li>
+					<li role="menuitem">{localize('Αντιγραφή', 'Copy')}</li>
+					<li role="menuitem">{localize('Μετονομασία', 'Rename')}</li>
 				</ul>
 			{/if}
 		</div>
-		<p>Το δεξί κουμπί ανοίγει ένα μενού</p>
+		<p>{localize('Το δεξί κουμπί ανοίγει ένα μενού', 'The right button opens a menu')}</p>
 	</section>
 
 	<section data-guide="drag" class="spot wide">
-		<h3>Σύρσιμο</h3>
+		<h3>{localize('Σύρσιμο', 'Drag')}</h3>
 		<div class="drag-row">
 			<!-- The file comes back after each drop: an early try never uses it up. -->
 			<div
@@ -137,7 +138,7 @@
 				class="drag-file"
 				class:dragging={!!drag}
 				role="img"
-				aria-label="Αρχείο για σύρσιμο"
+				aria-label={localize('Αρχείο για σύρσιμο', 'File to drag')}
 				style={drag ? `transform: translate(${drag.dx}px, ${drag.dy}px)` : ''}
 				onpointerdown={startDrag}
 				onpointermove={moveDrag}
@@ -148,10 +149,10 @@
 			</div>
 			<span class="text-3xl text-slate-400" aria-hidden="true">→</span>
 			<div bind:this={bin} data-testid="drag-bin" class="drag-bin" class:over={overBin}>
-				🗑️ {dropped ? 'Μπήκε!' : 'Κάδος'}
+				🗑️ {dropped ? localize('Μπήκε!', 'It went in!') : localize('Κάδος', 'Bin')}
 			</div>
 		</div>
-		<p>Πατήστε, κρατήστε πατημένο και μεταφέρετε</p>
+		<p>{localize('Πατήστε, κρατήστε πατημένο και μεταφέρετε', 'Press, hold, and move it')}</p>
 	</section>
 </div>
 
