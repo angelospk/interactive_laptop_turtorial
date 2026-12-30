@@ -1,0 +1,5 @@
+{
+  "targetQueryTerms[0]": "weather",
+  "targetQueryTerms[1]": "thessaloniki",
+  "instructions": "Tomorrow you are going to Thessaloniki and want to know if it will rain. Type a few words in Google, e.g. «weather Thessaloniki», and press Enter."
+}

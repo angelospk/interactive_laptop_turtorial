@@ -1,0 +1,11 @@
+{
+  "initialData.A1": "Category",
+  "initialData.B1": "Amount (€)",
+  "initialData.A2": "Rent",
+  "initialData.A3": "Electricity",
+  "initialData.A4": "Water",
+  "initialData.A5": "Phone",
+  "initialData.A6": "Supermarket",
+  "initialData.A7": "Total",
+  "instructions": "Click cell B7. Type the formula: =SUM(B2:B6) and press Enter to calculate the total expenses."
+}

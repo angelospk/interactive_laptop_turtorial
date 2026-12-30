@@ -1,0 +1,5 @@
+{
+  "instructions": "Delete the advertising email.",
+  "emails[0].subject": "Offers",
+  "emails[0].body": "Check out our offers."
+}

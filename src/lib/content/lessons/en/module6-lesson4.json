@@ -1,0 +1,6 @@
+{
+  "instructions": "Forward the email from the \"Tax Office\" to your accountant.",
+  "emails[0].sender": "Tax Office <noreply@aade.gr>",
+  "emails[0].subject": "Tax Return",
+  "emails[0].body": "Your tax return."
+}

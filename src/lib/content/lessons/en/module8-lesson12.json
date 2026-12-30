@@ -1,0 +1,17 @@
+{
+  "questions[0].text": "In the neighborhood Facebook group, someone writes a rude comment about you. What do you do?",
+  "questions[0].options[0].text": "I reply immediately in the same tone, to teach them a lesson",
+  "questions[0].options[1].text": "I stay calm and do not start a fight; if they continue, I report them to the admins",
+  "questions[0].options[2].text": "I post their personal details to expose them",
+  "questions[0].explanation": "Behind every screen there is a person. We do not answer aggression with aggression; reporting to the admins is the right path.",
+  "questions[1].text": "You want to wish your niece a happy birthday. Which message is more polite online?",
+  "questions[1].options[0].text": "HAPPY BIRTHDAY!!! CALL ME!!!",
+  "questions[1].options[1].text": "Happy birthday, sweetie! Call me when you have a little time 😊",
+  "questions[1].options[2].text": "hbd cll me",
+  "questions[1].explanation": "All caps online read like shouting, and too many abbreviations make it hard to read. We write the way we would speak in person.",
+  "questions[2].text": "You took a lovely photo with your friends at the seniors' day centre (KAPI). Before posting it online:",
+  "questions[2].options[0].text": "I post it — I am in it too",
+  "questions[2].options[1].text": "I first ask everyone who can be seen if they agree",
+  "questions[2].options[2].text": "I post it and also write everyone's names",
+  "questions[2].explanation": "Someone's photo is their personal data. We always ask permission from those who appear in it before publishing it."
+}

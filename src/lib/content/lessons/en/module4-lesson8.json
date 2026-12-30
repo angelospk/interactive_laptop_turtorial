@@ -1,0 +1,5 @@
+{
+  "instructions": "1. Press and hold the left click on \"Photo.jpg\".\n2. Drag it (without releasing the click) over the \"Photos\" folder.\n3. Release the mouse button to move the file.",
+  "initialFiles[0].name": "Photo.jpg",
+  "initialFiles[1].name": "Photos"
+}

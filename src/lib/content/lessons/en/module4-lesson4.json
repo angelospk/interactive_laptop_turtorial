@@ -1,0 +1,6 @@
+{
+  "instructions": "1. Right-click on \"Document.txt\" and choose \"Copy\".\n2. Open the \"Work\" folder.\n3. Right-click in the empty space and choose \"Paste\".",
+  "initialFiles[0].name": "Document.txt",
+  "initialFiles[1].name": "Work",
+  "targetFile": "Document.txt"
+}

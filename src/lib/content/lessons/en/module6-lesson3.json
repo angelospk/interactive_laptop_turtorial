@@ -1,0 +1,6 @@
+{
+  "instructions": "Open the email from \"Giannis\" and click \"Reply\".",
+  "emails[0].sender": "Giannis <giannis@gmail.com>",
+  "emails[0].subject": "Coffee?",
+  "emails[0].body": "Shall we go for coffee tomorrow?"
+}

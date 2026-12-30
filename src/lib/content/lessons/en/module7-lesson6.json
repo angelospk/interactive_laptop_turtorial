@@ -1,0 +1,10 @@
+{
+  "initialData.A1": "Category",
+  "initialData.B1": "Amount (€)",
+  "initialData.A2": "Rent",
+  "initialData.A3": "Electricity",
+  "initialData.A4": "Water",
+  "initialData.A5": "Phone",
+  "initialData.A6": "Supermarket",
+  "instructions": "Select cells A1 and B1 (click A1, then Shift+click B1) and click the \"B\" button to make them bold."
+}
