@@ -6,17 +6,47 @@
  * instruction refers to the app, so a learner reading «Ανοίξτε το Excel» finds
  * the same word on screen.
  */
+import { localize } from '$lib/i18n/ui';
+
 export const DESKTOP_APPS = [
-	{ id: 'explorer', name: 'Εξερεύνηση', shortName: 'Εξερεύνηση' },
+	{
+		id: 'explorer',
+		name: localize('Εξερεύνηση', 'File Explorer'),
+		shortName: localize('Εξερεύνηση', 'File Explorer')
+	},
 	{ id: 'browser', name: 'Browser', shortName: 'Browser' },
 	{ id: 'email', name: 'Email', shortName: 'Email' },
-	{ id: 'excel', name: 'Excel (Υπολογιστικά Φύλλα)', shortName: 'Excel' },
-	{ id: 'installer', name: 'Εγκατάσταση', shortName: 'Εγκατάσταση' },
-	{ id: 'settings', name: 'Ρυθμίσεις', shortName: 'Ρυθμίσεις' },
-	{ id: 'word', name: 'Word (Επεξεργασία Κειμένου)', shortName: 'Word' },
+	{
+		id: 'excel',
+		name: localize('Excel (Υπολογιστικά Φύλλα)', 'Excel (Spreadsheets)'),
+		shortName: 'Excel'
+	},
+	{
+		id: 'installer',
+		name: localize('Εγκατάσταση', 'Install'),
+		shortName: localize('Εγκατάσταση', 'Install')
+	},
+	{
+		id: 'settings',
+		name: localize('Ρυθμίσεις', 'Settings'),
+		shortName: localize('Ρυθμίσεις', 'Settings')
+	},
+	{
+		id: 'word',
+		name: localize('Word (Επεξεργασία Κειμένου)', 'Word (Word Processing)'),
+		shortName: 'Word'
+	},
 	{ id: 'viber', name: 'Viber', shortName: 'Viber' },
-	{ id: 'meeting', name: 'Βιντεοσύσκεψη', shortName: 'Βιντεοσύσκεψη' },
-	{ id: 'taskmanager', name: 'Διαχείριση εργασιών', shortName: 'Διαχείριση εργασιών' }
+	{
+		id: 'meeting',
+		name: localize('Βιντεοσύσκεψη', 'Video Meeting'),
+		shortName: localize('Βιντεοσύσκεψη', 'Video Meeting')
+	},
+	{
+		id: 'taskmanager',
+		name: localize('Διαχείριση εργασιών', 'Task Manager'),
+		shortName: localize('Διαχείριση εργασιών', 'Task Manager')
+	}
 ] as const;
 
 export type DesktopAppId = (typeof DESKTOP_APPS)[number]['id'];
@@ -39,5 +69,8 @@ export function wrongAppHint(
 	const opened = shortNameOf(openedAppId);
 	const wanted = shortNameOf(config.targetAppId);
 	if (!opened || !wanted) return null;
-	return `Ανοίξατε: ${opened}. Το μάθημα ζητά: ${wanted}.`;
+	return localize(
+		`Ανοίξατε: ${opened}. Το μάθημα ζητά: ${wanted}.`,
+		`You opened: ${opened}. The lesson asks for: ${wanted}.`
+	);
 }

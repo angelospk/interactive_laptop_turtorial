@@ -12,6 +12,7 @@
 		Calculator
 	} from 'lucide-svelte';
 	import { toast } from 'svelte-sonner';
+	import { localize } from '$lib/i18n/ui';
 
 	let {
 		initialData = {},
@@ -143,10 +144,12 @@
 		}
 
 		if (config.targetFormula && cleanUpper.includes(config.targetFormula)) {
-			toast.success('Σωστός τύπος! Αποτέλεσμα: ' + (result ?? ''));
+			toast.success(
+				localize('Σωστός τύπος! Αποτέλεσμα: ' + (result ?? ''), 'Correct formula! Result: ' + (result ?? ''))
+			);
 			onAction('formula-success', { formula });
 		} else if (result !== null) {
-			toast.success(`Αποτέλεσμα: ${result}`);
+			toast.success(localize(`Αποτέλεσμα: ${result}`, `Result: ${result}`));
 		}
 	}
 
@@ -182,7 +185,11 @@
 <div class="flex h-full flex-col overflow-hidden bg-white">
 	<!-- Toolbar -->
 	<div class="flex items-center gap-2 border-b bg-slate-50 p-2">
-		<Button variant="ghost" size="icon" onclick={() => toast.success('Αποθηκεύτηκε')}>
+		<Button
+			variant="ghost"
+			size="icon"
+			onclick={() => toast.success(localize('Αποθηκεύτηκε', 'Saved'))}
+		>
 			<Save class="h-4 w-4" />
 		</Button>
 		<div class="h-6 w-px bg-slate-300"></div>
@@ -191,8 +198,8 @@
 			variant="ghost"
 			size="icon"
 			class={currentStyle.bold ? 'bg-slate-200' : ''}
-			title="Έντονα"
-			aria-label="Έντονα"
+			title={localize('Έντονα', 'Bold')}
+			aria-label={localize('Έντονα', 'Bold')}
 			data-guide="excel-bold"
 			onclick={() => toggleStyle('bold')}
 		>
@@ -246,7 +253,7 @@
 		<Button
 			variant="ghost"
 			size="icon"
-			title="Συναρτήσεις"
+			title={localize('Συναρτήσεις', 'Functions')}
 			data-guide="excel-functions"
 			onclick={() => (formulaBar = '=')}
 		>

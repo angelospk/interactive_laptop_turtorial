@@ -2,6 +2,7 @@
 	import { X, Plus } from 'lucide-svelte';
 	import type { Icon as LucideIcon } from 'lucide-svelte';
 	import { cn } from '$lib/utils';
+	import { localize } from '$lib/i18n/ui';
 	import AppIcon from './AppIcon.svelte';
 
 	/**
@@ -57,11 +58,13 @@
 	>
 		<!-- Header -->
 		<div class="flex items-center justify-between px-8 pt-6">
-			<h2 class="text-lg font-semibold text-white drop-shadow">Προβολή Εργασιών</h2>
+			<h2 class="text-lg font-semibold text-white drop-shadow">
+				{localize('Προβολή Εργασιών', 'Task View')}
+			</h2>
 			<button
 				type="button"
 				class="flex h-10 w-10 items-center justify-center rounded-md text-white hover:bg-white/15 focus-visible:ring-2 focus-visible:ring-white/80 focus-visible:outline-none"
-				aria-label="Κλείσιμο"
+				aria-label={localize('Κλείσιμο', 'Close')}
 				onclick={onClose}
 			>
 				<X class="h-5 w-5" />
@@ -72,7 +75,9 @@
 		<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
 		<div class="flex flex-1 items-center justify-center px-8" onclick={handleBackdropClick}>
 			{#if openApps.length === 0}
-				<p class="rounded-lg bg-black/30 px-4 py-2 text-slate-200">Δεν υπάρχουν ανοιχτά παράθυρα</p>
+				<p class="rounded-lg bg-black/30 px-4 py-2 text-slate-200">
+					{localize('Δεν υπάρχουν ανοιχτά παράθυρα', 'No open windows')}
+				</p>
 			{:else}
 				<div class="grid w-full max-w-4xl grid-cols-2 gap-6 md:grid-cols-3">
 					{#each openApps as app (app.id)}
@@ -86,13 +91,15 @@
 									<AppIcon id={appDef.id} fallback={appDef.icon} class="h-5 w-5 shrink-0" />
 									<span class="truncate">{appDef.name}</span>
 									{#if app.minimized}
-										<span class="text-xs text-slate-300">(ελαχιστοποιημένο)</span>
+										<span class="text-xs text-slate-300"
+											>{localize('(ελαχιστοποιημένο)', '(minimized)')}</span
+										>
 									{/if}
 									{#if onCloseApp}
 										<button
 											type="button"
 											class="ml-auto flex h-7 w-7 shrink-0 items-center justify-center rounded text-white/80 opacity-0 transition-opacity group-hover:opacity-100 hover:bg-[#c42b1c] hover:text-white focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-white/80 focus-visible:outline-none"
-											aria-label={`Κλείσιμο ${appDef.name}`}
+											aria-label={localize(`Κλείσιμο ${appDef.name}`, `Close ${appDef.name}`)}
 											onclick={() => onCloseApp?.(app.id)}
 										>
 											<X class="h-4 w-4" />
@@ -106,7 +113,10 @@
 										app.minimized && 'opacity-80'
 									)}
 									onclick={() => handleAppClick(app.id)}
-									aria-label={`Μετάβαση στο παράθυρο ${appDef.name}`}
+									aria-label={localize(
+										`Μετάβαση στο παράθυρο ${appDef.name}`,
+										`Switch to ${appDef.name} window`
+									)}
 								>
 									<!-- Thumbnail: a sketch of the window -->
 									<span
@@ -138,14 +148,19 @@
 					class="h-16 w-28 rounded-md border-2 border-sky-300 bg-[#0c3f9b] shadow"
 					aria-hidden="true"
 				></span>
-				<span class="text-xs text-white drop-shadow">Επιφάνεια εργασίας 1</span>
+				<span class="text-xs text-white drop-shadow"
+					>{localize('Επιφάνεια εργασίας 1', 'Desktop 1')}</span
+				>
 			</div>
 			<div
 				class="flex h-16 w-28 cursor-help items-center justify-center gap-1 rounded-md border border-white/20 bg-white/10 text-xs text-white/80"
-				title="Νέα επιφάνεια εργασίας: δεύτερος «χώρος» για παράθυρα. Δεν χρειάζεται σε αυτό το μάθημα."
+				title={localize(
+					'Νέα επιφάνεια εργασίας: δεύτερος «χώρος» για παράθυρα. Δεν χρειάζεται σε αυτό το μάθημα.',
+					'New desktop: a second "space" for windows. Not needed for this lesson.'
+				)}
 				aria-hidden="true"
 			>
-				<Plus class="h-4 w-4" /> Νέα επιφάνεια
+				<Plus class="h-4 w-4" /> {localize('Νέα επιφάνεια', 'New desktop')}
 			</div>
 		</div>
 	</div>

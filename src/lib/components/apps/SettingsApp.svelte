@@ -21,6 +21,7 @@
 	import { Input } from '$lib/components/ui/input';
 	import { toast } from 'svelte-sonner';
 	import { osState } from '$lib/osState.svelte';
+	import { localize } from '$lib/i18n/ui';
 
 	let { config = {}, onAction } = $props<{
 		config?: {
@@ -44,10 +45,15 @@
 
 	// `onOpen` is what a lesson hears when the learner opens that page.
 	const SECTIONS = [
-		{ id: 'system', label: 'Σύστημα', icon: Monitor, color: 'text-sky-600' },
-		{ id: 'network', label: 'Δίκτυο & Internet', icon: Globe, color: 'text-cyan-600' },
-		{ id: 'devices', label: 'Συσκευές', icon: Printer, color: 'text-slate-600' },
-		{ id: 'apps', label: 'Εφαρμογές', icon: AppWindow, color: 'text-indigo-600' },
+		{ id: 'system', label: localize('Σύστημα', 'System'), icon: Monitor, color: 'text-sky-600' },
+		{
+			id: 'network',
+			label: localize('Δίκτυο & Internet', 'Network & Internet'),
+			icon: Globe,
+			color: 'text-cyan-600'
+		},
+		{ id: 'devices', label: localize('Συσκευές', 'Devices'), icon: Printer, color: 'text-slate-600' },
+		{ id: 'apps', label: localize('Εφαρμογές', 'Apps'), icon: AppWindow, color: 'text-indigo-600' },
 		{
 			id: 'bluetooth',
 			label: 'Bluetooth',
@@ -57,21 +63,21 @@
 		},
 		{
 			id: 'display',
-			label: 'Οθόνη',
+			label: localize('Οθόνη', 'Display'),
 			icon: Sun,
 			color: 'text-amber-600',
 			onOpen: () => onAction('open-display-settings', {})
 		},
 		{
 			id: 'accessibility',
-			label: 'Προσβασιμότητα',
+			label: localize('Προσβασιμότητα', 'Accessibility'),
 			icon: Accessibility,
 			color: 'text-teal-600',
 			onOpen: () => onAction('open-accessibility', {})
 		},
 		{
 			id: 'sound',
-			label: 'Ήχος',
+			label: localize('Ήχος', 'Sound'),
 			icon: Volume2,
 			color: 'text-fuchsia-700',
 			onOpen: () => onAction('open-sound-settings', {})
@@ -81,9 +87,9 @@
 	let printerConnected = $state(false);
 
 	const accessibilitySettings = [
-		{ id: 'larger-text', label: 'Μεγαλύτερο κείμενο' },
-		{ id: 'high-contrast', label: 'Υψηλή αντίθεση' },
-		{ id: 'screen-reader', label: 'Αναγνώστης οθόνης' }
+		{ id: 'larger-text', label: localize('Μεγαλύτερο κείμενο', 'Larger text') },
+		{ id: 'high-contrast', label: localize('Υψηλή αντίθεση', 'High contrast') },
+		{ id: 'screen-reader', label: localize('Αναγνώστης οθόνης', 'Screen reader') }
 	];
 	let accessibilityOn = $state<Record<string, boolean>>({});
 
@@ -107,9 +113,9 @@
 	// Bluetooth state
 	let bluetoothEnabled = $state(false);
 	const bluetoothDevices = [
-		{ id: 'bt1', name: 'JBL Speaker', type: 'Ηχείο' },
-		{ id: 'bt2', name: 'Sony WH-1000XM5', type: 'Ακουστικά' },
-		{ id: 'bt3', name: 'Apple Magic Mouse', type: 'Ποντίκι' }
+		{ id: 'bt1', name: 'JBL Speaker', type: localize('Ηχείο', 'Speaker') },
+		{ id: 'bt2', name: 'Sony WH-1000XM5', type: localize('Ακουστικά', 'Headphones') },
+		{ id: 'bt3', name: 'Apple Magic Mouse', type: localize('Ποντίκι', 'Mouse') }
 	];
 	let connectedBtDevice = $state<string | null>(null);
 
@@ -139,10 +145,10 @@
 	function connectBluetooth(deviceId: string) {
 		const device = bluetoothDevices.find((d) => d.id === deviceId);
 		if (!device) return;
-		const id = toast.loading(`Σύνδεση στο ${device.name}...`);
+		const id = toast.loading(localize(`Σύνδεση στο ${device.name}...`, `Connecting to ${device.name}...`));
 		scheduleAction(id, 1500, () => {
 			connectedBtDevice = deviceId;
-			toast.success(`Συνδέθηκε: ${device.name}`);
+			toast.success(localize(`Συνδέθηκε: ${device.name}`, `Connected: ${device.name}`));
 			onAction('connect-bluetooth', { device: device.name });
 		});
 	}
@@ -166,10 +172,10 @@
 	}
 
 	function performConnection(ssid: string) {
-		const id = toast.loading('Σύνδεση...');
+		const id = toast.loading(localize('Σύνδεση...', 'Connecting...'));
 		scheduleAction(id, 1500, () => {
 			osState.connectWifi(ssid);
-			toast.success(`Συνδέθηκε στο ${ssid}`);
+			toast.success(localize(`Συνδέθηκε στο ${ssid}`, `Connected to ${ssid}`));
 			onAction('connect-wifi', { ssid });
 			showWifiDialog = false;
 		});
@@ -177,7 +183,7 @@
 
 	function handleWifiLogin() {
 		if (config?.requiredPassword && wifiPassword !== config.requiredPassword) {
-			toast.error('Λάθος κωδικός πρόσβασης');
+			toast.error(localize('Λάθος κωδικός πρόσβασης', 'Wrong password'));
 			return;
 		}
 		// Hardcoded check for the specific lesson if config isn't fully passed yet
@@ -197,10 +203,10 @@
 	}
 
 	function addPrinter() {
-		const id = toast.loading('Αναζήτηση εκτυπωτών...');
+		const id = toast.loading(localize('Αναζήτηση εκτυπωτών...', 'Searching for printers...'));
 		scheduleAction(id, 2000, () => {
 			printerConnected = true;
-			toast.success('Ο εκτυπωτής HP LaserJet προστέθηκε!');
+			toast.success(localize('Ο εκτυπωτής HP LaserJet προστέθηκε!', 'HP LaserJet printer added!'));
 			onAction('add-printer', { model: 'HP LaserJet' });
 		});
 	}
@@ -211,11 +217,13 @@
 	}
 
 	function uninstallApp(appId: string) {
-		const id = toast.loading('Απεγκατάσταση...');
+		const id = toast.loading(localize('Απεγκατάσταση...', 'Uninstalling...'));
 		scheduleAction(id, 2000, () => {
 			const appName = installedApps.find((a) => a.id === appId)?.name;
 			installedApps = installedApps.filter((a) => a.id !== appId);
-			toast.success(`${appName} απεγκαταστάθηκε επιτυχώς`);
+			toast.success(
+				localize(`${appName} απεγκαταστάθηκε επιτυχώς`, `${appName} was uninstalled successfully`)
+			);
 			onAction('uninstall-app', { appId });
 		});
 	}
@@ -224,15 +232,17 @@
 <div class="flex h-full overflow-hidden bg-[#f3f6fb] text-[#1b1b1b]">
 	<!-- Sidebar -->
 	<div class="w-64 shrink-0 overflow-y-auto p-3">
-		<h2 class="px-3 pt-1 pb-3 text-lg font-semibold">Ρυθμίσεις</h2>
+		<h2 class="px-3 pt-1 pb-3 text-lg font-semibold">{localize('Ρυθμίσεις', 'Settings')}</h2>
 		<div class="mb-3 flex items-center gap-3 px-3">
 			<span
 				class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#0067c0] text-lg font-semibold text-white"
-				aria-hidden="true">Μ</span
+				aria-hidden="true">{localize('Μ', 'S')}</span
 			>
 			<div class="min-w-0">
-				<div class="truncate font-medium">Μαθητής</div>
-				<div class="truncate text-xs text-slate-600">Τοπικός λογαριασμός</div>
+				<div class="truncate font-medium">{localize('Μαθητής', 'Student')}</div>
+				<div class="truncate text-xs text-slate-600">
+					{localize('Τοπικός λογαριασμός', 'Local account')}
+				</div>
 			</div>
 		</div>
 		<nav class="space-y-1">
@@ -266,16 +276,16 @@
 	<div class="min-w-0 flex-1 overflow-y-auto px-6 py-5">
 		{#if activeSection === 'system'}
 			<div class="space-y-6">
-				<h3 class="text-2xl font-semibold">Οθόνη & Ήχος</h3>
+				<h3 class="text-2xl font-semibold">{localize('Οθόνη & Ήχος', 'Display & Sound')}</h3>
 
 				<div class="rounded-lg border bg-white p-4">
 					<div class="mb-4 flex items-center justify-between">
 						<div class="flex items-center gap-3">
 							<Moon class="h-5 w-5 text-slate-500" />
-							<span>Σκοτεινή λειτουργία</span>
+							<span>{localize('Σκοτεινή λειτουργία', 'Dark mode')}</span>
 						</div>
 						<Switch
-							aria-label="Σκοτεινή λειτουργία"
+							aria-label={localize('Σκοτεινή λειτουργία', 'Dark mode')}
 							checked={osState.darkMode}
 							onCheckedChange={(v) => (osState.darkMode = v)}
 						/>
@@ -285,7 +295,7 @@
 				<div class="rounded-lg border bg-white p-4">
 					<div class="mb-2 flex items-center gap-3">
 						<Volume2 class="h-5 w-5 text-slate-500" />
-						<span>Ένταση ήχου</span>
+						<span>{localize('Ένταση ήχου', 'Volume')}</span>
 					</div>
 					<input
 						type="range"
@@ -311,9 +321,12 @@
 								<div class="text-sm text-slate-500">
 									{osState.wifiEnabled
 										? osState.connectedNetwork
-											? `Συνδεδεμένο: ${osState.connectedNetwork}`
-											: 'Διαθέσιμα δίκτυα'
-										: 'Απενεργοποιημένο'}
+											? localize(
+													`Συνδεδεμένο: ${osState.connectedNetwork}`,
+													`Connected: ${osState.connectedNetwork}`
+												)
+											: localize('Διαθέσιμα δίκτυα', 'Available networks')
+										: localize('Απενεργοποιημένο', 'Disabled')}
 								</div>
 							</div>
 						</div>
@@ -329,10 +342,12 @@
 										{net}
 									</span>
 									{#if osState.connectedNetwork === net}
-										<span class="text-xs font-medium text-green-600">Συνδέθηκε</span>
+										<span class="text-xs font-medium text-green-600"
+											>{localize('Συνδέθηκε', 'Connected')}</span
+										>
 									{:else}
 										<Button size="sm" variant="outline" onclick={() => connectWifi(net)}
-											>Σύνδεση</Button
+											>{localize('Σύνδεση', 'Connect')}</Button
 										>
 									{/if}
 								</div>
@@ -343,7 +358,9 @@
 			</div>
 		{:else if activeSection === 'devices'}
 			<div class="space-y-6">
-				<h3 class="text-2xl font-semibold">Εκτυπωτές & Scanners</h3>
+				<h3 class="text-2xl font-semibold">
+					{localize('Εκτυπωτές & Scanners', 'Printers & Scanners')}
+				</h3>
 
 				<div class="rounded-lg border bg-white p-4">
 					<Button
@@ -353,7 +370,9 @@
 						disabled={printerConnected}
 					>
 						<Printer class="h-4 w-4" />
-						{printerConnected ? 'Ο εκτυπωτής προστέθηκε' : 'Προσθήκη εκτυπωτή'}
+						{printerConnected
+							? localize('Ο εκτυπωτής προστέθηκε', 'Printer added')
+							: localize('Προσθήκη εκτυπωτή', 'Add printer')}
 					</Button>
 
 					{#if printerConnected}
@@ -362,17 +381,19 @@
 								<Printer class="h-5 w-5 text-blue-600" />
 								<div>
 									<div class="font-medium">HP LaserJet Pro</div>
-									<div class="text-xs text-green-600">Ετοιμότητα</div>
+									<div class="text-xs text-green-600">{localize('Ετοιμότητα', 'Ready')}</div>
 								</div>
 							</div>
-							<Button size="sm" variant="ghost">Διαχείριση</Button>
+							<Button size="sm" variant="ghost">{localize('Διαχείριση', 'Manage')}</Button>
 						</div>
 					{/if}
 				</div>
 			</div>
 		{:else if activeSection === 'apps'}
 			<div class="space-y-6">
-				<h3 class="text-2xl font-semibold">Εφαρμογές & Δυνατότητες</h3>
+				<h3 class="text-2xl font-semibold">
+					{localize('Εφαρμογές & Δυνατότητες', 'Apps & features')}
+				</h3>
 
 				<div class="space-y-2">
 					{#each installedApps as app (app.id)}
@@ -396,7 +417,7 @@
 										onclick={() => onAction('update-app', { appId: app.id })}
 									>
 										<RefreshCw class="mr-2 h-4 w-4" />
-										Ενημέρωση
+										{localize('Ενημέρωση', 'Update')}
 									</Button>
 								{/if}
 								<Button
@@ -405,7 +426,7 @@
 									onclick={() => uninstallApp(app.id)}
 								>
 									<Trash2 class="mr-2 h-4 w-4" />
-									Απεγκατάσταση
+									{localize('Απεγκατάσταση', 'Uninstall')}
 								</Button>
 							</div>
 						</div>
@@ -425,7 +446,9 @@
 					</div>
 					{#if bluetoothEnabled}
 						<div class="mt-4 space-y-2 border-t pt-4">
-							<p class="mb-2 text-sm text-slate-500">Διαθέσιμες συσκευές</p>
+							<p class="mb-2 text-sm text-slate-500">
+								{localize('Διαθέσιμες συσκευές', 'Available devices')}
+							</p>
 							{#each bluetoothDevices as device (device.id)}
 								<div class="flex items-center justify-between rounded p-2 hover:bg-slate-50">
 									<div>
@@ -433,10 +456,12 @@
 										<div class="text-xs text-slate-500">{device.type}</div>
 									</div>
 									{#if connectedBtDevice === device.id}
-										<span class="text-xs font-medium text-green-600">Συνδέθηκε</span>
+										<span class="text-xs font-medium text-green-600"
+											>{localize('Συνδέθηκε', 'Connected')}</span
+										>
 									{:else}
 										<Button size="sm" variant="outline" onclick={() => connectBluetooth(device.id)}
-											>Σύνδεση</Button
+											>{localize('Σύνδεση', 'Connect')}</Button
 										>
 									{/if}
 								</div>
@@ -447,30 +472,30 @@
 			</div>
 		{:else if activeSection === 'display'}
 			<div class="space-y-6">
-				<h3 class="text-2xl font-semibold">Οθόνη</h3>
+				<h3 class="text-2xl font-semibold">{localize('Οθόνη', 'Display')}</h3>
 				<div class="space-y-4 rounded-lg border bg-white p-4">
 					<div class="flex items-center justify-between">
-						<span class="text-sm font-medium">Φωτεινότητα</span>
+						<span class="text-sm font-medium">{localize('Φωτεινότητα', 'Brightness')}</span>
 						<span class="text-sm text-slate-600">{osState.brightness}%</span>
 					</div>
 					<input
 						type="range"
 						min="10"
 						max="100"
-						aria-label="Φωτεινότητα"
+						aria-label={localize('Φωτεινότητα', 'Brightness')}
 						value={osState.brightness}
 						oninput={(e) => osState.setBrightness(Number(e.currentTarget.value))}
 						class="w-full accent-[#0067c0]"
 					/>
 					<div class="flex items-center justify-between border-t pt-4">
-						<span class="text-sm font-medium">Ανάλυση</span>
+						<span class="text-sm font-medium">{localize('Ανάλυση', 'Resolution')}</span>
 						<span class="text-sm text-slate-500">1920 × 1080</span>
 					</div>
 				</div>
 			</div>
 		{:else if activeSection === 'accessibility'}
 			<div class="space-y-6">
-				<h3 class="text-2xl font-semibold">Προσβασιμότητα</h3>
+				<h3 class="text-2xl font-semibold">{localize('Προσβασιμότητα', 'Accessibility')}</h3>
 				<div
 					data-testid="accessibility-panel"
 					class="space-y-4 rounded-lg border p-4 {accessibilityOn['larger-text']
@@ -491,11 +516,11 @@
 			</div>
 		{:else if activeSection === 'sound'}
 			<div class="space-y-6">
-				<h3 class="text-2xl font-semibold">Ήχος</h3>
+				<h3 class="text-2xl font-semibold">{localize('Ήχος', 'Sound')}</h3>
 				<div class="space-y-4 rounded-lg border bg-white p-4">
 					<div class="mb-2 flex items-center gap-3">
 						<Volume2 class="h-5 w-5 text-slate-500" />
-						<span>Ένταση εξόδου</span>
+						<span>{localize('Ένταση εξόδου', 'Output volume')}</span>
 					</div>
 					<input
 						type="range"
@@ -515,19 +540,23 @@
 	<Dialog.Root bind:open={showWifiDialog}>
 		<Dialog.Content>
 			<Dialog.Header>
-				<Dialog.Title>Σύνδεση στο {selectedNetwork}</Dialog.Title>
+				<Dialog.Title>
+					{localize(`Σύνδεση στο ${selectedNetwork}`, `Connect to ${selectedNetwork}`)}
+				</Dialog.Title>
 			</Dialog.Header>
 			<div class="py-4">
 				<Input
 					type="password"
-					placeholder="Κωδικός πρόσβασης"
+					placeholder={localize('Κωδικός πρόσβασης', 'Password')}
 					bind:value={wifiPassword}
 					onkeydown={(e) => e.key === 'Enter' && handleWifiLogin()}
 				/>
 			</div>
 			<Dialog.Footer>
-				<Button variant="outline" onclick={() => (showWifiDialog = false)}>Άκυρο</Button>
-				<Button onclick={handleWifiLogin}>Σύνδεση</Button>
+				<Button variant="outline" onclick={() => (showWifiDialog = false)}
+					>{localize('Άκυρο', 'Cancel')}</Button
+				>
+				<Button onclick={handleWifiLogin}>{localize('Σύνδεση', 'Connect')}</Button>
 			</Dialog.Footer>
 		</Dialog.Content>
 	</Dialog.Root>

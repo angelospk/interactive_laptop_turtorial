@@ -1,3 +1,4 @@
+import { localize } from '$lib/i18n/ui';
 import type { BrowserPageType } from './browserNavigation';
 
 /** Shared page catalog used by desktop and mobile browser lessons. */
@@ -15,25 +16,25 @@ export const BROWSER_PAGES: readonly BrowserPage[] = [
 		id: 'home',
 		url: 'home',
 		type: 'home',
-		title: 'Αρχική',
+		title: localize('Αρχική', 'Home'),
 		secure: true,
-		description: 'Συχνές σελίδες και αναζήτηση'
+		description: localize('Συχνές σελίδες και αναζήτηση', 'Frequently used pages and search')
 	},
 	{
 		id: 'news',
 		url: 'https://news.example.gr',
 		type: 'news',
-		title: 'Ειδήσεις',
+		title: localize('Ειδήσεις', 'News'),
 		secure: true,
-		description: 'Ενημέρωση από ειδησεογραφικό site'
+		description: localize('Ενημέρωση από ειδησεογραφικό site', 'Updates from a news site')
 	},
 	{
 		id: 'weather',
 		url: 'https://kairos.example.gr',
 		type: 'weather',
-		title: 'Καιρός',
+		title: localize('Καιρός', 'Weather'),
 		secure: true,
-		description: 'Πρόγνωση καιρού'
+		description: localize('Πρόγνωση καιρού', 'Weather forecast')
 	},
 	{
 		id: 'gov',
@@ -41,7 +42,7 @@ export const BROWSER_PAGES: readonly BrowserPage[] = [
 		type: 'gov',
 		title: 'Gov.gr',
 		secure: true,
-		description: 'Δημόσια υπηρεσία'
+		description: localize('Δημόσια υπηρεσία', 'Public service')
 	},
 	{
 		id: 'bank',
@@ -49,15 +50,15 @@ export const BROWSER_PAGES: readonly BrowserPage[] = [
 		type: 'banking',
 		title: 'e-Banking',
 		secure: true,
-		description: 'Τραπεζική υπηρεσία'
+		description: localize('Τραπεζική υπηρεσία', 'Banking service')
 	},
 	{
 		id: 'warning',
 		url: 'http://win-prize.example.com',
 		type: 'search',
-		title: 'Προσφορά',
+		title: localize('Προσφορά', 'Offer'),
 		secure: false,
-		description: 'Παράδειγμα ύποπτης σελίδας'
+		description: localize('Παράδειγμα ύποπτης σελίδας', 'Example of a suspicious page')
 	}
 ];
 

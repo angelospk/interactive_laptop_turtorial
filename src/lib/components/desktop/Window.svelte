@@ -3,6 +3,7 @@
 	import type { Icon as LucideIcon } from 'lucide-svelte';
 	import { onDestroy, type Snippet } from 'svelte';
 	import { cn } from '$lib/utils';
+	import { localize } from '$lib/i18n/ui';
 	import AppIcon from './AppIcon.svelte';
 
 	/**
@@ -148,7 +149,7 @@
 			onmousedown={startDrag}
 			ondblclick={() => onMaximize()}
 			role="group"
-			aria-label="Γραμμή τίτλου"
+			aria-label={localize('Γραμμή τίτλου', 'Title bar')}
 			data-titlebar
 			data-guide="window-title"
 		>
@@ -166,8 +167,8 @@
 					type="button"
 					class={captionButton}
 					data-guide="window-minimize"
-					aria-label="Ελαχιστοποίηση"
-					title="Ελαχιστοποίηση"
+					aria-label={localize('Ελαχιστοποίηση', 'Minimize')}
+					title={localize('Ελαχιστοποίηση', 'Minimize')}
 					onmousedown={(e) => e.stopPropagation()}
 					ondblclick={(e) => e.stopPropagation()}
 					onclick={(e) => {
@@ -181,8 +182,12 @@
 					type="button"
 					class={captionButton}
 					data-guide="window-maximize"
-					aria-label={isMaximized ? 'Επαναφορά μεγέθους' : 'Μεγιστοποίηση'}
-					title={isMaximized ? 'Επαναφορά μεγέθους' : 'Μεγιστοποίηση'}
+					aria-label={isMaximized
+						? localize('Επαναφορά μεγέθους', 'Restore')
+						: localize('Μεγιστοποίηση', 'Maximize')}
+					title={isMaximized
+						? localize('Επαναφορά μεγέθους', 'Restore')
+						: localize('Μεγιστοποίηση', 'Maximize')}
 					onmousedown={(e) => e.stopPropagation()}
 					ondblclick={(e) => e.stopPropagation()}
 					onclick={(e) => {
@@ -200,8 +205,8 @@
 					type="button"
 					class={cn(captionButton, 'hover:bg-[#c42b1c] hover:text-white')}
 					data-guide="window-close"
-					aria-label="Κλείσιμο παραθύρου"
-					title="Κλείσιμο"
+					aria-label={localize('Κλείσιμο παραθύρου', 'Close window')}
+					title={localize('Κλείσιμο', 'Close')}
 					onmousedown={(e) => e.stopPropagation()}
 					ondblclick={(e) => e.stopPropagation()}
 					onclick={(e) => {

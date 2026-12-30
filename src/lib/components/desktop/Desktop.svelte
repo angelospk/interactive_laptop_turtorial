@@ -2,6 +2,7 @@
 	import { cn } from '$lib/utils';
 	import type { Snippet } from 'svelte';
 	import { osState } from '$lib/osState.svelte';
+	import { localize } from '$lib/i18n/ui';
 	import Wallpaper from './Wallpaper.svelte';
 
 	/**
@@ -88,7 +89,7 @@
 		<div
 			role="menu"
 			tabindex="-1"
-			aria-label="Μενού επιφάνειας εργασίας"
+			aria-label={localize('Μενού επιφάνειας εργασίας', 'Desktop menu')}
 			data-desktop-menu
 			{@attach (node) => node.querySelector('button')?.focus({ preventScroll: true })}
 			class="absolute z-40 rounded-lg border border-(--win-line) bg-(--win-flyout) p-1 text-sm text-(--win-text) shadow-xl"

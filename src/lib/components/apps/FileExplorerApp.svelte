@@ -21,6 +21,7 @@
 	import AppIcon from '$lib/components/desktop/AppIcon.svelte';
 	import { toast } from 'svelte-sonner';
 	import { onMount } from 'svelte';
+	import { localize } from '$lib/i18n/ui';
 
 	let { initialFiles = [], onAction } = $props<{
 		initialFiles?: FileSystemItem[];
@@ -38,12 +39,17 @@
 
 	// Default items if none provided
 	const defaultItems: FileSystemItem[] = [
-		{ id: '1', name: 'Έγγραφα', type: 'folder', parentId: 'root' },
-		{ id: '2', name: 'Εικόνες', type: 'folder', parentId: 'root' },
-		{ id: '3', name: 'Λίστα Ψώνια.txt', type: 'text', parentId: 'root' },
-		{ id: '4', name: 'Διακοπές.jpg', type: 'image', parentId: 'root' },
-		{ id: '5', name: 'Συνταγή Κέικ.txt', type: 'text', parentId: '1' },
-		{ id: '6', name: 'Γάτα.jpg', type: 'image', parentId: '2' }
+		{ id: '1', name: localize('Έγγραφα', 'Documents'), type: 'folder', parentId: 'root' },
+		{ id: '2', name: localize('Εικόνες', 'Pictures'), type: 'folder', parentId: 'root' },
+		{
+			id: '3',
+			name: localize('Λίστα Ψώνια.txt', 'Shopping List.txt'),
+			type: 'text',
+			parentId: 'root'
+		},
+		{ id: '4', name: localize('Διακοπές.jpg', 'Holidays.jpg'), type: 'image', parentId: 'root' },
+		{ id: '5', name: localize('Συνταγή Κέικ.txt', 'Cake Recipe.txt'), type: 'text', parentId: '1' },
+		{ id: '6', name: localize('Γάτα.jpg', 'Cat.jpg'), type: 'image', parentId: '2' }
 	];
 
 	let items = $state<FileSystemItem[]>(initialFiles.length > 0 ? initialFiles : defaultItems);
@@ -86,29 +92,53 @@
 	// lesson's file system open; the others explain themselves in the status bar.
 	let paneNotice = $state('');
 	const QUICK_ACCESS = [
-		{ name: 'Επιφάνεια εργασίας', icon: Monitor, color: 'text-sky-600' },
-		{ name: 'Λήψεις', icon: Download, color: 'text-emerald-600' },
-		{ name: 'Έγγραφα', icon: FileText, color: 'text-blue-500' },
-		{ name: 'Εικόνες', icon: ImageIcon, color: 'text-purple-500' }
+		{
+			name: localize('Επιφάνεια εργασίας', 'Desktop'),
+			match: ['Επιφάνεια εργασίας', 'Desktop'],
+			icon: Monitor,
+			color: 'text-sky-600'
+		},
+		{
+			name: localize('Λήψεις', 'Downloads'),
+			match: ['Λήψεις', 'Downloads'],
+			icon: Download,
+			color: 'text-emerald-600'
+		},
+		{
+			name: localize('Έγγραφα', 'Documents'),
+			match: ['Έγγραφα', 'Documents'],
+			icon: FileText,
+			color: 'text-blue-500'
+		},
+		{
+			name: localize('Εικόνες', 'Pictures'),
+			match: ['Εικόνες', 'Pictures'],
+			icon: ImageIcon,
+			color: 'text-purple-500'
+		}
 	];
-	function openQuickAccess(name: string) {
-		const folder = items.find((i) => i.type === 'folder' && i.name === name);
+	function openQuickAccess(entry: (typeof QUICK_ACCESS)[number]) {
+		const folder = items.find((i) => i.type === 'folder' && entry.match.includes(i.name));
 		if (folder) {
 			paneNotice = '';
 			navigate(folder.id);
 		} else {
-			paneNotice = `Ο φάκελος «${name}» είναι άδειος σε αυτή την άσκηση.`;
+			paneNotice = localize(
+				`Ο φάκελος «${entry.name}» είναι άδειος σε αυτή την άσκηση.`,
+				`The "${entry.name}" folder is empty in this exercise.`
+			);
 		}
 	}
 	let currentPath = $derived(getPath(currentFolderId));
 
 	function getPath(folderId: string): { id: string; name: string }[] {
-		if (folderId === 'root') return [{ id: 'root', name: 'Υπολογιστής' }];
+		const rootName = localize('Υπολογιστής', 'This PC');
+		if (folderId === 'root') return [{ id: 'root', name: rootName }];
 		const folder = items.find((i) => i.id === folderId);
-		if (!folder) return [{ id: 'root', name: 'Υπολογιστής' }];
+		if (!folder) return [{ id: 'root', name: rootName }];
 		if (folder.parentId === 'root') {
 			return [
-				{ id: 'root', name: 'Υπολογιστής' },
+				{ id: 'root', name: rootName },
 				{ id: folder.id, name: folder.name }
 			];
 		}
@@ -149,7 +179,12 @@
 			// Close dialog first
 			isCreatingFolder = false;
 
-			toast.success(`Ο φάκελος '${newItemName}' δημιουργήθηκε!`);
+			toast.success(
+				localize(
+					`Ο φάκελος '${newItemName}' δημιουργήθηκε!`,
+					`The folder '${newItemName}' was created!`
+				)
+			);
 			onAction('create-folder', { name: newItemName });
 			newItemName = '';
 			// Reset guard after reactivity settles
@@ -164,7 +199,7 @@
 		const item = items.find((i) => i.id === selectedItemId);
 		if (item) {
 			items = items.filter((i) => i.id !== selectedItemId && i.parentId !== selectedItemId);
-			toast.info(`Το '${item.name}' διαγράφηκε.`);
+			toast.info(localize(`Το '${item.name}' διαγράφηκε.`, `'${item.name}' was deleted.`));
 			onAction('delete', { name: item.name });
 			selectedItemId = null;
 		}
@@ -180,7 +215,7 @@
 			// Close dialog first
 			isRenaming = false;
 
-			toast.success('Μετονομασία επιτυχής!');
+			toast.success(localize('Μετονομασία επιτυχής!', 'Renamed successfully!'));
 			onAction('rename', { oldName, newName: newItemName });
 			newItemName = '';
 		}
@@ -189,7 +224,12 @@
 	function copyItem(cut = false) {
 		if (!selectedItemId) return;
 		clipboard = { id: selectedItemId, action: cut ? 'cut' : 'copy' };
-		toast.info(cut ? 'Αποκοπή αρχείου.' : 'Αντιγραφή αρχείου.');
+		toast.info(
+			localize(
+				cut ? 'Αποκοπή αρχείου.' : 'Αντιγραφή αρχείου.',
+				cut ? 'File cut.' : 'File copied.'
+			)
+		);
 		onAction(cut ? 'cut' : 'copy', { id: selectedItemId });
 	}
 
@@ -200,13 +240,13 @@
 		if (item) {
 			if (clip.action === 'cut') {
 				item.parentId = currentFolderId;
-				toast.success('Μετακίνηση ολοκληρώθηκε!');
+				toast.success(localize('Μετακίνηση ολοκληρώθηκε!', 'Move complete!'));
 				onAction('paste-cut', { name: item.name, targetFolderId: currentFolderId });
 			} else {
 				// Only add "Copy" suffix if pasting in the same folder
 				let newName = item.name;
 				if (item.parentId === currentFolderId) {
-					newName = item.name + ' (Αντίγραφο)';
+					newName = item.name + localize(' (Αντίγραφο)', ' (Copy)');
 				}
 
 				items.push({
@@ -215,7 +255,7 @@
 					parentId: currentFolderId,
 					name: newName
 				});
-				toast.success('Επικόλληση ολοκληρώθηκε!');
+				toast.success(localize('Επικόλληση ολοκληρώθηκε!', 'Paste complete!'));
 				onAction('paste-copy', { name: item.name });
 			}
 
@@ -235,7 +275,7 @@
 			const item = items.find((i) => i.id === draggedId);
 			if (item) {
 				item.parentId = targetFolderId;
-				toast.success(`Το '${item.name}' μετακινήθηκε.`);
+				toast.success(localize(`Το '${item.name}' μετακινήθηκε.`, `'${item.name}' was moved.`));
 				onAction('drag-drop', { name: item.name, targetFolderId });
 			}
 		}
@@ -259,14 +299,14 @@
 				}
 			}}
 		>
-			<AppIcon id="folder" class="h-5 w-5" /> Νέος Φάκελος
+			<AppIcon id="folder" class="h-5 w-5" /> {localize('Νέος Φάκελος', 'New folder')}
 		</Button>
 		<div class="mx-1 h-6 w-px bg-slate-300"></div>
 		<Button
 			variant="ghost"
 			size="icon"
 			class="h-8 w-8 rounded-md hover:bg-slate-200/70"
-			title="Αποκοπή"
+			title={localize('Αποκοπή', 'Cut')}
 			data-guide="explorer-cut"
 			onclick={() => copyItem(true)}
 			disabled={!selectedItemId}
@@ -277,7 +317,7 @@
 			variant="ghost"
 			size="icon"
 			class="h-8 w-8 rounded-md hover:bg-slate-200/70"
-			title="Αντιγραφή"
+			title={localize('Αντιγραφή', 'Copy')}
 			data-guide="explorer-copy"
 			onclick={() => copyItem(false)}
 			disabled={!selectedItemId}
@@ -288,7 +328,7 @@
 			variant="ghost"
 			size="icon"
 			class="h-8 w-8 rounded-md hover:bg-slate-200/70"
-			title="Επικόλληση"
+			title={localize('Επικόλληση', 'Paste')}
 			data-guide="explorer-paste"
 			onclick={pasteItem}
 			disabled={!clipboard}
@@ -300,7 +340,7 @@
 			variant="ghost"
 			size="icon"
 			class="h-8 w-8 rounded-md hover:bg-slate-200/70"
-			title="Μετονομασία"
+			title={localize('Μετονομασία', 'Rename')}
 			data-guide="explorer-rename"
 			onclick={() => {
 				if (selectedItemId) {
@@ -316,7 +356,7 @@
 		<Button
 			variant="ghost"
 			size="icon"
-			title="Διαγραφή"
+			title={localize('Διαγραφή', 'Delete')}
 			data-guide="explorer-delete"
 			class="h-8 w-8 rounded-md text-red-600 hover:bg-slate-200/70 hover:text-red-700"
 			onclick={deleteItem}
@@ -334,8 +374,8 @@
 			class="h-8 w-8 rounded-full hover:bg-slate-200"
 			onclick={goUp}
 			disabled={currentFolderId === 'root'}
-			title="Πίσω"
-			aria-label="Πίσω"
+			title={localize('Πίσω', 'Back')}
+			aria-label={localize('Πίσω', 'Back')}
 		>
 			<ArrowLeft class="h-5 w-5" />
 		</Button>
@@ -360,8 +400,8 @@
 			<Search class="h-3.5 w-3.5 shrink-0 text-slate-400" />
 			<input
 				class="w-full min-w-0 bg-transparent text-sm outline-none placeholder:text-slate-400"
-				placeholder="Αναζήτηση στον φάκελο"
-				aria-label="Αναζήτηση στον φάκελο"
+				placeholder={localize('Αναζήτηση στον φάκελο', 'Search in folder')}
+				aria-label={localize('Αναζήτηση στον φάκελο', 'Search in folder')}
 				bind:value={searchQuery}
 			/>
 		</div>
@@ -372,9 +412,11 @@
 		<!-- Navigation pane: Quick access, like Windows 11 -->
 		<nav
 			class="hidden w-48 shrink-0 border-r bg-slate-50/70 px-1.5 py-2 sm:block"
-			aria-label="Γρήγορη πρόσβαση"
+			aria-label={localize('Γρήγορη πρόσβαση', 'Quick access')}
 		>
-			<p class="px-2 pb-1 text-xs font-semibold text-slate-600">Γρήγορη πρόσβαση</p>
+			<p class="px-2 pb-1 text-xs font-semibold text-slate-600">
+				{localize('Γρήγορη πρόσβαση', 'Quick access')}
+			</p>
 			<div class="space-y-0.5 text-sm text-slate-700">
 				<button
 					type="button"
@@ -383,21 +425,21 @@
 						? 'bg-slate-200/70'
 						: ''}"
 					onclick={() => navigate('root')}
-					aria-label="Γρήγορη πρόσβαση: Υπολογιστής"
+					aria-label={localize('Γρήγορη πρόσβαση: Υπολογιστής', 'Quick access: This PC')}
 				>
 					<AppIcon id="this-pc" class="h-5 w-5 shrink-0" />
-					<span class="truncate">Υπολογιστής</span>
+					<span class="truncate">{localize('Υπολογιστής', 'This PC')}</span>
 				</button>
 				{#each QUICK_ACCESS as entry (entry.name)}
-					{@const folder = items.find((i) => i.type === 'folder' && i.name === entry.name)}
+					{@const folder = items.find((i) => i.type === 'folder' && entry.match.includes(i.name))}
 					<button
 						type="button"
 						class="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left hover:bg-slate-200/70 {folder &&
 						folder.id === currentFolderId
 							? 'bg-slate-200/70'
 							: ''}"
-						onclick={() => openQuickAccess(entry.name)}
-						aria-label={`Γρήγορη πρόσβαση: ${entry.name}`}
+						onclick={() => openQuickAccess(entry)}
+						aria-label={localize(`Γρήγορη πρόσβαση: ${entry.name}`, `Quick access: ${entry.name}`)}
 					>
 						<entry.icon class="h-4 w-4 shrink-0 {entry.color}" />
 						<span class="truncate">{entry.name}</span>
@@ -470,7 +512,7 @@
 										if (item.type === 'folder') navigate(item.id);
 									}}
 								>
-									<Folder class="mr-2 h-4 w-4" /> Άνοιγμα
+									<Folder class="mr-2 h-4 w-4" /> {localize('Άνοιγμα', 'Open')}
 								</ContextMenu.Item>
 								<ContextMenu.Separator />
 								<ContextMenu.Item
@@ -479,7 +521,7 @@
 										copyItem(true);
 									}}
 								>
-									<Scissors class="mr-2 h-4 w-4" /> Αποκοπή
+									<Scissors class="mr-2 h-4 w-4" /> {localize('Αποκοπή', 'Cut')}
 								</ContextMenu.Item>
 								<ContextMenu.Item
 									onclick={() => {
@@ -487,7 +529,7 @@
 										copyItem(false);
 									}}
 								>
-									<Copy class="mr-2 h-4 w-4" /> Αντιγραφή
+									<Copy class="mr-2 h-4 w-4" /> {localize('Αντιγραφή', 'Copy')}
 								</ContextMenu.Item>
 								<ContextMenu.Separator />
 								<ContextMenu.Item
@@ -497,7 +539,7 @@
 										newItemName = item.name;
 									}}
 								>
-									<Edit class="mr-2 h-4 w-4" /> Μετονομασία
+									<Edit class="mr-2 h-4 w-4" /> {localize('Μετονομασία', 'Rename')}
 								</ContextMenu.Item>
 								<ContextMenu.Item
 									class="text-red-600"
@@ -506,7 +548,7 @@
 										deleteItem();
 									}}
 								>
-									<Trash2 class="mr-2 h-4 w-4" /> Διαγραφή
+									<Trash2 class="mr-2 h-4 w-4" /> {localize('Διαγραφή', 'Delete')}
 								</ContextMenu.Item>
 							</ContextMenu.Content>
 						</ContextMenu.Root>
@@ -520,8 +562,11 @@
 							<Folder class="mb-4 h-16 w-16 opacity-20" />
 							<p>
 								{searchQuery.trim()
-									? `Δεν βρέθηκε τίποτα για «${searchQuery.trim()}»`
-									: 'Ο φάκελος είναι άδειος'}
+									? localize(
+											`Δεν βρέθηκε τίποτα για «${searchQuery.trim()}»`,
+											`Nothing found for "${searchQuery.trim()}"`
+										)
+									: localize('Ο φάκελος είναι άδειος', 'This folder is empty')}
 							</p>
 						</div>
 					{/if}
@@ -536,10 +581,10 @@
 						}
 					}}
 				>
-					<Folder class="mr-2 h-4 w-4" /> Νέος Φάκελος
+					<Folder class="mr-2 h-4 w-4" /> {localize('Νέος Φάκελος', 'New folder')}
 				</ContextMenu.Item>
 				<ContextMenu.Item onclick={pasteItem} disabled={!clipboard}>
-					<ClipboardPaste class="mr-2 h-4 w-4" /> Επικόλληση
+					<ClipboardPaste class="mr-2 h-4 w-4" /> {localize('Επικόλληση', 'Paste')}
 				</ContextMenu.Item>
 			</ContextMenu.Content>
 		</ContextMenu.Root>
@@ -549,9 +594,16 @@
 	<div
 		class="flex shrink-0 items-center gap-3 border-t bg-slate-50 px-3 py-1 text-xs text-slate-500"
 	>
-		<span>{currentItems.length} {currentItems.length === 1 ? 'στοιχείο' : 'στοιχεία'}</span>
+		<span>
+			{localize(
+				`${currentItems.length} ${currentItems.length === 1 ? 'στοιχείο' : 'στοιχεία'}`,
+				`${currentItems.length} ${currentItems.length === 1 ? 'item' : 'items'}`
+			)}
+		</span>
 		{#if selectedItemId}
-			<span class="border-l border-slate-300 pl-3">1 επιλεγμένο στοιχείο</span>
+			<span class="border-l border-slate-300 pl-3"
+				>{localize('1 επιλεγμένο στοιχείο', '1 selected item')}</span
+			>
 		{/if}
 		{#if paneNotice}
 			<span class="ml-auto text-slate-600" role="status">{paneNotice}</span>
@@ -562,16 +614,18 @@
 	<Dialog.Root bind:open={isCreatingFolder}>
 		<Dialog.Content portalProps={{ to: portalTarget }}>
 			<Dialog.Header>
-				<Dialog.Title>Δημιουργία Φακέλου</Dialog.Title>
+				<Dialog.Title>{localize('Δημιουργία Φακέλου', 'Create Folder')}</Dialog.Title>
 			</Dialog.Header>
 			<Input
 				bind:value={newItemName}
-				placeholder="Όνομα φακέλου..."
+				placeholder={localize('Όνομα φακέλου...', 'Folder name...')}
 				onkeydown={(e) => e.key === 'Enter' && createFolder()}
 			/>
 			<Dialog.Footer>
-				<Button variant="outline" onclick={() => (isCreatingFolder = false)}>Άκυρο</Button>
-				<Button onclick={createFolder}>Δημιουργία</Button>
+				<Button variant="outline" onclick={() => (isCreatingFolder = false)}
+					>{localize('Άκυρο', 'Cancel')}</Button
+				>
+				<Button onclick={createFolder}>{localize('Δημιουργία', 'Create')}</Button>
 			</Dialog.Footer>
 		</Dialog.Content>
 	</Dialog.Root>
@@ -579,16 +633,18 @@
 	<Dialog.Root bind:open={isRenaming}>
 		<Dialog.Content portalProps={{ to: portalTarget }}>
 			<Dialog.Header>
-				<Dialog.Title>Μετονομασία</Dialog.Title>
+				<Dialog.Title>{localize('Μετονομασία', 'Rename')}</Dialog.Title>
 			</Dialog.Header>
 			<Input
 				bind:value={newItemName}
-				placeholder="Νέο όνομα..."
+				placeholder={localize('Νέο όνομα...', 'New name...')}
 				onkeydown={(e) => e.key === 'Enter' && renameItem()}
 			/>
 			<Dialog.Footer>
-				<Button variant="outline" onclick={() => (isRenaming = false)}>Άκυρο</Button>
-				<Button onclick={renameItem}>Αποθήκευση</Button>
+				<Button variant="outline" onclick={() => (isRenaming = false)}
+					>{localize('Άκυρο', 'Cancel')}</Button
+				>
+				<Button onclick={renameItem}>{localize('Αποθήκευση', 'Save')}</Button>
 			</Dialog.Footer>
 		</Dialog.Content>
 	</Dialog.Root>

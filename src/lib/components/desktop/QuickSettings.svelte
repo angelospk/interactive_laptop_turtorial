@@ -19,6 +19,7 @@
 	import { osState } from '$lib/osState.svelte';
 	import { slide } from 'svelte/transition';
 	import { cn } from '$lib/utils';
+	import { localize } from '$lib/i18n/ui';
 
 	/**
 	 * Windows 11 Quick Settings (the flyout behind the Wi-Fi/sound/battery
@@ -74,11 +75,14 @@
 		e.preventDefault();
 		if (!pendingSsid) return;
 		if (wifiConfig.requiredPassword && password !== wifiConfig.requiredPassword) {
-			passwordError = 'Λάθος κωδικός πρόσβασης. Δοκίμασε ξανά.';
+			passwordError = localize(
+				'Λάθος κωδικός πρόσβασης. Δοκίμασε ξανά.',
+				'Wrong password. Try again.'
+			);
 			return;
 		}
 		if (!password.trim()) {
-			passwordError = 'Γράψε τον κωδικό του δικτύου.';
+			passwordError = localize('Γράψε τον κωδικό του δικτύου.', 'Enter the network password.');
 			return;
 		}
 		connect(pendingSsid);
@@ -87,7 +91,9 @@
 	const tiles = $derived([
 		{
 			id: 'wifi',
-			label: osState.wifiEnabled ? (osState.connectedNetwork ?? 'Διαθέσιμο') : 'Wi-Fi',
+			label: osState.wifiEnabled
+				? (osState.connectedNetwork ?? localize('Διαθέσιμο', 'Available'))
+				: 'Wi-Fi',
 			name: 'Wi-Fi',
 			icon: Wifi,
 			on: osState.wifiEnabled,
@@ -104,32 +110,32 @@
 		},
 		{
 			id: 'airplane',
-			label: 'Λειτουργία πτήσης',
-			name: 'Λειτουργία πτήσης',
+			label: localize('Λειτουργία πτήσης', 'Airplane mode'),
+			name: localize('Λειτουργία πτήσης', 'Airplane mode'),
 			icon: Plane,
 			on: osState.airplaneMode,
 			toggle: () => osState.toggleAirplane(!osState.airplaneMode)
 		},
 		{
 			id: 'saver',
-			label: 'Εξοικονόμηση μπαταρίας',
-			name: 'Εξοικονόμηση μπαταρίας',
+			label: localize('Εξοικονόμηση μπαταρίας', 'Battery saver'),
+			name: localize('Εξοικονόμηση μπαταρίας', 'Battery saver'),
 			icon: Leaf,
 			on: osState.batterySaver,
 			toggle: () => (osState.batterySaver = !osState.batterySaver)
 		},
 		{
 			id: 'night',
-			label: 'Νυχτερινός φωτισμός',
-			name: 'Νυχτερινός φωτισμός',
+			label: localize('Νυχτερινός φωτισμός', 'Night light'),
+			name: localize('Νυχτερινός φωτισμός', 'Night light'),
 			icon: Moon,
 			on: osState.nightLight,
 			toggle: () => (osState.nightLight = !osState.nightLight)
 		},
 		{
 			id: 'access',
-			label: 'Προσβασιμότητα',
-			name: 'Προσβασιμότητα',
+			label: localize('Προσβασιμότητα', 'Accessibility'),
+			name: localize('Προσβασιμότητα', 'Accessibility'),
 			icon: Accessibility,
 			on: accessibilityOpen,
 			toggle: () => (accessibilityOpen = !accessibilityOpen)
@@ -153,7 +159,7 @@
 		transition:slide={{ duration: 200, axis: 'y' }}
 		onclick={(e) => e.stopPropagation()}
 		role="dialog"
-		aria-label="Γρήγορες ρυθμίσεις"
+		aria-label={localize('Γρήγορες ρυθμίσεις', 'Quick settings')}
 		tabindex="-1"
 		data-testid="quick-settings"
 	>
@@ -164,7 +170,7 @@
 					type="button"
 					class="flex h-9 w-9 items-center justify-center rounded-md hover:bg-(--win-hover) focus-visible:ring-2 focus-visible:ring-(--win-accent) focus-visible:outline-none"
 					onclick={() => (pane = 'tiles')}
-					aria-label="Πίσω"
+					aria-label={localize('Πίσω', 'Back')}
 				>
 					<ChevronLeft class="h-5 w-5" />
 				</button>
@@ -173,7 +179,7 @@
 					type="button"
 					role="switch"
 					aria-checked={osState.wifiEnabled}
-					aria-label="Wi-Fi ενεργό"
+					aria-label={localize('Wi-Fi ενεργό', 'Wi-Fi enabled')}
 					class={cn(
 						'relative ml-auto h-5 w-10 rounded-full transition-colors',
 						osState.wifiEnabled ? 'bg-(--win-accent)' : 'bg-(--win-press)'
@@ -189,7 +195,7 @@
 				</button>
 			</div>
 			{#if osState.wifiEnabled}
-				<ul class="space-y-1" aria-label="Διαθέσιμα δίκτυα">
+				<ul class="space-y-1" aria-label={localize('Διαθέσιμα δίκτυα', 'Available networks')}>
 					{#each osState.availableNetworks as ssid (ssid)}
 						{@const connected = osState.connectedNetwork === ssid}
 						<li>
@@ -200,13 +206,17 @@
 									(connected || pendingSsid === ssid) && 'bg-(--win-hover)'
 								)}
 								onclick={() => pickNetwork(ssid)}
-								aria-label={connected ? `${ssid} (συνδεδεμένο)` : `Σύνδεση στο δίκτυο ${ssid}`}
+								aria-label={connected
+									? localize(`${ssid} (συνδεδεμένο)`, `${ssid} (connected)`)
+									: localize(`Σύνδεση στο δίκτυο ${ssid}`, `Connect to ${ssid}`)}
 							>
 								<Wifi class="h-4 w-4" />
 								<span class="flex-1">
 									{ssid}
 									<span class="block text-xs text-(--win-text-2)">
-										{connected ? 'Συνδεδεμένο, ασφαλές' : 'Ασφαλές'}
+										{connected
+											? localize('Συνδεδεμένο, ασφαλές', 'Connected, secured')
+											: localize('Ασφαλές', 'Secured')}
 									</span>
 								</span>
 								{#if connected}<Check class="h-4 w-4 text-(--win-accent)" />{/if}
@@ -217,7 +227,7 @@
 									onsubmit={submitPassword}
 								>
 									<label class="block text-xs text-(--win-text-2)" for="qs-wifi-password">
-										Κωδικός δικτύου «{ssid}»
+										{localize(`Κωδικός δικτύου «${ssid}»`, `Network password for "${ssid}"`)}
 									</label>
 									<!-- svelte-ignore a11y_autofocus -->
 									<input
@@ -236,13 +246,13 @@
 											class="rounded-md px-3 py-1.5 text-sm hover:bg-(--win-hover)"
 											onclick={() => (pendingSsid = null)}
 										>
-											Άκυρο
+											{localize('Άκυρο', 'Cancel')}
 										</button>
 										<button
 											type="submit"
 											class="rounded-md bg-(--win-accent) px-3 py-1.5 text-sm font-medium text-(--win-on-accent) hover:bg-(--win-accent-2)"
 										>
-											Σύνδεση
+											{localize('Σύνδεση', 'Connect')}
 										</button>
 									</div>
 								</form>
@@ -252,7 +262,10 @@
 				</ul>
 			{:else}
 				<p class="rounded-md bg-(--win-hover) p-3 text-sm text-(--win-text-2)">
-					Το Wi-Fi είναι κλειστό. Άνοιξε τον διακόπτη για να δεις τα δίκτυα.
+					{localize(
+						'Το Wi-Fi είναι κλειστό. Άνοιξε τον διακόπτη για να δεις τα δίκτυα.',
+						'Wi-Fi is off. Turn it on to see available networks.'
+					)}
 				</p>
 			{/if}
 			<button
@@ -260,7 +273,7 @@
 				class="mt-3 w-full rounded-md px-3 py-2 text-left text-sm text-(--win-accent) hover:bg-(--win-hover)"
 				onclick={() => onOpenSettings('network')}
 			>
-				Περισσότερες ρυθμίσεις Wi-Fi
+				{localize('Περισσότερες ρυθμίσεις Wi-Fi', 'More Wi-Fi settings')}
 			</button>
 		{:else}
 			<!-- Quick Toggles Grid: 3 × 2 like Windows 11 -->
@@ -288,8 +301,8 @@
 											: 'border-(--win-line) bg-(--win-field) text-(--win-text) hover:bg-(--win-hover)'
 									)}
 									onclick={tile.more}
-									aria-label="Διαθέσιμα δίκτυα Wi-Fi"
-									title="Διαθέσιμα δίκτυα"
+									aria-label={localize('Διαθέσιμα δίκτυα Wi-Fi', 'Available Wi-Fi networks')}
+									title={localize('Διαθέσιμα δίκτυα', 'Available networks')}
 								>
 									<ChevronRight class="h-4 w-4" />
 								</button>
@@ -302,13 +315,16 @@
 
 			{#if accessibilityOpen}
 				<p class="mb-4 rounded-md bg-(--win-hover) p-3 text-xs text-(--win-text-2)">
-					Μεγεθυντής, Αφηγητής, Υψηλή αντίθεση: ρυθμίζονται στις Ρυθμίσεις → Προσβασιμότητα.
+					{localize(
+						'Μεγεθυντής, Αφηγητής, Υψηλή αντίθεση: ρυθμίζονται στις Ρυθμίσεις → Προσβασιμότητα.',
+						'Magnifier, Narrator, High contrast: adjust them in Settings → Accessibility.'
+					)}
 					<button
 						type="button"
 						class="ml-1 text-(--win-accent) underline-offset-2 hover:underline"
 						onclick={() => onOpenSettings('accessibility')}
 					>
-						Άνοιγμα
+						{localize('Άνοιγμα', 'Open')}
 					</button>
 				</p>
 			{/if}
@@ -324,7 +340,7 @@
 						max="100"
 						value={osState.brightness}
 						oninput={(e) => osState.setBrightness(Number(e.currentTarget.value))}
-						aria-label="Φωτεινότητα"
+						aria-label={localize('Φωτεινότητα', 'Brightness')}
 						class="h-1.5 w-full cursor-pointer appearance-none rounded-full bg-(--win-press) accent-(--win-accent)"
 					/>
 					<span class="w-9 text-right text-xs text-(--win-text-2) tabular-nums"
@@ -339,8 +355,10 @@
 						class="flex h-8 w-8 shrink-0 items-center justify-center rounded-md hover:bg-(--win-hover) focus-visible:ring-2 focus-visible:ring-(--win-accent) focus-visible:outline-none"
 						onclick={() => (osState.muted = !osState.muted)}
 						aria-pressed={osState.muted}
-						aria-label="Σίγαση"
-						title={osState.muted ? 'Κατάργηση σίγασης' : 'Σίγαση'}
+						aria-label={localize('Σίγαση', 'Mute')}
+						title={osState.muted
+							? localize('Κατάργηση σίγασης', 'Unmute')
+							: localize('Σίγαση', 'Mute')}
 					>
 						{#if osState.muted}
 							<VolumeX class="h-5 w-5 text-(--win-text-2)" />
@@ -354,7 +372,7 @@
 						max="100"
 						value={osState.muted ? 0 : osState.volume}
 						oninput={(e) => osState.setVolume(Number(e.currentTarget.value))}
-						aria-label="Ένταση ήχου"
+						aria-label={localize('Ένταση ήχου', 'Volume')}
 						class="h-1.5 w-full cursor-pointer appearance-none rounded-full bg-(--win-press) accent-(--win-accent)"
 					/>
 					<span class="w-9 text-right text-xs text-(--win-text-2) tabular-nums">
@@ -373,7 +391,10 @@
 			<div class="flex items-center gap-1">
 				<span
 					class="flex h-8 w-8 items-center justify-center rounded-md text-(--win-text-2)"
-					title="Επεξεργασία πλακιδίων (δεν χρειάζεται στο μάθημα)"
+					title={localize(
+						'Επεξεργασία πλακιδίων (δεν χρειάζεται στο μάθημα)',
+						'Edit tiles (not needed for the lesson)'
+					)}
 					aria-hidden="true"
 				>
 					<Pencil class="h-4 w-4" />
@@ -382,8 +403,8 @@
 					type="button"
 					class="flex h-8 w-8 items-center justify-center rounded-md hover:bg-(--win-hover) focus-visible:ring-2 focus-visible:ring-(--win-accent) focus-visible:outline-none"
 					onclick={() => onOpenSettings('system')}
-					title="Όλες οι ρυθμίσεις"
-					aria-label="Όλες οι ρυθμίσεις"
+					title={localize('Όλες οι ρυθμίσεις', 'All settings')}
+					aria-label={localize('Όλες οι ρυθμίσεις', 'All settings')}
 				>
 					<Settings class="h-4 w-4 text-(--win-text)" />
 				</button>

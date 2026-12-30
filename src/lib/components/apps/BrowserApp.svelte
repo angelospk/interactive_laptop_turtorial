@@ -31,6 +31,7 @@
 	import { matchesShortcut, shortcutSteps, type LearnerDevice } from '$lib/lessons/shortcuts';
 	import { classifyBrowserUrl, isAiSite } from './browserNavigation';
 	import { getPasswordStrength } from './browserBanking';
+	import { localize } from '$lib/i18n/ui';
 
 	let {
 		config = {},
@@ -81,7 +82,7 @@
 	let tabs = $state<Tab[]>([
 		{
 			id: 1,
-			title: 'Αρχική',
+			title: localize('Αρχική', 'Home'),
 			url: 'home',
 			type: 'home',
 			isSecure: true,
@@ -108,10 +109,10 @@
 					title = 'AI Assistant';
 				} else if (url === 'home') {
 					type = 'home';
-					title = 'Αρχική';
+					title = localize('Αρχική', 'Home');
 				} else if (url.includes('news')) {
 					type = 'news';
-					title = 'Ειδήσεις';
+					title = localize('Ειδήσεις', 'News');
 				} else if (url.includes('gov')) {
 					type = 'gov';
 					title = 'Gov.gr';
@@ -140,8 +141,9 @@
 	// History State
 	let history = $state<HistoryItem[]>([
 		{ url: 'google.com', title: 'Google', time: '10:00' },
-		{ url: 'news247.gr', title: 'Ειδήσεις 24/7', time: '09:45' }
+		{ url: 'news247.gr', title: localize('Ειδήσεις 24/7', 'News 24/7'), time: '09:45' }
 	]);
+	const locale = localize('el-GR', 'en-US');
 
 	// Missing State Declarations
 	let showCookieBanner = $state(false);
@@ -169,7 +171,7 @@
 		// Start with empty/home tab
 		tabs.push({
 			id: newId,
-			title: 'Νέα καρτέλα',
+			title: localize('Νέα καρτέλα', 'New tab'),
 			url: '',
 			type: 'home',
 			isSecure: true,
@@ -185,7 +187,9 @@
 	function closeTab(id: number, e: Event) {
 		e.stopPropagation();
 		if (tabs.length === 1) {
-			toast.error('Δεν μπορείς να κλείσεις την τελευταία καρτέλα!');
+			toast.error(
+				localize('Δεν μπορείς να κλείσεις την τελευταία καρτέλα!', 'You cannot close the last tab!')
+			);
 			return;
 		}
 		const index = tabs.findIndex((t) => t.id === id);
@@ -273,7 +277,7 @@
 			history.unshift({
 				url,
 				title,
-				time: new Date().toLocaleTimeString('el-GR', { hour: '2-digit', minute: '2-digit' })
+				time: new Date().toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' })
 			});
 		}
 
@@ -294,7 +298,7 @@
 		if (url === '') {
 			tab.url = '';
 			tab.type = 'home';
-			tab.title = 'Νέα καρτέλα';
+			tab.title = localize('Νέα καρτέλα', 'New tab');
 			tab.isSecure = true;
 			addressBarInput = '';
 		} else {
@@ -354,7 +358,7 @@
 	function bookmarkSite() {
 		if (activeTab.url && !bookmarkedSites.includes(activeTab.url)) {
 			bookmarkedSites.push(activeTab.url);
-			toast.success('Προστέθηκε στα Αγαπημένα!');
+			toast.success(localize('Προστέθηκε στα Αγαπημένα!', 'Added to bookmarks!'));
 			onAction('bookmark', { url: activeTab.url });
 		}
 	}
@@ -417,12 +421,15 @@
 	let findBarInput = $state('');
 	let aiChatInput = $state('');
 	let aiChatMessages = $state<{ role: 'user' | 'ai'; text: string }[]>([
-		{ role: 'ai', text: 'Γεια σας! Πώς μπορώ να σας βοηθήσω σήμερα;' }
+		{
+			role: 'ai',
+			text: localize('Γεια σας! Πώς μπορώ να σας βοηθήσω σήμερα;', 'Hello! How can I help you today?')
+		}
 	]);
 
 	function handleDownload() {
 		onAction('download-file', { filename: config.targetFilename || 'document.pdf' });
-		toast.success('Λήψη ξεκίνησε!');
+		toast.success(localize('Λήψη ξεκίνησε!', 'Download started!'));
 	}
 
 	let showDownload = $derived(config.guideShowcase || config.goal === 'download-file');
@@ -482,7 +489,10 @@
 			aiChatInput = '';
 			onAction('type-ai-question', { message: msg });
 			scheduleUiTimer(() => {
-				aiChatMessages.push({ role: 'ai', text: 'Ευχαριστώ! Επεξεργάζομαι την απάντηση...' });
+				aiChatMessages.push({
+					role: 'ai',
+					text: localize('Ευχαριστώ! Επεξεργάζομαι την απάντηση...', 'Thank you! Processing the answer...')
+				});
 			}, 500);
 		}
 	}
@@ -566,8 +576,8 @@
 						: 'opacity-0 group-hover:opacity-100'}"
 					onclick={(e) => closeTab(tab.id, e)}
 					data-guide={activeTabId === tab.id ? 'close-tab' : undefined}
-					title="Κλείσιμο καρτέλας"
-					aria-label="Κλείσιμο καρτέλας"
+					title={localize('Κλείσιμο καρτέλας', 'Close tab')}
+					aria-label={localize('Κλείσιμο καρτέλας', 'Close tab')}
 				>
 					<X class="h-4 w-4" />
 				</button>
@@ -577,8 +587,8 @@
 			class="mb-1 ml-1 flex h-11 w-11 items-center justify-center rounded-full hover:bg-[#cdd1d7]"
 			onclick={addTab}
 			data-guide="new-tab"
-			title="Νέα καρτέλα"
-			aria-label="Νέα καρτέλα"
+			title={localize('Νέα καρτέλα', 'New tab')}
+			aria-label={localize('Νέα καρτέλα', 'New tab')}
 		>
 			<Plus class="h-5 w-5 text-slate-600" />
 		</button>
@@ -595,7 +605,7 @@
 						: 'cursor-default text-slate-300'}"
 					onclick={goBack}
 					disabled={!canGoBack}
-					title="Πίσω"
+					title={localize('Πίσω', 'Back')}
 				>
 					<ArrowLeft class="h-5 w-5" />
 				</button>
@@ -605,14 +615,14 @@
 						: 'cursor-default text-slate-300'}"
 					onclick={goForward}
 					disabled={!canGoForward}
-					title="Μπροστά"
+					title={localize('Μπροστά', 'Forward')}
 				>
 					<ArrowRight class="h-5 w-5" />
 				</button>
 				<button
 					class="rounded-full p-1.5 text-slate-600 hover:bg-slate-100"
 					onclick={handleRefresh}
-					title="Ανανέωση"
+					title={localize('Ανανέωση', 'Reload')}
 				>
 					<RefreshCw class="h-5 w-5 {refreshSpinning ? 'animate-spin' : ''}" />
 				</button>
@@ -630,7 +640,7 @@
 					class="w-full rounded-full bg-slate-100 py-3 pr-12 pl-9 text-sm outline-none hover:bg-slate-200/70 focus:bg-white focus:shadow-md focus:ring-2 {activeTab.isSecure
 						? 'focus:ring-green-500'
 						: 'focus:ring-red-500'}"
-					placeholder="Πληκτρολογήστε μια διεύθυνση Web"
+					placeholder={localize('Πληκτρολογήστε μια διεύθυνση Web', 'Type a web address')}
 					bind:value={addressBarInput}
 					onkeydown={(e) => {
 						if (e.key === 'Enter') navigate(addressBarInput);
@@ -641,8 +651,8 @@
 					class="absolute top-1/2 right-0 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full hover:bg-slate-200"
 					onclick={bookmarkSite}
 					data-guide="bookmark"
-					title="Προσθήκη στα Αγαπημένα"
-					aria-label="Προσθήκη στα Αγαπημένα"
+					title={localize('Προσθήκη στα Αγαπημένα', 'Add to bookmarks')}
+					aria-label={localize('Προσθήκη στα Αγαπημένα', 'Add to bookmarks')}
 				>
 					<Star
 						class="h-4 w-4 {bookmarkedSites.includes(activeTab.url)
@@ -655,7 +665,7 @@
 				<button
 					class="rounded-full p-2 hover:bg-slate-100"
 					onclick={openHistory}
-					title="Ιστορικό"
+					title={localize('Ιστορικό', 'History')}
 					data-guide="history"
 				>
 					<History class="h-5 w-5 text-slate-400" />
@@ -665,8 +675,8 @@
 						<button
 							class="flex h-12 w-12 items-center justify-center rounded-full hover:bg-slate-100"
 							onclick={() => handleZoom('out')}
-							title="Σμίκρυνση"
-							aria-label="Σμίκρυνση"
+							title={localize('Σμίκρυνση', 'Zoom out')}
+							aria-label={localize('Σμίκρυνση', 'Zoom out')}
 						>
 							<ZoomOut class="h-7 w-7 text-slate-700" />
 						</button>
@@ -676,8 +686,8 @@
 						<button
 							class="flex h-12 w-12 items-center justify-center rounded-full hover:bg-slate-100"
 							onclick={() => handleZoom('in')}
-							title="Μεγέθυνση"
-							aria-label="Μεγέθυνση"
+							title={localize('Μεγέθυνση', 'Zoom in')}
+							aria-label={localize('Μεγέθυνση', 'Zoom in')}
 						>
 							<ZoomIn class="h-7 w-7 text-slate-700" />
 						</button>
@@ -688,7 +698,7 @@
 					<button
 						class="rounded-full p-2 hover:bg-slate-100"
 						onclick={() => (showMoreMenu = !showMoreMenu)}
-						title="Μενού"
+						title={localize('Μενού', 'Menu')}
 					>
 						<MoreVertical class="h-5 w-5 text-slate-400" />
 					</button>
@@ -696,7 +706,7 @@
 						<div
 							class="absolute top-full right-0 z-40 mt-1 w-44 rounded-lg border border-slate-200 bg-white py-1 shadow-lg"
 						>
-							{#each ['Νέα καρτέλα', 'Ιστορικό', 'Λήψεις', 'Αγαπημένα', 'Ρυθμίσεις'] as item (item)}
+							{#each [localize('Νέα καρτέλα', 'New tab'), localize('Ιστορικό', 'History'), localize('Λήψεις', 'Downloads'), localize('Αγαπημένα', 'Bookmarks'), localize('Ρυθμίσεις', 'Settings')] as item (item)}
 								<button
 									class="block w-full cursor-default px-4 py-1.5 text-left text-sm text-slate-400"
 									disabled
@@ -728,7 +738,7 @@
 			<input
 				type="text"
 				class="flex-1 rounded border px-2 py-1 text-sm outline-none focus:ring-2 focus:ring-blue-500"
-				placeholder="Αναζήτηση στη σελίδα..."
+				placeholder={localize('Αναζήτηση στη σελίδα...', 'Find on page...')}
 				bind:this={findInput}
 				bind:value={findBarInput}
 				oninput={() => (findMatches = null)}
@@ -737,11 +747,14 @@
 			{#if findMatches !== null}
 				<span class="text-sm text-slate-700" role="status">
 					{findMatches === 0
-						? 'Δεν βρέθηκε'
-						: `Βρέθηκε ${findMatches} ${findMatches === 1 ? 'φορά' : 'φορές'}`}
+						? localize('Δεν βρέθηκε', 'Not found')
+						: localize(
+								`Βρέθηκε ${findMatches} ${findMatches === 1 ? 'φορά' : 'φορές'}`,
+								`Found ${findMatches} ${findMatches === 1 ? 'time' : 'times'}`
+							)}
 				</span>
 			{/if}
-			<Button size="sm" onclick={handleFindOnPage}>Εύρεση</Button>
+			<Button size="sm" onclick={handleFindOnPage}>{localize('Εύρεση', 'Find')}</Button>
 		</div>
 	{/if}
 
@@ -760,7 +773,7 @@
 					class="min-h-11 rounded-md bg-blue-600 px-5 text-base font-semibold text-white hover:bg-blue-700"
 					onclick={handleDownload}
 				>
-					Λήψη
+					{localize('Λήψη', 'Download')}
 				</button>
 			</div>
 		{/if}
@@ -780,7 +793,7 @@
 						<input
 							type="text"
 							class="w-full rounded-full border border-slate-200 py-3 pr-12 pl-12 shadow-[0_1px_6px_rgba(32,33,36,0.18)] outline-none hover:shadow-[0_1px_8px_rgba(32,33,36,0.25)] focus:shadow-[0_1px_8px_rgba(32,33,36,0.25)]"
-							placeholder="Αναζήτηση στο Google"
+							placeholder={localize('Αναζήτηση στο Google', 'Search Google')}
 							bind:value={searchBarInput}
 							onkeydown={(e) => {
 								if (e.key === 'Enter') handleSearch();
@@ -792,12 +805,12 @@
 						<Button
 							variant="secondary"
 							class="rounded bg-[#f8f9fa] text-sm font-normal text-[#3c4043] hover:border hover:border-slate-200 hover:shadow-sm"
-							onclick={handleSearch}>Αναζήτηση Google</Button
+							onclick={handleSearch}>{localize('Αναζήτηση Google', 'Google Search')}</Button
 						>
 						<Button
 							variant="ghost"
 							class="rounded bg-[#f8f9fa] text-sm font-normal text-[#3c4043] hover:border hover:border-slate-200 hover:shadow-sm"
-							>Αισθάνομαι τυχερός</Button
+							>{localize('Αισθάνομαι τυχερός', "I'm Feeling Lucky")}</Button
 						>
 					</div>
 				</div>
@@ -825,7 +838,10 @@
 					</div>
 
 					<div class="mb-6 text-sm text-[#70757a]">
-						Περίπου 1.240.000 αποτελέσματα (0,42 δευτερόλεπτα)
+						{localize(
+							'Περίπου 1.240.000 αποτελέσματα (0,42 δευτερόλεπτα)',
+							'About 1,240,000 results (0.42 seconds)'
+						)}
 					</div>
 
 					<div class="space-y-8">
@@ -845,11 +861,14 @@
 							<div
 								class="text-[20px] leading-snug font-normal text-[#1a0dab] group-hover:underline visited:text-purple-900"
 							>
-								{searchBarInput.replace('search?q=', '') || 'Αποτελέσματα'} - Βικιπαίδεια
+								{searchBarInput.replace('search?q=', '') || localize('Αποτελέσματα', 'Results')} -
+								{localize('Βικιπαίδεια', 'Wikipedia')}
 							</div>
 							<div class="mt-1 text-sm leading-normal text-[#4d5156]">
-								Η Βικιπαίδεια είναι μια ελεύθερη, διαδικτυακή εγκυκλοπαίδεια που γράφεται και
-								συντηρείται από εθελοντές...
+								{localize(
+									'Η Βικιπαίδεια είναι μια ελεύθερη, διαδικτυακή εγκυκλοπαίδεια που γράφεται και συντηρείται από εθελοντές...',
+									'Wikipedia is a free online encyclopedia, written and maintained by volunteers...'
+								)}
 							</div>
 						</div>
 
@@ -869,11 +888,13 @@
 							<div
 								class="text-[20px] leading-snug font-normal text-[#1a0dab] group-hover:underline visited:text-purple-900"
 							>
-								Ειδήσεις τώρα - Όλες οι εξελίξεις
+								{localize('Ειδήσεις τώρα - Όλες οι εξελίξεις', 'News now - All the latest developments')}
 							</div>
 							<div class="mt-1 text-sm leading-normal text-[#4d5156]">
-								Διαβάστε τις τελευταίες ειδήσεις από την Ελλάδα και τον κόσμο. Πολιτική, Οικονομία,
-								Κοινωνία...
+								{localize(
+									'Διαβάστε τις τελευταίες ειδήσεις από την Ελλάδα και τον κόσμο. Πολιτική, Οικονομία, Κοινωνία...',
+									'Read the latest news from Greece and around the world. Politics, Economy, Society...'
+								)}
 							</div>
 						</div>
 
@@ -887,10 +908,16 @@
 							<div
 								class="text-[20px] leading-snug font-normal text-[#1a0dab] group-hover:underline visited:text-purple-900"
 							>
-								Πληροφορίες για {searchBarInput.replace('search?q=', '')}
+								{localize(
+									`Πληροφορίες για ${searchBarInput.replace('search?q=', '')}`,
+									`Information about ${searchBarInput.replace('search?q=', '')}`
+								)}
 							</div>
 							<div class="mt-1 text-sm leading-normal text-[#4d5156]">
-								Βρείτε όλα όσα ψάχνετε εδώ. Γρήγορα και εύκολα αποτελέσματα για την αναζήτησή σας.
+								{localize(
+									'Βρείτε όλα όσα ψάχνετε εδώ. Γρήγορα και εύκολα αποτελέσματα για την αναζήτησή σας.',
+									'Find everything you are looking for here. Fast and easy results for your search.'
+								)}
 							</div>
 						</div>
 					</div>
@@ -902,10 +929,10 @@
 					<header class="border-b-4 border-red-600">
 						<div class="flex items-end justify-between px-8 pt-6 pb-3">
 							<h1 class="font-serif text-4xl font-black tracking-tight text-slate-900">
-								Ειδήσεις 24/7
+								{localize('Ειδήσεις 24/7', 'News 24/7')}
 							</h1>
 							<p class="text-sm text-slate-500">
-								{new Date().toLocaleDateString('el-GR', {
+								{new Date().toLocaleDateString(locale, {
 									weekday: 'long',
 									year: 'numeric',
 									month: 'long',
@@ -914,11 +941,11 @@
 							</p>
 						</div>
 						<nav class="flex gap-5 bg-red-600 px-8 py-2 text-sm font-medium text-white">
-							<span>Πολιτική</span>
-							<span>Οικονομία</span>
-							<span>Κοινωνία</span>
-							<span>Τεχνολογία</span>
-							<span>Αθλητικά</span>
+							<span>{localize('Πολιτική', 'Politics')}</span>
+							<span>{localize('Οικονομία', 'Economy')}</span>
+							<span>{localize('Κοινωνία', 'Society')}</span>
+							<span>{localize('Τεχνολογία', 'Technology')}</span>
+							<span>{localize('Αθλητικά', 'Sports')}</span>
 						</nav>
 					</header>
 					<div class="p-8">
@@ -929,16 +956,19 @@
 								<Newspaper class="h-10 w-10 text-slate-400" />
 							</div>
 							<h2 class="font-serif text-3xl leading-tight font-bold">
-								Νέα πλατφόρμα εκπαίδευσης για αρχάριους
+								{localize('Νέα πλατφόρμα εκπαίδευσης για αρχάριους', 'New learning platform for beginners')}
 							</h2>
 							<p class="leading-relaxed text-slate-700">
-								Μια νέα πρωτοποριακή εφαρμογή βοηθάει τους χρήστες να εξοικειωθούν με την
-								τεχνολογία. Η πλατφόρμα προσφέρει μαθήματα για Windows, Internet, και Email με
-								διαδραστικό τρόπο.
+								{localize(
+									'Μια νέα πρωτοποριακή εφαρμογή βοηθάει τους χρήστες να εξοικειωθούν με την τεχνολογία. Η πλατφόρμα προσφέρει μαθήματα για Windows, Internet, και Email με διαδραστικό τρόπο.',
+									'A new pioneering app helps users get familiar with technology. The platform offers lessons on Windows, the Internet, and Email in an interactive way.'
+								)}
 							</p>
 							<p class="leading-relaxed text-slate-700">
-								Οι χρήστες μπορούν να μάθουν πώς να προστατεύονται από ηλεκτρονικές απάτες και πώς
-								να χρησιμοποιούν αποτελεσματικά τον υπολογιστή τους.
+								{localize(
+									'Οι χρήστες μπορούν να μάθουν πώς να προστατεύονται από ηλεκτρονικές απάτες και πώς να χρησιμοποιούν αποτελεσματικά τον υπολογιστή τους.',
+									'Users can learn how to protect themselves from online scams and how to use their computer effectively.'
+								)}
 							</p>
 						</article>
 						<!-- Secondary article cards -->
@@ -949,9 +979,14 @@
 								</div>
 								<div class="p-4">
 									<h3 class="font-serif text-lg leading-snug font-bold">
-										Ο καιρός το σαββατοκύριακο: Ηλιοφάνεια σε όλη τη χώρα
+										{localize(
+											'Ο καιρός το σαββατοκύριακο: Ηλιοφάνεια σε όλη τη χώρα',
+											'Weekend weather: Sunny across the country'
+										)}
 									</h3>
-									<p class="mt-1 text-sm text-slate-500">πριν από 2 ώρες</p>
+									<p class="mt-1 text-sm text-slate-500">
+										{localize('πριν από 2 ώρες', '2 hours ago')}
+									</p>
 								</div>
 							</div>
 							<div class="overflow-hidden rounded-lg border border-slate-200">
@@ -960,9 +995,11 @@
 								</div>
 								<div class="p-4">
 									<h3 class="font-serif text-lg leading-snug font-bold">
-										Πώς να αναγνωρίσετε ένα ύποπτο email
+										{localize('Πώς να αναγνωρίσετε ένα ύποπτο email', 'How to recognise a suspicious email')}
 									</h3>
-									<p class="mt-1 text-sm text-slate-500">πριν από 5 ώρες</p>
+									<p class="mt-1 text-sm text-slate-500">
+										{localize('πριν από 5 ώρες', '5 hours ago')}
+									</p>
 								</div>
 							</div>
 						</div>
@@ -974,11 +1011,16 @@
 					<header class="mb-8 border-b border-slate-200 pb-4">
 						<div class="flex items-center gap-3">
 							<span class="rounded bg-[#003476] px-2.5 py-1.5 text-2xl font-bold text-white"
-								>ΓΔ</span
+								>{localize('ΓΔ', 'GR')}</span
 							>
 							<h1 class="text-3xl font-bold text-[#003476] lowercase">Gov.gr</h1>
 						</div>
-						<p class="mt-2 text-slate-600">Ενιαία Ψηφιακή Πύλη της Δημόσιας Διοίκησης</p>
+						<p class="mt-2 text-slate-600">
+							{localize(
+								'Ενιαία Ψηφιακή Πύλη της Δημόσιας Διοίκησης',
+								'Unified Digital Portal of Public Administration'
+							)}
+						</p>
 					</header>
 
 					{#if govState === 'home'}
@@ -986,8 +1028,10 @@
 							<div
 								class="cursor-pointer rounded-lg border-2 border-slate-200 p-6 hover:border-blue-500"
 							>
-								<h3 class="mb-2 font-bold">Υπηρεσίες Πολιτών</h3>
-								<p class="text-sm text-slate-600">Βρείτε υπηρεσίες και πληροφορίες</p>
+								<h3 class="mb-2 font-bold">{localize('Υπηρεσίες Πολιτών', 'Citizen Services')}</h3>
+								<p class="text-sm text-slate-600">
+									{localize('Βρείτε υπηρεσίες και πληροφορίες', 'Find services and information')}
+								</p>
 							</div>
 							<div
 								class="cursor-pointer rounded-lg border-2 border-slate-200 p-6 hover:border-blue-500"
@@ -997,7 +1041,9 @@
 								onkeydown={(e) => e.key === 'Enter' && openGovForm()}
 							>
 								<h3 class="mb-2 font-bold">{t('gov_service_title')}</h3>
-								<p class="text-sm text-slate-600">Δημιουργία εγγράφου</p>
+								<p class="text-sm text-slate-600">
+									{localize('Δημιουργία εγγράφου', 'Create document')}
+								</p>
 							</div>
 						</div>
 					{:else if govState === 'form'}
@@ -1045,7 +1091,7 @@
 							<div class="mb-4 text-5xl">✅</div>
 							<h2 class="text-xl font-bold text-green-800">{t('gov_success')}</h2>
 							<Button variant="outline" class="mt-6" onclick={() => (govState = 'home')}
-								>Επιστροφή</Button
+								>{localize('Επιστροφή', 'Back')}</Button
 							>
 						</div>
 					{/if}
@@ -1062,7 +1108,9 @@
 							<p class="mt-2 text-slate-600">e-Banking</p>
 						</div>
 						{#if bankState !== 'login'}
-							<Button variant="ghost" onclick={() => (bankState = 'login')}>Αποσύνδεση</Button>
+							<Button variant="ghost" onclick={() => (bankState = 'login')}
+								>{localize('Αποσύνδεση', 'Sign out')}</Button
+							>
 						{/if}
 					</header>
 
@@ -1099,7 +1147,9 @@
 									onclick={loginBank}>Login</Button
 								>
 							</div>
-							<p class="mt-4 text-xs text-slate-500">Ποτέ μην δίνετε τον κωδικό σας τηλεφωνικά!</p>
+							<p class="mt-4 text-xs text-slate-500">
+								{localize('Ποτέ μην δίνετε τον κωδικό σας τηλεφωνικά!', 'Never give your password over the phone!')}
+							</p>
 						</div>
 					{:else if bankState === 'dashboard'}
 						<div class="grid grid-cols-1 gap-6 md:grid-cols-3">
@@ -1128,7 +1178,7 @@
 												type="text"
 												class="w-full rounded border p-2"
 												bind:value={bankRecipient}
-												placeholder="Μαρία Παπαδοπούλου"
+												placeholder={localize('Μαρία Παπαδοπούλου', 'Maria Papadopoulou')}
 											/>
 										</div>
 										<div>
@@ -1173,10 +1223,13 @@
 							<div class="mb-4 text-5xl">✅</div>
 							<h2 class="text-xl font-bold text-green-800">{t('bank_transfer_success')}</h2>
 							<p class="mt-2 text-green-700">
-								Μεταφέρατε €{bankTransferAmount} στον/ην {bankRecipient}.
+								{localize(
+									`Μεταφέρατε €${bankTransferAmount} στον/ην ${bankRecipient}.`,
+									`You transferred €${bankTransferAmount} to ${bankRecipient}.`
+								)}
 							</p>
 							<Button variant="outline" class="mt-6" onclick={() => (bankState = 'dashboard')}
-								>Επιστροφή</Button
+								>{localize('Επιστροφή', 'Back')}</Button
 							>
 						</div>
 					{/if}
@@ -1184,7 +1237,7 @@
 			{:else if activeTab.type === 'history'}
 				<!-- History View -->
 				<div class="mx-auto min-h-full max-w-2xl bg-white p-8">
-					<h2 class="mb-6 text-2xl font-bold">Ιστορικό</h2>
+					<h2 class="mb-6 text-2xl font-bold">{localize('Ιστορικό', 'History')}</h2>
 					<div class="space-y-0 overflow-hidden rounded-lg border">
 						{#each history as item, i (i)}
 							<div
@@ -1205,7 +1258,9 @@
 							</div>
 						{/each}
 						{#if history.length === 0}
-							<div class="p-8 text-center text-slate-500">Το ιστορικό είναι κενό</div>
+							<div class="p-8 text-center text-slate-500">
+								{localize('Το ιστορικό είναι κενό', 'History is empty')}
+							</div>
 						{/if}
 					</div>
 					<div class="mt-4 text-right">
@@ -1214,10 +1269,10 @@
 							size="sm"
 							onclick={() => {
 								history = [];
-								toast.success('Το ιστορικό διαγράφηκε');
+								toast.success(localize('Το ιστορικό διαγράφηκε', 'History cleared'));
 							}}
 						>
-							Διαγραφή ιστορικού
+							{localize('Διαγραφή ιστορικού', 'Clear history')}
 						</Button>
 					</div>
 				</div>
@@ -1226,7 +1281,7 @@
 				<div class="flex h-full flex-col bg-white">
 					<header class="border-b bg-slate-800 px-6 py-4 text-white">
 						<h1 class="text-lg font-bold">🤖 AI Assistant</h1>
-						<p class="text-sm text-slate-300">Ρωτήστε οτιδήποτε</p>
+						<p class="text-sm text-slate-300">{localize('Ρωτήστε οτιδήποτε', 'Ask me anything')}</p>
 					</header>
 					<div class="flex-1 space-y-4 overflow-y-auto p-4">
 						{#each aiChatMessages as msg, i (i)}
@@ -1245,14 +1300,14 @@
 						<input
 							type="text"
 							class="flex-1 rounded-full border px-4 py-2 text-sm outline-none focus:ring-2 focus:ring-blue-500"
-							placeholder="Γράψτε την ερώτησή σας..."
+							placeholder={localize('Γράψτε την ερώτησή σας...', 'Write your question...')}
 							bind:value={aiChatInput}
 							onkeydown={(e) => e.key === 'Enter' && handleAiQuestion()}
 						/>
 						<button
 							class="rounded-full bg-blue-600 p-2 text-white hover:bg-blue-700 disabled:opacity-50"
 							onclick={handleAiQuestion}
-							aria-label="Αποστολή ερώτησης"
+							aria-label={localize('Αποστολή ερώτησης', 'Send question')}
 						>
 							<Send class="h-4 w-4" />
 						</button>
@@ -1261,9 +1316,9 @@
 			{:else if activeTab.type === 'browser-settings'}
 				<!-- Browser Settings Page -->
 				<div class="mx-auto min-h-full max-w-2xl bg-white p-8">
-					<h2 class="mb-6 text-2xl font-bold text-slate-900">Ρυθμίσεις</h2>
+					<h2 class="mb-6 text-2xl font-bold text-slate-900">{localize('Ρυθμίσεις', 'Settings')}</h2>
 					<div class="space-y-2">
-						{#each ['Γενικά', 'Απόρρητο & Ασφάλεια', 'Εμφάνιση', 'Γλώσσα'] as section, i (section)}
+						{#each [localize('Γενικά', 'General'), localize('Απόρρητο & Ασφάλεια', 'Privacy & Security'), localize('Εμφάνιση', 'Appearance'), localize('Γλώσσα', 'Language')] as section, i (section)}
 							<button
 								class="flex w-full items-center justify-between rounded-lg border bg-white px-4 py-3 text-sm hover:bg-slate-50 {i ===
 								1
@@ -1291,7 +1346,7 @@
 				<div class="flex h-full items-center justify-center text-slate-400">
 					<div class="text-center">
 						<Globe class="mx-auto mb-4 h-16 w-16 opacity-20" />
-						<p>Φόρτωση σελίδας...</p>
+						<p>{localize('Φόρτωση σελίδας...', 'Loading page...')}</p>
 					</div>
 				</div>
 			{/if}

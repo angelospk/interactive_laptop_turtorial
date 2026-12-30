@@ -3,6 +3,7 @@
 	import { toast } from 'svelte-sonner';
 	import { onDestroy } from 'svelte';
 	import { normalizeMeetingCode } from '$lib/lessons/goalHandlers';
+	import { localize } from '$lib/i18n/ui';
 
 	let { config = {}, onAction } = $props<{
 		config?: { targetContact?: string; meetingCode?: string };
@@ -35,7 +36,7 @@
 
 	onDestroy(clearCallTimers);
 
-	const contact = $derived(config.targetContact || 'Επαφή');
+	const contact = $derived(config.targetContact || localize('Επαφή', 'Contact'));
 
 	// Scheduled meeting (Zoom/Meet/Teams style): the learner types the code from the invitation.
 	const isMeeting = $derived(!!config.meetingCode);
@@ -61,7 +62,7 @@
 	function startCall() {
 		clearCallTimers();
 		callState = 'calling';
-		callingToastId = toast.loading(`Κλήση προς ${contact}...`);
+		callingToastId = toast.loading(localize(`Κλήση προς ${contact}...`, `Calling ${contact}...`));
 		connectTimeout = setTimeout(() => {
 			connectTimeout = null;
 			if (callingToastId !== null) {
@@ -69,7 +70,7 @@
 				callingToastId = null;
 			}
 			callState = 'active';
-			toast.success(`Σύνδεση με ${contact}`);
+			toast.success(localize(`Σύνδεση με ${contact}`, `Connected to ${contact}`));
 			durationInterval = setInterval(() => {
 				callDuration++;
 			}, 1000);
@@ -80,7 +81,11 @@
 	function toggleMute() {
 		muted = !muted;
 		onAction('mute-call', { muted });
-		toast(muted ? 'Σίγαση ενεργοποιήθηκε' : 'Σίγαση απενεργοποιήθηκε');
+		toast(
+			muted
+				? localize('Σίγαση ενεργοποιήθηκε', 'Microphone muted')
+				: localize('Σίγαση απενεργοποιήθηκε', 'Microphone unmuted')
+		);
 	}
 
 	function endCall() {
@@ -89,7 +94,7 @@
 		callDuration = 0;
 		muted = false;
 		onAction('end-call', {});
-		toast.success('Η κλήση τερματίστηκε');
+		toast.success(localize('Η κλήση τερματίστηκε', 'Call ended'));
 	}
 
 	function formatDuration(secs: number) {
@@ -109,16 +114,27 @@
 		>
 			<User class="h-12 w-12" />
 		</div>
-		<h2 class="text-2xl font-bold">{isMeeting ? 'Σύσκεψη' : contact}</h2>
+		<h2 class="text-2xl font-bold">
+			{isMeeting ? localize('Σύσκεψη', 'Meeting') : contact}
+		</h2>
 
 		{#if isMeeting && callState === 'active'}
-			<p class="text-green-400">Είστε στη σύσκεψη · {formatDuration(callDuration)}</p>
+			<p class="text-green-400">
+				{localize(
+					`Είστε στη σύσκεψη · ${formatDuration(callDuration)}`,
+					`In the meeting · ${formatDuration(callDuration)}`
+				)}
+			</p>
 		{:else if isMeeting}
-			<p class="text-slate-400">Συμμετοχή σε προγραμματισμένη σύσκεψη</p>
+			<p class="text-slate-400">
+				{localize('Συμμετοχή σε προγραμματισμένη σύσκεψη', 'Joining a scheduled meeting')}
+			</p>
 		{:else if callState === 'idle'}
-			<p class="text-slate-400">Βιντεοκλήση Viber</p>
+			<p class="text-slate-400">{localize('Βιντεοκλήση Viber', 'Viber video call')}</p>
 		{:else if callState === 'calling'}
-			<p class="animate-pulse text-slate-400">Κλήση σε εξέλιξη...</p>
+			<p class="animate-pulse text-slate-400">
+				{localize('Κλήση σε εξέλιξη...', 'Call in progress...')}
+			</p>
 		{:else if callState === 'active'}
 			<p class="text-green-400">{formatDuration(callDuration)}</p>
 		{/if}
@@ -143,7 +159,9 @@
 					joinMeeting();
 				}}
 			>
-				<label for="meeting-code" class="text-sm text-slate-300">Κωδικός σύσκεψης</label>
+				<label for="meeting-code" class="text-sm text-slate-300"
+					>{localize('Κωδικός σύσκεψης', 'Meeting code')}</label
+				>
 				<input
 					id="meeting-code"
 					bind:value={codeInput}
@@ -152,20 +170,22 @@
 					class="w-64 rounded-lg border border-slate-600 bg-slate-800 px-4 py-3 text-center text-xl tracking-widest"
 				/>
 				{#if codeError}
-					<p class="text-sm text-red-400">Ο κωδικός δεν είναι σωστός</p>
+					<p class="text-sm text-red-400">
+						{localize('Ο κωδικός δεν είναι σωστός', 'The code is incorrect')}
+					</p>
 				{/if}
 				<button
 					type="submit"
 					class="rounded-full bg-blue-600 px-8 py-3 font-semibold hover:bg-blue-700 active:scale-95"
 				>
-					Συμμετοχή
+					{localize('Συμμετοχή', 'Join')}
 				</button>
 			</form>
 		{:else if callState === 'idle'}
 			<button
 				class="flex h-16 w-16 items-center justify-center rounded-full bg-green-500 shadow-lg transition-transform hover:bg-green-600 active:scale-95"
 				onclick={startCall}
-				title="Έναρξη κλήσης"
+				title={localize('Έναρξη κλήσης', 'Start call')}
 				data-guide="videocall-start"
 			>
 				<Phone class="h-7 w-7" />
@@ -177,7 +197,9 @@
 						? 'bg-yellow-500 hover:bg-yellow-600'
 						: 'bg-slate-700 hover:bg-slate-600'} shadow-lg"
 					onclick={toggleMute}
-					title={muted ? 'Άρση σίγασης' : 'Σίγαση'}
+					title={muted
+						? localize('Άρση σίγασης', 'Unmute')
+						: localize('Σίγαση', 'Mute')}
 					data-guide="videocall-mute"
 				>
 					{#if muted}
@@ -191,7 +213,7 @@
 			<button
 				class="flex h-16 w-16 items-center justify-center rounded-full bg-red-500 shadow-lg transition-transform hover:bg-red-600 active:scale-95"
 				onclick={endCall}
-				title="Τερματισμός κλήσης"
+				title={localize('Τερματισμός κλήσης', 'End call')}
 				data-guide="videocall-end"
 			>
 				<PhoneOff class="h-7 w-7" />
@@ -200,6 +222,11 @@
 	</div>
 
 	{#if callState === 'idle' && !isMeeting}
-		<p class="mt-8 text-sm text-slate-500">Πατήστε το πράσινο κουμπί για να ξεκινήσετε την κλήση</p>
+		<p class="mt-8 text-sm text-slate-500">
+			{localize(
+				'Πατήστε το πράσινο κουμπί για να ξεκινήσετε την κλήση',
+				'Press the green button to start the call'
+			)}
+		</p>
 	{/if}
 </div>

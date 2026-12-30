@@ -11,6 +11,7 @@
 	} from 'lucide-svelte';
 	import type { Icon as LucideIcon } from 'lucide-svelte';
 	import { cn } from '$lib/utils';
+	import { localize } from '$lib/i18n/ui';
 	import AppIcon from './AppIcon.svelte';
 
 	/**
@@ -51,17 +52,34 @@
 						fold(app.name).includes(fold(searchQuery.trim()))
 				)
 	);
-	const sortedApps = $derived([...filteredApps].sort((a, b) => a.name.localeCompare(b.name, 'el')));
+	const sortedApps = $derived([
+		...filteredApps
+	].sort((a, b) => a.name.localeCompare(b.name, localize('el', 'en'))));
 
 	const RECENT = [
-		{ name: 'Συνταγή Κέικ.txt', icon: 'file-text', when: 'Πριν από 2 ώρες' },
-		{ name: 'Λίστα Ψώνια.txt', icon: 'file-text', when: 'Χθες' },
-		{ name: 'Διακοπές.jpg', icon: 'file-image', when: 'Την περασμένη εβδομάδα' }
+		{
+			name: localize('Συνταγή Κέικ.txt', 'Cake Recipe.txt'),
+			icon: 'file-text',
+			when: localize('Πριν από 2 ώρες', '2 hours ago')
+		},
+		{
+			name: localize('Λίστα Ψώνια.txt', 'Shopping List.txt'),
+			icon: 'file-text',
+			when: localize('Χθες', 'Yesterday')
+		},
+		{
+			name: localize('Διακοπές.jpg', 'Holidays.jpg'),
+			icon: 'file-image',
+			when: localize('Την περασμένη εβδομάδα', 'Last week')
+		}
 	];
 
 	function power(action: string) {
 		powerOpen = false;
-		notice = `«${action}»: στην εξάσκηση ο υπολογιστής δεν σβήνει, για να συνεχίσεις το μάθημα.`;
+		notice = localize(
+			`«${action}»: στην εξάσκηση ο υπολογιστής δεν σβήνει, για να συνεχίσεις το μάθημα.`,
+			`"${action}": in this practice session the computer will not shut down, so you can continue the lesson.`
+		);
 	}
 
 	function launch(appId: string) {
@@ -92,7 +110,7 @@
 		class="absolute bottom-14 left-1/2 z-50 flex h-[min(34rem,calc(100%-4.5rem))] w-[38rem] max-w-[calc(100%-1rem)] -translate-x-1/2 animate-in flex-col overflow-hidden rounded-xl border border-(--win-line) bg-(--win-flyout) [font-family:Segoe_UI,system-ui,sans-serif] text-(--win-text) shadow-2xl backdrop-blur-xl duration-200 slide-in-from-bottom-5 fade-in"
 		onclick={(e) => e.stopPropagation()}
 		role="dialog"
-		aria-label="Μενού Έναρξη"
+		aria-label={localize('Μενού Έναρξη', 'Start menu')}
 		tabindex="-1"
 		data-testid="start-menu"
 		data-guide="start-menu"
@@ -104,8 +122,11 @@
 				<Search class="absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-(--win-text-2)" />
 				<input
 					type="text"
-					placeholder="Αναζήτηση εφαρμογών, ρυθμίσεων και εγγράφων"
-					aria-label="Αναζήτηση"
+					placeholder={localize(
+						'Αναζήτηση εφαρμογών, ρυθμίσεων και εγγράφων',
+						'Search apps, settings, and documents'
+					)}
+					aria-label={localize('Αναζήτηση', 'Search')}
 					bind:value={searchQuery}
 					onkeydown={(e) => {
 						if (e.key === 'Enter' && searching && filteredApps.length) launch(filteredApps[0].id);
@@ -118,13 +139,17 @@
 		<div class="flex-1 overflow-y-auto px-8 pb-2">
 			{#if view === 'pinned'}
 				<div class="mb-3 flex items-center justify-between">
-					<h3 class="text-sm font-semibold">{searching ? 'Αποτελέσματα' : 'Καρφιτσωμένα'}</h3>
+					<h3 class="text-sm font-semibold">
+						{searching
+							? localize('Αποτελέσματα', 'Results')
+							: localize('Καρφιτσωμένα', 'Pinned')}
+					</h3>
 					<button
 						type="button"
 						class="flex items-center gap-1 rounded-md bg-(--win-hover) px-2.5 py-1 text-xs text-(--win-text) hover:bg-(--win-hover) focus-visible:ring-2 focus-visible:ring-(--win-accent) focus-visible:outline-none"
 						onclick={() => (view = 'all')}
 					>
-						Όλες οι εφαρμογές <ChevronRight class="h-3 w-3" />
+						{localize('Όλες οι εφαρμογές', 'All apps')} <ChevronRight class="h-3 w-3" />
 					</button>
 				</div>
 
@@ -144,15 +169,20 @@
 						</button>
 					{:else}
 						<p class="col-span-full py-4 text-center text-xs text-(--win-text-2)">
-							Δεν βρέθηκαν εφαρμογές για «{searchQuery}».
+							{localize(
+								`Δεν βρέθηκαν εφαρμογές για «${searchQuery}».`,
+								`No apps found for "${searchQuery}".`
+							)}
 						</p>
 					{/each}
 				</div>
 
 				{#if !searching}
 					<div class="mt-6 mb-3 flex items-center justify-between">
-						<h3 class="text-sm font-semibold">Προτεινόμενα</h3>
-						<span class="text-xs text-(--win-text-2)">Πρόσφατα αρχεία</span>
+						<h3 class="text-sm font-semibold">{localize('Προτεινόμενα', 'Recommended')}</h3>
+						<span class="text-xs text-(--win-text-2)"
+							>{localize('Πρόσφατα αρχεία', 'Recent files')}</span
+						>
 					</div>
 					<div class="grid gap-1 sm:grid-cols-2">
 						{#each RECENT as item (item.name)}
@@ -160,7 +190,7 @@
 								type="button"
 								class="flex items-center gap-3 rounded-md p-2 text-left hover:bg-(--win-hover) focus-visible:ring-2 focus-visible:ring-(--win-accent) focus-visible:outline-none"
 								onclick={() => launch('explorer')}
-								title="Ανοίγει την Εξερεύνηση αρχείων"
+								title={localize('Ανοίγει την Εξερεύνηση αρχείων', 'Opens File Explorer')}
 							>
 								<AppIcon id={item.icon} class="h-9 w-9 shrink-0" />
 								<span class="flex min-w-0 flex-col">
@@ -173,13 +203,13 @@
 				{/if}
 			{:else}
 				<div class="mb-3 flex items-center justify-between">
-					<h3 class="text-sm font-semibold">Όλες οι εφαρμογές</h3>
+					<h3 class="text-sm font-semibold">{localize('Όλες οι εφαρμογές', 'All apps')}</h3>
 					<button
 						type="button"
 						class="flex items-center gap-1 rounded-md bg-(--win-hover) px-2.5 py-1 text-xs text-(--win-text) hover:bg-(--win-hover) focus-visible:ring-2 focus-visible:ring-(--win-accent) focus-visible:outline-none"
 						onclick={() => (view = 'pinned')}
 					>
-						<ChevronLeft class="h-3 w-3" /> Πίσω
+						<ChevronLeft class="h-3 w-3" /> {localize('Πίσω', 'Back')}
 					</button>
 				</div>
 				<ul class="space-y-0.5">
@@ -195,7 +225,9 @@
 							</button>
 						</li>
 					{:else}
-						<li class="py-4 text-center text-xs text-(--win-text-2)">Δεν βρέθηκαν εφαρμογές.</li>
+						<li class="py-4 text-center text-xs text-(--win-text-2)"
+							>{localize('Δεν βρέθηκαν εφαρμογές.', 'No apps found.')}</li
+						>
 					{/each}
 				</ul>
 			{/if}
@@ -219,15 +251,17 @@
 				type="button"
 				class="flex items-center gap-2 rounded-md px-2 py-1 hover:bg-(--win-hover) focus-visible:ring-2 focus-visible:ring-(--win-accent) focus-visible:outline-none"
 				onclick={() =>
-					(notice =
-						'Λογαριασμός χρήστη: εδώ αλλάζεις χρήστη ή κλειδώνεις τον υπολογιστή. Δεν χρειάζεται στο μάθημα.')}
+					(notice = localize(
+						'Λογαριασμός χρήστη: εδώ αλλάζεις χρήστη ή κλειδώνεις τον υπολογιστή. Δεν χρειάζεται στο μάθημα.',
+						'User account: here you switch users or lock the computer. Not needed for the lesson.'
+					))}
 			>
 				<span
 					class="flex h-8 w-8 items-center justify-center rounded-full bg-(--win-accent) text-(--win-on-accent)"
 				>
 					<User class="h-4 w-4" />
 				</span>
-				<span class="text-sm font-medium">Μαθητής</span>
+				<span class="text-sm font-medium">{localize('Μαθητής', 'Student')}</span>
 			</button>
 
 			<button
@@ -237,10 +271,10 @@
 					powerOpen && 'bg-(--win-hover)'
 				)}
 				onclick={() => (powerOpen = !powerOpen)}
-				aria-label="Τροφοδοσία"
+				aria-label={localize('Τροφοδοσία', 'Power')}
 				aria-haspopup="menu"
 				aria-expanded={powerOpen}
-				title="Τροφοδοσία"
+				title={localize('Τροφοδοσία', 'Power')}
 			>
 				<Power class="h-5 w-5" />
 			</button>
@@ -249,9 +283,9 @@
 				<div
 					class="absolute right-6 bottom-14 w-52 rounded-lg border border-(--win-line) bg-(--win-field) p-1 text-sm shadow-xl"
 					role="menu"
-					aria-label="Επιλογές τροφοδοσίας"
+					aria-label={localize('Επιλογές τροφοδοσίας', 'Power options')}
 				>
-					{#each [{ label: 'Κλείδωμα', icon: Lock }, { label: 'Αναστολή λειτουργίας', icon: Moon }, { label: 'Τερματισμός λειτουργίας', icon: Power }, { label: 'Επανεκκίνηση', icon: RotateCcw }] as item (item.label)}
+					{#each [{ label: localize('Κλείδωμα', 'Lock'), icon: Lock }, { label: localize('Αναστολή λειτουργίας', 'Sleep'), icon: Moon }, { label: localize('Τερματισμός λειτουργίας', 'Shut down'), icon: Power }, { label: localize('Επανεκκίνηση', 'Restart'), icon: RotateCcw }] as item (item.label)}
 						<button
 							type="button"
 							role="menuitem"

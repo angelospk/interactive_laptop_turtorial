@@ -16,6 +16,7 @@
 	} from 'lucide-svelte';
 	import { toast } from 'svelte-sonner';
 	import { fly } from 'svelte/transition';
+	import { localize } from '$lib/i18n/ui';
 
 	let { emails = [], onAction } = $props<{
 		emails?: Email[];
@@ -39,8 +40,14 @@
 		{
 			id: '1',
 			sender: 'Trapeza Piraeus <security@piraeus-alert.com>',
-			subject: 'ΕΠΕΙΓΟΝ: Ο λογαριασμός σας έχει κλειδωθεί',
-			body: 'Αγαπητέ πελάτη,\n\nΠαρατηρήσαμε ύποπτη δραστηριότητα στον λογαριασμό σας. Για την ασφάλειά σας, έχουμε περιορίσει προσωρινά την πρόσβαση.\n\nΠαρακαλούμε κάντε κλικ στον παρακάτω σύνδεσμο για να επιβεβαιώσετε τα στοιχεία σας και να ξεκλειδώσετε τον λογαριασμό σας άμεσα:\n\n[ΞΕΚΛΕΙΔΩΜΑ ΛΟΓΑΡΙΑΣΜΟΥ]\n\nΑν δεν το κάνετε εντός 24 ωρών, ο λογαριασμός θα διαγραφεί μόνιμα.\n\nΤμήμα Ασφαλείας',
+			subject: localize(
+				'ΕΠΕΙΓΟΝ: Ο λογαριασμός σας έχει κλειδωθεί',
+				'URGENT: Your account has been locked'
+			),
+			body: localize(
+				'Αγαπητέ πελάτη,\n\nΠαρατηρήσαμε ύποπτη δραστηριότητα στον λογαριασμό σας. Για την ασφάλειά σας, έχουμε περιορίσει προσωρινά την πρόσβαση.\n\nΠαρακαλούμε κάντε κλικ στον παρακάτω σύνδεσμο για να επιβεβαιώσετε τα στοιχεία σας και να ξεκλειδώσετε τον λογαριασμό σας άμεσα:\n\n[ΞΕΚΛΕΙΔΩΜΑ ΛΟΓΑΡΙΑΣΜΟΥ]\n\nΑν δεν το κάνετε εντός 24 ωρών, ο λογαριασμός θα διαγραφεί μόνιμα.\n\nΤμήμα Ασφαλείας',
+				'Dear customer,\n\nWe noticed suspicious activity on your account. For your security, we have temporarily limited access.\n\nPlease click the link below to confirm your details and unlock your account immediately:\n\n[UNLOCK ACCOUNT]\n\nIf you do not do this within 24 hours, the account will be permanently deleted.\n\nSecurity Department'
+			),
 			date: '10:30',
 			isRead: false,
 			isPhishing: true,
@@ -49,8 +56,11 @@
 		{
 			id: '4',
 			sender: 'Netflix Support <support@netflix-verify-payment.com>',
-			subject: 'Πρόβλημα με την πληρωμή σας',
-			body: 'Γεια σας,\n\nΗ τελευταία πληρωμή για τη συνδρομή σας απέτυχε. Παρακαλούμε ενημερώστε τα στοιχεία της κάρτας σας για να μην διακοπεί η υπηρεσία.\n\nΠατήστε εδώ: ενημέρωση-πληρωμής.com\n\nΕυχαριστούμε,\nNetflix Team',
+			subject: localize('Πρόβλημα με την πληρωμή σας', 'Problem with your payment'),
+			body: localize(
+				'Γεια σας,\n\nΗ τελευταία πληρωμή για τη συνδρομή σας απέτυχε. Παρακαλούμε ενημερώστε τα στοιχεία της κάρτας σας για να μην διακοπεί η υπηρεσία.\n\nΠατήστε εδώ: ενημέρωση-πληρωμής.com\n\nΕυχαριστούμε,\nNetflix Team',
+				'Hello,\n\nThe last payment for your subscription failed. Please update your card details so the service is not interrupted.\n\nClick here: billing-update.com\n\nThank you,\nNetflix Team'
+			),
 			date: '09:15',
 			isRead: false,
 			isPhishing: true,
@@ -59,9 +69,12 @@
 		{
 			id: '2',
 			sender: 'Google <no-reply@accounts.google.com>',
-			subject: 'Ειδοποίηση ασφαλείας',
-			body: 'Συνδεθήκατε από νέα συσκευή (Windows PC). Αν ήσασταν εσείς, αγνοήστε αυτό το μήνυμα. Αν όχι, αλλάξτε τον κωδικό σας άμεσα.',
-			date: 'Χθες',
+			subject: localize('Ειδοποίηση ασφαλείας', 'Security alert'),
+			body: localize(
+				'Συνδεθήκατε από νέα συσκευή (Windows PC). Αν ήσασταν εσείς, αγνοήστε αυτό το μήνυμα. Αν όχι, αλλάξτε τον κωδικό σας άμεσα.',
+				'You signed in from a new device (Windows PC). If this was you, ignore this message. If not, change your password immediately.'
+			),
+			date: localize('Χθες', 'Yesterday'),
 			isRead: true,
 			isPhishing: false,
 			folder: 'inbox'
@@ -69,13 +82,16 @@
 		{
 			id: '3',
 			sender: 'Maria Papadopoulou <maria.pap@gmail.com>',
-			subject: 'Φωτογραφίες από τις διακοπές',
-			body: 'Γεια σου!\n\nΣου στέλνω τις φωτογραφίες που βγάλαμε στο νησί. Ήταν τέλεια, πρέπει να το ξανακανονίσουμε σύντομα!\n\nΔες το συνημμένο αρχείο.\n\nΦιλιά,\nΜαρία',
-			date: 'Δευτέρα',
+			subject: localize('Φωτογραφίες από τις διακοπές', 'Photos from the holidays'),
+			body: localize(
+				'Γεια σου!\n\nΣου στέλνω τις φωτογραφίες που βγάλαμε στο νησί. Ήταν τέλεια, πρέπει να το ξανακανονίσουμε σύντομα!\n\nΔες το συνημμένο αρχείο.\n\nΦιλιά,\nΜαρία',
+				'Hi!\n\nSending you the photos we took on the island. It was perfect, we have to plan it again soon!\n\nSee the attached file.\n\nLove,\nMaria'
+			),
+			date: localize('Δευτέρα', 'Monday'),
 			isRead: true,
 			isPhishing: false,
 			hasAttachment: true,
-			attachment: { name: 'fwtografies.zip', size: '2,4 MB', safe: true },
+			attachment: { name: 'fwtografies.zip', size: localize('2,4 MB', '2.4 MB'), safe: true },
 			folder: 'inbox'
 		}
 	];
@@ -83,10 +99,13 @@
 	const defaultDrafts: Email[] = [
 		{
 			id: 'd1',
-			sender: 'Εγώ',
-			subject: 'Αίτηση για άδεια',
-			body: 'Αξιότιμε κ. Διευθυντά,\n\nΘα ήθελα να αιτηθώ...',
-			date: 'Τρίτη',
+			sender: localize('Εγώ', 'Me'),
+			subject: localize('Αίτηση για άδεια', 'Leave request'),
+			body: localize(
+				'Αξιότιμε κ. Διευθυντά,\n\nΘα ήθελα να αιτηθώ...',
+				'Dear Director,\n\nI would like to request...'
+			),
+			date: localize('Τρίτη', 'Tuesday'),
 			isRead: true,
 			folder: 'drafts'
 		}
@@ -162,10 +181,10 @@
 		if (email) {
 			if (email.folder === 'trash') {
 				emailList = emailList.filter((e) => e.id !== id);
-				toast.success('Το μήνυμα διαγράφηκε οριστικά');
+				toast.success(localize('Το μήνυμα διαγράφηκε οριστικά', 'The message was permanently deleted'));
 			} else {
 				email.folder = 'trash';
-				toast.success('Το μήνυμα μετακινήθηκε στον Κάδο');
+				toast.success(localize('Το μήνυμα μετακινήθηκε στον Κάδο', 'The message moved to Trash'));
 			}
 		}
 		if (selectedEmailId === id) selectedEmailId = null;
@@ -179,18 +198,33 @@
 		if (email.isPhishing) {
 			// Success scenario
 			const senderDomain = email.sender.split('@')[1].replace('>', '');
-			toast.success('Μπράβο! Εντόπισες σωστά το Phishing!', {
-				description: `Παρατήρησε ότι ο αποστολέας "${senderDomain}" δεν είναι ο επίσημος (π.χ. piraeusbank.gr).`,
+			toast.success(
+				localize(
+					'Μπράβο! Εντόπισες σωστά το Phishing!',
+					'Well done! You correctly spotted the phishing email!'
+				),
+				{
+					description: localize(
+						`Παρατήρησε ότι ο αποστολέας "${senderDomain}" δεν είναι ο επίσημος (π.χ. piraeusbank.gr).`,
+						`Notice that the sender "${senderDomain}" is not the official one (e.g. piraeusbank.gr).`
+					),
 				duration: 5000
-			});
+				}
+			);
 			onAction('report-phishing', { id, correct: true });
 		} else {
 			// Fail scenario
-			toast.error('Προσοχή! Αυτό το email φαίνεται ασφαλές.', {
+			toast.error(
+				localize('Προσοχή! Αυτό το email φαίνεται ασφαλές.', 'Careful! This email looks safe.'),
+				{
 				description:
-					'Ελέγξτε τον αποστολέα και το περιεχόμενο ξανά. Δεν υπάρχουν ύποπτοι σύνδεσμοι.',
+					localize(
+						'Ελέγξτε τον αποστολέα και το περιεχόμενο ξανά. Δεν υπάρχουν ύποπτοι σύνδεσμοι.',
+						'Check the sender and the content again. There are no suspicious links.'
+					),
 				duration: 4000
-			});
+				}
+			);
 			onAction('report-phishing', { id, correct: false });
 		}
 
@@ -202,7 +236,7 @@
 
 	function downloadAttachment() {
 		const email = emailList.find((item) => item.id === selectedEmailId);
-		toast.success('Το αρχείο κατέβηκε με ασφάλεια');
+		toast.success(localize('Το αρχείο κατέβηκε με ασφάλεια', 'The file downloaded safely'));
 		onAction('download-attachment', {
 			id: selectedEmailId,
 			safe: email?.attachment?.safe ?? !email?.isPhishing
@@ -222,46 +256,48 @@
 		const fileName = 'document.pdf';
 		if (!attachments.some((a) => a.name === fileName)) {
 			attachments = [...attachments, { name: fileName, size: '450 KB' }];
-			toast.success(`Επισυνάφθηκε το αρχείο: ${fileName}`);
+			toast.success(localize(`Επισυνάφθηκε το αρχείο: ${fileName}`, `Attached file: ${fileName}`));
 			onAction('attach-file', { fileName });
 		}
 	}
 
 	function sendEmail() {
 		if (!composeTo || !composeSubject) {
-			toast.error('Συμπληρώστε τον παραλήπτη και το θέμα');
+			toast.error(
+				localize('Συμπληρώστε τον παραλήπτη και το θέμα', 'Fill in the recipient and the subject')
+			);
 			return;
 		}
 
 		const newEmail: Email = {
 			id: Math.random().toString(36),
-			sender: 'Εγώ',
+			sender: localize('Εγώ', 'Me'),
 			subject: composeSubject,
 			body: composeBody,
-			date: 'Τώρα',
+			date: localize('Τώρα', 'Now'),
 			isRead: true,
 			folder: 'sent'
 		};
 
 		emailList = [newEmail, ...emailList];
 		isComposing = false;
-		toast.success('Το μήνυμα στάλθηκε!');
+		toast.success(localize('Το μήνυμα στάλθηκε!', 'Message sent!'));
 		onAction('send-email', { to: composeTo, subject: composeSubject });
 	}
 
 	function saveDraft() {
 		const newDraft: Email = {
 			id: Math.random().toString(36),
-			sender: 'Πρόχειρο',
-			subject: composeSubject || '(Χωρίς θέμα)',
+			sender: localize('Πρόχειρο', 'Draft'),
+			subject: composeSubject || localize('(Χωρίς θέμα)', '(No subject)'),
 			body: composeBody,
-			date: 'Τώρα',
+			date: localize('Τώρα', 'Now'),
 			isRead: true,
 			folder: 'drafts'
 		};
 		emailList = [newDraft, ...emailList];
 		isComposing = false;
-		toast.info('Αποθηκεύτηκε στα Πρόχειρα');
+		toast.info(localize('Αποθηκεύτηκε στα Πρόχειρα', 'Saved to Drafts'));
 	}
 </script>
 
@@ -274,7 +310,7 @@
 		>
 			<div class="flex h-[500px] w-[600px] flex-col overflow-hidden rounded-xl bg-white shadow-2xl">
 				<div class="flex items-center justify-between bg-slate-800 px-4 py-2.5">
-					<h3 class="text-sm font-medium text-white">Νέο Μήνυμα</h3>
+					<h3 class="text-sm font-medium text-white">{localize('Νέο Μήνυμα', 'New Message')}</h3>
 					<button onclick={() => (isComposing = false)} class="text-slate-300 hover:text-white">
 						<X class="h-5 w-5" />
 					</button>
@@ -282,19 +318,19 @@
 				<div class="flex flex-col gap-1 p-4">
 					<input
 						type="text"
-						placeholder="Προς"
+						placeholder={localize('Προς', 'To')}
 						class="border-b border-slate-200 p-2 text-sm outline-none focus:border-blue-500"
 						bind:value={composeTo}
 					/>
 					<input
 						type="text"
-						placeholder="Θέμα"
+						placeholder={localize('Θέμα', 'Subject')}
 						class="border-b border-slate-200 p-2 text-sm outline-none focus:border-blue-500"
 						bind:value={composeSubject}
 					/>
 					<textarea
 						class="h-64 resize-none p-2 text-sm outline-none"
-						placeholder="Γράψτε το μήνυμά σας εδώ..."
+						placeholder={localize('Γράψτε το μήνυμά σας εδώ...', 'Write your message here...')}
 						bind:value={composeBody}
 					></textarea>
 
@@ -321,21 +357,25 @@
 							variant="ghost"
 							size="icon"
 							onclick={addAttachment}
-							title="Επισύναψη αρχείου"
+							title={localize('Επισύναψη αρχείου', 'Attach file')}
 							class="text-slate-600"
 						>
 							<Paperclip class="h-5 w-5" />
 						</Button>
-						<Button variant="ghost" onclick={saveDraft}>Αποθήκευση</Button>
+						<Button variant="ghost" onclick={saveDraft}
+							>{localize('Αποθήκευση', 'Save')}</Button
+						>
 					</div>
 					<div class="flex gap-2">
-						<Button variant="ghost" onclick={() => (isComposing = false)}>Ακύρωση</Button>
+						<Button variant="ghost" onclick={() => (isComposing = false)}
+							>{localize('Ακύρωση', 'Cancel')}</Button
+						>
 						<Button
 							data-guide="email-send"
 							class="rounded-full bg-blue-600 px-5 text-white hover:bg-blue-700"
 							onclick={sendEmail}
 						>
-							<Send class="mr-2 h-4 w-4" /> Αποστολή
+							<Send class="mr-2 h-4 w-4" /> {localize('Αποστολή', 'Send')}
 						</Button>
 					</div>
 				</div>
@@ -351,7 +391,7 @@
 				class="h-12 w-auto gap-3 rounded-full bg-white px-5 text-slate-700 shadow-md hover:bg-slate-100 hover:shadow-lg"
 				onclick={startCompose}
 			>
-				<Pencil class="h-4 w-4 text-red-600" /> Σύνταξη
+				<Pencil class="h-4 w-4 text-red-600" /> {localize('Σύνταξη', 'Compose')}
 			</Button>
 		</div>
 		<nav class="space-y-0.5">
@@ -362,7 +402,7 @@
 					: 'font-medium text-slate-700 hover:bg-slate-200'}"
 				onclick={() => (currentView = 'inbox')}
 			>
-				<Inbox class="h-4 w-4" /> Εισερχόμενα
+				<Inbox class="h-4 w-4" /> {localize('Εισερχόμενα', 'Inbox')}
 				{#if unreadCount > 0}
 					<span class="ml-auto text-xs font-bold">{unreadCount}</span>
 				{/if}
@@ -374,7 +414,7 @@
 					: 'font-medium text-slate-700 hover:bg-slate-200'}"
 				onclick={() => (currentView = 'drafts')}
 			>
-				<FileText class="h-4 w-4" /> Πρόχειρα
+				<FileText class="h-4 w-4" /> {localize('Πρόχειρα', 'Drafts')}
 			</button>
 			<button
 				class="flex w-full items-center gap-3 rounded-r-full py-2 pr-3 pl-6 text-sm {currentView ===
@@ -383,7 +423,7 @@
 					: 'font-medium text-slate-700 hover:bg-slate-200'}"
 				onclick={() => (currentView = 'sent')}
 			>
-				<Send class="h-4 w-4" /> Απεσταλμένα
+				<Send class="h-4 w-4" /> {localize('Απεσταλμένα', 'Sent')}
 			</button>
 			<button
 				class="flex w-full items-center gap-3 rounded-r-full py-2 pr-3 pl-6 text-sm {currentView ===
@@ -392,7 +432,7 @@
 					: 'font-medium text-slate-700 hover:bg-slate-200'}"
 				onclick={() => (currentView = 'trash')}
 			>
-				<Trash2 class="h-4 w-4" /> Κάδος
+				<Trash2 class="h-4 w-4" /> {localize('Κάδος', 'Trash')}
 			</button>
 		</nav>
 	</div>
@@ -405,16 +445,16 @@
 			class="m-2 h-11 gap-2 rounded-full bg-white text-slate-700 shadow-md hover:bg-slate-100 md:hidden"
 			onclick={startCompose}
 		>
-			<Pencil class="h-4 w-4 text-red-600" /> Σύνταξη
+			<Pencil class="h-4 w-4 text-red-600" /> {localize('Σύνταξη', 'Compose')}
 		</Button>
 		<div class="border-b bg-slate-50 p-3 text-xs font-bold tracking-wider text-slate-500 uppercase">
 			{currentView === 'inbox'
-				? 'Εισερχόμενα'
+				? localize('Εισερχόμενα', 'Inbox')
 				: currentView === 'sent'
-					? 'Απεσταλμένα'
+					? localize('Απεσταλμένα', 'Sent')
 					: currentView === 'drafts'
-						? 'Πρόχειρα'
-						: 'Κάδος'}
+						? localize('Πρόχειρα', 'Drafts')
+						: localize('Κάδος', 'Trash')}
 		</div>
 		{#each filteredEmails as email (email.id)}
 			<button
@@ -450,7 +490,9 @@
 				</div>
 			</button>
 		{:else}
-			<div class="p-4 text-center text-sm text-slate-400">Κανένα μήνυμα</div>
+			<div class="p-4 text-center text-sm text-slate-400">
+				{localize('Κανένα μήνυμα', 'No messages')}
+			</div>
 		{/each}
 	</div>
 
@@ -466,7 +508,7 @@
 								variant="outline"
 								size="icon"
 								class="rounded-full text-red-600 hover:bg-red-50"
-								title="Αναφορά Phishing"
+								title={localize('Αναφορά Phishing', 'Report phishing')}
 								data-guide="email-report"
 								onclick={() => reportPhishing(selectedEmail!.id)}
 							>
@@ -476,10 +518,10 @@
 								variant="ghost"
 								size="icon"
 								class="rounded-full"
-								title="Απάντηση"
+								title={localize('Απάντηση', 'Reply')}
 								data-guide="email-reply"
 								onclick={() => {
-									toast.success('Απάντηση εστάλη!');
+									toast.success(localize('Απάντηση εστάλη!', 'Reply sent!'));
 									onAction('reply-email', { id: selectedEmail!.id });
 								}}
 							>
@@ -489,10 +531,10 @@
 								variant="ghost"
 								size="icon"
 								class="rounded-full"
-								title="Προώθηση"
+								title={localize('Προώθηση', 'Forward')}
 								data-guide="email-forward"
 								onclick={() => {
-									toast.success('Προώθηση εστάλη!');
+									toast.success(localize('Προώθηση εστάλη!', 'Forward sent!'));
 									onAction('forward-email', { id: selectedEmail!.id });
 								}}
 							>
@@ -502,7 +544,7 @@
 								variant="ghost"
 								size="icon"
 								class="rounded-full"
-								title="Διαγραφή"
+								title={localize('Διαγραφή', 'Delete')}
 								data-guide="email-delete"
 								onclick={() => deleteEmail(selectedEmail!.id)}
 							>
@@ -527,7 +569,7 @@
 									>
 								{/if}
 							</div>
-							<div class="text-xs text-slate-500">προς εμένα</div>
+							<div class="text-xs text-slate-500">{localize('προς εμένα', 'to me')}</div>
 						</div>
 					</div>
 				</div>
@@ -538,10 +580,12 @@
 
 				{#if selectedEmail.hasAttachment}
 					<div class="mt-6 border-t pt-4">
-						<h4 class="mb-2 text-sm font-bold text-slate-700">Συνημμένα</h4>
+						<h4 class="mb-2 text-sm font-bold text-slate-700">
+							{localize('Συνημμένα', 'Attachments')}
+						</h4>
 						<button
 							class="group flex w-64 items-center gap-3 rounded-xl border border-slate-200 bg-white p-3 shadow-sm transition-all hover:border-slate-300 hover:shadow-md"
-							title="Λήψη συνημμένου"
+							title={localize('Λήψη συνημμένου', 'Download attachment')}
 							onclick={downloadAttachment}
 						>
 							<div
@@ -565,8 +609,13 @@
 						</button>
 						{#if selectedEmail.isPhishing}
 							<p class="mt-2 rounded-md bg-amber-50 p-2 text-sm text-amber-900">
-								Μην ανοίξεις άγνωστο συνημμένο. Ένα αρχείο <strong>.exe</strong> είναι πρόγραμμα, όχι
-								απόδειξη.
+								{localize(
+									'Μην ανοίξεις άγνωστο συνημμένο. Ένα αρχείο',
+									'Do not open an unknown attachment. An'
+								)} <strong>.exe</strong> {localize(
+									'είναι πρόγραμμα, όχι απόδειξη.',
+									'file is a program, not proof.'
+								)}
 							</p>
 						{/if}
 					</div>
@@ -576,7 +625,7 @@
 			<div class="flex h-full items-center justify-center text-slate-400">
 				<div class="text-center">
 					<Mail class="mx-auto mb-4 h-16 w-16 opacity-20" />
-					<p>Επιλέξτε ένα μήνυμα για ανάγνωση</p>
+					<p>{localize('Επιλέξτε ένα μήνυμα για ανάγνωση', 'Select a message to read')}</p>
 				</div>
 			</div>
 		{/if}

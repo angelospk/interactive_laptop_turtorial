@@ -2,6 +2,7 @@
 	import type { Icon as LucideIcon } from 'lucide-svelte';
 	import { toast } from 'svelte-sonner';
 	import { cn } from '$lib/utils';
+	import { localize } from '$lib/i18n/ui';
 	import AppIcon from './AppIcon.svelte';
 
 	/**
@@ -33,11 +34,21 @@
 		icon?: typeof LucideIcon;
 		open: () => void;
 	}[] = [
-		{ id: 'this-pc', name: 'Αυτός ο υπολογιστής', open: () => onOpen('explorer') },
+		{
+			id: 'this-pc',
+			name: localize('Αυτός ο υπολογιστής', 'This PC'),
+			open: () => onOpen('explorer')
+		},
 		{
 			id: 'recycle',
-			name: 'Κάδος Ανακύκλωσης',
-			open: () => toast.info('Ο Κάδος Ανακύκλωσης είναι άδειος. Εδώ πάνε τα αρχεία που διαγράφεις.')
+			name: localize('Κάδος Ανακύκλωσης', 'Recycle Bin'),
+			open: () =>
+				toast.info(
+					localize(
+						'Ο Κάδος Ανακύκλωσης είναι άδειος. Εδώ πάνε τα αρχεία που διαγράφεις.',
+						'The Recycle Bin is empty. Deleted files go here.'
+					)
+				)
 		}
 	];
 
@@ -58,7 +69,7 @@
 	class:icons-large={large}
 	data-icon-size={large ? 'large' : 'medium'}
 	role="group"
-	aria-label="Εικονίδια επιφάνειας εργασίας"
+	aria-label={localize('Εικονίδια επιφάνειας εργασίας', 'Desktop icons')}
 	data-testid="desktop-icons"
 	data-guide="desktop-icons"
 >
@@ -82,8 +93,14 @@
 			onkeydown={(e) => {
 				if (e.key === 'Enter') entry.open();
 			}}
-			title={`${entry.name} — διπλό κλικ για άνοιγμα`}
-			aria-label={`${entry.name} (διπλό κλικ για άνοιγμα)`}
+			title={localize(
+				`${entry.name} — διπλό κλικ για άνοιγμα`,
+				`${entry.name} — double-click to open`
+			)}
+			aria-label={localize(
+				`${entry.name} (διπλό κλικ για άνοιγμα)`,
+				`${entry.name} (double-click to open)`
+			)}
 		>
 			<AppIcon
 				id={entry.id}

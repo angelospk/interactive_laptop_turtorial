@@ -20,6 +20,7 @@
 	import CalendarFlyout from './CalendarFlyout.svelte';
 	import { osState } from '$lib/osState.svelte';
 	import { cn } from '$lib/utils';
+	import { localize } from '$lib/i18n/ui';
 	import AppIcon from './AppIcon.svelte';
 
 	type TaskbarApp = { id: string; name: string; icon: typeof LucideIcon };
@@ -190,14 +191,20 @@
 	const trayTitle = $derived(
 		[
 			osState.airplaneMode
-				? 'Λειτουργία πτήσης'
+				? localize('Λειτουργία πτήσης', 'Airplane mode')
 				: osState.wifiEnabled
-					? `Wi-Fi: ${osState.connectedNetwork ?? 'χωρίς σύνδεση'}`
-					: 'Wi-Fi: κλειστό',
-			osState.muted ? 'Ήχος: σίγαση' : `Ήχος: ${osState.volume}%`,
-			`Μπαταρία: ${osState.batteryPercent}%`
+					? localize(
+							`Wi-Fi: ${osState.connectedNetwork ?? 'χωρίς σύνδεση'}`,
+							`Wi-Fi: ${osState.connectedNetwork ?? 'offline'}`
+						)
+					: localize('Wi-Fi: κλειστό', 'Wi-Fi: off'),
+			osState.muted
+				? localize('Ήχος: σίγαση', 'Sound: muted')
+				: localize(`Ήχος: ${osState.volume}%`, `Sound: ${osState.volume}%`),
+			localize(`Μπαταρία: ${osState.batteryPercent}%`, `Battery: ${osState.batteryPercent}%`)
 		].join(' · ')
 	);
+	const locale = localize('el-GR', 'en-US');
 
 	const trayButton =
 		'flex h-10 items-center gap-1.5 rounded-md px-2 text-(--win-text) transition-colors hover:bg-(--win-hover) focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--win-accent)';
@@ -238,7 +245,7 @@
 					onOpenTaskManager?.();
 				}}
 			>
-				Διαχείριση εργασιών
+				{localize('Διαχείριση εργασιών', 'Task Manager')}
 			</button>
 			<div class="my-1 h-px bg-(--win-hover)"></div>
 			<button
@@ -251,7 +258,7 @@
 					onOpenSettings('system');
 				}}
 			>
-				Ρυθμίσεις γραμμής εργασιών
+				{localize('Ρυθμίσεις γραμμής εργασιών', 'Taskbar settings')}
 			</button>
 		</div>
 	{/if}
@@ -274,9 +281,11 @@
 		<div
 			class="absolute right-24 bottom-14 z-50 rounded-lg border border-(--win-line) bg-(--win-flyout) p-3 text-sm text-(--win-text) shadow-xl backdrop-blur-xl"
 			role="dialog"
-			aria-label="Κρυφά εικονίδια"
+			aria-label={localize('Κρυφά εικονίδια', 'Hidden icons')}
 		>
-			<p class="mb-2 text-xs text-(--win-text-2)">Κρυφά εικονίδια</p>
+			<p class="mb-2 text-xs text-(--win-text-2)">
+				{localize('Κρυφά εικονίδια', 'Hidden icons')}
+			</p>
 			<div class="flex gap-2">
 				<span
 					class="flex h-9 w-9 items-center justify-center rounded bg-(--win-hover)"
@@ -284,7 +293,7 @@
 				>
 				<span
 					class="flex h-9 w-9 items-center justify-center rounded bg-(--win-hover)"
-					title="Εκτυπωτής">🖨️</span
+					title={localize('Εκτυπωτής', 'Printer')}>🖨️</span
 				>
 				<span
 					class="flex h-9 w-9 items-center justify-center rounded bg-(--win-hover)"
@@ -292,7 +301,10 @@
 				>
 			</div>
 			<p class="mt-2 max-w-48 text-xs text-(--win-text-2)">
-				Προγράμματα που τρέχουν στο παρασκήνιο. Δεν χρειάζονται σε αυτό το μάθημα.
+				{localize(
+					'Προγράμματα που τρέχουν στο παρασκήνιο. Δεν χρειάζονται σε αυτό το μάθημα.',
+					'Apps running in the background. Not needed for this lesson.'
+				)}
 			</p>
 		</div>
 	{/if}
@@ -300,10 +312,12 @@
 		<div
 			class="absolute right-2 bottom-14 z-50 w-72 rounded-lg border border-(--win-line) bg-(--win-flyout) p-4 text-sm text-(--win-text) shadow-xl backdrop-blur-xl"
 			role="dialog"
-			aria-label="Ειδοποιήσεις"
+			aria-label={localize('Ειδοποιήσεις', 'Notifications')}
 		>
-			<p class="mb-2 font-semibold">Ειδοποιήσεις</p>
-			<p class="text-(--win-text-2)">Δεν υπάρχουν νέες ειδοποιήσεις.</p>
+			<p class="mb-2 font-semibold">{localize('Ειδοποιήσεις', 'Notifications')}</p>
+			<p class="text-(--win-text-2)">
+				{localize('Δεν υπάρχουν νέες ειδοποιήσεις.', 'No new notifications.')}
+			</p>
 		</div>
 	{/if}
 
@@ -332,8 +346,8 @@
 					closeFlyouts();
 					onStartClick();
 				}}
-				title="Έναρξη"
-				aria-label="Έναρξη"
+				title={localize('Έναρξη', 'Start')}
+				aria-label={localize('Έναρξη', 'Start')}
 				data-start-button
 				bind:clientWidth={startWidth}
 			>
@@ -358,11 +372,11 @@
 					closeFlyouts();
 					onStartClick();
 				}}
-				aria-label="Αναζήτηση"
-				title="Αναζήτηση"
+				aria-label={localize('Αναζήτηση', 'Search')}
+				title={localize('Αναζήτηση', 'Search')}
 			>
 				<Search class="h-4 w-4 text-(--win-text-2)" />
-				<span class="hidden md:inline">Αναζήτηση</span>
+				<span class="hidden md:inline">{localize('Αναζήτηση', 'Search')}</span>
 			</button>
 
 			<!-- Task View Button -->
@@ -378,8 +392,8 @@
 						closeFlyouts();
 						onTaskViewClick();
 					}}
-					title="Προβολή Εργασιών"
-					aria-label="Προβολή Εργασιών"
+					title={localize('Προβολή Εργασιών', 'Task View')}
+					aria-label={localize('Προβολή Εργασιών', 'Task View')}
 				>
 					<LayoutGrid class="h-5 w-5" />
 				</button>
@@ -395,7 +409,7 @@
 					<div
 						class="pointer-events-none absolute bottom-full left-1/2 mb-2 -translate-x-1/2 rounded-lg bg-amber-400 px-3 py-1 text-sm font-semibold whitespace-nowrap text-slate-900 shadow-lg motion-safe:animate-bounce"
 					>
-						Πατήστε εδώ
+						{localize('Πατήστε εδώ', 'Click here')}
 						<span
 							class="absolute top-full left-1/2 -translate-x-1/2 border-x-8 border-t-8 border-x-transparent border-t-amber-400"
 						></span>
@@ -454,10 +468,10 @@
 						flyout === 'overflow' && 'bg-(--win-hover)'
 					)}
 					onclick={() => toggleFlyout('overflow')}
-					aria-label="Εμφάνιση περισσότερων"
+					aria-label={localize('Εμφάνιση περισσότερων', 'Show more')}
 					aria-haspopup="menu"
 					aria-expanded={flyout === 'overflow'}
-					title="Εμφάνιση περισσότερων"
+					title={localize('Εμφάνιση περισσότερων', 'Show more')}
 				>
 					<Ellipsis class="h-5 w-5" />
 				</button>
@@ -465,7 +479,7 @@
 					<div
 						role="menu"
 						tabindex="-1"
-						aria-label="Περισσότερες εφαρμογές"
+						aria-label={localize('Περισσότερες εφαρμογές', 'More apps')}
 						class="absolute bottom-full left-1/2 mb-3 w-56 -translate-x-1/2 overflow-y-auto rounded-lg border border-(--win-line) bg-(--win-flyout) p-1 text-sm text-(--win-text) shadow-xl backdrop-blur-xl"
 						{@attach placeMenu}
 						onkeydown={onMenuKeydown}
@@ -501,8 +515,8 @@
 				flyout === 'tray' && 'bg-(--win-hover)'
 			)}
 			onclick={() => toggleFlyout('tray')}
-			aria-label="Κρυφά εικονίδια"
-			title="Κρυφά εικονίδια"
+			aria-label={localize('Κρυφά εικονίδια', 'Hidden icons')}
+			title={localize('Κρυφά εικονίδια', 'Hidden icons')}
 		>
 			<ChevronUp class="h-4 w-4" />
 		</button>
@@ -511,7 +525,7 @@
 			data-guide="quick-settings"
 			class={cn(trayButton, compact && 'gap-1 px-1.5', showQuickSettings && 'bg-(--win-hover)')}
 			onclick={() => toggleFlyout('quick')}
-			aria-label="Γρήγορες ρυθμίσεις"
+			aria-label={localize('Γρήγορες ρυθμίσεις', 'Quick settings')}
 			title={trayTitle}
 			data-tray
 			data-wifi={osState.airplaneMode ? 'airplane' : osState.wifiEnabled ? 'on' : 'off'}
@@ -535,14 +549,14 @@
 				flyout === 'calendar' && 'bg-(--win-hover)'
 			)}
 			onclick={() => toggleFlyout('calendar')}
-			aria-label="Ώρα και ημερομηνία"
-			title="Ώρα και ημερομηνία"
+			aria-label={localize('Ώρα και ημερομηνία', 'Time and date')}
+			title={localize('Ώρα και ημερομηνία', 'Time and date')}
 		>
 			<span class="tabular-nums">
-				{time.toLocaleTimeString('el-GR', { hour: '2-digit', minute: '2-digit' })}
+				{time.toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' })}
 			</span>
 			<span class={cn('tabular-nums', compact && 'hidden')}>
-				{time.toLocaleDateString('el-GR', { day: '2-digit', month: '2-digit', year: 'numeric' })}
+				{time.toLocaleDateString(locale, { day: '2-digit', month: '2-digit', year: 'numeric' })}
 			</span>
 		</button>
 		<button
@@ -554,8 +568,8 @@
 				flyout === 'bell' && 'bg-(--win-hover)'
 			)}
 			onclick={() => toggleFlyout('bell')}
-			aria-label="Ειδοποιήσεις"
-			title="Ειδοποιήσεις"
+			aria-label={localize('Ειδοποιήσεις', 'Notifications')}
+			title={localize('Ειδοποιήσεις', 'Notifications')}
 		>
 			<Bell class="h-4 w-4" />
 		</button>

@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { localize } from '$lib/i18n/ui';
+
 	/**
 	 * The flyout behind the taskbar clock: today's full date and a month
 	 * calendar, like Windows 11. Display only — a lesson never asks for it,
@@ -7,7 +9,16 @@
 	 */
 	let { now = new Date() } = $props<{ now?: Date }>();
 
-	const WEEKDAYS = ['Δε', 'Τρ', 'Τε', 'Πε', 'Πα', 'Σα', 'Κυ'];
+	const WEEKDAYS = [
+		localize('Δε', 'Mon'),
+		localize('Τρ', 'Tue'),
+		localize('Τε', 'Wed'),
+		localize('Πε', 'Thu'),
+		localize('Πα', 'Fri'),
+		localize('Σα', 'Sat'),
+		localize('Κυ', 'Sun')
+	];
+	const locale = localize('el-GR', 'en-US');
 
 	const year = $derived(now.getFullYear());
 	const month = $derived(now.getMonth());
@@ -24,9 +35,9 @@
 		return out;
 	});
 
-	const monthLabel = $derived(now.toLocaleDateString('el-GR', { month: 'long', year: 'numeric' }));
+	const monthLabel = $derived(now.toLocaleDateString(locale, { month: 'long', year: 'numeric' }));
 	const fullDate = $derived(
-		now.toLocaleDateString('el-GR', {
+		now.toLocaleDateString(locale, {
 			weekday: 'long',
 			day: 'numeric',
 			month: 'long',
@@ -40,13 +51,13 @@
 <div
 	class="absolute right-2 bottom-14 z-50 w-80 max-w-[calc(100%-1rem)] rounded-xl border border-(--win-line) bg-(--win-flyout) p-4 [font-family:Segoe_UI,system-ui,sans-serif] text-(--win-text) shadow-2xl backdrop-blur-xl"
 	role="dialog"
-	aria-label="Ημερολόγιο"
+	aria-label={localize('Ημερολόγιο', 'Calendar')}
 	tabindex="-1"
 	data-testid="calendar-flyout"
 	onclick={(e) => e.stopPropagation()}
 >
 	<p class="text-2xl font-light tabular-nums">
-		{now.toLocaleTimeString('el-GR', { hour: '2-digit', minute: '2-digit' })}
+		{now.toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' })}
 	</p>
 	<p class="mb-3 text-sm text-(--win-accent) capitalize">{fullDate}</p>
 

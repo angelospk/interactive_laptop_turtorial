@@ -9,6 +9,7 @@ export type BrowserPageType =
 	| 'browser-settings'
 	| 'ai';
 
+import { localize } from '$lib/i18n/ui';
 import { BROWSER_PAGES } from './browserPages';
 
 export const isAiSite = (url: string) => /chatgpt|openai|gemini|copilot/.test(url);
@@ -36,10 +37,10 @@ export function classifyBrowserUrl(url: string): {
 		title = 'AI Assistant';
 	} else if (url.includes('news') || url.includes('eidiseis')) {
 		type = 'news';
-		title = 'Ειδήσεις';
+		title = localize('Ειδήσεις', 'News');
 	} else if (url.includes('weather') || url.includes('kairos')) {
 		type = 'weather';
-		title = 'Καιρός';
+		title = localize('Καιρός', 'Weather');
 	} else if (url.includes('gov')) {
 		type = 'gov';
 		title = 'Gov.gr';
@@ -48,13 +49,13 @@ export function classifyBrowserUrl(url: string): {
 		title = 'e-Banking';
 	} else if (url === 'history') {
 		type = 'history';
-		title = 'Ιστορικό';
+		title = localize('Ιστορικό', 'History');
 	} else if (url === 'home') {
 		type = 'home';
-		title = 'Αρχική';
+		title = localize('Αρχική', 'Home');
 	} else if (url.includes('settings') || url.includes('privacy')) {
 		type = 'browser-settings';
-		title = 'Ρυθμίσεις Browser';
+		title = localize('Ρυθμίσεις Browser', 'Browser Settings');
 	}
 
 	if (url.includes('unsecure') || url.includes('game') || url.includes('win')) {

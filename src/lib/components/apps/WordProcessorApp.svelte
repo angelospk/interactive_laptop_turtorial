@@ -10,6 +10,7 @@
 		List
 	} from 'lucide-svelte';
 	import { toast } from 'svelte-sonner';
+	import { localize } from '$lib/i18n/ui';
 
 	let {
 		initialText = '',
@@ -115,7 +116,7 @@
 	}
 
 	function handleSave() {
-		toast.success('Το έγγραφο αποθηκεύτηκε!');
+		toast.success(localize('Το έγγραφο αποθηκεύτηκε!', 'The document was saved!'));
 		onAction('save-document', {});
 	}
 
@@ -150,23 +151,29 @@
 			type="button"
 			class="flex h-6 w-6 items-center justify-center rounded-sm text-white hover:bg-white/20"
 			onclick={handleSave}
-			title="Αποθήκευση"
+			title={localize('Αποθήκευση', 'Save')}
 			data-guide="word-save"
-			aria-label="Αποθήκευση"
+			aria-label={localize('Αποθήκευση', 'Save')}
 		>
 			<Save class="h-3.5 w-3.5" />
 		</button>
-		<span class="flex-1 text-center text-sm text-white">Έγγραφο1 - Word</span>
+		<span class="flex-1 text-center text-sm text-white"
+			>{localize('Έγγραφο1 - Word', 'Document1 - Word')}</span
+		>
 		<span class="w-11" aria-hidden="true"></span>
 	</div>
 
 	<!-- Tab row (visual only, except Κεντρική is the active tab) -->
 	<div class="flex items-end gap-0.5 bg-[#2B579A] px-2 select-none">
-		<span class="cursor-default px-3 py-1 text-xs text-white hover:bg-white/15">Αρχείο</span>
-		<span class="rounded-t-sm bg-[#f3f2f1] px-3 py-1 text-xs font-medium text-[#2B579A]"
-			>Κεντρική</span
+		<span class="cursor-default px-3 py-1 text-xs text-white hover:bg-white/15"
+			>{localize('Αρχείο', 'File')}</span
 		>
-		<span class="cursor-default px-3 py-1 text-xs text-white hover:bg-white/15">Εισαγωγή</span>
+		<span class="rounded-t-sm bg-[#f3f2f1] px-3 py-1 text-xs font-medium text-[#2B579A]"
+			>{localize('Κεντρική', 'Home')}</span
+		>
+		<span class="cursor-default px-3 py-1 text-xs text-white hover:bg-white/15"
+			>{localize('Εισαγωγή', 'Insert')}</span
+		>
 	</div>
 
 	<!-- Ribbon -->
@@ -178,9 +185,9 @@
 					class="h-11 w-16 rounded-sm border border-[#c8c6c4] bg-white px-1 text-base"
 					value={fontSize}
 					onchange={(e) => handleFontSize(e.currentTarget.value)}
-					title="Μέγεθος γραμματοσειράς"
+					title={localize('Μέγεθος γραμματοσειράς', 'Font size')}
 					data-guide="word-font-size"
-					aria-label="Μέγεθος γραμματοσειράς"
+					aria-label={localize('Μέγεθος γραμματοσειράς', 'Font size')}
 				>
 					{#each fontSizes as size (size)}
 						<option value={size}>{size}</option>
@@ -191,9 +198,9 @@
 					class={[ribbonBtn, isBoldActive && ribbonBtnActive]}
 					onmousedown={keepSelection}
 					onclick={handleBold}
-					title="Έντονα (Bold)"
+					title={localize('Έντονα (Bold)', 'Bold')}
 					data-guide="word-bold"
-					aria-label="Έντονα (Bold)"
+					aria-label={localize('Έντονα (Bold)', 'Bold')}
 					aria-pressed={isBoldActive}
 				>
 					<Bold class="h-4 w-4" />
@@ -203,9 +210,9 @@
 					class={[ribbonBtn, isItalicActive && ribbonBtnActive]}
 					onmousedown={keepSelection}
 					onclick={handleItalic}
-					title="Πλάγια (Italic)"
+					title={localize('Πλάγια (Italic)', 'Italic')}
 					data-guide="word-italic"
-					aria-label="Πλάγια (Italic)"
+					aria-label={localize('Πλάγια (Italic)', 'Italic')}
 					aria-pressed={isItalicActive}
 				>
 					<Italic class="h-4 w-4" />
@@ -215,15 +222,17 @@
 					class={[ribbonBtn, isUnderlineActive && ribbonBtnActive]}
 					onmousedown={keepSelection}
 					onclick={handleUnderline}
-					title="Υπογράμμιση (Underline)"
+					title={localize('Υπογράμμιση (Underline)', 'Underline')}
 					data-guide="word-underline"
-					aria-label="Υπογράμμιση (Underline)"
+					aria-label={localize('Υπογράμμιση (Underline)', 'Underline')}
 					aria-pressed={isUnderlineActive}
 				>
 					<Underline class="h-4 w-4" />
 				</button>
 			</div>
-			<div class="pb-0.5 text-center text-[10px] text-slate-500 select-none">Γραμματοσειρά</div>
+			<div class="pb-0.5 text-center text-[10px] text-slate-500 select-none">
+				{localize('Γραμματοσειρά', 'Font')}
+			</div>
 		</div>
 
 		<div class="my-1 w-px bg-[#d0d0ce]"></div>
@@ -236,8 +245,8 @@
 					class={[ribbonBtn, currentAlign === 'left' && ribbonBtnActive]}
 					onmousedown={keepSelection}
 					onclick={() => handleAlign('left')}
-					title="Αριστερά"
-					aria-label="Αριστερά"
+					title={localize('Αριστερά', 'Align left')}
+					aria-label={localize('Αριστερά', 'Align left')}
 					aria-pressed={currentAlign === 'left'}
 				>
 					<AlignLeft class="h-4 w-4" />
@@ -247,9 +256,9 @@
 					class={[ribbonBtn, currentAlign === 'center' && ribbonBtnActive]}
 					onmousedown={keepSelection}
 					onclick={() => handleAlign('center')}
-					title="Κέντρο"
+					title={localize('Κέντρο', 'Center')}
 					data-guide="word-align-center"
-					aria-label="Κέντρο"
+					aria-label={localize('Κέντρο', 'Center')}
 					aria-pressed={currentAlign === 'center'}
 				>
 					<AlignCenter class="h-4 w-4" />
@@ -259,8 +268,8 @@
 					class={[ribbonBtn, currentAlign === 'right' && ribbonBtnActive]}
 					onmousedown={keepSelection}
 					onclick={() => handleAlign('right')}
-					title="Δεξιά"
-					aria-label="Δεξιά"
+					title={localize('Δεξιά', 'Align right')}
+					aria-label={localize('Δεξιά', 'Align right')}
 					aria-pressed={currentAlign === 'right'}
 				>
 					<AlignRight class="h-4 w-4" />
@@ -270,15 +279,17 @@
 					class={[ribbonBtn, isBulletActive && ribbonBtnActive]}
 					onmousedown={keepSelection}
 					onclick={handleBulletList}
-					title="Λίστα με κουκίδες"
+					title={localize('Λίστα με κουκίδες', 'Bulleted list')}
 					data-guide="word-bullets"
-					aria-label="Λίστα με κουκίδες"
+					aria-label={localize('Λίστα με κουκίδες', 'Bulleted list')}
 					aria-pressed={isBulletActive}
 				>
 					<List class="h-4 w-4" />
 				</button>
 			</div>
-			<div class="pb-0.5 text-center text-[10px] text-slate-500 select-none">Παράγραφος</div>
+			<div class="pb-0.5 text-center text-[10px] text-slate-500 select-none">
+				{localize('Παράγραφος', 'Paragraph')}
+			</div>
 		</div>
 	</div>
 
@@ -293,7 +304,7 @@
 			oninput={handleInput}
 			role="textbox"
 			aria-multiline="true"
-			aria-label="Επεξεργαστής κειμένου"
+			aria-label={localize('Επεξεργαστής κειμένου', 'Word processor')}
 		>
 			{#if content}
 				<!-- eslint-disable-next-line svelte/no-at-html-tags -- renderParagraphs escapes all user text via escapeHtml first -->
@@ -306,7 +317,7 @@
 	<div
 		class="flex items-center justify-between border-t border-[#d0d0ce] bg-[#f3f2f1] px-3 py-0.5 text-xs text-slate-600 select-none"
 	>
-		<span>Λέξεις: {wordCount}</span>
+		<span>{localize(`Λέξεις: ${wordCount}`, `Words: ${wordCount}`)}</span>
 		<span>100%</span>
 	</div>
 </div>
