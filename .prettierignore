@@ -7,6 +7,15 @@ bun.lockb
 
 # Miscellaneous
 /static/
+/static-site/
+
+# Tool state & generated caches
+/.beads/
+/project.inlang/cache/
+
+# Archived audit snapshots & static design mockups
+/docs/audits/
+/docs/mockups/
 
 # Reviewed lesson prose (source of truth, see exported_courses/build_manifest.py).
 # Markdown reformatting could change how a lesson renders.

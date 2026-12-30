@@ -146,7 +146,6 @@
 	// not touch the screen — it would restore cleared progress or start a hidden
 	// countdown. Per lesson, because finishing another lesson is not a reason to
 	// drop this one's save.
-	// eslint-disable-next-line svelte/prefer-svelte-reactivity -- bookkeeping only, never read by the template or a $derived/$effect
 	const progressQueue = createLessonProgressQueue();
 
 	/**

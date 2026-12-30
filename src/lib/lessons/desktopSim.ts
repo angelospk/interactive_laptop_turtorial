@@ -48,7 +48,10 @@ export function parseDesktopSimConfig(raw: unknown): DesktopSimConfig {
 		}
 	}
 	if (config.targetAppId !== undefined) assertAppId(config.targetAppId, 'targetAppId');
-	if (config.desktopTheme !== undefined && !['bloom', 'dark', 'sunset'].includes(config.desktopTheme)) {
+	if (
+		config.desktopTheme !== undefined &&
+		!['bloom', 'dark', 'sunset'].includes(config.desktopTheme)
+	) {
 		throw new Error('desktopTheme must be bloom, dark or sunset');
 	}
 	for (const key of ['desktopIconAppIds', 'pinnedAppIds'] as const) {

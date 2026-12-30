@@ -63,5 +63,5 @@ export const lessonTypeRegistry: Record<
 	reading: () => import('./interactive/ReadingLesson.svelte'),
 
 	// "Απάτη ή Όχι;" scam-recognition exercise
-	'scam-spotter': () => import('./interactive/ScamSpotterLesson.svelte'),
+	'scam-spotter': () => import('./interactive/ScamSpotterLesson.svelte')
 };

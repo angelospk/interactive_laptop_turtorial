@@ -25,7 +25,11 @@ jobs:
       - name: Install dependencies
         run: bun install --frozen-lockfile
       - name: Typecheck
+        env:
+          ADMIN_PASSWORD: ci-check-only
         run: bun run check
+      - name: Lint
+        run: bun run lint
       - name: Build and test static catalogue
         run: bun run build:static-catalog && bun run test:static-catalog
       - name: Install Playwright Chromium
