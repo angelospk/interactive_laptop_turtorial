@@ -1,8 +1,8 @@
 <script lang="ts">
-	import { ArrowLeft, Github, Heart, Lock, Monitor, ShieldCheck } from '@lucide/svelte';
+	import { Github, Heart, Lock, Monitor, ShieldCheck } from '@lucide/svelte';
+	import BackButton from '$lib/components/BackButton.svelte';
 	import SupportModal from '$lib/components/SupportModal.svelte';
 	import { Button } from '$lib/components/ui/button';
-	import { resolve } from '$lib/i18n/paths';
 	import { localize } from '$lib/i18n/ui';
 	import { SITE_NAME, SITE_REPO_URL } from '$lib/config/site';
 
@@ -23,14 +23,7 @@
 <main class="min-h-[100dvh] bg-background">
 	<div class="mx-auto max-w-3xl px-4 py-6 sm:px-6 md:py-10">
 		<header class="mb-8 print:hidden">
-			<Button
-				variant="outline"
-				href={resolve('/')}
-				class="shadow-soft h-12 gap-2 rounded-full px-5 text-base"
-			>
-				<ArrowLeft class="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
-				{localize('Πίσω στην αρχική', 'Back to home')}
-			</Button>
+			<BackButton />
 		</header>
 
 		<h1 class="text-3xl font-extrabold text-foreground sm:text-4xl">
