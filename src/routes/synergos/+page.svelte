@@ -1,6 +1,7 @@
 <script lang="ts">
+	import LanguageToggle from '$lib/components/LanguageToggle.svelte';
 	import TextSizeToggle from '$lib/components/TextSizeToggle.svelte';
-	import { resolve } from '$app/paths';
+	import { resolve } from '$lib/i18n/paths';
 	import { localProgress } from '$lib/localProgress.svelte';
 	import { IS_STATIC_SITE } from '$lib/runtimeConfig';
 	// «Για τον βοηθό μου» — the page a relative opens, once, on a phone, standing
@@ -43,9 +44,13 @@
 	};
 
 	let preferredDevice = $derived(
-		(IS_STATIC_SITE ? localProgress.preferredDevice : (data.user?.preferredDevice ?? null)) as ModuleDevice | null
+		(IS_STATIC_SITE
+			? localProgress.preferredDevice
+			: (data.user?.preferredDevice ?? null)) as ModuleDevice | null
 	);
-	let learnerName = $derived(IS_STATIC_SITE ? '' : data.user?.displayName || data.user?.username || '');
+	let learnerName = $derived(
+		IS_STATIC_SITE ? '' : data.user?.displayName || data.user?.username || ''
+	);
 	let groupedModules = $derived(groupModulesByCategory(data.modules ?? []));
 	let progress = $derived(
 		(IS_STATIC_SITE ? localProgress.progress : (data.progress ?? {})) as Record<
@@ -84,11 +89,18 @@
 <main class="min-h-[100dvh] bg-background">
 	<div class="mx-auto max-w-2xl px-4 py-6 sm:px-6 md:py-10">
 		<header class="mb-8 flex flex-wrap items-center justify-between gap-3 print:hidden">
-			<Button variant="outline" href={resolve('/')} class="shadow-soft h-12 gap-2 rounded-full px-5 text-base">
+			<Button
+				variant="outline"
+				href={resolve('/')}
+				class="shadow-soft h-12 gap-2 rounded-full px-5 text-base"
+			>
 				<ArrowLeft class="h-5 w-5" strokeWidth={1.75} />
 				Πίσω στην αρχική
 			</Button>
-			<TextSizeToggle />
+			<div class="flex flex-wrap items-center gap-3">
+				<TextSizeToggle />
+				<LanguageToggle />
+			</div>
 		</header>
 
 		<h1 class="text-3xl font-extrabold text-foreground sm:text-4xl">Για τον βοηθό μου</h1>
@@ -129,7 +141,10 @@
 				</p>
 
 				<Button
-					href={resolve('/modules/[id]/[lesson]', { id: activity.moduleId, lesson: encodeURIComponent(activity.lesson.lessonKey) })}
+					href={resolve('/modules/[id]/[lesson]', {
+						id: activity.moduleId,
+						lesson: encodeURIComponent(activity.lesson.lessonKey)
+					})}
 					class="shadow-soft mt-6 h-14 w-full justify-center rounded-2xl text-lg print:hidden"
 					data-testid="together-open"
 				>

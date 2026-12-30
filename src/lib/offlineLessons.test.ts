@@ -4,6 +4,18 @@ import { offlinePages } from './offlineLessons';
 const O = 'https://example.org';
 
 describe('offlinePages', () => {
+	it('lists English lessons and theory under their own address', () => {
+		const pages = offlinePages([
+			`${O}/en/modules/module1/x`,
+			`${O}/en/library/a/b`,
+			`${O}/en/library`
+		]);
+		expect(pages.map((page) => [page.kind, page.href])).toEqual([
+			['lesson', '/en/modules/module1/x'],
+			['theory', '/en/library/a/b']
+		]);
+	});
+
 	it('keeps opened lessons and theory pages, one entry per page', () => {
 		const pages = offlinePages([
 			`${O}/modules/module1/hover-balloons`,

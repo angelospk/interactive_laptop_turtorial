@@ -1,9 +1,10 @@
 <script lang="ts">
 	import { page } from '$app/stores';
 	import { browser } from '$app/environment';
-	import { resolve } from '$app/paths';
+	import { resolve } from '$lib/i18n/paths';
 	import { localProgress } from '$lib/localProgress.svelte';
 	import { IS_STATIC_SITE } from '$lib/runtimeConfig';
+	import LanguageToggle from '$lib/components/LanguageToggle.svelte';
 	import TextSizeToggle from '$lib/components/TextSizeToggle.svelte';
 	import type { Lesson } from '$lib/db/schema';
 	import type { UserLessonProgress } from '$lib/types';
@@ -79,7 +80,10 @@
 					<ArrowLeft class="size-5 text-muted-foreground" strokeWidth={1.75} />
 					{m.back_to_modules()}
 				</Button>
-				<TextSizeToggle />
+				<div class="flex flex-wrap items-center gap-3">
+					<TextSizeToggle />
+					<LanguageToggle />
+				</div>
 			</div>
 
 			<div class="mt-6 flex flex-col gap-5 sm:flex-row sm:items-start">
@@ -144,7 +148,10 @@
 						</p>
 					</div>
 					<Button
-						href={resolve('/modules/[id]/[lesson]', { id: $page.params.id!, lesson: encodeURIComponent(nextLesson.lessonKey) })}
+						href={resolve('/modules/[id]/[lesson]', {
+							id: $page.params.id!,
+							lesson: encodeURIComponent(nextLesson.lessonKey)
+						})}
 						class="key key-primary h-12 gap-2 px-6 text-base"
 						data-testid="module-next-lesson"
 					>
@@ -169,7 +176,10 @@
 					{lesson}
 					progress={progress[lesson.id]}
 					isLocked={checkLocked(index, lesson)}
-					href={resolve('/modules/[id]/[lesson]', { id: $page.params.id!, lesson: encodeURIComponent(lesson.lessonKey) })}
+					href={resolve('/modules/[id]/[lesson]', {
+						id: $page.params.id!,
+						lesson: encodeURIComponent(lesson.lessonKey)
+					})}
 					recommended={nextLesson?.id === lesson.id}
 				/>
 			</li>
@@ -225,7 +235,9 @@
 		{:else}
 			<div class="mt-8 rounded-[14px] border border-hairline bg-card px-6 py-12 text-center">
 				<p class="text-base text-muted-foreground">{m.no_lessons_in_module()}</p>
-				<Button class="key key-primary mt-6 h-12 px-6 text-base" href={resolve('/')}>{m.nav_home()}</Button>
+				<Button class="key key-primary mt-6 h-12 px-6 text-base" href={resolve('/')}
+					>{m.nav_home()}</Button
+				>
 			</div>
 		{/if}
 	</div>

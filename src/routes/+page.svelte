@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { resolve } from '$app/paths';
+	import { resolve } from '$lib/i18n/paths';
 	import TextSizeToggle from '$lib/components/TextSizeToggle.svelte';
 	import { appState } from '$lib/appState.svelte';
 	import { Button } from '$lib/components/ui/button';
@@ -24,7 +24,12 @@
 	import LessonSteps from '$lib/components/LessonSteps.svelte';
 	import { moduleIcon } from '$lib/config/moduleIcons';
 	import { splitTrialTitle } from '$lib/utils/moduleTitle';
-	import { describeGap, pickResumePoint, type ResumeLesson, type ResumeProgress } from '$lib/resume';
+	import {
+		describeGap,
+		pickResumePoint,
+		type ResumeLesson,
+		type ResumeProgress
+	} from '$lib/resume';
 	import { localProgress } from '$lib/localProgress.svelte';
 	import { IS_STATIC_SITE } from '$lib/runtimeConfig';
 
@@ -66,7 +71,9 @@
 	};
 
 	const preferredDevice = $derived(
-		(IS_STATIC_SITE ? localProgress.preferredDevice : (data.user?.preferredDevice ?? null)) as ModuleDevice | null
+		(IS_STATIC_SITE
+			? localProgress.preferredDevice
+			: (data.user?.preferredDevice ?? null)) as ModuleDevice | null
 	);
 	// Each module appears once: device-specific modules up top, relevant ones in
 	// their themed categories, other-device modules folded away below.

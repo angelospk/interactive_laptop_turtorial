@@ -1,5 +1,6 @@
 <script lang="ts">
-	import { resolve } from '$app/paths';
+	import { resolve } from '$lib/i18n/paths';
+	import LanguageToggle from '$lib/components/LanguageToggle.svelte';
 	import TextSizeToggle from '$lib/components/TextSizeToggle.svelte';
 	import { tick } from 'svelte';
 	import ScamSpotterLesson from '$lib/components/lessons/interactive/ScamSpotterLesson.svelte';
@@ -74,7 +75,9 @@
 	{/key}
 {:else}
 	<div class="mx-auto max-w-2xl px-4 py-8 sm:px-6">
-		<div class="mb-4 flex justify-end"><TextSizeToggle /></div>
+		<div class="mb-4 flex flex-wrap items-center justify-end gap-3">
+			<TextSizeToggle /><LanguageToggle />
+		</div>
 		<div class="mb-6 flex items-center gap-3">
 			<ShieldAlert class="h-9 w-9 text-indigo-700" />
 			<h1 class="text-3xl font-bold">Απάτη ή Όχι;</h1>

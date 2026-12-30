@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { resolve } from '$app/paths';
+	import { resolve } from '$lib/i18n/paths';
 	import TocMenu from './TocMenu.svelte';
 	import type { TocEntry } from './renderMarkdown';
 	import ChevronLeft from '@lucide/svelte/icons/chevron-left';

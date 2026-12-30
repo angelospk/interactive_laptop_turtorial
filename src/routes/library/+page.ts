@@ -1,7 +1,5 @@
 import type { PageLoad } from './$types';
-import type { Manifest } from '$lib/content/manifest';
-import manifestJson from '../../../content/manifest.json';
+import { manifestFor } from '$lib/content/theory';
+import { getLocale } from '$lib/paraglide/runtime';
 
-const manifest = manifestJson as Manifest;
-
-export const load: PageLoad = () => ({ manifest });
+export const load: PageLoad = () => ({ manifest: manifestFor(getLocale()) });

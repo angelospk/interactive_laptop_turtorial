@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { Button } from '$lib/components/ui/button';
 	import * as m from '$lib/paraglide/messages.js';
+	import { resolve } from '$lib/i18n/paths';
 	import { apiUrl } from '$lib/runtimeConfig';
 	import { LogOut } from '@lucide/svelte';
 
@@ -18,7 +19,7 @@
 			const res = await fetch(apiUrl('/api/auth/logout'), { method: 'POST' });
 			if (!res.ok) throw new Error(`logout failed: ${res.status}`);
 			// Full reload, so no stale user state survives the sign-out.
-			window.location.href = '/login';
+			window.location.href = resolve('/login');
 		} catch (error) {
 			// Landing on /login while the session cookie is still valid would look
 			// like a sign-out without being one — on a shared computer that matters.

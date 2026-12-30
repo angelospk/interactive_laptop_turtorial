@@ -83,12 +83,9 @@ test('a login mistake stays on screen next to the name field', async ({ page }) 
 test('controls say what they do, in words the learner reads', async ({ page }) => {
 	await page.goto('/login', { waitUntil: 'networkidle' });
 	// "EL/EN" meant nothing; the language names do, and the current one is marked.
-	const greek = page.getByRole('button', { name: 'Ελληνικά' });
-	await expect(greek).toHaveAttribute('aria-pressed', 'true');
-	await expect(page.getByRole('button', { name: 'English' })).toHaveAttribute(
-		'aria-pressed',
-		'false'
-	);
+	const greek = page.getByRole('link', { name: 'Ελληνικά' });
+	await expect(greek).toHaveAttribute('aria-current', 'true');
+	await expect(page.getByRole('link', { name: 'English' })).not.toHaveAttribute('aria-current');
 	expect((await greek.boundingBox())!.height).toBeGreaterThanOrEqual(44);
 
 	await page.fill('#username', `words_${Date.now()}`);

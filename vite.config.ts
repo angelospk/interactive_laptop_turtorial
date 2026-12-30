@@ -3,6 +3,36 @@ import { defineConfig } from 'vitest/config';
 import { playwright } from '@vitest/browser-playwright';
 import tailwindcss from '@tailwindcss/vite';
 import { sveltekit } from '@sveltejs/kit/vite';
+import type { Plugin } from 'vite';
+
+// The URL alone decides the language: Greek at the root, English under /en. The
+// default URL patterns know nothing of a deployment base path, so spell it out.
+// Keep the strategy in step with the `check` script in package.json.
+const base = process.env.BUILD_TARGET === 'static' ? (process.env.BASE_PATH ?? '') : '';
+const urlPatterns = [
+	{
+		pattern: `${base}/:path(.*)?`,
+		localized: [
+			['en', `${base}/en/:path(.*)?`],
+			['el', `${base}/:path(.*)?`]
+		] as [string, string][]
+	}
+];
+
+/**
+ * `static/content` links to `content/`, so the dev server would answer
+ * `import '…/content/manifest.json'` with the plain file instead of a module.
+ */
+const contentImports: Plugin = {
+	name: 'content-imports',
+	configureServer({ config, middlewares }) {
+		middlewares.use((req, _res, next) => {
+			if (/^\/content\/.*[?&]import\b/.test(req.url ?? ''))
+				req.url = `/@fs${config.root}${req.url}`;
+			next();
+		});
+	}
+};
 
 export default defineConfig({
 	define: {
@@ -12,11 +42,14 @@ export default defineConfig({
 		__API_BASE__: JSON.stringify(process.env.PUBLIC_API_BASE_URL ?? '')
 	},
 	plugins: [
+		contentImports,
 		tailwindcss(),
 		sveltekit(),
 		paraglideVitePlugin({
 			project: './project.inlang',
-			outdir: './src/lib/paraglide'
+			outdir: './src/lib/paraglide',
+			strategy: ['url', 'baseLocale'],
+			...(base && { urlPatterns })
 		})
 	],
 	ssr: {

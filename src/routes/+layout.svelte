@@ -3,7 +3,8 @@
 	import favicon from '$lib/assets/favicon.svg';
 	import { Toaster } from '$lib/components/ui/sonner';
 	import { onMount, type Component } from 'svelte';
-	import { setLocale, getLocale } from '$lib/paraglide/runtime';
+	import { page } from '$app/state';
+	import NotTranslated from '$lib/components/NotTranslated.svelte';
 	import { localProgress } from '$lib/localProgress.svelte';
 	import { IS_STATIC_SITE } from '$lib/runtimeConfig';
 
@@ -44,19 +45,7 @@
 		onboardingAttempt++;
 	}
 
-	// Read saved locale preference on mount, default to Greek
-	onMount(() => {
-		localProgress.init();
-		const savedLocale = localStorage.getItem('preferred-locale');
-		if (savedLocale === 'en' || savedLocale === 'el') {
-			if (getLocale() !== savedLocale) {
-				setLocale(savedLocale);
-			}
-		} else if (getLocale() !== 'el') {
-			// Default to Greek for first-time visitors
-			setLocale('el');
-		}
-	});
+	onMount(() => localProgress.init());
 </script>
 
 <svelte:head>
@@ -91,4 +80,8 @@
 		</div>
 	{/if}
 {/if}
-{@render children()}
+{#if page.data.untranslated}
+	<NotTranslated />
+{:else}
+	{@render children()}
+{/if}

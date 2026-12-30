@@ -753,5 +753,9 @@
 	"library_search_placeholder": "Π.χ. κωδικός, email, φωτογραφία",
 	"library_search_empty": "Δεν βρέθηκε θεωρία για «{query}».",
 	"library_subsections_count": "{count} υποενότητες",
-	"reading_theory_description": "Θεωρία — διάβασέ τη όποτε θέλεις"
+	"reading_theory_description": "Θεωρία — διάβασέ τη όποτε θέλεις",
+	"not_translated_title": "Δεν έχει μεταφραστεί ακόμη",
+	"not_translated_body": "Αυτή η σελίδα δεν υπάρχει ακόμη στα αγγλικά. Μπορείς να τη διαβάσεις στα ελληνικά.",
+	"not_translated_open_greek": "Άνοιγμα της ελληνικής σελίδας",
+	"not_translated_home": "Αγγλική αρχική σελίδα"
 }

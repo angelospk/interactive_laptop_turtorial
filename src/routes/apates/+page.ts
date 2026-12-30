@@ -1,5 +1,6 @@
 import type { PageLoad } from './$types';
-import { module10Lessons } from '$lib/db/seeds/module10-lessons';
+import { listEnabledLessonsForModule } from '$lib/content/catalog';
+import { getLocale } from '$lib/paraglide/runtime';
 
 export interface ScamCard {
 	id: string;
@@ -25,16 +26,16 @@ export interface ScamExercise {
  * Public "Απάτη ή Όχι;" practice page.
  *
  * Serves the `scam-spotter` exercises straight from the seed data — no account,
- * no login, no progress tracking.
+ * no login, no progress tracking. In English only the translated ones.
  */
 export const load: PageLoad = async () => {
-	const exercises: ScamExercise[] = module10Lessons
-		.filter((lesson) => lesson.lessonType === 'scam-spotter' && lesson.enabled !== false)
+	const exercises: ScamExercise[] = listEnabledLessonsForModule('module10', getLocale())
+		.filter((lesson) => lesson.lessonType === 'scam-spotter')
 		.map((lesson) => ({
-			id: lesson.id as string,
-			lessonType: lesson.lessonType as string,
+			id: lesson.id,
+			lessonType: lesson.lessonType,
 			config: lesson.config as ScamExercise['config']
 		}));
 
-	return { exercises };
+	return { exercises, untranslated: exercises.length === 0 };
 };

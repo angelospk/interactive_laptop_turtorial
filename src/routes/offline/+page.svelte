@@ -57,7 +57,6 @@
 			<ul>
 				{#each entries as entry (entry.href)}
 					<li>
-						<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- paths come from the cache, not a route id -->
 						<a href={entry.href} data-sveltekit-reload={entry.reload ? '' : undefined}
 							>{entry.label}</a
 						>

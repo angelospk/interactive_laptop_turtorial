@@ -11,7 +11,7 @@
 
 	import { Button } from '$lib/components/ui/button';
 	import { ArrowRight, RotateCcw } from '@lucide/svelte';
-	import { resolve } from '$app/paths';
+	import { resolve } from '$lib/i18n/paths';
 	import PracticeScreen from '$lib/components/PracticeScreen.svelte';
 	import * as m from '$lib/paraglide/messages.js';
 	import type { ResumeLesson } from '$lib/resume';

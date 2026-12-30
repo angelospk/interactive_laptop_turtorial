@@ -7,7 +7,10 @@ declare global {
 			user?: import('$lib/types').UserSession;
 			admin?: boolean;
 		}
-		// interface PageData {}
+		interface PageData {
+			/** Exists only in Greek: the layout shows a notice instead of the page. */
+			untranslated?: boolean;
+		}
 		// interface PageState {}
 		// interface Platform {}
 	}

@@ -1,11 +1,15 @@
 import type { PageLoad } from './$types';
 import { listEnabledLessonMeta, listEnabledModules } from '$lib/content/catalog';
+import { getLocale } from '$lib/paraglide/runtime';
+
+// The English home is `/en/`, a folder with its own index.html.
+export const trailingSlash = 'always';
 
 export const load: PageLoad = async () => {
 	// Catalogue comes from the versioned seeds (client-safe, no DB round-trip).
 	const [allModules, allLessons] = await Promise.all([
-		Promise.resolve(listEnabledModules()),
-		Promise.resolve(listEnabledLessonMeta())
+		Promise.resolve(listEnabledModules(getLocale())),
+		Promise.resolve(listEnabledLessonMeta(getLocale()))
 	]);
 
 	const moduleCounts: Record<string, number> = {};

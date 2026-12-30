@@ -96,7 +96,6 @@
 {/snippet}
 
 {#if href && !isLocked}
-	<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- href is supplied already resolved by the caller (generic pass-through) -->
 	<a {href} class={wrapperClass} onclick={(e) => onclick?.(e)} data-sveltekit-preload-data="hover">
 		{@render cardBody()}
 	</a>

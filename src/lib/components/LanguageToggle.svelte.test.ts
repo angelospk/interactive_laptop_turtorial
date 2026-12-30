@@ -1,48 +1,41 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { render } from 'vitest-browser-svelte';
 
-// The real runtime.setLocale reloads the page, which would tear down the test
-// harness. Mock it so we can assert the locale switch + persistence in isolation.
-const setLocale = vi.fn();
-let mockLocale: 'el' | 'en' = 'el';
-vi.mock('$lib/paraglide/runtime', () => ({
-	setLocale: (locale: 'el' | 'en') => setLocale(locale),
-	getLocale: () => mockLocale
+const current = vi.hoisted(() => ({ locale: 'el', page: { route: { id: '/' }, params: {} } }));
+vi.mock('$app/state', () => ({
+	get page() {
+		return current.page;
+	}
 }));
+vi.mock('$lib/paraglide/runtime', () => ({ getLocale: () => current.locale }));
 
 import LanguageToggle from './LanguageToggle.svelte';
 
-const LOCALE_KEY = 'preferred-locale';
+function links(locale: 'el' | 'en', id: string, params: Record<string, string>) {
+	Object.assign(current, { locale, page: { route: { id }, params } });
+	const screen = render(LanguageToggle);
+	return {
+		greek: screen.getByRole('link', { name: 'Ελληνικά' }),
+		english: screen.getByRole('link', { name: 'English' })
+	};
+}
 
 describe('LanguageToggle', () => {
-	beforeEach(() => {
-		setLocale.mockClear();
-		mockLocale = 'el';
-		localStorage.removeItem(LOCALE_KEY);
+	it('names both languages, marks the current one and links to the same page', async () => {
+		const { greek, english } = links('el', '/library/[course]/[sub]', {
+			course: 'esm001',
+			sub: 'esm001-c1-s1'
+		});
+		await expect.element(greek).toHaveAttribute('aria-current', 'true');
+		await expect.element(english).not.toHaveAttribute('aria-current');
+		await expect.element(english).toHaveAttribute('href', '/en/library/esm001/esm001-c1-s1');
 	});
 
-	it('names both languages and marks the current one', async () => {
-		const screen = render(LanguageToggle);
-		await expect
-			.element(screen.getByRole('button', { name: 'Ελληνικά' }))
-			.toHaveAttribute('aria-pressed', 'true');
-		await expect
-			.element(screen.getByRole('button', { name: 'English' }))
-			.toHaveAttribute('aria-pressed', 'false');
-	});
-
-	it('switches to English and persists the preference', async () => {
-		const screen = render(LanguageToggle);
-		await screen.getByRole('button', { name: 'English' }).click();
-		expect(setLocale).toHaveBeenCalledWith('en');
-		expect(localStorage.getItem(LOCALE_KEY)).toBe('en');
-	});
-
-	it('switches back to Greek and persists the preference', async () => {
-		const screen = render(LanguageToggle);
-		await screen.getByRole('button', { name: 'English' }).click();
-		await screen.getByRole('button', { name: 'Ελληνικά' }).click();
-		expect(setLocale).toHaveBeenLastCalledWith('el');
-		expect(localStorage.getItem(LOCALE_KEY)).toBe('el');
+	it('leads from an English page back to its Greek one, with a full load', async () => {
+		const { greek, english } = links('en', '/modules/[id]', { id: 'module1' });
+		await expect.element(english).toHaveAttribute('aria-current', 'true');
+		await expect.element(greek).toHaveAttribute('href', '/modules/module1');
+		// The locale belongs to the document: a client-side visit would mix languages.
+		await expect.element(greek).toHaveAttribute('data-sveltekit-reload');
 	});
 });

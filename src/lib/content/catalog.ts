@@ -6,10 +6,16 @@
  * the universal page loads) read them straight from the bundle — no database
  * round-trip, so content ships in the same commit as the site. The server
  * `lessonQueries.ts` remains the DB-backed variant for the Vercel app.
+ *
+ * Every list takes the edition. Greek is complete; English holds only the
+ * translated lessons, with their English text, under the same lesson IDs.
  */
 import { allLessons, allModules } from '$lib/db/seeds';
+import type { Locale } from '$lib/paraglide/runtime';
 import type { Lesson, Module } from '$lib/db/schema';
 import { nextModuleIdForDevice, type ModuleDevice } from '$lib/config/moduleOrganization';
+import { applyOverlay, hasGreek, type LessonOverlay } from './lessonOverlay';
+import { englishReading, greekManifest } from './theory';
 
 const SEED_EPOCH = new Date(0);
 
@@ -37,9 +43,48 @@ function toModule(mod: SeedModule): Module {
 	} as Module;
 }
 
-export function listEnabledModules(): Module[] {
+const lessonOverlays: Record<string, LessonOverlay> = import.meta.glob('./lessons/en/*.json', {
+	eager: true,
+	import: 'default'
+});
+
+/** The lesson in English, or null when it is not translated. */
+export function toEnglishLesson<
+	T extends { lessonType: string; titleKey: string; config?: unknown }
+>(lesson: T, overlay: LessonOverlay | undefined): T | null {
+	if (lesson.lessonType === 'reading') {
+		const config = lesson.config as { mdPath: string };
+		const reading = englishReading(config.mdPath);
+		return (
+			reading && {
+				...lesson,
+				titleKey: reading.title ?? lesson.titleKey,
+				config: { ...config, mdPath: reading.mdPath }
+			}
+		);
+	}
+	if (overlay) return { ...lesson, config: applyOverlay(lesson.config, overlay) };
+	return hasGreek(lesson.config) ? null : lesson;
+}
+
+let englishLessons: SeedLesson[] | undefined;
+
+function seedLessons(locale: Locale): readonly SeedLesson[] {
+	if (locale !== 'en') return allLessons;
+	return (englishLessons ??= allLessons.flatMap(
+		(lesson) => toEnglishLesson(lesson, lessonOverlays[`./lessons/en/${lesson.id}.json`]) ?? []
+	));
+}
+
+/** Enabled modules; in English, only those with at least one translated lesson. */
+export function listEnabledModules(locale: Locale = 'el'): Module[] {
+	const withLessons = new Set(
+		seedLessons(locale)
+			.filter((lesson) => lesson.enabled !== false)
+			.map((lesson) => lesson.moduleId)
+	);
 	return allModules
-		.filter((mod) => mod.enabled !== false)
+		.filter((mod) => mod.enabled !== false && (locale !== 'en' || withLessons.has(mod.id)))
 		.map(toModule)
 		.sort((a, b) => a.orderIndex - b.orderIndex);
 }
@@ -53,9 +98,9 @@ export interface LessonMeta {
 }
 
 /** Enabled lessons inside enabled modules, ordered by module then lesson. */
-export function listEnabledLessonMeta(): LessonMeta[] {
-	const moduleOrder = new Map(listEnabledModules().map((mod, index) => [mod.id, index]));
-	return allLessons
+export function listEnabledLessonMeta(locale: Locale = 'el'): LessonMeta[] {
+	const moduleOrder = new Map(listEnabledModules(locale).map((mod, index) => [mod.id, index]));
+	return seedLessons(locale)
 		.filter((lesson) => lesson.enabled !== false && moduleOrder.has(lesson.moduleId))
 		.map((lesson) => ({
 			id: lesson.id,
@@ -70,15 +115,22 @@ export function listEnabledLessonMeta(): LessonMeta[] {
 		});
 }
 
-export function listEnabledLessonsForModule(moduleId: string): Lesson[] {
-	return allLessons
+export function listEnabledLessonsForModule(moduleId: string, locale: Locale = 'el'): Lesson[] {
+	return seedLessons(locale)
 		.filter((lesson) => lesson.moduleId === moduleId && lesson.enabled !== false)
 		.map(toLesson)
 		.sort((a, b) => a.orderIndex - b.orderIndex);
 }
 
-export function listEnabledLessonSummariesForModule(moduleId: string): Omit<Lesson, 'config'>[] {
-	return listEnabledLessonsForModule(moduleId).map(({ config: _config, ...summary }) => summary);
+export function listEnabledLessonSummariesForModule(
+	moduleId: string,
+	locale: Locale = 'el'
+): Omit<Lesson, 'config'>[] {
+	return listEnabledLessonsForModule(moduleId, locale).map((lesson) => {
+		const summary: Partial<Lesson> = { ...lesson };
+		delete summary.config;
+		return summary as Omit<Lesson, 'config'>;
+	});
 }
 
 export function getNextModuleId(
@@ -89,9 +141,9 @@ export function getNextModuleId(
 	return nextModuleIdForDevice(enabledModules, moduleId, device);
 }
 
-export function groupLessonMeta<T extends { moduleId: string; id: string; lessonKey: string; titleKey: string }>(
-	rows: T[]
-) {
+export function groupLessonMeta<
+	T extends { moduleId: string; id: string; lessonKey: string; titleKey: string }
+>(rows: T[]) {
 	const moduleLessonIds: Record<string, string[]> = {};
 	const moduleLessonMeta: Record<string, Pick<T, 'id' | 'lessonKey' | 'titleKey'>[]> = {};
 	for (const lesson of rows) {
@@ -122,4 +174,25 @@ export function enabledLessonEntries(): { id: string; lesson: string }[] {
 		}
 	}
 	return entries;
+}
+
+/**
+ * Every English URL to prerender: one twin per Greek page, so an untranslated
+ * one answers with its notice instead of a 404. Read by svelte.config.js,
+ * because route `entries` can only name the Greek URLs.
+ */
+export function englishEntries(): `/en/${string}`[] {
+	return [
+		'/en/',
+		'/en/library',
+		'/en/apates',
+		'/en/synergos',
+		...greekManifest.courses.flatMap((course) =>
+			course.chapters.flatMap((chapter) =>
+				chapter.subsections.map((sub) => `/en/library/${course.id}/${sub.id}` as const)
+			)
+		),
+		...enabledModuleEntries().map(({ id }) => `/en/modules/${id}` as const),
+		...enabledLessonEntries().map(({ id, lesson }) => `/en/modules/${id}/${lesson}` as const)
+	];
 }

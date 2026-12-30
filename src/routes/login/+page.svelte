@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { goto, invalidateAll } from '$app/navigation';
-	import { resolve } from '$app/paths';
+	import { resolve } from '$lib/i18n/paths';
 	import { onMount } from 'svelte';
 	import { apiUrl } from '$lib/runtimeConfig';
 	import { Input } from '$lib/components/ui/input';
@@ -55,8 +55,7 @@
 			await invalidateAll();
 
 			// Send the user back where they were heading (validated), else home.
-			const target = safeRedirect(redirectTo) ?? '/';
-			// eslint-disable-next-line svelte/no-navigation-without-resolve -- target is validated by safeRedirect (same-origin path from ?redirectTo), not a route id
+			const target = safeRedirect(redirectTo) ?? resolve('/');
 			goto(target, { replaceState: true });
 		} catch (error) {
 			errorMessage = error instanceof Error ? error.message : m.login_error_failed();

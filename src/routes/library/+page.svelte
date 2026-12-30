@@ -1,5 +1,6 @@
 <script lang="ts">
-	import { resolve } from '$app/paths';
+	import { resolve } from '$lib/i18n/paths';
+	import LanguageToggle from '$lib/components/LanguageToggle.svelte';
 	import TextSizeToggle from '$lib/components/TextSizeToggle.svelte';
 	import { Button } from '$lib/components/ui/button';
 	import * as m from '$lib/paraglide/messages.js';
@@ -50,7 +51,10 @@
 			<ArrowLeft class="size-5 text-muted-foreground" strokeWidth={1.75} />
 			{m.nav_home()}
 		</Button>
-		<TextSizeToggle />
+		<div class="flex flex-wrap items-center gap-3">
+			<TextSizeToggle />
+			<LanguageToggle />
+		</div>
 	</header>
 
 	<h1 class="text-3xl font-bold">Βιβλιοθήκη Θεωρίας</h1>

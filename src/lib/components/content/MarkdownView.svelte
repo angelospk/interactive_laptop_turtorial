@@ -76,7 +76,6 @@
 	{#if sourceUrl}
 		<p class="mt-8 border-t pt-4 text-base text-muted-foreground">
 			Πηγή:
-			<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- external source URL, not an app route -->
 			<a class="underline" href={sourceUrl} target="_blank" rel="noopener noreferrer"
 				>Εθνική Ακαδημία Ψηφιακών Ικανοτήτων (nadia.gov.gr)</a
 			>

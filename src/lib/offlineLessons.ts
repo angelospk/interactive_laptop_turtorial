@@ -18,8 +18,8 @@ export type OfflinePage = {
 	href: string;
 };
 
-const LESSON = /^\/modules\/[^/]+\/[^/]+$/;
-const THEORY = /^\/library\/[^/]+\/[^/]+$/;
+const LESSON = /^(?:\/en)?\/modules\/[^/]+\/[^/]+$/;
+const THEORY = /^(?:\/en)?\/library\/[^/]+\/[^/]+$/;
 
 /** Opened lessons and theory pages among cached URLs, first-seen order, no repeats. */
 export function offlinePages(urls: readonly string[], origin?: string): OfflinePage[] {

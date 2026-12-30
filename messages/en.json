@@ -753,5 +753,9 @@
 	"library_search_placeholder": "e.g. password, email, photo",
 	"library_search_empty": "No theory found for “{query}”.",
 	"library_subsections_count": "{count} sections",
-	"reading_theory_description": "Theory — read it whenever you like"
+	"reading_theory_description": "Theory — read it whenever you like",
+	"not_translated_title": "Not translated yet",
+	"not_translated_body": "This page is not available in English yet. You can read it in Greek.",
+	"not_translated_open_greek": "Open the Greek page",
+	"not_translated_home": "English home page"
 }

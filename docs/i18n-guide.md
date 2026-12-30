@@ -7,12 +7,12 @@ Android module.
 
 ## Αρχεία που αλλάζουν
 
-| Αρχείο                                 | Ρόλος                                                   |
-| -------------------------------------- | ------------------------------------------------------- |
-| `messages/el.json`                     | Ελληνικά (**πρωτεύον** — η εφαρμογή είναι forced-Greek) |
-| `messages/en.json`                     | Αγγλικά (bilingual πληρότητα)                           |
-| `src/lib/db/seeds/modules.ts`          | Το module δηλώνει `titleKey` / `descriptionKey`         |
-| `src/lib/db/seeds/<module>-lessons.ts` | Κάθε lesson δηλώνει `titleKey` / `descriptionKey`       |
+| Αρχείο                                 | Ρόλος                                             |
+| -------------------------------------- | ------------------------------------------------- |
+| `messages/el.json`                     | Ελληνικά (**πρωτεύον**, σελίδες στη ρίζα `/`)     |
+| `messages/en.json`                     | Αγγλικά (σελίδες κάτω από `/en/`)                 |
+| `src/lib/db/seeds/modules.ts`          | Το module δηλώνει `titleKey` / `descriptionKey`   |
+| `src/lib/db/seeds/<module>-lessons.ts` | Κάθε lesson δηλώνει `titleKey` / `descriptionKey` |
 
 > Το `src/lib/paraglide/` είναι **generated** (gitignored) — δεν το πειράζεις με το χέρι.
 
@@ -60,7 +60,7 @@ Android module.
 **3. Compile τα paraglide messages** (αλλιώς το `m.<key>` δεν υπάρχει ακόμα):
 
 ```bash
-bunx @inlang/paraglide-js compile --project ./project.inlang --outdir ./src/lib/paraglide
+bunx @inlang/paraglide-js compile --project ./project.inlang --outdir ./src/lib/paraglide --strategy url baseLocale
 ```
 
 Το `bun run dev` / `bun run build` κάνει το ίδιο αυτόματα.
@@ -78,6 +78,17 @@ import * as m from '$lib/paraglide/messages.js'; …
 bun run check       # svelte-check — resolve-άρει τα m.<key>
 bun run test        # schema.test ελέγχει key-format + validΤypes
 ```
+
+## Αγγλική έκδοση (`/en/...`)
+
+Η γλώσσα βγαίνει μόνο από το URL. Ό,τι δεν έχει μεταφραστεί λείπει από τις αγγλικές
+λίστες, και το απευθείας link του δείχνει «Not translated yet» με κουμπί για την ελληνική σελίδα.
+
+- **Θεωρία**: `content/en/md/<ίδιο path>` **και** τίτλος σε `content/en/titles/*.json`. Χρειάζονται και τα δύο.
+- **Μάθημα**: `src/lib/content/lessons/en/<lessonId>.json`, π.χ. `{ "cards[0].redFlags[1]": "..." }`.
+  Μάθημα χωρίς ελληνικά στο `config` δεν χρειάζεται αρχείο.
+- **Links**: `resolve` από `$lib/i18n/paths`, όχι από `$app/paths` (το ελέγχει το ESLint).
+- **Έλεγχος**: `bun run test:static-ids`, και μετά το `bun run build:static` το `bun run check:static-locales`.
 
 ## Παγίδες
 

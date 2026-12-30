@@ -52,10 +52,11 @@ function isApiOrAuth(url: URL): boolean {
 	pathname = pathname.replace(/\/+$/, '') || '/';
 	// Strip the deployment base path (e.g. /interactive_laptop_turtorial) before
 	// matching app routes.
-	const routePath =
+	const localizedPath =
 		base && (pathname === base || pathname.startsWith(`${base}/`))
 			? pathname.slice(base.length) || '/'
 			: pathname;
+	const routePath = localizedPath.replace(/^\/en(?=\/|$)/, '') || '/';
 	const inRoute = (prefix: string) => routePath === prefix || routePath.startsWith(`${prefix}/`);
 	return (
 		inRoute('/api') || inRoute('/login') || inRoute('/admin') || routePath.endsWith('/__data.json')

@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { onMount, tick, untrack, type Snippet } from 'svelte';
 	import { invalidate, goto } from '$app/navigation';
-	import { resolve } from '$app/paths';
+	import { resolve } from '$lib/i18n/paths';
 	import { page } from '$app/state';
 	import type { Lesson } from '$lib/db/schema';
 	import { Button } from '$lib/components/ui/button';

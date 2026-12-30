@@ -7,30 +7,49 @@ import {
 	listEnabledLessonsForModule,
 	listEnabledModules
 } from '$lib/content/catalog';
+import { localePrefix } from '$lib/i18n/localePath';
+import { getLocale } from '$lib/paraglide/runtime';
 import { isLessonLocked } from '$lib/utils/progress';
 
 export const entries = () => enabledLessonEntries();
 
 export const load: PageLoad = async ({ parent, params }) => {
 	const moduleId = params.id;
+	const locale = getLocale();
 	// SvelteKit already percent-decodes route params, so use it directly.
 	const lessonKey = params.lesson;
 
 	const [layoutData, moduleLessons, allModules] = await Promise.all([
 		parent(),
-		Promise.resolve(listEnabledLessonsForModule(moduleId)),
-		Promise.resolve(listEnabledModules())
+		Promise.resolve(listEnabledLessonsForModule(moduleId, locale)),
+		Promise.resolve(listEnabledModules(locale))
 	]);
 
 	const startIndex = moduleLessons.findIndex((l) => l.lessonKey === lessonKey);
 
+	// Known in Greek only: the layout shows the "not translated" notice instead.
+	const untranslated =
+		locale === 'en' &&
+		startIndex === -1 &&
+		listEnabledLessonsForModule(moduleId).some((l) => l.lessonKey === lessonKey);
+	if (untranslated) {
+		return {
+			moduleId,
+			moduleLessons: [],
+			startIndex: 0,
+			nextModuleId: null,
+			isLastModule: false,
+			untranslated
+		};
+	}
+
 	if (startIndex === -1) {
-		throw redirect(303, `${base}/modules/${moduleId}?notice=missing`);
+		throw redirect(303, `${base}${localePrefix(locale)}/modules/${moduleId}?notice=missing`);
 	}
 
 	const progress = (layoutData as { progress?: Record<string, unknown> }).progress ?? {};
 	if (isLessonLocked(startIndex, moduleLessons[startIndex], moduleLessons, progress)) {
-		throw redirect(303, `${base}/modules/${moduleId}?notice=locked`);
+		throw redirect(303, `${base}${localePrefix(locale)}/modules/${moduleId}?notice=locked`);
 	}
 
 	const sortedModuleIds = allModules.map((m) => m.id);
@@ -45,6 +64,7 @@ export const load: PageLoad = async ({ parent, params }) => {
 		moduleLessons,
 		startIndex,
 		nextModuleId,
-		isLastModule: currentIndex === sortedModuleIds.length - 1
+		isLastModule: currentIndex === sortedModuleIds.length - 1,
+		untranslated
 	};
 };

@@ -1,6 +1,9 @@
 <script lang="ts">
-	import { resolve } from '$app/paths';
+	import { resolve } from '$lib/i18n/paths';
+	import { localePrefix } from '$lib/i18n/localePath';
+	import { getLocale } from '$lib/paraglide/runtime';
 	import { rememberTitle } from '$lib/offlineLessons';
+	import LanguageToggle from '$lib/components/LanguageToggle.svelte';
 	import TextSizeToggle from '$lib/components/TextSizeToggle.svelte';
 	import MarkdownView from '$lib/components/content/MarkdownView.svelte';
 	import TocSidebar from '$lib/components/content/TocSidebar.svelte';
@@ -19,7 +22,10 @@
 	let toc = $state<TocEntry[]>([]);
 	// Noted for the offline page, which may only have this page's data cached.
 	$effect(() => {
-		rememberTitle(`/library/${data.courseId}/${data.sub.id}`, data.sub.title);
+		rememberTitle(
+			`${localePrefix(getLocale())}/library/${data.courseId}/${data.sub.id}`,
+			data.sub.title
+		);
 	});
 </script>
 
@@ -42,7 +48,7 @@
 			<span class="mx-1">›</span>
 			<span>{data.chapterTitle}</span>
 		</nav>
-		<div class="mb-4"><TextSizeToggle /></div>
+		<div class="mb-4 flex flex-wrap items-center gap-3"><TextSizeToggle /><LanguageToggle /></div>
 		<h1 class="mb-6 text-2xl font-bold sm:text-3xl">{data.sub.title}</h1>
 
 		<MarkdownView mdPath={data.sub.mdPath} sourceUrl={data.sub.sourceUrl} bind:toc />

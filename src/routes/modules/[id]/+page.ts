@@ -5,16 +5,18 @@ import {
 	listEnabledLessonSummariesForModule,
 	listEnabledModules
 } from '$lib/content/catalog';
+import { getLocale } from '$lib/paraglide/runtime';
 
 export const entries = () => enabledModuleEntries();
 
 export const load: PageLoad = async ({ params, parent }) => {
 	const moduleId = params.id;
+	const locale = getLocale();
 
 	const [layoutData, moduleLessons, allModules] = await Promise.all([
 		parent(),
-		Promise.resolve(listEnabledLessonSummariesForModule(moduleId)),
-		Promise.resolve(listEnabledModules())
+		Promise.resolve(listEnabledLessonSummariesForModule(moduleId, locale)),
+		Promise.resolve(listEnabledModules(locale))
 	]);
 
 	const sortedModuleIds = allModules.map((m) => m.id);
@@ -31,6 +33,10 @@ export const load: PageLoad = async ({ params, parent }) => {
 		moduleTitleKey: currentModule?.titleKey ?? null,
 		moduleDescriptionKey: currentModule?.descriptionKey ?? null,
 		nextModuleId,
-		isLastModule: currentIndex === sortedModuleIds.length - 1
+		isLastModule: currentIndex === sortedModuleIds.length - 1,
+		untranslated:
+			locale === 'en' &&
+			moduleLessons.length === 0 &&
+			listEnabledLessonSummariesForModule(moduleId).length > 0
 	};
 };

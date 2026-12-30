@@ -1,10 +1,12 @@
 <script lang="ts">
 	import { afterNavigate, goto, replaceState } from '$app/navigation';
-	import { resolve } from '$app/paths';
+	import { resolve } from '$lib/i18n/paths';
 	import type { ComponentProps } from 'svelte';
 	import LessonRunner from '$lib/components/lessons/LessonRunner.svelte';
 	import { ArrowLeft } from '@lucide/svelte';
 	import * as m from '$lib/paraglide/messages.js';
+	import { localePrefix } from '$lib/i18n/localePath';
+	import { getLocale } from '$lib/paraglide/runtime';
 	import { rememberTitle } from '$lib/offlineLessons';
 	import { localProgress } from '$lib/localProgress.svelte';
 	import { IS_STATIC_SITE } from '$lib/runtimeConfig';
@@ -47,7 +49,7 @@
 	$effect(() => {
 		if (shownLesson) {
 			rememberTitle(
-				`/modules/${data.moduleId}/${encodeURIComponent(shownLesson.lessonKey)}`,
+				`${localePrefix(getLocale())}/modules/${data.moduleId}/${encodeURIComponent(shownLesson.lessonKey)}`,
 				lessonTitle
 			);
 		}

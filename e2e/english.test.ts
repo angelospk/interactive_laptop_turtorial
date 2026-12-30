@@ -2,23 +2,20 @@ import { expect, test } from '@playwright/test';
 
 // Choosing English must not leave the learner half in Greek: the first-run
 // question, the device names, the module groups and the text-size switch all
-// follow the language. Lesson content itself is Greek by design.
+// follow the language.
 test('English is English from the device question to the module groups', async ({ page }) => {
 	await page.goto('/login', { waitUntil: 'networkidle' });
-	// Switching language reloads the page.
+	// English is a page of its own, so this is a full load.
 	await Promise.all([
 		page.waitForEvent('load'),
-		page.getByRole('button', { name: 'English' }).click()
+		page.getByRole('link', { name: 'English' }).click()
 	]);
 	await page.waitForLoadState('networkidle');
-	await expect(page.getByRole('button', { name: 'English' })).toHaveAttribute(
-		'aria-pressed',
-		'true'
-	);
+	await expect(page.getByRole('link', { name: 'English' })).toHaveAttribute('aria-current', 'true');
 
 	await page.fill('#username', `en_${Date.now()}`);
 	await page.keyboard.press('Enter');
-	await expect(page).toHaveURL('/');
+	await expect(page).toHaveURL('/en/');
 
 	const picker = page
 		.getByRole('dialog')

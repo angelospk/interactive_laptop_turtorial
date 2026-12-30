@@ -1,21 +1,25 @@
 import type { PageLoad } from './$types';
 import { error } from '@sveltejs/kit';
-import type { Manifest } from '$lib/content/manifest';
-import manifestJson from '../../../../../content/manifest.json';
 import { subsectionContext } from '$lib/content/subsection';
+import { greekManifest, manifestFor } from '$lib/content/theory';
+import { localizePracticeLinks } from '$lib/content/practiceLinks';
 import { localize } from '$lib/i18n/ui';
-
-const manifest = manifestJson as Manifest;
+import { getLocale } from '$lib/paraglide/runtime';
 
 export const entries = () =>
-	manifest.courses.flatMap((course) =>
+	greekManifest.courses.flatMap((course) =>
 		course.chapters.flatMap((chapter) =>
 			chapter.subsections.map((sub) => ({ course: course.id, sub: sub.id }))
 		)
 	);
 
 export const load: PageLoad = ({ params }) => {
-	const data = subsectionContext(manifest, params.course, params.sub);
-	if (!data) throw error(404, localize('Δεν βρέθηκε η υποενότητα', 'Subsection not found'));
-	return data;
+	const locale = getLocale();
+	const data = subsectionContext(manifestFor(locale), params.course, params.sub);
+	if (data) return { ...data, sub: localizePracticeLinks(data.sub, locale), untranslated: false };
+
+	// Known in Greek only: the layout shows the "not translated" notice instead.
+	const greek = subsectionContext(greekManifest, params.course, params.sub);
+	if (!greek) throw error(404, localize('Δεν βρέθηκε η υποενότητα', 'Subsection not found'));
+	return { ...greek, untranslated: true };
 };

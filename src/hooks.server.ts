@@ -1,4 +1,5 @@
 import type { Handle } from '@sveltejs/kit';
+import { deLocalizeUrl, extractLocaleFromUrl, localizeUrl } from '$lib/paraglide/runtime';
 import { paraglideMiddleware } from '$lib/paraglide/server';
 import { sequence } from '@sveltejs/kit/hooks';
 import { verifySessionCookie, verifyAdminCookie } from '$lib/server/session';
@@ -38,6 +39,9 @@ const handleAuth: Handle = async ({ event, resolve }) => {
 		}
 	}
 
+	// The rules below name Greek paths; `/en/library` is as public as `/library`.
+	const { pathname } = deLocalizeUrl(event.url);
+
 	// Redirect to login if not authenticated and not already on login page or API.
 	// Only for navigational GET requests — never bounce actions/data/non-GET to an HTML
 	// login page. Allow /admin/login without a user session.
@@ -45,20 +49,22 @@ const handleAuth: Handle = async ({ event, resolve }) => {
 		event.request.method === 'GET' &&
 		!event.locals.user &&
 		!event.locals.admin &&
-		!event.url.pathname.startsWith('/login') &&
-		!event.url.pathname.startsWith('/api') &&
-		!event.url.pathname.startsWith('/admin/login') &&
+		!pathname.startsWith('/login') &&
+		!pathname.startsWith('/api') &&
+		!pathname.startsWith('/admin/login') &&
 		// Public theory library (serves only public manifest/content, no user data)
-		!event.url.pathname.startsWith('/library') &&
-		!event.url.pathname.startsWith('/content') &&
+		!pathname.startsWith('/library') &&
+		!pathname.startsWith('/content') &&
 		// Public "Απάτη ή Όχι;" scam-spotter practice (seed-only, no user data)
-		!event.url.pathname.startsWith('/apates') &&
+		!pathname.startsWith('/apates') &&
 		// Public offline fallback page so the service worker caches real offline HTML
-		event.url.pathname !== '/offline'
+		pathname !== '/offline'
 	) {
 		// Remember where the user was heading so login can send them back there.
 		const target = (event.url.pathname + event.url.search).slice(0, 512);
-		const loginUrl = new URL('/login', event.url);
+		const loginUrl = localizeUrl(new URL('/login', event.url), {
+			locale: extractLocaleFromUrl(event.url)
+		});
 		if (target && target !== '/') {
 			loginUrl.searchParams.set('redirectTo', target);
 		}
@@ -68,19 +74,18 @@ const handleAuth: Handle = async ({ event, resolve }) => {
 	return resolve(event);
 };
 
-// Paraglide handle - Force Greek locale
+// Paraglide handle - the URL decides the locale: Greek at the root, English under /en
 const handleParaglide: Handle = ({ event, resolve }) =>
-	paraglideMiddleware(event.request, ({ request }) => {
+	paraglideMiddleware(event.request, ({ request, locale }) => {
 		event.request = request;
 
-		// Force Greek locale regardless of browser settings
-		const forcedLocale = 'el';
-
 		return resolve(event, {
-			transformPageChunk: ({ html }) => html.replace('%paraglide.lang%', forcedLocale)
+			transformPageChunk: ({ html }) => html.replace('%paraglide.lang%', locale)
 		});
 	});
 
 // Combine handles. The static build has no accounts: every page is public and
 // progress is local-first, so the auth handle must not redirect during prerender.
-export const handle: Handle = IS_STATIC_SITE ? handleParaglide : sequence(handleAuth, handleParaglide);
+export const handle: Handle = IS_STATIC_SITE
+	? handleParaglide
+	: sequence(handleAuth, handleParaglide);
