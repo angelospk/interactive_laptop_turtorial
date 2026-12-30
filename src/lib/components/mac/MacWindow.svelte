@@ -1,6 +1,7 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 	import { cn } from '$lib/utils';
+	import { localize } from '$lib/i18n/ui';
 
 	/**
 	 * A single macOS window with the three "traffic light" controls. Close (red)
@@ -62,7 +63,7 @@
 		class="relative flex h-11 shrink-0 items-center bg-[#f6f6f6] pr-4 pl-1.5"
 		ondblclick={onZoom}
 		role="group"
-		aria-label="Γραμμή τίτλου"
+		aria-label={localize('Γραμμή τίτλου', 'Title bar')}
 	>
 		{#if sidebarClass}
 			<div
@@ -75,8 +76,11 @@
 			<button
 				type="button"
 				data-guide="mac-close"
-				aria-label="Κλείσιμο παραθύρου"
-				title="Κλείσιμο παραθύρου (το πρόγραμμα μένει ανοιχτό)"
+				aria-label={localize('Κλείσιμο παραθύρου', 'Close window')}
+				title={localize(
+					'Κλείσιμο παραθύρου (το πρόγραμμα μένει ανοιχτό)',
+					'Close window (the app stays open)'
+				)}
 				class={light}
 				onclick={(e) => {
 					e.stopPropagation();
@@ -94,8 +98,11 @@
 			<button
 				type="button"
 				data-guide="mac-minimize"
-				aria-label="Ελαχιστοποίηση παραθύρου"
-				title="Ελαχιστοποίηση (το παράθυρο κρύβεται στο Dock)"
+				aria-label={localize('Ελαχιστοποίηση παραθύρου', 'Minimize window')}
+				title={localize(
+					'Ελαχιστοποίηση (το παράθυρο κρύβεται στο Dock)',
+					'Minimize (the window hides in the Dock)'
+				)}
 				class={light}
 				onclick={(e) => {
 					e.stopPropagation();
@@ -113,8 +120,12 @@
 			<button
 				type="button"
 				data-guide="mac-zoom"
-				aria-label={zoomed ? 'Επαναφορά μεγέθους παραθύρου' : 'Μεγιστοποίηση παραθύρου'}
-				title={zoomed ? 'Επαναφορά μεγέθους' : 'Μεγιστοποίηση'}
+				aria-label={zoomed
+					? localize('Επαναφορά μεγέθους παραθύρου', 'Restore window size')
+					: localize('Μεγιστοποίηση παραθύρου', 'Maximize window')}
+				title={zoomed
+					? localize('Επαναφορά μεγέθους', 'Restore size')
+					: localize('Μεγιστοποίηση', 'Maximize')}
 				class={light}
 				onclick={(e) => {
 					e.stopPropagation();

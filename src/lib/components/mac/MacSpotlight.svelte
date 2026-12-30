@@ -3,6 +3,7 @@
 	import type { MacSimApp } from '$lib/lessons/macSim';
 	import { AppIcon } from '$lib/components/ui/app-icon';
 	import { cn } from '$lib/utils';
+	import { localize } from '$lib/i18n/ui';
 
 	/**
 	 * Spotlight search overlay. Typing filters the apps; the goal completes only
@@ -49,7 +50,7 @@
 	<button
 		type="button"
 		class="absolute inset-0 cursor-default"
-		aria-label="Κλείσιμο"
+		aria-label={localize('Κλείσιμο', 'Close')}
 		onclick={onClose}
 	></button>
 
@@ -62,8 +63,8 @@
 			<input
 				type="text"
 				bind:value={query}
-				placeholder="Αναζήτηση Spotlight"
-				aria-label="Πεδίο αναζήτησης Spotlight"
+				placeholder={localize('Αναζήτηση Spotlight', 'Spotlight Search')}
+				aria-label={localize('Πεδίο αναζήτησης Spotlight', 'Spotlight search field')}
 				autofocus
 				onkeydown={(e) => {
 					if (e.key === 'Enter' && !e.isComposing && topId) {
@@ -76,10 +77,14 @@
 		</div>
 		<div class="overflow-auto p-1.5">
 			{#if results.length > 0}
-				<p class="px-2.5 py-1 text-[11px] font-semibold text-neutral-500">Εφαρμογές</p>
+				<p class="px-2.5 py-1 text-[11px] font-semibold text-neutral-500">
+					{localize('Εφαρμογές', 'Applications')}
+				</p>
 			{/if}
 			{#if results.length === 0}
-				<p class="px-3 py-3 text-sm text-neutral-500">Κανένα αποτέλεσμα.</p>
+				<p class="px-3 py-3 text-sm text-neutral-500">
+					{localize('Κανένα αποτέλεσμα.', 'No results.')}
+				</p>
 			{:else}
 				{#each results as app (app.id)}
 					<button

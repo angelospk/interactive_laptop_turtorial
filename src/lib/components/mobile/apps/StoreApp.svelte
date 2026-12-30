@@ -5,6 +5,7 @@
 	import CircleUser from '@lucide/svelte/icons/circle-user';
 	import { AppIcon } from '$lib/components/ui/app-icon';
 	import { cn } from '$lib/utils';
+	import { localize } from '$lib/i18n/ui';
 	import { onDestroy } from 'svelte';
 	import type { MobileVariant } from '$lib/lessons/mobileSim';
 
@@ -110,12 +111,15 @@
 						aria-hidden="true"
 					></span>{/if}{storeName}
 			</p>
-			<span class={isIos ? 'text-[#007aff]' : 'text-slate-600'} aria-label="Λογαριασμός" role="img"
-				><CircleUser class="h-8 w-8" strokeWidth={1.5} aria-hidden="true" /></span
+			<span
+				class={isIos ? 'text-[#007aff]' : 'text-slate-600'}
+				aria-label={localize('Λογαριασμός', 'Account')}
+				role="img"><CircleUser class="h-8 w-8" strokeWidth={1.5} aria-hidden="true" /></span
 			>
 		</div>
 		<p class="mt-1 flex items-center gap-1 text-[13px] text-emerald-800">
-			<ShieldCheck class="h-3.5 w-3.5" aria-hidden="true" /> Επίσημο κατάστημα εφαρμογών
+			<ShieldCheck class="h-3.5 w-3.5" aria-hidden="true" />
+			{localize('Επίσημο κατάστημα εφαρμογών', 'Official app store')}
 		</p>
 		<label
 			class={cn(
@@ -126,16 +130,18 @@
 			<Search class="h-4 w-4 text-slate-500" aria-hidden="true" />
 			<input
 				bind:value={query}
-				aria-label="Αναζήτηση εφαρμογών"
+				aria-label={localize('Αναζήτηση εφαρμογών', 'Search apps')}
 				placeholder={isIos
-					? 'Παιχνίδια, εφαρμογές, ιστορίες…'
-					: 'Αναζήτηση εφαρμογών και παιχνιδιών'}
+					? localize('Παιχνίδια, εφαρμογές, ιστορίες…', 'Games, apps, stories…')
+					: localize('Αναζήτηση εφαρμογών και παιχνιδιών', 'Search apps and games')}
 				class="min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-slate-500"
 			/>
 		</label>
 	</header>
 	<p class="px-4 pt-3 pb-1 text-lg font-bold text-slate-900">
-		{query.trim() ? `Αποτελέσματα για «${query.trim()}»` : 'Οι εφαρμογές σου'}
+		{query.trim()
+			? localize(`Αποτελέσματα για «${query.trim()}»`, `Results for “${query.trim()}”`)
+			: localize('Οι εφαρμογές σου', 'Your apps')}
 	</p>
 	<ul class="min-h-0 flex-1 divide-y divide-slate-100 overflow-y-auto">
 		{#each visible as app (app.id)}
@@ -159,7 +165,9 @@
 						<span class="text-[13px] leading-tight text-slate-600">{app.developer}</span>
 					{/if}
 					<span class="text-[12px] text-slate-500"
-						>★ {RATING(app.id)} · {app.installed === false ? '12 MB' : 'Εγκατεστημένη'}</span
+						>★ {RATING(app.id)} · {app.installed === false
+							? '12 MB'
+							: localize('Εγκατεστημένη', 'Installed')}</span
 					>
 				</span>
 				{#if isBusy}
@@ -172,53 +180,63 @@
 							class="h-4 w-4 animate-spin rounded-full border-2 border-slate-300 border-t-emerald-600"
 							aria-hidden="true"
 						></span>
-						{notInstalled ? 'Εγκατάσταση…' : 'Ενημέρωση…'}
+						{notInstalled
+							? localize('Εγκατάσταση…', 'Installing…')
+							: localize('Ενημέρωση…', 'Updating…')}
 					</span>
 				{:else if notInstalled}
 					<button
 						type="button"
 						onclick={() => install(app.id)}
-						aria-label={`Εγκατάσταση ${app.label}`}
+						aria-label={`${localize('Εγκατάσταση', 'Install')} ${app.label}`}
 						class={cn(
 							'min-h-11 rounded-full px-4 text-sm font-semibold transition focus-visible:ring-4 focus-visible:ring-blue-400 focus-visible:outline-none',
 							actionClass
 						)}
 					>
-						Εγκατάσταση
+						{localize('Εγκατάσταση', 'Install')}
 					</button>
 				{:else if app.installed === false}
 					<span class="flex items-center gap-1 text-sm font-medium text-emerald-700">
-						<Check class="h-4 w-4" aria-hidden="true" /> Εγκαταστάθηκε
+						<Check class="h-4 w-4" aria-hidden="true" />
+						{localize('Εγκαταστάθηκε', 'Installed')}
 					</span>
 				{:else if isUpdated}
 					<span class="flex items-center gap-1 text-sm font-medium text-emerald-700">
-						<Check class="h-4 w-4" aria-hidden="true" /> Ενημερώθηκε
+						<Check class="h-4 w-4" aria-hidden="true" />
+						{localize('Ενημερώθηκε', 'Updated')}
 					</span>
 				{:else if app.hasUpdate}
 					<button
 						type="button"
 						onclick={() => update(app.id)}
-						aria-label={`Ενημέρωση ${app.label}`}
+						aria-label={`${localize('Ενημέρωση', 'Update')} ${app.label}`}
 						class={cn(
 							'min-h-11 rounded-full px-4 text-sm font-semibold transition focus-visible:ring-4 focus-visible:ring-blue-400 focus-visible:outline-none',
 							actionClass
 						)}
 					>
-						Ενημέρωση
+						{localize('Ενημέρωση', 'Update')}
 					</button>
 				{:else}
 					<button
 						type="button"
 						onclick={() =>
-							(notice = `«${app.label}» είναι ήδη στην τελευταία έκδοση. Πατώντας «Άνοιγμα» θα άνοιγε η εφαρμογή.`)}
+							(notice = localize(
+								`«${app.label}» είναι ήδη στην τελευταία έκδοση. Πατώντας «Άνοιγμα» θα άνοιγε η εφαρμογή.`,
+								`“${app.label}” is already up to date. Tapping “Open” would launch the app.`
+							))}
 						class="min-h-11 rounded-full bg-slate-100 px-4 text-sm font-semibold text-emerald-800 focus-visible:ring-4 focus-visible:ring-blue-400 focus-visible:outline-none"
-						>Άνοιγμα</button
+						>{localize('Άνοιγμα', 'Open')}</button
 					>
 				{/if}
 			</li>
 		{:else}
 			<li class="px-4 py-6 text-center text-sm text-slate-500">
-				Δεν βρέθηκε εφαρμογή για «{query.trim()}».
+				{localize(
+					`Δεν βρέθηκε εφαρμογή για «${query.trim()}».`,
+					`No app found for “${query.trim()}”.`
+				)}
 			</li>
 		{/each}
 	</ul>

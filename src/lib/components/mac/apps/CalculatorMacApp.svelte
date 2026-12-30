@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { cn } from '$lib/utils';
+	import { localize } from '$lib/i18n/ui';
 
 	/**
 	 * The Mac calculator. Works left to right like the real basic view
@@ -13,18 +14,18 @@
 		['0', ',', '=']
 	];
 	const NAMES: Record<string, string> = {
-		C: 'Καθαρισμός',
-		'±': 'Αλλαγή προσήμου',
-		'%': 'Τοις εκατό',
-		'÷': 'Διά',
-		'×': 'Επί',
-		'−': 'Μείον',
-		'+': 'Συν',
-		'=': 'Ίσον',
-		',': 'Κόμμα'
+		C: localize('Καθαρισμός', 'Clear'),
+		'±': localize('Αλλαγή προσήμου', 'Change sign'),
+		'%': localize('Τοις εκατό', 'Percent'),
+		'÷': localize('Διά', 'Divide'),
+		'×': localize('Επί', 'Multiply'),
+		'−': localize('Μείον', 'Minus'),
+		'+': localize('Συν', 'Plus'),
+		'=': localize('Ίσον', 'Equals'),
+		',': localize('Κόμμα', 'Decimal point')
 	};
 	const OPERATORS = ['÷', '×', '−', '+'];
-	const ERROR = 'Σφάλμα';
+	const ERROR = localize('Σφάλμα', 'Error');
 
 	let display = $state('0');
 	let stored = $state<number | null>(null);
@@ -90,7 +91,7 @@
 	<output
 		class="flex min-h-14 flex-1 items-end justify-end overflow-hidden px-2 pb-1 text-4xl font-light tabular-nums"
 		data-testid="mac-calculator-display"
-		aria-label="Αποτέλεσμα">{display}</output
+		aria-label={localize('Αποτέλεσμα', 'Result')}>{display}</output
 	>
 	<div class="grid grid-cols-4 gap-1.5">
 		{#each KEYS.flat() as key (key)}

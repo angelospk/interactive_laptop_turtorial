@@ -12,6 +12,7 @@
 	import Volume2 from '@lucide/svelte/icons/volume-2';
 	import type { Snippet } from 'svelte';
 	import { cn } from '$lib/utils';
+	import { localize } from '$lib/i18n/ui';
 	import type { MobileSimContact, MobileVariant } from '$lib/lessons/mobileSim';
 
 	/**
@@ -67,7 +68,12 @@
 	const recents = $derived(
 		contacts.slice(0, 3).map((c, i) => ({
 			...c,
-			when: ['Σήμερα, 10:12', 'Χθες, 19:05', 'Δευ, 08:40'][i] ?? 'Πρόσφατα',
+			when:
+				[
+					localize('Σήμερα, 10:12', 'Today, 10:12'),
+					localize('Χθες, 19:05', 'Yesterday, 19:05'),
+					localize('Δευ, 08:40', 'Mon, 08:40')
+				][i] ?? localize('Πρόσφατα', 'Recent'),
 			missed: i === 1
 		}))
 	);
@@ -104,10 +110,10 @@
 	}
 
 	const TABS: { id: Tab; label: string; icon: typeof Phone }[] = [
-		{ id: 'favorites', label: 'Αγαπημένα', icon: Star },
-		{ id: 'recents', label: 'Πρόσφατα', icon: Clock },
-		{ id: 'contacts', label: 'Επαφές', icon: Users },
-		{ id: 'keypad', label: 'Πληκτρολόγιο', icon: Grip }
+		{ id: 'favorites', label: localize('Αγαπημένα', 'Favorites'), icon: Star },
+		{ id: 'recents', label: localize('Πρόσφατα', 'Recents'), icon: Clock },
+		{ id: 'contacts', label: localize('Επαφές', 'Contacts'), icon: Users },
+		{ id: 'keypad', label: localize('Πληκτρολόγιο', 'Keypad'), icon: Grip }
 	];
 	// Without contacts the lesson is a pure dialler: keep only the keypad tab.
 	const tabs = $derived(contacts.length ? TABS : TABS.filter((t) => t.id === 'keypad'));
@@ -134,7 +140,7 @@
 			isIos && 'bg-[#f9f9f9]'
 		)}
 		style:grid-template-columns={`repeat(${tabs.length}, auto)`}
-		aria-label="Καρτέλες"
+		aria-label={localize('Καρτέλες', 'Tabs')}
 	>
 		{#each tabs as t (t.id)}
 			<button
@@ -211,14 +217,16 @@
 			)}
 		>
 			<div class="flex flex-col items-center gap-2 text-center">
-				<p class="text-[15px] text-white/80" role="status" aria-live="polite">Καλεί…</p>
+				<p class="text-[15px] text-white/80" role="status" aria-live="polite">
+					{localize('Καλεί…', 'Calling…')}
+				</p>
 				<p class="text-[28px] leading-tight font-semibold">{inCall.name}</p>
 				<p class="text-base text-white/75 tabular-nums">{inCall.number}</p>
 				<div class="mt-6">{@render avatar(inCall.name, 'h-28 w-28 text-5xl')}</div>
 			</div>
 			<div class="flex w-full flex-col items-center gap-8">
 				<div class="flex gap-12">
-					{#each [{ label: 'Σίγαση', on: muted, icon: muted ? MicOff : Mic, flip: () => (muted = !muted) }, { label: 'Ηχείο', on: speaker, icon: Volume2, flip: () => (speaker = !speaker) }] as c (c.label)}
+					{#each [{ label: localize('Σίγαση', 'Mute'), on: muted, icon: muted ? MicOff : Mic, flip: () => (muted = !muted) }, { label: localize('Ηχείο', 'Speaker'), on: speaker, icon: Volume2, flip: () => (speaker = !speaker) }] as c (c.label)}
 						<button
 							type="button"
 							onclick={c.flip}
@@ -240,7 +248,7 @@
 				<button
 					type="button"
 					onclick={hangUp}
-					aria-label="Τερματισμός κλήσης"
+					aria-label={localize('Τερματισμός κλήσης', 'End call')}
 					class="flex h-[70px] w-[70px] items-center justify-center rounded-full bg-[#e5342b] shadow-lg focus-visible:ring-4 focus-visible:ring-blue-400 focus-visible:outline-none active:brightness-90"
 				>
 					<PhoneOff class="h-8 w-8" aria-hidden="true" />
@@ -256,11 +264,15 @@
 					</h2>
 				{/if}
 			{:else if isSamsung}
-				<h2 class="pt-5 pb-4 text-center text-[26px] font-medium text-slate-900">Τηλέφωνο</h2>
+				<h2 class="pt-5 pb-4 text-center text-[26px] font-medium text-slate-900">
+					{localize('Τηλέφωνο', 'Phone')}
+				</h2>
 			{:else if isXiaomi && tabs.length > 1}
 				{@render tabBar('top')}
 			{:else}
-				<h2 class="px-4 pt-3 pb-2 text-[22px] text-slate-900">Τηλέφωνο</h2>
+				<h2 class="px-4 pt-3 pb-2 text-[22px] text-slate-900">
+					{localize('Τηλέφωνο', 'Phone')}
+				</h2>
 			{/if}
 		</div>
 
@@ -276,7 +288,7 @@
 							<button
 								type="button"
 								onclick={() => callContact(c)}
-								aria-label={`Κλήση ${c.name} από τα αγαπημένα`}
+								aria-label={`${localize('Κλήση', 'Call')} ${c.name} ${localize('από τα αγαπημένα', 'from favorites')}`}
 								class={cn(
 									'flex flex-col items-center gap-2 rounded-[22px] p-4 focus-visible:ring-4 focus-visible:ring-blue-400 focus-visible:outline-none active:brightness-95',
 									isSamsung ? 'bg-white' : 'bg-[#f2f3f7]'
@@ -289,14 +301,17 @@
 					</div>
 				{:else}
 					<p class="py-8 text-center text-base text-slate-600">
-						Πρόσθεσε αγαπημένες επαφές για να τις καλείς με ένα πάτημα.
+						{localize(
+							'Πρόσθεσε αγαπημένες επαφές για να τις καλείς με ένα πάτημα.',
+							'Add favorite contacts to call them with one tap.'
+						)}
 					</p>
 				{/if}
 			</div>
 		{:else}
 			<!-- Number display -->
 			<output
-				aria-label="Αριθμός που πληκτρολογείς"
+				aria-label={localize('Αριθμός που πληκτρολογείς', 'Dialled number')}
 				class={cn(
 					'mt-auto flex min-h-[3.75rem] shrink-0 items-center justify-center px-4 text-slate-900 tabular-nums',
 					number.length > 11 ? 'text-[26px]' : 'text-[34px]'
@@ -316,7 +331,9 @@
 					<button
 						type="button"
 						onclick={() => press(key)}
-						aria-label={/\d/.test(key) ? `Ψηφίο ${key}` : `Σύμβολο ${key}`}
+						aria-label={/\d/.test(key)
+							? `${localize('Ψηφίο', 'Digit')} ${key}`
+							: `${localize('Σύμβολο', 'Symbol')} ${key}`}
 						class={cn(
 							'mx-auto flex flex-col items-center justify-center text-slate-900 transition focus-visible:ring-4 focus-visible:ring-blue-400 focus-visible:outline-none',
 							isIos
@@ -347,7 +364,7 @@
 				<button
 					type="button"
 					onclick={call}
-					aria-label="Κλήση"
+					aria-label={localize('Κλήση', 'Call')}
 					class={cn(
 						'mx-auto flex items-center justify-center rounded-full text-white transition focus-visible:ring-4 focus-visible:ring-blue-400 focus-visible:outline-none active:brightness-90',
 						isIos ? 'h-[70px] w-[70px]' : isXiaomi ? 'h-14 w-full' : 'h-16 w-16',
@@ -359,7 +376,7 @@
 				<button
 					type="button"
 					onclick={erase}
-					aria-label="Διαγραφή ψηφίου"
+					aria-label={localize('Διαγραφή ψηφίου', 'Delete digit')}
 					class={cn(
 						'mx-auto flex h-12 w-12 items-center justify-center rounded-full text-slate-600 transition focus-visible:ring-4 focus-visible:ring-blue-400 focus-visible:outline-none active:bg-slate-200',
 						!number && 'opacity-40'
@@ -401,7 +418,7 @@
 			<button
 				type="button"
 				onclick={() => callContact(contact)}
-				aria-label={`Κλήση ${contact.name}`}
+				aria-label={`${localize('Κλήση', 'Call')} ${contact.name}`}
 				class={cn(
 					'flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-white transition focus-visible:ring-4 focus-visible:ring-blue-400 focus-visible:outline-none active:brightness-90',
 					accent
@@ -429,18 +446,22 @@
 				>
 					{r.name}
 				</p>
-				<p class="text-[13px] text-slate-600">{r.missed ? 'Αναπάντητη · ' : ''}{r.when}</p>
+				<p class="text-[13px] text-slate-600">
+					{r.missed ? localize('Αναπάντητη · ', 'Missed · ') : ''}{r.when}
+				</p>
 			</div>
 			<button
 				type="button"
 				onclick={() => callContact(r)}
-				aria-label={`Κλήση ${r.name} από τα πρόσφατα`}
+				aria-label={`${localize('Κλήση', 'Call')} ${r.name} ${localize('από τα πρόσφατα', 'from recents')}`}
 				class="flex h-11 w-11 items-center justify-center rounded-full text-slate-700 focus-visible:ring-4 focus-visible:ring-blue-400 focus-visible:outline-none active:bg-slate-100"
 			>
 				<Phone class="h-5 w-5" aria-hidden="true" />
 			</button>
 		</li>
 	{:else}
-		<li class="px-4 py-8 text-center text-base text-slate-600">Καμία πρόσφατη κλήση.</li>
+		<li class="px-4 py-8 text-center text-base text-slate-600">
+			{localize('Καμία πρόσφατη κλήση.', 'No recent calls.')}
+		</li>
 	{/each}
 {/snippet}

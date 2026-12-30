@@ -7,6 +7,7 @@
 	import { parseHost, evaluateLink } from '$lib/utils/mobileLink';
 	import MobileBrowser from './MobileBrowser.svelte';
 	import { cn } from '$lib/utils';
+	import { localize } from '$lib/i18n/ui';
 	import type { MobileVariant } from '$lib/lessons/mobileSim';
 
 	/**
@@ -22,7 +23,7 @@
 		onEvent,
 		qrUrl,
 		targetHost = '',
-		pageTitle = 'gov.gr: Ενιαία Ψηφιακή Πύλη',
+		pageTitle = localize('gov.gr: Ενιαία Ψηφιακή Πύλη', 'gov.gr: Unified Digital Portal'),
 		variant = 'android'
 	}: {
 		onEvent: (action: string, data?: Record<string, unknown>) => void;
@@ -44,16 +45,22 @@
 	let shots = $state(0);
 	let notice = $state('');
 	const MODES: { id: Mode; label: string }[] = [
-		{ id: 'video', label: 'Βίντεο' },
-		{ id: 'photo', label: 'Φωτογραφία' },
-		{ id: 'portrait', label: 'Πορτρέτο' }
+		{ id: 'video', label: localize('Βίντεο', 'Video') },
+		{ id: 'photo', label: localize('Φωτογραφία', 'Photo') },
+		{ id: 'portrait', label: localize('Πορτρέτο', 'Portrait') }
 	];
 	function shutter() {
 		shots += 1;
 		notice =
 			mode === 'video'
-				? 'Η εγγραφή βίντεο δεν περιλαμβάνεται στο μάθημα.'
-				: `Φωτογραφία ${shots} αποθηκεύτηκε στις Φωτογραφίες (προσομοίωση).`;
+				? localize(
+						'Η εγγραφή βίντεο δεν περιλαμβάνεται στο μάθημα.',
+						'Video recording is not included in this lesson.'
+					)
+				: localize(
+						`Φωτογραφία ${shots} αποθηκεύτηκε στις Φωτογραφίες (προσομοίωση).`,
+						`Photo ${shots} saved to Photos (simulation).`
+					);
 	}
 	const host = $derived(parseHost(qrUrl) ?? '—');
 	// Never claim an opened link is "safe/official" unless it truly is (codex/
@@ -82,7 +89,7 @@
 			class="flex h-[calc(var(--sat)+2.75rem)] shrink-0 items-end justify-between px-4 pb-2 text-white"
 		>
 			<span class="flex items-center gap-1 text-[13px]"
-				><Zap class="h-4 w-4" aria-hidden="true" /> Αυτόματο</span
+				><Zap class="h-4 w-4" aria-hidden="true" /> {localize('Αυτόματο', 'Auto')}</span
 			>
 			<span class="rounded-full bg-white/15 px-2.5 py-1 text-[13px] font-semibold">1×</span>
 		</div>
@@ -99,7 +106,9 @@
 					<div
 						class="flex flex-col items-center bg-white px-5 pt-4 pb-3 shadow-[0_10px_24px_rgba(0,0,0,0.35)]"
 					>
-						<p class="mb-1 text-[13px] font-bold text-[#003476]">Ψηφιακές υπηρεσίες</p>
+						<p class="mb-1 text-[13px] font-bold text-[#003476]">
+							{localize('Ψηφιακές υπηρεσίες', 'Digital services')}
+						</p>
 						<QrCode class="h-32 w-32 text-slate-900" strokeWidth={1.6} aria-hidden="true" />
 					</div>
 				{:else}
@@ -127,18 +136,19 @@
 			</div>
 			{#if qrUrl}
 				<p class="rounded-full bg-black/55 px-3 py-1 text-center text-sm text-white">
-					Στόχευσε τον κωδικό QR και σάρωσέ τον.
+					{localize('Στόχευσε τον κωδικό QR και σάρωσέ τον.', 'Aim at the QR code and scan it.')}
 				</p>
 				<button
 					type="button"
 					onclick={scan}
 					class="flex min-h-[52px] items-center gap-2 rounded-full bg-[#ffd60a] px-6 text-base font-semibold text-slate-900 shadow-lg focus-visible:ring-4 focus-visible:ring-blue-400 focus-visible:outline-none"
 				>
-					<ScanLine class="h-5 w-5" aria-hidden="true" /> Σάρωση κωδικού
+					<ScanLine class="h-5 w-5" aria-hidden="true" />
+					{localize('Σάρωση κωδικού', 'Scan code')}
 				</button>
 			{:else}
 				<p class="rounded-full bg-black/55 px-3 py-1 text-center text-sm text-white">
-					Στόχευσε και πάτησε το στρογγυλό κουμπί.
+					{localize('Στόχευσε και πάτησε το στρογγυλό κουμπί.', 'Aim and press the round button.')}
 				</p>
 			{/if}
 			{#if notice}
@@ -156,7 +166,7 @@
 			<div
 				class="mb-2 flex justify-center gap-2 text-[13px] font-medium"
 				role="tablist"
-				aria-label="Λειτουργία κάμερας"
+				aria-label={localize('Λειτουργία κάμερας', 'Camera mode')}
 			>
 				{#each MODES as m (m.id)}
 					<button
@@ -189,13 +199,13 @@
 						'mx-auto h-12 w-12 border-2 border-white/80 bg-[linear-gradient(180deg,#8ecae6_0_45%,#219ebc_45%_70%,#f0d9a8_70%)]',
 						variant === 'ios' ? 'rounded-lg' : 'rounded-full'
 					)}
-					aria-label="Τελευταία φωτογραφία"
+					aria-label={localize('Τελευταία φωτογραφία', 'Last photo')}
 					role="img"
 				></span>
 				<button
 					type="button"
 					onclick={shutter}
-					aria-label="Λήψη φωτογραφίας"
+					aria-label={localize('Λήψη φωτογραφίας', 'Take photo')}
 					class="mx-auto flex h-[68px] w-[68px] items-center justify-center rounded-full border-4 border-white focus-visible:ring-4 focus-visible:ring-blue-400 focus-visible:outline-none active:scale-95"
 				>
 					<span
@@ -208,8 +218,12 @@
 				</button>
 				<button
 					type="button"
-					onclick={() => (notice = 'Αλλαγή κάμερας: μπροστά/πίσω. Δεν χρειάζεται στο μάθημα.')}
-					aria-label="Αλλαγή κάμερας"
+					onclick={() =>
+						(notice = localize(
+							'Αλλαγή κάμερας: μπροστά/πίσω. Δεν χρειάζεται στο μάθημα.',
+							'Switch camera: front/back. Not needed in the lesson.'
+						))}
+					aria-label={localize('Αλλαγή κάμερας', 'Switch camera')}
 					class="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-white/15 focus-visible:ring-4 focus-visible:ring-blue-400 focus-visible:outline-none"
 					><SwitchCamera class="h-6 w-6" aria-hidden="true" /></button
 				>
@@ -217,22 +231,30 @@
 		</div>
 	{:else if stage === 'preview'}
 		<div class="flex flex-1 flex-col justify-center gap-4 px-6 pt-[var(--sat)] pb-[var(--sab)]">
-			<p class="text-sm text-slate-500">Ο κωδικός QR οδηγεί σε αυτόν τον σύνδεσμο:</p>
+			<p class="text-sm text-slate-500">
+				{localize('Ο κωδικός QR οδηγεί σε αυτόν τον σύνδεσμο:', 'The QR code leads to this link:')}
+			</p>
 			<div class="rounded-xl border border-slate-200 bg-slate-50 p-4">
-				<p class="text-xs text-slate-500">Διεύθυνση</p>
+				<p class="text-xs text-slate-500">{localize('Διεύθυνση', 'Address')}</p>
 				<p data-testid="qr-host" class="text-lg font-bold break-all text-slate-900">{host}</p>
 				<p class="mt-1 text-xs break-all text-slate-500">{qrUrl}</p>
 			</div>
 			<p class="text-base text-slate-700">
-				Πριν ανοίξεις: είναι η διεύθυνση το <strong>επίσημο gov.gr</strong>; Αν όχι, μην τη
-				εμπιστεύεσαι.
+				{localize(
+					'Πριν ανοίξεις: είναι η διεύθυνση το ',
+					'Before you open it: is the address the '
+				)}<strong>{localize('επίσημο gov.gr', 'official gov.gr')}</strong>{localize(
+					'; Αν όχι, μην τη εμπιστεύεσαι.',
+					'? If not, don’t trust it.'
+				)}
 			</p>
 			<button
 				type="button"
 				onclick={openLink}
 				class="flex min-h-[52px] items-center justify-center gap-2 rounded-xl bg-blue-600 text-base font-semibold text-white focus-visible:ring-4 focus-visible:ring-blue-400 focus-visible:outline-none"
 			>
-				<ExternalLink class="h-5 w-5" aria-hidden="true" /> Άνοιγμα συνδέσμου
+				<ExternalLink class="h-5 w-5" aria-hidden="true" />
+				{localize('Άνοιγμα συνδέσμου', 'Open link')}
 			</button>
 			<button
 				type="button"
@@ -240,7 +262,7 @@
 				onclick={() => (stage = 'viewfinder')}
 				class="min-h-[44px] text-base font-medium text-slate-600 focus-visible:ring-4 focus-visible:ring-blue-400 focus-visible:outline-none"
 			>
-				Άκυρο, δεν το εμπιστεύομαι
+				{localize('Άκυρο, δεν το εμπιστεύομαι', 'Cancel, I don’t trust it')}
 			</button>
 		</div>
 	{:else}
@@ -249,16 +271,20 @@
 				<div class="space-y-3 p-5">
 					<p class="text-lg font-bold text-slate-900">{pageTitle}</p>
 					<p class="text-sm text-slate-600">
-						Άνοιξες τον επίσημο σύνδεσμο ({host}). Εδώ θα έβρισκες τις ψηφιακές υπηρεσίες του
-						Δημοσίου.
+						{localize(
+							`Άνοιξες τον επίσημο σύνδεσμο (${host}). Εδώ θα έβρισκες τις ψηφιακές υπηρεσίες του Δημοσίου.`,
+							`You opened the official link (${host}). This is where you would find public digital services.`
+						)}
 					</p>
 				</div>
 			{:else}
 				<div class="space-y-3 p-5">
 					<p class="text-lg font-bold text-slate-900">{host}</p>
 					<p class="text-sm text-red-600">
-						Προσοχή: η διεύθυνση δεν φαίνεται να είναι το επίσημο gov.gr. Μην δίνεις προσωπικά
-						στοιχεία εδώ.
+						{localize(
+							'Προσοχή: η διεύθυνση δεν φαίνεται να είναι το επίσημο gov.gr. Μην δίνεις προσωπικά στοιχεία εδώ.',
+							'Caution: the address does not look like the official gov.gr. Do not give personal details here.'
+						)}
 					</p>
 				</div>
 			{/if}

@@ -1,6 +1,7 @@
 <script lang="ts">
 	import Sparkles from '@lucide/svelte/icons/sparkles';
 	import { cn } from '$lib/utils';
+	import { localize } from '$lib/i18n/ui';
 	import type { MobileVariant } from '$lib/lessons/mobileSim';
 
 	/**
@@ -22,8 +23,11 @@
 		onEvent,
 		intent,
 		phrases = [],
-		greeting = 'Πες μου τι θέλεις να κάνω. Διάλεξε πώς θα το έλεγες:',
-		confirm = 'Έγινε! (εκπαιδευτική προσομοίωση)',
+		greeting = localize(
+			'Πες μου τι θέλεις να κάνω. Διάλεξε πώς θα το έλεγες:',
+			'Tell me what you want me to do. Choose how you would say it:'
+		),
+		confirm = localize('Έγινε! (εκπαιδευτική προσομοίωση)', 'Done! (educational simulation)'),
 		variant = 'android'
 	}: {
 		onEvent: (action: string, data?: Record<string, unknown>) => void;
@@ -51,9 +55,12 @@
 >
 	<header class="shrink-0 bg-indigo-700 px-4 pt-[calc(var(--sat)+0.25rem)] pb-3 text-white">
 		<p class="flex items-center justify-center gap-2 text-base font-semibold">
-			<Sparkles class="h-4 w-4" aria-hidden="true" /> Ψηφιακός βοηθός
+			<Sparkles class="h-4 w-4" aria-hidden="true" />
+			{localize('Ψηφιακός βοηθός', 'Digital assistant')}
 		</p>
-		<p class="mt-0.5 text-center text-[13px] text-indigo-100">Εκπαιδευτική προσομοίωση</p>
+		<p class="mt-0.5 text-center text-[13px] text-indigo-100">
+			{localize('Εκπαιδευτική προσομοίωση', 'Educational simulation')}
+		</p>
 	</header>
 
 	<div class="flex min-h-24 flex-1 flex-col gap-3 overflow-y-auto bg-slate-50 p-4">
@@ -75,14 +82,21 @@
 				role="status"
 				aria-live="polite"
 			>
-				{picked.correct ? confirm : 'Δεν το κατάλαβα καλά. Δοκίμασε μια πιο ξεκάθαρη διατύπωση.'}
+				{picked.correct
+					? confirm
+					: localize(
+							'Δεν το κατάλαβα καλά. Δοκίμασε μια πιο ξεκάθαρη διατύπωση.',
+							'I did not understand that well. Try a clearer wording.'
+						)}
 			</p>
 		{/if}
 	</div>
 
 	<!-- Phrase chips (the honest stand-in for "speaking") -->
 	<div class="shrink-0 space-y-2 border-t border-slate-200 bg-white p-3">
-		<p class="text-center text-[13px] text-slate-600">Πώς θα το έλεγες;</p>
+		<p class="text-center text-[13px] text-slate-600">
+			{localize('Πώς θα το έλεγες;', 'How would you say it?')}
+		</p>
 		{#each phrases as phrase (phrase.id)}
 			<button
 				type="button"

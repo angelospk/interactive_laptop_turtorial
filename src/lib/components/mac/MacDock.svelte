@@ -1,6 +1,7 @@
 <script lang="ts">
 	import type { MacSimApp } from '$lib/lessons/macSim';
 	import { cn } from '$lib/utils';
+	import { localize } from '$lib/i18n/ui';
 	import { AppIcon } from '$lib/components/ui/app-icon';
 
 	/**
@@ -66,7 +67,7 @@
 <div
 	class="absolute inset-x-0 bottom-1.5 flex flex-col items-center gap-1"
 	role="toolbar"
-	aria-label="Dock, γραμμή εφαρμογών"
+	aria-label={localize('Dock, γραμμή εφαρμογών', 'Dock, app bar')}
 >
 	{#if trashNotice}
 		<p
@@ -92,7 +93,7 @@
 					type="button"
 					data-guide={`dock-${app.id}`}
 					{disabled}
-					aria-label={running ? `${app.label} (ανοιχτό)` : app.label}
+					aria-label={running ? `${app.label} (${localize('ανοιχτό', 'open')})` : app.label}
 					class={cn(
 						'flex rounded-[12px] shadow-md',
 						magnify,
@@ -128,7 +129,7 @@
 				<button
 					type="button"
 					{disabled}
-					aria-label={`Επαναφορά παραθύρου: ${app.label}`}
+					aria-label={`${localize('Επαναφορά παραθύρου:', 'Restore window:')} ${app.label}`}
 					class={cn('relative flex h-12 w-14 items-center rounded-[6px]', magnify)}
 					onclick={() => open(app.id)}
 				>
@@ -156,15 +157,17 @@
 		{/each}
 
 		<div class="group relative flex flex-col items-center">
-			<span class={tooltip} aria-hidden="true">Κάδος</span>
+			<span class={tooltip} aria-hidden="true">{localize('Κάδος', 'Trash')}</span>
 			<button
 				type="button"
 				{disabled}
-				aria-label="Κάδος"
+				aria-label={localize('Κάδος', 'Trash')}
 				class={cn('flex rounded-[12px]', magnify)}
 				onclick={() =>
-					(trashNotice =
-						'Ο Κάδος είναι άδειος. Εδώ πάνε τα αρχεία που σβήνεις, μέχρι να τον αδειάσεις.')}
+					(trashNotice = localize(
+						'Ο Κάδος είναι άδειος. Εδώ πάνε τα αρχεία που σβήνεις, μέχρι να τον αδειάσεις.',
+						'The Trash is empty. Deleted files go here until you empty it.'
+					))}
 			>
 				<AppIcon id="trash" emoji="🗑️" platform="mac" class="h-12 w-12 rounded-[12px]" />
 			</button>

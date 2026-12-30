@@ -10,6 +10,7 @@
 	import X from '@lucide/svelte/icons/x';
 	import Check from '@lucide/svelte/icons/check';
 	import { cn } from '$lib/utils';
+	import { localize } from '$lib/i18n/ui';
 	import type { MacState } from './macState.svelte';
 
 	/**
@@ -72,7 +73,7 @@
 	});
 	const clockText = $derived(
 		clock ??
-			`${now.toLocaleDateString('el-GR', { weekday: 'short', day: 'numeric', month: 'short' }).replace(/\./g, '')} ${now.toLocaleTimeString('el-GR', { hour: '2-digit', minute: '2-digit', hour12: false })}`
+			`${now.toLocaleDateString(localize('el-GR', 'en-US'), { weekday: 'short', day: 'numeric', month: 'short' }).replace(/\./g, '')} ${now.toLocaleTimeString(localize('el-GR', 'en-US'), { hour: '2-digit', minute: '2-digit', hour12: false })}`
 	);
 
 	function onKeydown(e: KeyboardEvent) {
@@ -85,15 +86,44 @@
 	}
 
 	const STANDARD_MENUS: { id: Menu; label: string; items: string[] }[] = [
-		{ id: 'file', label: 'Αρχείο', items: ['Νέο παράθυρο', 'Άνοιγμα…', 'Κλείσιμο παραθύρου'] },
-		{ id: 'edit', label: 'Επεξεργασία', items: ['Αναίρεση', 'Αποκοπή', 'Αντιγραφή', 'Επικόλληση'] },
+		{
+			id: 'file',
+			label: localize('Αρχείο', 'File'),
+			items: [
+				localize('Νέο παράθυρο', 'New Window'),
+				localize('Άνοιγμα…', 'Open…'),
+				localize('Κλείσιμο παραθύρου', 'Close Window')
+			]
+		},
+		{
+			id: 'edit',
+			label: localize('Επεξεργασία', 'Edit'),
+			items: [
+				localize('Αναίρεση', 'Undo'),
+				localize('Αποκοπή', 'Cut'),
+				localize('Αντιγραφή', 'Copy'),
+				localize('Επικόλληση', 'Paste')
+			]
+		},
 		{
 			id: 'view',
-			label: 'Προβολή',
-			items: ['ως Εικονίδια', 'ως Λίστα', 'Εμφάνιση πλαϊνής στήλης']
+			label: localize('Προβολή', 'View'),
+			items: [
+				localize('ως Εικονίδια', 'as Icons'),
+				localize('ως Λίστα', 'as List'),
+				localize('Εμφάνιση πλαϊνής στήλης', 'Show Sidebar')
+			]
 		},
-		{ id: 'window', label: 'Παράθυρο', items: ['Ελαχιστοποίηση', 'Ζουμ'] },
-		{ id: 'help', label: 'Βοήθεια', items: ['Βοήθεια macOS'] }
+		{
+			id: 'window',
+			label: localize('Παράθυρο', 'Window'),
+			items: [localize('Ελαχιστοποίηση', 'Minimize'), localize('Ζουμ', 'Zoom')]
+		},
+		{
+			id: 'help',
+			label: localize('Βοήθεια', 'Help'),
+			items: [localize('Βοήθεια macOS', 'macOS Help')]
+		}
 	];
 
 	const menuItem =
@@ -110,7 +140,7 @@
 	bind:this={bar}
 	class="@container absolute inset-x-0 top-0 z-20 flex h-8 items-center justify-between px-2 text-sm text-white [text-shadow:0_0_2px_rgba(0,0,0,0.45)]"
 	role="menubar"
-	aria-label="Γραμμή μενού"
+	aria-label={localize('Γραμμή μενού', 'Menu bar')}
 	data-mac-menubar
 >
 	<!-- The bar's blur is its own layer: on the bar itself it would switch off the blur of the menus inside. -->
@@ -124,7 +154,7 @@
 				{disabled}
 				data-guide="mac-apple-menu"
 				class={cn(barButton, 'px-2.5 text-base leading-none', open === 'apple' && 'bg-white/25')}
-				aria-label="Μενού Apple"
+				aria-label={localize('Μενού Apple', 'Apple menu')}
 				aria-haspopup="menu"
 				aria-expanded={open === 'apple'}
 				onclick={() => toggle('apple')}
@@ -137,15 +167,20 @@
 				</svg>
 			</button>
 			{#if open === 'apple'}
-				<div class={dropdown} role="menu" aria-label="Μενού Apple">
+				<div class={dropdown} role="menu" aria-label={localize('Μενού Apple', 'Apple menu')}>
 					<button
 						type="button"
 						role="menuitem"
 						class={menuItem}
 						onclick={() =>
-							explain('Σχετικά με αυτό το Mac: εδώ βλέπεις το μοντέλο και την έκδοση του macOS.')}
+							explain(
+								localize(
+									'Σχετικά με αυτό το Mac: εδώ βλέπεις το μοντέλο και την έκδοση του macOS.',
+									'About This Mac: here you see the model and the macOS version.'
+								)
+							)}
 					>
-						Σχετικά με αυτό το Mac
+						{localize('Σχετικά με αυτό το Mac', 'About This Mac')}
 					</button>
 					<div class="my-1 h-px bg-black/10"></div>
 					<button
@@ -158,11 +193,11 @@
 							onOpenSettings?.();
 						}}
 					>
-						Ρυθμίσεις συστήματος…
+						{localize('Ρυθμίσεις συστήματος…', 'System Settings…')}
 					</button>
 					{#if !onOpenSettings}
 						<p class="px-3 pb-1 text-[11px] text-neutral-500">
-							Δεν περιλαμβάνεται σε αυτή την άσκηση.
+							{localize('Δεν περιλαμβάνεται σε αυτή την άσκηση.', 'Not included in this exercise.')}
 						</p>
 					{/if}
 					<button
@@ -171,19 +206,27 @@
 						class={menuItem}
 						onclick={() =>
 							explain(
-								'App Store: από εδώ κατεβάζεις προγράμματα. Δεν χρειάζεται σε αυτό το μάθημα.'
+								localize(
+									'App Store: από εδώ κατεβάζεις προγράμματα. Δεν χρειάζεται σε αυτό το μάθημα.',
+									'App Store: from here you download programs. Not needed in this lesson.'
+								)
 							)}
 					>
 						App Store…
 					</button>
 					<div class="my-1 h-px bg-black/10"></div>
-					{#each ['Ύπνος', 'Επανεκκίνηση…', 'Τερματισμός λειτουργίας…'] as item (item)}
+					{#each [localize('Ύπνος', 'Sleep'), localize('Επανεκκίνηση…', 'Restart…'), localize('Τερματισμός λειτουργίας…', 'Shut Down…')] as item (item)}
 						<button
 							type="button"
 							role="menuitem"
 							class={menuItem}
 							onclick={() =>
-								explain(`«${item}»: στην εξάσκηση το Mac δεν σβήνει, για να συνεχίσεις το μάθημα.`)}
+								explain(
+									localize(
+										`«${item}»: στην εξάσκηση το Mac δεν σβήνει, για να συνεχίσεις το μάθημα.`,
+										`“${item}”: in the exercise the Mac does not turn off, so you can continue the lesson.`
+									)
+								)}
 						>
 							{item}
 						</button>
@@ -194,9 +237,16 @@
 						role="menuitem"
 						class={menuItem}
 						onclick={() =>
-							explain('Κλείδωμα οθόνης: κρύβει την οθόνη μέχρι να βάλεις τον κωδικό σου.')}
+							explain(
+								localize(
+									'Κλείδωμα οθόνης: κρύβει την οθόνη μέχρι να βάλεις τον κωδικό σου.',
+									'Lock Screen: hides the screen until you enter your password.'
+								)
+							)}
 					>
-						<span>Κλείδωμα οθόνης</span><span class="text-xs opacity-60">⌃⌘Q</span>
+						<span>{localize('Κλείδωμα οθόνης', 'Lock Screen')}</span><span
+							class="text-xs opacity-60">⌃⌘Q</span
+						>
 					</button>
 				</div>
 			{/if}
@@ -222,9 +272,14 @@
 						role="menuitem"
 						class={menuItem}
 						onclick={() =>
-							explain(`Σχετικά με το «${activeLabel}»: έκδοση και πληροφορίες του προγράμματος.`)}
+							explain(
+								localize(
+									`Σχετικά με το «${activeLabel}»: έκδοση και πληροφορίες του προγράμματος.`,
+									`About “${activeLabel}”: version and app information.`
+								)
+							)}
 					>
-						Σχετικά με το «{activeLabel}»
+						{localize(`Σχετικά με το «${activeLabel}»`, `About “${activeLabel}”`)}
 					</button>
 					<div class="my-1 h-px bg-black/10"></div>
 					<button
@@ -232,9 +287,16 @@
 						role="menuitem"
 						class={menuItem}
 						onclick={() =>
-							explain('Ρυθμίσεις του προγράμματος. Δεν χρειάζονται σε αυτό το μάθημα.')}
+							explain(
+								localize(
+									'Ρυθμίσεις του προγράμματος. Δεν χρειάζονται σε αυτό το μάθημα.',
+									'App settings. Not needed in this lesson.'
+								)
+							)}
 					>
-						<span>Ρυθμίσεις…</span><span class="text-xs opacity-60">⌘,</span>
+						<span>{localize('Ρυθμίσεις…', 'Settings…')}</span><span class="text-xs opacity-60"
+							>⌘,</span
+						>
 					</button>
 					<div class="my-1 h-px bg-black/10"></div>
 					<button
@@ -245,12 +307,15 @@
 						class={menuItem}
 						onclick={quit}
 					>
-						<span>Τερματισμός «{activeLabel}»</span>
+						<span>{localize(`Τερματισμός «${activeLabel}»`, `Quit “${activeLabel}”`)}</span>
 						<span class="text-xs opacity-60" aria-hidden="true">⌘Q</span>
 					</button>
 					{#if !canQuit}
 						<p class="px-3 pb-1 text-[11px] text-neutral-500">
-							Το Finder τρέχει πάντα, δεν τερματίζεται.
+							{localize(
+								'Το Finder τρέχει πάντα, δεν τερματίζεται.',
+								'Finder always runs and cannot be quit.'
+							)}
 						</p>
 					{/if}
 				</div>
@@ -283,7 +348,12 @@
 								role="menuitem"
 								class={menuItem}
 								onclick={() =>
-									explain(`«${menu.label} › ${item}»: δεν χρησιμοποιείται σε αυτή την άσκηση.`)}
+									explain(
+										localize(
+											`«${menu.label} › ${item}»: δεν χρησιμοποιείται σε αυτή την άσκηση.`,
+											`“${menu.label} › ${item}”: not used in this exercise.`
+										)
+									)}
 							>
 								{item}
 							</button>
@@ -305,7 +375,7 @@
 				</p>
 				<button
 					type="button"
-					aria-label="Κλείσιμο μηνύματος"
+					aria-label={localize('Κλείσιμο μηνύματος', 'Close message')}
 					class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full hover:bg-black/10 focus-visible:ring-2 focus-visible:ring-[#0a60ff] focus-visible:outline-none"
 					onclick={() => (notice = '')}><X class="h-4 w-4" /></button
 				>
@@ -320,8 +390,8 @@
 					{disabled}
 					class={cn(barButton, 'w-8 justify-center px-0', open === 'wifi' && 'bg-white/25')}
 					aria-label={machine.wifiOn
-						? `Wi-Fi: ${machine.connectedSsid ?? 'χωρίς σύνδεση'}`
-						: 'Wi-Fi: κλειστό'}
+						? `Wi-Fi: ${machine.connectedSsid ?? localize('χωρίς σύνδεση', 'not connected')}`
+						: localize('Wi-Fi: κλειστό', 'Wi-Fi: off')}
 					aria-haspopup="dialog"
 					aria-expanded={open === 'wifi'}
 					data-wifi={machine.wifiOn ? 'on' : 'off'}
@@ -344,7 +414,7 @@
 								type="button"
 								role="switch"
 								aria-checked={machine.wifiOn}
-								aria-label="Wi-Fi ενεργό"
+								aria-label={localize('Wi-Fi ενεργό', 'Wi-Fi on')}
 								class={cn(
 									'relative h-5 w-9 rounded-full transition-colors',
 									machine.wifiOn ? 'bg-[#0a60ff]' : 'bg-neutral-300'
@@ -360,14 +430,18 @@
 							</button>
 						</div>
 						{#if machine.wifiOn}
-							<p class="px-2 pt-1 text-[11px] font-semibold text-neutral-500">Γνωστά δίκτυα</p>
+							<p class="px-2 pt-1 text-[11px] font-semibold text-neutral-500">
+								{localize('Γνωστά δίκτυα', 'Known networks')}
+							</p>
 							{#each machine.networks as ssid (ssid)}
 								{@const on = machine.connectedSsid === ssid}
 								<button
 									type="button"
 									class={cn(menuItem, 'justify-start gap-2')}
 									onclick={() => machine.connect(ssid)}
-									aria-label={on ? `${ssid} (συνδεδεμένο)` : `Σύνδεση στο δίκτυο ${ssid}`}
+									aria-label={on
+										? `${ssid} (${localize('συνδεδεμένο', 'connected')})`
+										: `${localize('Σύνδεση στο δίκτυο', 'Connect to')} ${ssid}`}
 								>
 									<span
 										class={cn(
@@ -381,14 +455,16 @@
 								</button>
 							{/each}
 						{:else}
-							<p class="px-2 py-2 text-xs text-neutral-500">Το Wi-Fi είναι κλειστό.</p>
+							<p class="px-2 py-2 text-xs text-neutral-500">
+								{localize('Το Wi-Fi είναι κλειστό.', 'Wi-Fi is off.')}
+							</p>
 						{/if}
 					</div>
 				{/if}
 			</div>
 			<span
 				class="hidden items-center gap-1 px-1 text-xs tabular-nums @xl:flex"
-				aria-label={`Μπαταρία ${machine.batteryPercent}%`}
+				aria-label={`${localize('Μπαταρία', 'Battery')} ${machine.batteryPercent}%`}
 			>
 				{machine.batteryPercent}%
 				<span
@@ -408,8 +484,8 @@
 			type="button"
 			data-guide="mac-spotlight"
 			{disabled}
-			aria-label="Spotlight αναζήτηση"
-			title="Spotlight (αναζήτηση)"
+			aria-label={localize('Spotlight αναζήτηση', 'Spotlight search')}
+			title={localize('Spotlight (αναζήτηση)', 'Spotlight (search)')}
 			class="flex h-11 min-w-11 items-center justify-center rounded px-2 hover:bg-white/20 focus-visible:ring-2 focus-visible:ring-white/70 focus-visible:outline-none disabled:opacity-60"
 			onclick={() => {
 				closeAll();
@@ -426,7 +502,7 @@
 					type="button"
 					{disabled}
 					class={cn(barButton, 'w-8 justify-center px-0', open === 'control' && 'bg-white/25')}
-					aria-label="Κέντρο ελέγχου"
+					aria-label={localize('Κέντρο ελέγχου', 'Control Center')}
 					aria-haspopup="dialog"
 					aria-expanded={open === 'control'}
 					onclick={() => toggle('control')}
@@ -437,7 +513,7 @@
 					<div
 						class="absolute top-8 right-0 z-30 w-72 space-y-2 rounded-[16px] bg-[#e6e6ea]/90 p-2.5 text-neutral-900 shadow-[0_0_0_0.5px_rgba(0,0,0,0.35),0_12px_36px_rgba(0,0,0,0.35)] backdrop-blur-2xl [text-shadow:none]"
 						role="dialog"
-						aria-label="Κέντρο ελέγχου"
+						aria-label={localize('Κέντρο ελέγχου', 'Control Center')}
 						tabindex="-1"
 						data-testid="mac-control-center"
 					>
@@ -478,21 +554,25 @@
 									machine.wifiOn,
 									Wifi,
 									() => machine.setWifi(!machine.wifiOn),
-									machine.wifiOn ? (machine.connectedSsid ?? 'Χωρίς σύνδεση') : 'Κλειστό'
+									machine.wifiOn
+										? (machine.connectedSsid ?? localize('Χωρίς σύνδεση', 'Not connected'))
+										: localize('Κλειστό', 'Off')
 								)}
 								{@render ccToggle(
 									'Bluetooth',
 									machine.bluetoothOn,
 									Bluetooth,
 									() => (machine.bluetoothOn = !machine.bluetoothOn),
-									machine.bluetoothOn ? 'Ενεργό' : 'Κλειστό'
+									machine.bluetoothOn ? localize('Ενεργό', 'On') : localize('Κλειστό', 'Off')
 								)}
 								{@render ccToggle(
 									'AirDrop',
 									machine.airdropOn,
 									Radio,
 									() => (machine.airdropOn = !machine.airdropOn),
-									machine.airdropOn ? 'Μόνο επαφές' : 'Κλειστό'
+									machine.airdropOn
+										? localize('Μόνο επαφές', 'Contacts only')
+										: localize('Κλειστό', 'Off')
 								)}
 							</div>
 							<div class="flex flex-col gap-2">
@@ -500,7 +580,7 @@
 									type="button"
 									role="switch"
 									aria-checked={machine.focusOn}
-									aria-label="Συγκέντρωση"
+									aria-label={localize('Συγκέντρωση', 'Focus')}
 									class="flex flex-1 items-center gap-2 rounded-xl bg-white p-2 text-left shadow-sm hover:bg-white/80 focus-visible:ring-2 focus-visible:ring-[#0a60ff] focus-visible:outline-none"
 									onclick={() => (machine.focusOn = !machine.focusOn)}
 								>
@@ -513,15 +593,18 @@
 										)}><Moon class="h-3.5 w-3.5" /></span
 									>
 									<span class="text-xs font-semibold"
-										>Συγκέντρωση<span class="block text-[10px] font-normal text-neutral-500"
-											>{machine.focusOn ? 'Μην ενοχλείτε' : 'Κλειστή'}</span
+										>{localize('Συγκέντρωση', 'Focus')}<span
+											class="block text-[10px] font-normal text-neutral-500"
+											>{machine.focusOn
+												? localize('Μην ενοχλείτε', 'Do Not Disturb')
+												: localize('Κλειστή', 'Off')}</span
 										></span
 									>
 								</button>
 								<button
 									type="button"
 									aria-pressed={machine.appearance === 'dark'}
-									aria-label="Σκοτεινή εμφάνιση"
+									aria-label={localize('Σκοτεινή εμφάνιση', 'Dark appearance')}
 									class="flex flex-1 items-center gap-2 rounded-xl bg-white p-2 text-left shadow-sm hover:bg-white/80 focus-visible:ring-2 focus-visible:ring-[#0a60ff] focus-visible:outline-none"
 									onclick={() =>
 										(machine.appearance = machine.appearance === 'dark' ? 'light' : 'dark')}
@@ -535,8 +618,11 @@
 										)}><Sun class="h-3.5 w-3.5" /></span
 									>
 									<span class="text-xs font-semibold"
-										>Εμφάνιση<span class="block text-[10px] font-normal text-neutral-500"
-											>{machine.appearance === 'dark' ? 'Σκοτεινή' : 'Φωτεινή'}</span
+										>{localize('Εμφάνιση', 'Appearance')}<span
+											class="block text-[10px] font-normal text-neutral-500"
+											>{machine.appearance === 'dark'
+												? localize('Σκοτεινή', 'Dark')
+												: localize('Φωτεινή', 'Light')}</span
 										></span
 									>
 								</button>
@@ -544,8 +630,8 @@
 						</div>
 						<label class="block rounded-xl bg-white p-2 shadow-sm">
 							<span class="flex items-center justify-between text-xs font-semibold"
-								><span>Οθόνη</span><span class="text-neutral-500 tabular-nums"
-									>{machine.brightness}%</span
+								><span>{localize('Οθόνη', 'Display')}</span><span
+									class="text-neutral-500 tabular-nums">{machine.brightness}%</span
 								></span
 							>
 							<input
@@ -554,13 +640,13 @@
 								max="100"
 								value={machine.brightness}
 								oninput={(e) => (machine.brightness = Number(e.currentTarget.value))}
-								aria-label="Φωτεινότητα οθόνης"
+								aria-label={localize('Φωτεινότητα οθόνης', 'Display brightness')}
 								class="mt-1 h-1.5 w-full cursor-pointer appearance-none rounded-full bg-neutral-200 accent-[#0a60ff]"
 							/>
 						</label>
 						<label class="block rounded-xl bg-white p-2 shadow-sm">
 							<span class="flex items-center justify-between text-xs font-semibold"
-								><span>Ήχος</span><span class="text-neutral-500 tabular-nums"
+								><span>{localize('Ήχος', 'Sound')}</span><span class="text-neutral-500 tabular-nums"
 									>{machine.volume}%</span
 								></span
 							>
@@ -570,7 +656,7 @@
 								max="100"
 								value={machine.volume}
 								oninput={(e) => (machine.volume = Number(e.currentTarget.value))}
-								aria-label="Ένταση ήχου"
+								aria-label={localize('Ένταση ήχου', 'Volume')}
 								class="mt-1 h-1.5 w-full cursor-pointer appearance-none rounded-full bg-neutral-200 accent-[#0a60ff]"
 							/>
 						</label>
@@ -579,7 +665,9 @@
 			</div>
 		{/if}
 
-		<span class="px-2 text-[13px] whitespace-nowrap tabular-nums" aria-label="Ώρα">{clockText}</span
+		<span
+			class="px-2 text-[13px] whitespace-nowrap tabular-nums"
+			aria-label={localize('Ώρα', 'Time')}>{clockText}</span
 		>
 	</div>
 </div>

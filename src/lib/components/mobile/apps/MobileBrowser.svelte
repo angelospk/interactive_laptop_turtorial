@@ -10,6 +10,7 @@
 	import EllipsisVertical from '@lucide/svelte/icons/ellipsis-vertical';
 	import Home from '@lucide/svelte/icons/home';
 	import { cn } from '$lib/utils';
+	import { localize } from '$lib/i18n/ui';
 	import type { Snippet } from 'svelte';
 	import { parseHost } from '$lib/utils/mobileLink';
 	import { classifyBrowserUrl } from '$lib/components/apps/browserNavigation';
@@ -58,7 +59,7 @@
 			isIos ? 'rounded-[14px] bg-white shadow-md ring-1 ring-black/5' : 'rounded-full bg-[#eef1f6]'
 		)}
 		role="group"
-		aria-label="Γραμμή διεύθυνσης"
+		aria-label={localize('Γραμμή διεύθυνσης', 'Address bar')}
 	>
 		<span
 			class={cn(
@@ -77,8 +78,9 @@
 		{#if !isIos}
 			<button
 				type="button"
-				onclick={() => explain('Ανανέωση: ξαναφορτώνει τη σελίδα.')}
-				aria-label="Ανανέωση"
+				onclick={() =>
+					explain(localize('Ανανέωση: ξαναφορτώνει τη σελίδα.', 'Reload: reloads the page.'))}
+				aria-label={localize('Ανανέωση', 'Reload')}
 				class="ml-auto flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-slate-500"
 			>
 				<RotateCw class="h-4 w-4" aria-hidden="true" />
@@ -102,21 +104,26 @@
 		<div class="flex shrink-0 items-center border-b border-slate-200 bg-white px-1 pb-1.5">
 			<button
 				type="button"
-				onclick={() => explain(`Αρχική σελίδα του Chrome.`)}
-				aria-label="Αρχική σελίδα"
+				onclick={() => explain(localize('Αρχική σελίδα του Chrome.', 'Chrome home page.'))}
+				aria-label={localize('Αρχική σελίδα', 'Home page')}
 				class={cn(toolBtn, 'text-slate-500')}><Home class="h-5 w-5" aria-hidden="true" /></button
 			>
 			{@render addressBar()}
 			<span
 				class="flex h-7 w-7 shrink-0 items-center justify-center rounded-md border-2 border-slate-500 text-xs font-bold text-slate-600"
-				aria-label="1 καρτέλα"
+				aria-label={localize('1 καρτέλα', '1 tab')}
 				role="img">1</span
 			>
 			<button
 				type="button"
 				onclick={() =>
-					explain(`Μενού Chrome: αγαπημένα, ιστορικό, ρυθμίσεις. Δεν χρειάζεται στο μάθημα.`)}
-				aria-label="Μενού"
+					explain(
+						localize(
+							'Μενού Chrome: αγαπημένα, ιστορικό, ρυθμίσεις. Δεν χρειάζεται στο μάθημα.',
+							'Chrome menu: bookmarks, history, settings. Not needed in the lesson.'
+						)
+					)}
+				aria-label={localize('Μενού', 'Menu')}
 				class={cn(toolBtn, 'text-slate-500')}
 				><EllipsisVertical class="h-5 w-5" aria-hidden="true" /></button
 			>
@@ -146,30 +153,42 @@
 			<div class="flex items-center justify-between text-[#007aff]">
 				<button
 					type="button"
-					onclick={() => explain('Πίσω: προηγούμενη σελίδα.')}
-					aria-label="Πίσω"
+					onclick={() => explain(localize('Πίσω: προηγούμενη σελίδα.', 'Back: previous page.'))}
+					aria-label={localize('Πίσω', 'Back')}
 					class={toolBtn}><ChevronLeft class="h-6 w-6" aria-hidden="true" /></button
 				>
-				<button type="button" aria-label="Μπροστά" disabled class={cn(toolBtn, 'text-slate-300')}
+				<button
+					type="button"
+					aria-label={localize('Μπροστά', 'Forward')}
+					disabled
+					class={cn(toolBtn, 'text-slate-300')}
 					><ChevronRight class="h-6 w-6" aria-hidden="true" /></button
 				>
 				<button
 					type="button"
 					onclick={() =>
-						explain('Κοινή χρήση: στέλνεις τον σύνδεσμο σε άλλον. Δεν χρειάζεται στο μάθημα.')}
-					aria-label="Κοινή χρήση"
+						explain(
+							localize(
+								'Κοινή χρήση: στέλνεις τον σύνδεσμο σε άλλον. Δεν χρειάζεται στο μάθημα.',
+								'Share: send the link to someone else. Not needed in the lesson.'
+							)
+						)}
+					aria-label={localize('Κοινή χρήση', 'Share')}
 					class={toolBtn}><Share class="h-5 w-5" aria-hidden="true" /></button
 				>
 				<button
 					type="button"
-					onclick={() => explain('Σελιδοδείκτες και ιστορικό.')}
-					aria-label="Σελιδοδείκτες"
+					onclick={() => explain(localize('Σελιδοδείκτες και ιστορικό.', 'Bookmarks and history.'))}
+					aria-label={localize('Σελιδοδείκτες', 'Bookmarks')}
 					class={toolBtn}><BookOpen class="h-5 w-5" aria-hidden="true" /></button
 				>
 				<button
 					type="button"
-					onclick={() => explain('Καρτέλες: ανοιχτές σελίδες. Έχεις μία.')}
-					aria-label="Καρτέλες"
+					onclick={() =>
+						explain(
+							localize('Καρτέλες: ανοιχτές σελίδες. Έχεις μία.', 'Tabs: open pages. You have one.')
+						)}
+					aria-label={localize('Καρτέλες', 'Tabs')}
 					class={toolBtn}><Copy class="h-5 w-5" aria-hidden="true" /></button
 				>
 			</div>

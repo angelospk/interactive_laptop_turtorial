@@ -14,6 +14,7 @@
 	import SquarePen from '@lucide/svelte/icons/square-pen';
 	import ArrowUp from '@lucide/svelte/icons/arrow-up';
 	import { cn } from '$lib/utils';
+	import { localize } from '$lib/i18n/ui';
 	import type { MobileSimConversation, MobileVariant } from '$lib/lessons/mobileSim';
 
 	/**
@@ -31,7 +32,7 @@
 		onEvent,
 		conversations = [],
 		channel = 'sms',
-		title = 'Μηνύματα',
+		title = localize('Μηνύματα', 'Messages'),
 		verdictConversationId = null,
 		variant = 'android'
 	}: {
@@ -185,8 +186,8 @@
 					<input
 						type="search"
 						bind:value={query}
-						placeholder="Αναζήτηση συνομιλιών"
-						aria-label="Αναζήτηση συνομιλιών"
+						placeholder={localize('Αναζήτηση συνομιλιών', 'Search conversations')}
+						aria-label={localize('Αναζήτηση συνομιλιών', 'Search conversations')}
 						class="min-w-0 flex-1 bg-transparent text-base text-slate-900 outline-none placeholder:text-slate-500"
 					/>
 				</label>
@@ -203,7 +204,7 @@
 					<button
 						type="button"
 						onclick={() => (openId = convo.id)}
-						aria-label={`Συνομιλία με ${convo.name}`}
+						aria-label={`${localize('Συνομιλία με', 'Conversation with')} ${convo.name}`}
 						class="flex min-h-[72px] w-full items-center gap-3 px-4 py-3 text-left transition focus-visible:ring-4 focus-visible:ring-blue-400 focus-visible:outline-none focus-visible:ring-inset active:bg-slate-100"
 					>
 						<span
@@ -219,7 +220,7 @@
 							<span class="flex items-baseline justify-between gap-2">
 								<span class="truncate text-base font-semibold text-slate-900">{convo.name}</span>
 								<span class="shrink-0 text-[13px] text-slate-500"
-									>{sent[convo.id]?.length ? 'τώρα' : '10:12'}</span
+									>{sent[convo.id]?.length ? localize('τώρα', 'now') : '10:12'}</span
 								>
 							</span>
 							<span class="line-clamp-2 text-[15px] leading-snug text-slate-600"
@@ -230,7 +231,10 @@
 				</li>
 			{:else}
 				<li class="px-4 py-8 text-center text-sm text-slate-500">
-					Καμία συνομιλία για «{query.trim()}».
+					{localize(
+						`Καμία συνομιλία για «${query.trim()}».`,
+						`No conversation for “${query.trim()}”.`
+					)}
 				</li>
 			{/each}
 		</ul>
@@ -257,7 +261,7 @@
 			<button
 				type="button"
 				onclick={() => (openId = null)}
-				aria-label="Πίσω στις συνομιλίες"
+				aria-label={localize('Πίσω στις συνομιλίες', 'Back to conversations')}
 				data-phone-back
 				class={cn(iconBtn, isIos && !isViber && 'text-[#007aff]')}
 			>
@@ -285,9 +289,11 @@
 				<button
 					type="button"
 					onclick={() =>
-						(notice =
-							'Φωνητική κλήση μέσω Viber. Σε αυτό το μάθημα χρησιμοποιούμε την κάμερα (βιντεοκλήση).')}
-					aria-label={`Φωνητική κλήση με ${open.name}`}
+						(notice = localize(
+							'Φωνητική κλήση μέσω Viber. Σε αυτό το μάθημα χρησιμοποιούμε την κάμερα (βιντεοκλήση).',
+							'Voice call via Viber. In this lesson we use the camera (video call).'
+						))}
+					aria-label={`${localize('Φωνητική κλήση με', 'Voice call with')} ${open.name}`}
 					class={iconBtn}
 				>
 					<Phone class="h-5 w-5" aria-hidden="true" />
@@ -295,7 +301,7 @@
 				<button
 					type="button"
 					onclick={startVideoCall}
-					aria-label={`Βιντεοκλήση με ${open.name}`}
+					aria-label={`${localize('Βιντεοκλήση με', 'Video call with')} ${open.name}`}
 					class={iconBtn}
 				>
 					<Video class="h-6 w-6" aria-hidden="true" />
@@ -304,8 +310,11 @@
 				<button
 					type="button"
 					onclick={() =>
-						(notice = 'Από εδώ καλείς τον αποστολέα. Δεν χρειάζεται σε αυτό το μάθημα.')}
-					aria-label={`Κλήση ${open.name}`}
+						(notice = localize(
+							'Από εδώ καλείς τον αποστολέα. Δεν χρειάζεται σε αυτό το μάθημα.',
+							'From here you call the sender. Not needed in this lesson.'
+						))}
+					aria-label={`${localize('Κλήση', 'Call')} ${open.name}`}
 					class={iconBtn}
 				>
 					<Phone class="h-5 w-5" aria-hidden="true" />
@@ -324,7 +333,9 @@
 				>
 				<p class="text-lg font-semibold">{open.name}</p>
 				<p class="text-sm text-slate-300" role="status" aria-live="polite">
-					{callMuted ? 'Το μικρόφωνό σου είναι κλειστό.' : 'Η βιντεοκλήση ξεκίνησε…'}
+					{callMuted
+						? localize('Το μικρόφωνό σου είναι κλειστό.', 'Your microphone is muted.')
+						: localize('Η βιντεοκλήση ξεκίνησε…', 'Video call started…')}
 				</p>
 				<!-- Self-view thumbnail -->
 				<span
@@ -336,7 +347,7 @@
 						type="button"
 						onclick={() => (callMuted = !callMuted)}
 						aria-pressed={callMuted}
-						aria-label="Σίγαση μικροφώνου"
+						aria-label={localize('Σίγαση μικροφώνου', 'Mute microphone')}
 						class={cn(
 							'flex h-14 w-14 items-center justify-center rounded-full focus-visible:ring-4 focus-visible:ring-blue-400 focus-visible:outline-none',
 							callMuted ? 'bg-white text-slate-900' : 'bg-white/20'
@@ -350,7 +361,7 @@
 					<button
 						type="button"
 						onclick={() => (inVideoCall = false)}
-						aria-label="Τερματισμός βιντεοκλήσης"
+						aria-label={localize('Τερματισμός βιντεοκλήσης', 'End video call')}
 						class="flex h-16 w-16 items-center justify-center rounded-full bg-red-600 text-white shadow-lg focus-visible:ring-4 focus-visible:ring-blue-400 focus-visible:outline-none"
 					>
 						<PhoneOff class="h-7 w-7" aria-hidden="true" />
@@ -370,7 +381,7 @@
 			>
 				{#if !isIos || isViber}
 					<p class="mb-1 text-center text-[12px] text-slate-500">
-						{isViber ? 'Σήμερα' : 'SMS · Σήμερα'}
+						{isViber ? localize('Σήμερα', 'Today') : localize('SMS · Σήμερα', 'SMS · Today')}
 					</p>
 				{/if}
 				{#each open.messages as msg, i (i)}
@@ -395,7 +406,9 @@
 						{text}
 					</p>
 					<span class="self-end pr-1 text-[12px] text-slate-500"
-						>{isViber ? 'Προβλήθηκε ✓✓' : 'Παραδόθηκε'}</span
+						>{isViber
+							? localize('Προβλήθηκε ✓✓', 'Seen ✓✓')
+							: localize('Παραδόθηκε', 'Delivered')}</span
 					>
 				{/each}
 				{#if notice}
@@ -411,21 +424,28 @@
 
 			{#if inVerdictMode}
 				<div class="shrink-0 space-y-2 border-t border-slate-200 bg-white px-3 py-3">
-					<p class="text-center text-sm text-slate-600">Είναι αυτό το μήνυμα ασφαλές ή ύποπτο;</p>
+					<p class="text-center text-sm text-slate-600">
+						{localize(
+							'Είναι αυτό το μήνυμα ασφαλές ή ύποπτο;',
+							'Is this message safe or suspicious?'
+						)}
+					</p>
 					<div class="flex gap-2">
 						<button
 							type="button"
 							onclick={() => verdict(false)}
 							class="flex min-h-[48px] flex-1 items-center justify-center gap-2 rounded-xl bg-emerald-600 text-base font-semibold text-white transition focus-visible:ring-4 focus-visible:ring-blue-400 focus-visible:outline-none active:bg-emerald-700"
 						>
-							<ShieldCheck class="h-5 w-5" aria-hidden="true" /> Ασφαλές
+							<ShieldCheck class="h-5 w-5" aria-hidden="true" />
+							{localize('Ασφαλές', 'Safe')}
 						</button>
 						<button
 							type="button"
 							onclick={() => verdict(true)}
 							class="flex min-h-[48px] flex-1 items-center justify-center gap-2 rounded-xl bg-red-600 text-base font-semibold text-white transition focus-visible:ring-4 focus-visible:ring-blue-400 focus-visible:outline-none active:bg-red-700"
 						>
-							<TriangleAlert class="h-5 w-5" aria-hidden="true" /> Ύποπτο
+							<TriangleAlert class="h-5 w-5" aria-hidden="true" />
+							{localize('Ύποπτο', 'Suspicious')}
 						</button>
 					</div>
 				</div>
@@ -443,8 +463,11 @@
 					<button
 						type="button"
 						onclick={() =>
-							(notice = 'Από εδώ στέλνεις φωτογραφία ή αρχείο. Σε αυτό το μάθημα γράφεις κείμενο.')}
-						aria-label="Προσθήκη φωτογραφίας"
+							(notice = localize(
+								'Από εδώ στέλνεις φωτογραφία ή αρχείο. Σε αυτό το μάθημα γράφεις κείμενο.',
+								'From here you send a photo or file. In this lesson you type text.'
+							))}
+						aria-label={localize('Προσθήκη φωτογραφίας', 'Add photo')}
 						class={cn(iconBtn, 'text-slate-600', isIos && !isViber && 'bg-[#e9e9eb]')}
 					>
 						<Plus class="h-6 w-6" aria-hidden="true" />
@@ -452,13 +475,15 @@
 					<input
 						type="text"
 						bind:value={draft}
-						aria-label="Γράψε μήνυμα"
-						placeholder={isIos && !isViber ? 'Μήνυμα SMS' : 'Γράψε μήνυμα…'}
+						aria-label={localize('Γράψε μήνυμα', 'Write a message')}
+						placeholder={isIos && !isViber
+							? localize('Μήνυμα SMS', 'SMS message')
+							: localize('Γράψε μήνυμα…', 'Write a message…')}
 						class="min-h-[44px] min-w-0 flex-1 rounded-full border border-slate-300 px-4 text-base text-slate-900 focus-visible:ring-4 focus-visible:ring-blue-400 focus-visible:outline-none"
 					/>
 					<button
 						type="submit"
-						aria-label="Αποστολή"
+						aria-label={localize('Αποστολή', 'Send')}
 						class={cn(
 							'flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-white shadow transition focus-visible:ring-4 focus-visible:ring-blue-400 focus-visible:outline-none active:brightness-90',
 							isViber ? 'bg-[#7360f2]' : accent
@@ -479,9 +504,11 @@
 	<button
 		type="button"
 		onclick={() =>
-			(notice =
-				'Νέο μήνυμα: διαλέγεις επαφή ή γράφεις αριθμό. Σε αυτό το μάθημα απαντάς σε υπάρχουσα συνομιλία.')}
-		aria-label="Νέο μήνυμα"
+			(notice = localize(
+				'Νέο μήνυμα: διαλέγεις επαφή ή γράφεις αριθμό. Σε αυτό το μάθημα απαντάς σε υπάρχουσα συνομιλία.',
+				'New message: choose a contact or type a number. In this lesson you reply in an existing conversation.'
+			))}
+		aria-label={localize('Νέο μήνυμα', 'New message')}
 		class={cn(
 			'flex items-center justify-center gap-2 focus-visible:ring-4 focus-visible:ring-blue-400 focus-visible:outline-none',
 			isIos
@@ -492,6 +519,8 @@
 		)}
 	>
 		<SquarePen class="h-6 w-6" aria-hidden="true" />
-		{#if variant === 'android'}<span class="text-[15px] font-medium">Νέο μήνυμα</span>{/if}
+		{#if variant === 'android'}<span class="text-[15px] font-medium"
+				>{localize('Νέο μήνυμα', 'New message')}</span
+			>{/if}
 	</button>
 {/snippet}

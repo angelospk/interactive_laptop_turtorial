@@ -3,6 +3,7 @@
 	import ChevronRight from '@lucide/svelte/icons/chevron-right';
 	import Search from '@lucide/svelte/icons/search';
 	import Globe from '@lucide/svelte/icons/globe';
+	import { localize } from '$lib/i18n/ui';
 	import { MacState } from '../macState.svelte';
 
 	/**
@@ -17,9 +18,19 @@
 
 	const FAVOURITES = [
 		{ label: 'gov.gr', url: 'https://www.gov.gr', letter: 'g', tint: 'bg-[#1d4f91]' },
-		{ label: 'Βικιπαίδεια', url: 'https://el.wikipedia.org', letter: 'W', tint: 'bg-[#4a4a4e]' },
+		{
+			label: localize('Βικιπαίδεια', 'Wikipedia'),
+			url: 'https://el.wikipedia.org',
+			letter: 'W',
+			tint: 'bg-[#4a4a4e]'
+		},
 		{ label: 'Apple', url: 'https://www.apple.com', letter: 'A', tint: 'bg-[#6b6b70]' },
-		{ label: 'ΕΡΤ', url: 'https://www.ert.gr', letter: 'Ε', tint: 'bg-[#b3261e]' }
+		{
+			label: localize('ΕΡΤ', 'ERT'),
+			url: 'https://www.ert.gr',
+			letter: localize('Ε', 'E'),
+			tint: 'bg-[#b3261e]'
+		}
 	];
 
 	let address = $state(machine.safariUrl);
@@ -53,14 +64,14 @@
 		<button
 			type="button"
 			class={toolBtn}
-			aria-label="Πίσω"
+			aria-label={localize('Πίσω', 'Back')}
 			disabled={!machine.safariUrl}
 			onclick={back}><ChevronLeft class="h-5 w-5" /></button
 		>
 		<button
 			type="button"
 			class={toolBtn}
-			aria-label="Μπροστά"
+			aria-label={localize('Μπροστά', 'Forward')}
 			disabled={!forwardUrl}
 			onclick={forward}><ChevronRight class="h-5 w-5" /></button
 		>
@@ -77,8 +88,11 @@
 				<Search class="h-3.5 w-3.5 shrink-0 text-neutral-500" aria-hidden="true" />
 				<input
 					bind:value={address}
-					aria-label="Διεύθυνση ιστοσελίδας"
-					placeholder="Αναζήτηση ή διεύθυνση ιστοσελίδας"
+					aria-label={localize('Διεύθυνση ιστοσελίδας', 'Website address')}
+					placeholder={localize(
+						'Αναζήτηση ή διεύθυνση ιστοσελίδας',
+						'Search or enter website address'
+					)}
 					autocomplete="off"
 					spellcheck="false"
 					class="w-full min-w-0 border-0 bg-transparent p-0 text-[13px] outline-none select-text placeholder:text-neutral-500 focus:ring-0"
@@ -87,7 +101,7 @@
 			<button
 				type="submit"
 				class="h-9 shrink-0 rounded-[8px] bg-white px-3 font-medium shadow-sm ring-1 ring-black/10 hover:bg-neutral-50 focus-visible:ring-2 focus-visible:ring-[#0a60ff] focus-visible:outline-none"
-				>Μετάβαση</button
+				>{localize('Μετάβαση', 'Go')}</button
 			>
 		</form>
 	</div>
@@ -96,12 +110,19 @@
 		{#if machine.safariUrl}
 			<div class="flex h-full flex-col items-center justify-center gap-2 bg-white p-6 text-center">
 				<Globe class="h-10 w-10 text-neutral-400" aria-hidden="true" />
-				<p class="text-lg font-semibold break-all" role="status">Άνοιξε: {machine.safariUrl}</p>
-				<p class="text-neutral-600">Σε ένα πραγματικό Mac, εδώ θα έβλεπες τη σελίδα.</p>
+				<p class="text-lg font-semibold break-all" role="status">
+					{localize('Άνοιξε: ', 'Opened: ')}{machine.safariUrl}
+				</p>
+				<p class="text-neutral-600">
+					{localize(
+						'Σε ένα πραγματικό Mac, εδώ θα έβλεπες τη σελίδα.',
+						'On a real Mac, you would see the page here.'
+					)}
+				</p>
 			</div>
 		{:else}
 			<div class="mx-auto max-w-lg px-6 py-8">
-				<h3 class="mb-4 text-lg font-bold">Αγαπημένα</h3>
+				<h3 class="mb-4 text-lg font-bold">{localize('Αγαπημένα', 'Favorites')}</h3>
 				<ul class="grid grid-cols-4 gap-3">
 					{#each FAVOURITES as f (f.url)}
 						<li>

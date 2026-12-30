@@ -13,6 +13,7 @@
 	import Hand from '@lucide/svelte/icons/hand';
 	import Check from '@lucide/svelte/icons/check';
 	import { cn } from '$lib/utils';
+	import { localize } from '$lib/i18n/ui';
 	import { MacState, type MacSize } from '../macState.svelte';
 
 	/**
@@ -30,15 +31,15 @@
 	}>();
 
 	const SIZES: { id: MacSize; label: string; px: string }[] = [
-		{ id: 'small', label: 'Μικρά', px: 'text-sm' },
-		{ id: 'medium', label: 'Κανονικά', px: 'text-base' },
-		{ id: 'large', label: 'Μεγάλα', px: 'text-2xl' }
+		{ id: 'small', label: localize('Μικρά', 'Small'), px: 'text-sm' },
+		{ id: 'medium', label: localize('Κανονικά', 'Normal'), px: 'text-base' },
+		{ id: 'large', label: localize('Μεγάλα', 'Large'), px: 'text-2xl' }
 	];
 
 	const POINTER_SIZES: { id: MacSize; label: string; px: number }[] = [
-		{ id: 'small', label: 'Μικρός', px: 20 },
-		{ id: 'medium', label: 'Κανονικός', px: 28 },
-		{ id: 'large', label: 'Μεγάλος', px: 44 }
+		{ id: 'small', label: localize('Μικρός', 'Small'), px: 20 },
+		{ id: 'medium', label: localize('Κανονικός', 'Normal'), px: 28 },
+		{ id: 'large', label: localize('Μεγάλος', 'Large'), px: 44 }
 	];
 
 	function pick(size: MacSize) {
@@ -57,21 +58,54 @@
 	const PANES: { id: string; label: string; Icon: typeof Wifi; tint: string; live?: boolean }[] = [
 		{ id: 'wifi', label: 'Wi-Fi', Icon: Wifi, tint: 'bg-blue-500', live: true },
 		{ id: 'bluetooth', label: 'Bluetooth', Icon: Bluetooth, tint: 'bg-blue-500', live: true },
-		{ id: 'network', label: 'Δίκτυο', Icon: Globe, tint: 'bg-blue-500' },
-		{ id: 'notifications', label: 'Γνωστοποιήσεις', Icon: Bell, tint: 'bg-red-500' },
-		{ id: 'sound', label: 'Ήχος', Icon: Volume2, tint: 'bg-red-500', live: true },
-		{ id: 'general', label: 'Γενικά', Icon: Settings, tint: 'bg-neutral-500' },
-		{ id: 'appearance', label: 'Εμφάνιση', Icon: Contrast, tint: 'bg-neutral-800', live: true },
+		{ id: 'network', label: localize('Δίκτυο', 'Network'), Icon: Globe, tint: 'bg-blue-500' },
+		{
+			id: 'notifications',
+			label: localize('Γνωστοποιήσεις', 'Notifications'),
+			Icon: Bell,
+			tint: 'bg-red-500'
+		},
+		{
+			id: 'sound',
+			label: localize('Ήχος', 'Sound'),
+			Icon: Volume2,
+			tint: 'bg-red-500',
+			live: true
+		},
+		{ id: 'general', label: localize('Γενικά', 'General'), Icon: Settings, tint: 'bg-neutral-500' },
+		{
+			id: 'appearance',
+			label: localize('Εμφάνιση', 'Appearance'),
+			Icon: Contrast,
+			tint: 'bg-neutral-800',
+			live: true
+		},
 		{
 			id: 'accessibility',
-			label: 'Προσβασιμότητα',
+			label: localize('Προσβασιμότητα', 'Accessibility'),
 			Icon: Accessibility,
 			tint: 'bg-blue-600',
 			live: true
 		},
-		{ id: 'displays', label: 'Οθόνες', Icon: Monitor, tint: 'bg-sky-500', live: true },
-		{ id: 'wallpaper', label: 'Ταπετσαρία', Icon: Image, tint: 'bg-cyan-500' },
-		{ id: 'privacy', label: 'Απόρρητο & Ασφάλεια', Icon: Hand, tint: 'bg-blue-600' }
+		{
+			id: 'displays',
+			label: localize('Οθόνες', 'Displays'),
+			Icon: Monitor,
+			tint: 'bg-sky-500',
+			live: true
+		},
+		{
+			id: 'wallpaper',
+			label: localize('Ταπετσαρία', 'Wallpaper'),
+			Icon: Image,
+			tint: 'bg-cyan-500'
+		},
+		{
+			id: 'privacy',
+			label: localize('Απόρρητο & Ασφάλεια', 'Privacy & Security'),
+			Icon: Hand,
+			tint: 'bg-blue-600'
+		}
 	];
 
 	let query = $state('');
@@ -102,7 +136,7 @@
 	<!-- Sidebar -->
 	<nav
 		class="flex w-48 shrink-0 flex-col border-r border-black/10 bg-[#ebebee]"
-		aria-label="Κατηγορίες ρυθμίσεων"
+		aria-label={localize('Κατηγορίες ρυθμίσεων', 'Settings categories')}
 	>
 		<label
 			class="mx-2 mb-2 flex h-8 items-center gap-1.5 rounded-md border border-black/10 bg-white px-2 focus-within:ring-2 focus-within:ring-[#0a60ff]"
@@ -111,19 +145,20 @@
 			<input
 				type="search"
 				bind:value={query}
-				placeholder="Αναζήτηση"
-				aria-label="Αναζήτηση ρυθμίσεων"
+				placeholder={localize('Αναζήτηση', 'Search')}
+				aria-label={localize('Αναζήτηση ρυθμίσεων', 'Search settings')}
 				class="w-full min-w-0 border-0 bg-transparent p-0 text-[13px] outline-none placeholder:text-neutral-500 focus:ring-0"
 			/>
 		</label>
 		<div class="flex items-center gap-2 px-3 py-2">
 			<span
 				class="flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-b from-[#a3a3aa] to-[#74747b] font-semibold text-white"
-				aria-hidden="true">Μ</span
+				aria-hidden="true">{localize('Μ', 'S')}</span
 			>
 			<span class="min-w-0"
-				><span class="block truncate font-semibold">Μαθητής</span><span
-					class="block text-[11px] text-neutral-500">Λογαριασμός Apple</span
+				><span class="block truncate font-semibold">{localize('Μαθητής', 'Student')}</span><span
+					class="block text-[11px] text-neutral-500"
+					>{localize('Λογαριασμός Apple', 'Apple Account')}</span
 				></span
 			>
 		</div>
@@ -151,7 +186,9 @@
 					</button>
 				</li>
 			{:else}
-				<li class="px-2 py-3 text-xs text-neutral-500">Καμία ρύθμιση για «{query.trim()}».</li>
+				<li class="px-2 py-3 text-xs text-neutral-500">
+					{localize(`Καμία ρύθμιση για «${query.trim()}».`, `No settings for “${query.trim()}”.`)}
+				</li>
 			{/each}
 		</ul>
 	</nav>
@@ -166,13 +203,16 @@
 			<div class="space-y-4 px-6 pb-6">
 				<div class="rounded-xl border border-black/10 bg-white">
 					<p class="px-4 pt-3 text-[11px] font-semibold text-neutral-500">
-						Οθόνη · Μέγεθος κειμένου
+						{localize('Οθόνη · Μέγεθος κειμένου', 'Display · Text size')}
 					</p>
 					<p class="px-4 pb-1 text-xs text-neutral-500">
-						Διάλεξε πόσο μεγάλα θα φαίνονται τα γράμματα.
+						{localize(
+							'Διάλεξε πόσο μεγάλα θα φαίνονται τα γράμματα.',
+							'Choose how large the text appears.'
+						)}
 					</p>
 					<fieldset class="divide-y divide-black/5">
-						<legend class="sr-only">Μέγεθος κειμένου</legend>
+						<legend class="sr-only">{localize('Μέγεθος κειμένου', 'Text size')}</legend>
 						{#each SIZES as size (size.id)}
 							<button
 								type="button"
@@ -195,19 +235,27 @@
 							SIZES.find((s) => s.id === machine.textSize)?.px
 						)}
 					>
-						Παράδειγμα: Καλημέρα! Έτσι θα φαίνονται τα γράμματα.
+						{localize(
+							'Παράδειγμα: Καλημέρα! Έτσι θα φαίνονται τα γράμματα.',
+							'Example: Good morning! This is how the text will look.'
+						)}
 					</p>
 				</div>
 
 				<div class="rounded-xl border border-black/10 bg-white">
 					<p class="px-4 pt-3 text-[11px] font-semibold text-neutral-500">
-						Δείκτης · Μέγεθος δείκτη (ποντικιού)
+						{localize('Δείκτης · Μέγεθος δείκτη (ποντικιού)', 'Pointer · Pointer size')}
 					</p>
 					<p class="px-4 pb-1 text-xs text-neutral-500">
-						Διάλεξε πόσο μεγάλο θα είναι το βελάκι του ποντικιού.
+						{localize(
+							'Διάλεξε πόσο μεγάλο θα είναι το βελάκι του ποντικιού.',
+							'Choose how large the mouse pointer will be.'
+						)}
 					</p>
 					<fieldset class="divide-y divide-black/5">
-						<legend class="sr-only">Μέγεθος δείκτη ποντικιού</legend>
+						<legend class="sr-only">
+							{localize('Μέγεθος δείκτη ποντικιού', 'Mouse pointer size')}
+						</legend>
 						{#each POINTER_SIZES as size (size.id)}
 							<button
 								type="button"
@@ -256,7 +304,12 @@
 								stroke-linejoin="round"
 							/>
 						</svg>
-						<span>Έτσι θα φαίνεται ο δείκτης του ποντικιού.</span>
+						<span>
+							{localize(
+								'Έτσι θα φαίνεται ο δείκτης του ποντικιού.',
+								'This is how the mouse pointer will look.'
+							)}
+						</span>
 					</div>
 				</div>
 			</div>
@@ -269,7 +322,7 @@
 							type="button"
 							role="switch"
 							aria-checked={machine.wifiOn}
-							aria-label="Wi-Fi ενεργό"
+							aria-label={localize('Wi-Fi ενεργό', 'Wi-Fi on')}
 							class={switchClass(machine.wifiOn)}
 							onclick={() => machine.setWifi(!machine.wifiOn)}
 							><span class={knob(machine.wifiOn)}></span></button
@@ -278,7 +331,9 @@
 				</div>
 				{#if machine.wifiOn}
 					<div class="rounded-xl border border-black/10 bg-white">
-						<p class="px-4 pt-3 text-[11px] font-semibold text-neutral-500">Γνωστά δίκτυα</p>
+						<p class="px-4 pt-3 text-[11px] font-semibold text-neutral-500">
+							{localize('Γνωστά δίκτυα', 'Known networks')}
+						</p>
 						<ul class="divide-y divide-black/5">
 							{#each machine.networks as ssid (ssid)}
 								{@const on = machine.connectedSsid === ssid}
@@ -287,13 +342,16 @@
 										type="button"
 										class={row}
 										onclick={() => machine.connect(ssid)}
-										aria-label={on ? `${ssid} (συνδεδεμένο)` : `Σύνδεση στο δίκτυο ${ssid}`}
+										aria-label={on
+											? `${ssid} (${localize('συνδεδεμένο', 'connected')})`
+											: `${localize('Σύνδεση στο δίκτυο', 'Connect to')} ${ssid}`}
 									>
 										<span class="flex items-center gap-2"
 											><Wifi class="h-4 w-4" aria-hidden="true" />{ssid}</span
 										>
 										{#if on}<span class="flex items-center gap-1 text-xs text-[#0a60ff]"
-												><Check class="h-4 w-4" aria-hidden="true" /> Συνδεδεμένο</span
+												><Check class="h-4 w-4" aria-hidden="true" />
+												{localize('Συνδεδεμένο', 'Connected')}</span
 											>{/if}
 									</button>
 								</li>
@@ -302,7 +360,10 @@
 					</div>
 				{:else}
 					<p class="text-xs text-neutral-500">
-						Το Wi-Fi είναι κλειστό. Άνοιξέ το για να δεις τα δίκτυα.
+						{localize(
+							'Το Wi-Fi είναι κλειστό. Άνοιξέ το για να δεις τα δίκτυα.',
+							'Wi-Fi is off. Turn it on to see the networks.'
+						)}
 					</p>
 				{/if}
 			</div>
@@ -313,7 +374,9 @@
 						<span
 							><span class="block font-medium">Bluetooth</span><span
 								class="block text-xs text-neutral-500"
-								>{machine.bluetoothOn ? 'Ενεργό · Ορατό ως «Mac Μαθητή»' : 'Κλειστό'}</span
+								>{machine.bluetoothOn
+									? localize('Ενεργό · Ορατό ως «Mac Μαθητή»', 'On · Visible as “Student’s Mac”')
+									: localize('Κλειστό', 'Off')}</span
 							></span
 						>
 						<button
@@ -332,8 +395,8 @@
 			<div class="px-6 pb-6">
 				<label class="block rounded-xl border border-black/10 bg-white px-4 py-3">
 					<span class="flex items-center justify-between font-medium"
-						><span>Φωτεινότητα</span><span class="text-neutral-500 tabular-nums"
-							>{machine.brightness}%</span
+						><span>{localize('Φωτεινότητα', 'Brightness')}</span><span
+							class="text-neutral-500 tabular-nums">{machine.brightness}%</span
 						></span
 					>
 					<input
@@ -342,11 +405,14 @@
 						max="100"
 						value={machine.brightness}
 						oninput={(e) => (machine.brightness = Number(e.currentTarget.value))}
-						aria-label="Φωτεινότητα οθόνης"
+						aria-label={localize('Φωτεινότητα οθόνης', 'Display brightness')}
 						class="mt-2 h-1.5 w-full cursor-pointer appearance-none rounded-full bg-neutral-200 accent-[#0a60ff]"
 					/>
 					<span class="mt-1 block text-xs text-neutral-500"
-						>Η οθόνη σκουραίνει όσο κατεβάζεις τον διακόπτη.</span
+						>{localize(
+							'Η οθόνη σκουραίνει όσο κατεβάζεις τον διακόπτη.',
+							'The screen dims as you lower the slider.'
+						)}</span
 					>
 				</label>
 			</div>
@@ -354,8 +420,8 @@
 			<div class="px-6 pb-6">
 				<label class="block rounded-xl border border-black/10 bg-white px-4 py-3">
 					<span class="flex items-center justify-between font-medium"
-						><span>Ένταση εξόδου</span><span class="text-neutral-500 tabular-nums"
-							>{machine.volume}%</span
+						><span>{localize('Ένταση εξόδου', 'Output volume')}</span><span
+							class="text-neutral-500 tabular-nums">{machine.volume}%</span
 						></span
 					>
 					<input
@@ -364,7 +430,7 @@
 						max="100"
 						value={machine.volume}
 						oninput={(e) => (machine.volume = Number(e.currentTarget.value))}
-						aria-label="Ένταση ήχου"
+						aria-label={localize('Ένταση ήχου', 'Volume')}
 						class="mt-2 h-1.5 w-full cursor-pointer appearance-none rounded-full bg-neutral-200 accent-[#0a60ff]"
 					/>
 				</label>
@@ -372,9 +438,13 @@
 		{:else if current.id === 'appearance'}
 			<div class="px-6 pb-6">
 				<div class="rounded-xl border border-black/10 bg-white p-4">
-					<p class="mb-3 font-medium">Εμφάνιση</p>
-					<div class="grid grid-cols-2 gap-3" role="radiogroup" aria-label="Εμφάνιση">
-						{#each [{ id: 'light', label: 'Φωτεινή', bg: 'bg-white' }, { id: 'dark', label: 'Σκοτεινή', bg: 'bg-neutral-800' }] as opt (opt.id)}
+					<p class="mb-3 font-medium">{localize('Εμφάνιση', 'Appearance')}</p>
+					<div
+						class="grid grid-cols-2 gap-3"
+						role="radiogroup"
+						aria-label={localize('Εμφάνιση', 'Appearance')}
+					>
+						{#each [{ id: 'light', label: localize('Φωτεινή', 'Light'), bg: 'bg-white' }, { id: 'dark', label: localize('Σκοτεινή', 'Dark'), bg: 'bg-neutral-800' }] as opt (opt.id)}
 							<button
 								type="button"
 								role="radio"
@@ -393,7 +463,12 @@
 							</button>
 						{/each}
 					</div>
-					<p class="mt-3 text-xs text-neutral-500">Η επιφάνεια εργασίας αλλάζει αμέσως χρώμα.</p>
+					<p class="mt-3 text-xs text-neutral-500">
+						{localize(
+							'Η επιφάνεια εργασίας αλλάζει αμέσως χρώμα.',
+							'The desktop changes colour immediately.'
+						)}
+					</p>
 				</div>
 			</div>
 		{:else}
@@ -401,8 +476,10 @@
 				<div class="rounded-xl border border-black/10 bg-white p-4 text-neutral-600">
 					<p class="font-medium text-neutral-800">{current.label}</p>
 					<p class="mt-1 text-xs">
-						Αυτή η κατηγορία υπάρχει σε κάθε Mac, αλλά δεν περιλαμβάνεται σε αυτή την άσκηση.
-						Διάλεξε «Προσβασιμότητα» για το μάθημα.
+						{localize(
+							'Αυτή η κατηγορία υπάρχει σε κάθε Mac, αλλά δεν περιλαμβάνεται σε αυτή την άσκηση. Διάλεξε «Προσβασιμότητα» για το μάθημα.',
+							'This category exists on every Mac, but it is not included in this exercise. Choose “Accessibility” for the lesson.'
+						)}
 					</p>
 				</div>
 			</div>

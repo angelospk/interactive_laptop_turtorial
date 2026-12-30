@@ -2,6 +2,7 @@
 	import Search from '@lucide/svelte/icons/search';
 	import Mic from '@lucide/svelte/icons/mic';
 	import { cn } from '$lib/utils';
+	import { localize } from '$lib/i18n/ui';
 	import { AppIcon } from '$lib/components/ui/app-icon';
 	import CloudSun from '@lucide/svelte/icons/cloud-sun';
 	import type { MobileSimApp, MobileVariant } from '$lib/lessons/mobileSim';
@@ -58,10 +59,12 @@
 
 	const clock = $derived(phoneTime(now));
 	const weekday = $derived.by(() => {
-		const day = now.toLocaleDateString('el-GR', { weekday: 'long' });
+		const day = now.toLocaleDateString(localize('el-GR', 'en-US'), { weekday: 'long' });
 		return day[0].toUpperCase() + day.slice(1);
 	});
-	const date = $derived(now.toLocaleDateString('el-GR', { day: 'numeric', month: 'long' }));
+	const date = $derived(
+		now.toLocaleDateString(localize('el-GR', 'en-US'), { day: 'numeric', month: 'long' })
+	);
 
 	let searchNotice = $state('');
 </script>
@@ -71,7 +74,7 @@
 		type="button"
 		onclick={() => onOpenApp(app.id)}
 		{disabled}
-		aria-label={`Άνοιγμα ${app.label}`}
+		aria-label={`${localize('Άνοιγμα', 'Open')} ${app.label}`}
 		data-guide={`app-${app.id}`}
 		class="flex flex-col items-center justify-start gap-1 rounded-2xl p-1 transition focus-visible:ring-4 focus-visible:ring-white/80 focus-visible:outline-none active:scale-95 active:brightness-75 disabled:opacity-60"
 	>
@@ -114,13 +117,15 @@
 		type="button"
 		{disabled}
 		onclick={() =>
-			(searchNotice =
-				'Η αναζήτηση Google: γράφεις ή λες τι ψάχνεις. Δεν χρειάζεται σε αυτό το μάθημα.')}
-		aria-label="Αναζήτηση Google"
+			(searchNotice = localize(
+				'Η αναζήτηση Google: γράφεις ή λες τι ψάχνεις. Δεν χρειάζεται σε αυτό το μάθημα.',
+				'Google search: type or say what you are looking for. Not needed in this lesson.'
+			))}
+		aria-label={localize('Αναζήτηση Google', 'Google search')}
 		class="mx-1 flex h-12 w-[calc(100%-0.5rem)] items-center gap-3 rounded-full bg-white/95 px-4 text-sm text-slate-600 shadow-md focus-visible:ring-4 focus-visible:ring-white/80 focus-visible:outline-none"
 	>
 		<span class="text-lg font-bold text-[#4285f4]" aria-hidden="true">G</span>
-		<span class="flex-1 text-left">Αναζήτηση</span>
+		<span class="flex-1 text-left">{localize('Αναζήτηση', 'Search')}</span>
 		<Mic class="h-5 w-5 text-[#ea4335]" aria-hidden="true" />
 	</button>
 	{@render searchNote()}
@@ -156,18 +161,22 @@
 					class="flex h-[132px] flex-col justify-between rounded-[22px] bg-gradient-to-b from-[#3f8fe0] to-[#7cbcf0] p-3.5 shadow-md"
 				>
 					<div>
-						<p class="text-[15px] leading-tight font-semibold">Αθήνα</p>
+						<p class="text-[15px] leading-tight font-semibold">
+							{localize('Αθήνα', 'Athens')}
+						</p>
 						<p class="text-[40px] leading-none font-light">18°</p>
 					</div>
 					<div class="text-[12px] leading-tight font-medium">
 						<CloudSun class="mb-1 h-5 w-5" />
-						Λίγα σύννεφα
+						{localize('Λίγα σύννεφα', 'Partly cloudy')}
 					</div>
 				</div>
 				<div class="flex h-[132px] flex-col rounded-[22px] bg-white p-3.5 text-slate-900 shadow-md">
 					<p class="text-[12px] font-semibold text-[#d70015]">{weekday}</p>
 					<p class="text-[40px] leading-none">{now.getDate()}</p>
-					<p class="mt-auto text-[12px] leading-tight text-slate-500">Κανένα συμβάν σήμερα</p>
+					<p class="mt-auto text-[12px] leading-tight text-slate-500">
+						{localize('Κανένα συμβάν σήμερα', 'No events today')}
+					</p>
 				</div>
 			</div>
 			{@render grid()}
@@ -179,14 +188,17 @@
 				type="button"
 				{disabled}
 				onclick={() =>
-					(searchNotice =
-						'Η αναζήτηση του iPhone βρίσκει εφαρμογές και επαφές. Δεν χρειάζεται σε αυτό το μάθημα.')}
+					(searchNotice = localize(
+						'Η αναζήτηση του iPhone βρίσκει εφαρμογές και επαφές. Δεν χρειάζεται σε αυτό το μάθημα.',
+						'iPhone search finds apps and contacts. Not needed in this lesson.'
+					))}
 				class="mx-auto flex h-11 items-center rounded-full focus-visible:ring-4 focus-visible:ring-white/80 focus-visible:outline-none"
 			>
 				<span
 					class="flex h-8 items-center gap-1 rounded-full bg-white/25 px-3.5 text-[13px] font-medium backdrop-blur-md"
 				>
-					<Search class="h-3.5 w-3.5" aria-hidden="true" /> Αναζήτηση
+					<Search class="h-3.5 w-3.5" aria-hidden="true" />
+					{localize('Αναζήτηση', 'Search')}
 				</span>
 			</button>
 			{@render dock('rounded-[30px] bg-white/25 py-3 backdrop-blur-xl -mb-4')}
@@ -200,7 +212,7 @@
 				</div>
 				<div class="flex flex-col items-end pb-0.5" aria-hidden="true">
 					<CloudSun class="h-7 w-7" />
-					<p class="mt-1 text-[15px] font-medium">18° Αθήνα</p>
+					<p class="mt-1 text-[15px] font-medium">18° {localize('Αθήνα', 'Athens')}</p>
 				</div>
 			</div>
 			{@render googleBar()}

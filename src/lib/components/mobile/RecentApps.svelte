@@ -1,6 +1,7 @@
 <script lang="ts">
 	import X from '@lucide/svelte/icons/x';
 	import { cn } from '$lib/utils';
+	import { localize } from '$lib/i18n/ui';
 	import { AppIcon } from '$lib/components/ui/app-icon';
 	import type { MobileSimApp, MobileVariant } from '$lib/lessons/mobileSim';
 	import PhoneWallpaper from './PhoneWallpaper.svelte';
@@ -86,11 +87,11 @@
 >
 	<div class="absolute -inset-6 -z-10 blur-lg brightness-[.45]"><PhoneWallpaper {variant} /></div>
 	<div class="flex shrink-0 items-center justify-between px-4 pt-1">
-		<h2 class="text-base font-semibold">Πρόσφατες εφαρμογές</h2>
+		<h2 class="text-base font-semibold">{localize('Πρόσφατες εφαρμογές', 'Recent apps')}</h2>
 		<button
 			type="button"
 			onclick={onClose}
-			aria-label="Κλείσιμο πρόσφατων"
+			aria-label={localize('Κλείσιμο πρόσφατων', 'Close recents')}
 			data-phone-back
 			class="flex h-11 w-11 items-center justify-center rounded-full bg-white/15 focus-visible:ring-4 focus-visible:ring-blue-400 focus-visible:outline-none"
 		>
@@ -99,7 +100,9 @@
 	</div>
 
 	{#if cards.length === 0}
-		<p class="m-auto px-8 text-center text-base text-white/80">Καμία πρόσφατη εφαρμογή.</p>
+		<p class="m-auto px-8 text-center text-base text-white/80">
+			{localize('Καμία πρόσφατη εφαρμογή.', 'No recent apps.')}
+		</p>
 	{:else}
 		<div
 			class={cn(
@@ -143,7 +146,7 @@
 					</div>
 					<button
 						type="button"
-						aria-label={`Επιστροφή στην εφαρμογή ${app.label}`}
+						aria-label={`${localize('Επιστροφή στην εφαρμογή', 'Return to')} ${app.label}`}
 						onclick={() => onOpen(app.id)}
 						class={cn(
 							'relative block w-full overflow-hidden rounded-[22px] bg-[#f4f5f8] p-3.5 text-left shadow-xl focus-visible:ring-4 focus-visible:ring-blue-400 focus-visible:outline-none',
@@ -162,7 +165,7 @@
 							<span class="absolute inset-0 flex items-center justify-center bg-white/75 p-2">
 								<span
 									class="rounded-xl bg-white px-3 py-2 text-center text-sm font-semibold text-red-700 shadow-md"
-									>Δεν ανταποκρίνεται</span
+									>{localize('Δεν ανταποκρίνεται', 'Not responding')}</span
 								>
 							</span>
 						{/if}
@@ -170,16 +173,20 @@
 					<button
 						type="button"
 						onclick={() => dismiss(app.id)}
-						aria-label={`Κλείσιμο ${app.label}`}
+						aria-label={`${localize('Κλείσιμο', 'Close')} ${app.label}`}
 						class="flex min-h-11 w-full items-center justify-center gap-1.5 rounded-full bg-white/20 text-[15px] font-medium transition focus-visible:ring-4 focus-visible:ring-blue-400 focus-visible:outline-none active:bg-white/30"
 					>
-						<X class="h-4 w-4" aria-hidden="true" /> Κλείσιμο
+						<X class="h-4 w-4" aria-hidden="true" />
+						{localize('Κλείσιμο', 'Close')}
 					</button>
 				</div>
 			{/each}
 		</div>
 		<p class="shrink-0 px-6 pt-2 text-center text-[13px] text-white/80">
-			Σύρε μια κάρτα προς τα πάνω ή πάτησε «Κλείσιμο».
+			{localize(
+				'Σύρε μια κάρτα προς τα πάνω ή πάτησε «Κλείσιμο».',
+				'Swipe a card up or tap “Close”.'
+			)}
 		</p>
 	{/if}
 </div>

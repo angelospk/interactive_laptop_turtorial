@@ -2,6 +2,7 @@
 	import MessageSquare from '@lucide/svelte/icons/message-square';
 	import ShieldCheck from '@lucide/svelte/icons/shield-check';
 	import MobileBrowser from './MobileBrowser.svelte';
+	import { localize } from '$lib/i18n/ui';
 	import type { MobileVariant } from '$lib/lessons/mobileSim';
 
 	/**
@@ -14,7 +15,7 @@
 		onEvent,
 		url,
 		code,
-		serviceName = 'Τράπεζα',
+		serviceName = localize('Τράπεζα', 'Bank'),
 		variant = 'android'
 	}: {
 		onEvent: (action: string, data?: Record<string, unknown>) => void;
@@ -38,7 +39,10 @@
 			done = true;
 			error = '';
 		} else {
-			error = 'Λάθος κωδικός. Δες ξανά το SMS και δοκίμασε πάλι.';
+			error = localize(
+				'Λάθος κωδικός. Δες ξανά το SMS και δοκίμασε πάλι.',
+				'Wrong code. Check the SMS again and try again.'
+			);
 		}
 	}
 </script>
@@ -53,12 +57,17 @@
 				{variant === 'ios' ? 'Safari' : 'Chrome'}
 			</p>
 			<p class="text-sm">
-				Εδώ ανοίγουν οι ιστοσελίδες. Σε αυτό το μάθημα δεν χρειάζεται ο περιηγητής.
+				{localize(
+					'Εδώ ανοίγουν οι ιστοσελίδες. Σε αυτό το μάθημα δεν χρειάζεται ο περιηγητής.',
+					'Websites open here. You do not need the browser in this lesson.'
+				)}
 			</p>
 		</div>
 	{:else}
 		<div class="space-y-4 p-5">
-			<p class="text-lg font-bold text-slate-900">{serviceName}: Σύνδεση</p>
+			<p class="text-lg font-bold text-slate-900">
+				{serviceName}: {localize('Σύνδεση', 'Sign in')}
+			</p>
 
 			{#if done}
 				<div class="flex flex-col items-center gap-3 py-6 text-center">
@@ -67,22 +76,29 @@
 					>
 						<ShieldCheck class="h-7 w-7" aria-hidden="true" />
 					</span>
-					<p class="text-base font-semibold text-slate-800">Συνδεθήκατε με ασφάλεια.</p>
+					<p class="text-base font-semibold text-slate-800">
+						{localize('Συνδεθήκατε με ασφάλεια.', 'You signed in securely.')}
+					</p>
 				</div>
 			{:else}
 				<p class="text-sm text-slate-600">
-					Στείλαμε έναν 6ψήφιο κωδικό μιας χρήσης στο κινητό σας με SMS. Γράψ' τον για να μπεις.
+					{localize(
+						"Στείλαμε έναν 6ψήφιο κωδικό μιας χρήσης στο κινητό σας με SMS. Γράψ' τον για να μπεις.",
+						'We sent a 6-digit one-time code to your phone by SMS. Type it in to continue.'
+					)}
 				</p>
 
 				<!-- Simulated SMS notification (the code arrives here) -->
 				<div class="rounded-xl border border-slate-200 bg-slate-50 p-3">
 					<p class="flex items-center gap-2 text-xs font-semibold text-slate-500">
-						<MessageSquare class="h-4 w-4" aria-hidden="true" /> Νέο SMS
+						<MessageSquare class="h-4 w-4" aria-hidden="true" />
+						{localize('Νέο SMS', 'New SMS')}
 					</p>
 					{#if smsRevealed}
 						<p data-testid="sms-code" class="mt-1 text-base text-slate-800">
-							Ο κωδικός σας είναι <strong class="tracking-widest">{code}</strong>. Μην τον πείτε σε
-							κανέναν.
+							{localize('Ο κωδικός σας είναι ', 'Your code is ')}<strong class="tracking-widest"
+								>{code}</strong
+							>{localize('. Μην τον πείτε σε κανέναν.', '. Do not share it with anyone.')}
 						</p>
 					{:else}
 						<button
@@ -90,7 +106,7 @@
 							onclick={() => (smsRevealed = true)}
 							class="mt-1 text-base font-medium text-blue-600 underline focus-visible:ring-4 focus-visible:ring-blue-400 focus-visible:outline-none"
 						>
-							Άνοιξε το SMS
+							{localize('Άνοιξε το SMS', 'Open the SMS')}
 						</button>
 					{/if}
 				</div>
@@ -99,7 +115,7 @@
 					<input
 						inputmode="numeric"
 						bind:value={entered}
-						aria-label="Κωδικός μιας χρήσης"
+						aria-label={localize('Κωδικός μιας χρήσης', 'One-time code')}
 						placeholder="______"
 						class="w-full rounded-xl border border-slate-300 px-4 py-3 text-center text-xl tracking-widest text-slate-900 focus-visible:ring-4 focus-visible:ring-blue-400 focus-visible:outline-none"
 					/>
@@ -110,7 +126,7 @@
 						type="submit"
 						class="w-full rounded-xl bg-blue-600 py-3 text-base font-semibold text-white focus-visible:ring-4 focus-visible:ring-blue-400 focus-visible:outline-none"
 					>
-						Επιβεβαίωση
+						{localize('Επιβεβαίωση', 'Confirm')}
 					</button>
 				</form>
 			{/if}

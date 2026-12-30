@@ -15,6 +15,7 @@
 	import CircleUser from '@lucide/svelte/icons/circle-user';
 	import Smartphone from '@lucide/svelte/icons/smartphone';
 	import { cn } from '$lib/utils';
+	import { localize } from '$lib/i18n/ui';
 	import { PhoneState, type PhoneFontSize } from '../phoneState.svelte';
 	import type { MobileVariant } from '$lib/lessons/mobileSim';
 
@@ -65,20 +66,20 @@
 	let otherTitle = $state('');
 
 	const SIZES: { id: PhoneFontSize; label: string; sample: string }[] = [
-		{ id: 'small', label: 'Μικρά', sample: 'text-sm' },
-		{ id: 'medium', label: 'Μεσαία', sample: 'text-base' },
-		{ id: 'large', label: 'Μεγάλα', sample: 'text-xl' }
+		{ id: 'small', label: localize('Μικρά', 'Small'), sample: 'text-sm' },
+		{ id: 'medium', label: localize('Μεσαία', 'Medium'), sample: 'text-base' },
+		{ id: 'large', label: localize('Μεγάλα', 'Large'), sample: 'text-xl' }
 	];
 
 	const TITLES: Record<SettingsPage, string> = {
-		root: 'Ρυθμίσεις',
-		font: 'Μέγεθος γραμμάτων',
+		root: localize('Ρυθμίσεις', 'Settings'),
+		font: localize('Μέγεθος γραμμάτων', 'Text size'),
 		wifi: 'Wi-Fi',
-		night: 'Νυχτερινή λειτουργία',
-		find: 'Εύρεση συσκευής',
+		night: localize('Νυχτερινή λειτουργία', 'Night mode'),
+		find: localize('Εύρεση συσκευής', 'Find device'),
 		bluetooth: 'Bluetooth',
-		sound: 'Ήχος και δόνηση',
-		display: 'Οθόνη',
+		sound: localize('Ήχος και δόνηση', 'Sound & vibration'),
+		display: localize('Οθόνη', 'Display'),
 		other: ''
 	};
 	const title = $derived(page === 'other' ? otherTitle : TITLES[page]);
@@ -115,7 +116,9 @@
 			label: 'Wi-Fi',
 			icon: Wifi,
 			tint: 'bg-blue-500',
-			value: phone.wifiOn ? (phone.connectedSsid ?? 'Χωρίς σύνδεση') : 'Κλειστό',
+			value: phone.wifiOn
+				? (phone.connectedSsid ?? localize('Χωρίς σύνδεση', 'Not connected'))
+				: localize('Κλειστό', 'Off'),
 			go: () => (page = 'wifi')
 		},
 		{
@@ -123,12 +126,12 @@
 			label: 'Bluetooth',
 			icon: Bluetooth,
 			tint: 'bg-blue-600',
-			value: phone.bluetoothOn ? 'Ενεργό' : 'Κλειστό',
+			value: phone.bluetoothOn ? localize('Ενεργό', 'On') : localize('Κλειστό', 'Off'),
 			go: () => (page = 'bluetooth')
 		},
 		{
 			id: 'sound',
-			label: 'Ήχος και δόνηση',
+			label: localize('Ήχος και δόνηση', 'Sound & vibration'),
 			icon: Volume2,
 			tint: 'bg-rose-500',
 			value: `${phone.volume}%`,
@@ -136,7 +139,7 @@
 		},
 		{
 			id: 'display',
-			label: 'Οθόνη',
+			label: localize('Οθόνη', 'Display'),
 			icon: Sun,
 			tint: 'bg-sky-500',
 			value: `${phone.brightness}%`,
@@ -144,7 +147,7 @@
 		},
 		{
 			id: 'font',
-			label: 'Μέγεθος γραμμάτων',
+			label: localize('Μέγεθος γραμμάτων', 'Text size'),
 			icon: Type,
 			tint: 'bg-indigo-500',
 			value: SIZES.find((s) => s.id === phone.fontSize)?.label ?? '',
@@ -152,35 +155,35 @@
 		},
 		{
 			id: 'night',
-			label: 'Νυχτερινή λειτουργία',
+			label: localize('Νυχτερινή λειτουργία', 'Night mode'),
 			icon: Moon,
 			tint: 'bg-violet-600',
-			value: phone.nightMode ? 'Ανοιχτή' : 'Κλειστή',
+			value: phone.nightMode ? localize('Ανοιχτή', 'On') : localize('Κλειστή', 'Off'),
 			go: () => (page = 'night')
 		},
 		{
 			id: 'find',
-			label: 'Εύρεση συσκευής',
+			label: localize('Εύρεση συσκευής', 'Find device'),
 			icon: MapPin,
 			tint: 'bg-emerald-600',
-			value: phone.findDevice ? 'Ενεργή' : 'Ανενεργή',
+			value: phone.findDevice ? localize('Ενεργή', 'On') : localize('Ανενεργή', 'Off'),
 			go: () => (page = 'find')
 		},
 		{
 			id: 'notifications',
-			label: 'Ειδοποιήσεις',
+			label: localize('Ειδοποιήσεις', 'Notifications'),
 			icon: Bell,
 			tint: 'bg-red-500',
 			value: '',
-			go: () => openOther('Ειδοποιήσεις')
+			go: () => openOther(localize('Ειδοποιήσεις', 'Notifications'))
 		},
 		{
 			id: 'security',
-			label: 'Ασφάλεια και απόρρητο',
+			label: localize('Ασφάλεια και απόρρητο', 'Security & privacy'),
 			icon: Lock,
 			tint: 'bg-slate-600',
 			value: '',
-			go: () => openOther('Ασφάλεια και απόρρητο')
+			go: () => openOther(localize('Ασφάλεια και απόρρητο', 'Security & privacy'))
 		}
 	]);
 
@@ -229,14 +232,17 @@
 	);
 	const topCard = $derived(
 		isXiaomi
-			? { label: 'Σχετικά με το τηλέφωνο', sub: 'Μοντέλο, χώρος, έκδοση' }
+			? {
+					label: localize('Σχετικά με το τηλέφωνο', 'About phone'),
+					sub: localize('Μοντέλο, χώρος, έκδοση', 'Model, storage, version')
+				}
 			: {
 					label: isIos
-						? 'Λογαριασμός Apple'
+						? localize('Λογαριασμός Apple', 'Apple Account')
 						: isSamsung
-							? 'Λογαριασμός Samsung'
-							: 'Λογαριασμός Google',
-					sub: 'Αντίγραφα και συγχρονισμός'
+							? localize('Λογαριασμός Samsung', 'Samsung Account')
+							: localize('Λογαριασμός Google', 'Google Account'),
+					sub: localize('Αντίγραφα και συγχρονισμός', 'Backup & sync')
 				}
 	);
 
@@ -283,8 +289,8 @@
 		<input
 			type="search"
 			bind:value={query}
-			placeholder="Αναζήτηση ρυθμίσεων"
-			aria-label="Αναζήτηση ρυθμίσεων"
+			placeholder={localize('Αναζήτηση ρυθμίσεων', 'Search settings')}
+			aria-label={localize('Αναζήτηση ρυθμίσεων', 'Search settings')}
 			class="min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-slate-600"
 		/>
 	</label>
@@ -309,7 +315,7 @@
 								: 'px-4 pt-5 text-[28px] leading-tight'
 				)}
 			>
-				Ρυθμίσεις
+				{localize('Ρυθμίσεις', 'Settings')}
 			</h2>
 			{@render searchField()}
 			{#if !query.trim()}
@@ -358,7 +364,10 @@
 						</li>
 					{:else}
 						<li class="px-4 py-6 text-center text-base text-slate-600">
-							Καμία ρύθμιση για «{query.trim()}».
+							{localize(
+								`Καμία ρύθμιση για «${query.trim()}».`,
+								`No settings for “${query.trim()}”.`
+							)}
 						</li>
 					{/each}
 				</ul>
@@ -369,7 +378,7 @@
 			<button
 				type="button"
 				onclick={() => (page = 'root')}
-				aria-label="Πίσω στις Ρυθμίσεις"
+				aria-label={localize('Πίσω στις Ρυθμίσεις', 'Back to Settings')}
 				data-phone-back
 				class={cn(
 					'flex h-11 min-w-11 items-center justify-center rounded-full focus-visible:ring-4 focus-visible:ring-blue-400 focus-visible:outline-none active:bg-black/5',
@@ -400,7 +409,7 @@
 					SIZES.find((s) => s.id === phone.fontSize)?.sample
 				)}
 			>
-				Έτσι θα φαίνονται τα γράμματα.
+				{localize('Έτσι θα φαίνονται τα γράμματα.', 'This is how the text will look.')}
 			</p>
 			{#each SIZES as size (size.id)}
 				<button
@@ -430,20 +439,22 @@
 					type="button"
 					role="switch"
 					aria-checked={phone.wifiOn}
-					aria-label="Wi-Fi ενεργό"
+					aria-label={localize('Wi-Fi ενεργό', 'Wi-Fi on')}
 					onclick={() => phone.setWifi(!phone.wifiOn)}
 					class={switchClass(phone.wifiOn)}><span class={knob(phone.wifiOn)}></span></button
 				>
 			</div>
 			{#if phone.wifiOn}
-				<p class="px-7 pt-1 text-[14px] font-medium text-slate-600">Διαθέσιμα δίκτυα</p>
+				<p class="px-7 pt-1 text-[14px] font-medium text-slate-600">
+					{localize('Διαθέσιμα δίκτυα', 'Available networks')}
+				</p>
 				<ul class={cn(card, 'divide-y divide-slate-200')}>
 					{#each wifiNetworks as ssid (ssid)}
 						<li>
 							<button
 								type="button"
 								onclick={() => connect(ssid)}
-								aria-label={`Σύνδεση στο δίκτυο ${ssid}`}
+								aria-label={`${localize('Σύνδεση στο δίκτυο', 'Connect to')} ${ssid}`}
 								class="flex min-h-[52px] w-full items-center gap-3 px-4 py-3 text-left transition focus-visible:ring-4 focus-visible:ring-blue-400 focus-visible:outline-none active:bg-slate-50"
 							>
 								{#if phone.connectedSsid === ssid}<Check
@@ -454,7 +465,7 @@
 								<Lock class="h-4 w-4 text-slate-400" aria-hidden="true" />
 								<Wifi class="h-5 w-5 text-slate-500" aria-hidden="true" />
 								{#if phone.connectedSsid === ssid}
-									<span class="sr-only">Συνδέθηκε</span>
+									<span class="sr-only">{localize('Συνδέθηκε', 'Connected')}</span>
 								{/if}
 							</button>
 						</li>
@@ -462,45 +473,73 @@
 				</ul>
 				{#if phone.connectedSsid}
 					<p class="px-7 text-[15px] text-emerald-800" role="status">
-						Συνδέθηκε στο «{phone.connectedSsid}».
+						{localize(
+							`Συνδέθηκε στο «${phone.connectedSsid}».`,
+							`Connected to “${phone.connectedSsid}”.`
+						)}
 					</p>
 				{/if}
 			{:else}
 				<p class="px-7 text-[15px] text-slate-600">
-					Το Wi-Fi είναι κλειστό. Άνοιξε τον διακόπτη για να δεις τα δίκτυα.
+					{localize(
+						'Το Wi-Fi είναι κλειστό. Άνοιξε τον διακόπτη για να δεις τα δίκτυα.',
+						'Wi-Fi is off. Turn on the switch to see the networks.'
+					)}
 				</p>
 			{/if}
 		</div>
 	{:else if page === 'night'}
 		{@render togglePage(
-			'Νυχτερινή λειτουργία',
-			'Ζεσταίνει τα χρώματα το βράδυ για να ξεκουράζονται τα μάτια σου.',
+			localize('Νυχτερινή λειτουργία', 'Night mode'),
+			localize(
+				'Ζεσταίνει τα χρώματα το βράδυ για να ξεκουράζονται τα μάτια σου.',
+				'Warms the colours at night so your eyes can rest.'
+			),
 			phone.nightMode,
 			toggleNight
 		)}
 	{:else if page === 'find'}
 		{@render togglePage(
-			'Εύρεση συσκευής',
-			'Αν χαθεί το κινητό, μπορείς να το βρεις από άλλη συσκευή. Καλό είναι να είναι ενεργή.',
+			localize('Εύρεση συσκευής', 'Find device'),
+			localize(
+				'Αν χαθεί το κινητό, μπορείς να το βρεις από άλλη συσκευή. Καλό είναι να είναι ενεργή.',
+				'If you lose your phone, you can find it from another device. It is best to keep it on.'
+			),
 			phone.findDevice,
 			toggleFind
 		)}
 	{:else if page === 'bluetooth'}
 		{@render togglePage(
 			'Bluetooth',
-			'Συνδέει ασύρματα ακουστικά, ηχεία και το αυτοκίνητο. Δεν χρειάζεται σε αυτό το μάθημα.',
+			localize(
+				'Συνδέει ασύρματα ακουστικά, ηχεία και το αυτοκίνητο. Δεν χρειάζεται σε αυτό το μάθημα.',
+				'Connects wireless headphones, speakers and your car. Not needed in this lesson.'
+			),
 			phone.bluetoothOn,
 			() => (phone.bluetoothOn = !phone.bluetoothOn)
 		)}
 	{:else if page === 'sound'}
-		{@render sliderPage('Ένταση ήχου', phone.volume, (v) => (phone.volume = v), 0)}
+		{@render sliderPage(
+			localize('Ένταση ήχου', 'Volume'),
+			phone.volume,
+			(v) => (phone.volume = v),
+			0
+		)}
 	{:else if page === 'display'}
-		{@render sliderPage('Φωτεινότητα', phone.brightness, (v) => (phone.brightness = v), 10)}
+		{@render sliderPage(
+			localize('Φωτεινότητα', 'Brightness'),
+			phone.brightness,
+			(v) => (phone.brightness = v),
+			10
+		)}
 	{:else}
 		<div class={cn(card, 'mt-2 p-4 text-slate-600')}>
 			<p class="text-base font-medium text-slate-900">{otherTitle}</p>
 			<p class="mt-1 text-sm">
-				Αυτή η ρύθμιση υπάρχει σε κάθε κινητό, αλλά δεν χρειάζεται σε αυτό το μάθημα.
+				{localize(
+					'Αυτή η ρύθμιση υπάρχει σε κάθε κινητό, αλλά δεν χρειάζεται σε αυτό το μάθημα.',
+					'This setting exists on every phone, but it is not needed in this lesson.'
+				)}
 			</p>
 		</div>
 	{/if}
@@ -542,7 +581,10 @@
 			/>
 		</label>
 		<p class="text-[15px] text-slate-600">
-			Σύρε τη μπάρα δεξιά ή αριστερά. Η αλλαγή φαίνεται αμέσως.
+			{localize(
+				'Σύρε τη μπάρα δεξιά ή αριστερά. Η αλλαγή φαίνεται αμέσως.',
+				'Slide the bar right or left. The change is shown immediately.'
+			)}
 		</p>
 	</div>
 {/snippet}

@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { cn } from '$lib/utils';
+	import { localize } from '$lib/i18n/ui';
 	import { onDestroy, type Snippet } from 'svelte';
 	import Plane from '@lucide/svelte/icons/plane';
 	import Flashlight from '@lucide/svelte/icons/flashlight';
@@ -95,9 +96,11 @@
 	}
 
 	const BUTTON_LABEL = $derived<Record<string, string>>({
-		power: isIos ? 'Πλαϊνό κουμπί' : 'Κουμπί λειτουργίας',
-		'volume-up': 'Ένταση πάνω',
-		'volume-down': 'Ένταση κάτω'
+		power: isIos
+			? localize('Πλαϊνό κουμπί', 'Side button')
+			: localize('Κουμπί λειτουργίας', 'Power button'),
+		'volume-up': localize('Ένταση πάνω', 'Volume up'),
+		'volume-down': localize('Ένταση κάτω', 'Volume down')
 	});
 
 	// The three-button order both brands ship with: recents, home, back.
@@ -127,7 +130,11 @@
 	const battery = $derived(phone ? phone.batteryPercent : 100);
 	const dim = $derived(phone ? Math.min(0.75, (100 - phone.brightness) / 100) : 0);
 	const warm = $derived(phone ? phone.nightMode : false);
-	const pullLabel = $derived(isIos ? 'Κέντρο ελέγχου' : 'Γρήγορες ρυθμίσεις');
+	const pullLabel = $derived(
+		isIos
+			? localize('Κέντρο ελέγχου', 'Control Center')
+			: localize('Γρήγορες ρυθμίσεις', 'Quick Settings')
+	);
 </script>
 
 {#snippet hardware(id: string, place: string)}
@@ -198,7 +205,7 @@
 			<!-- iOS, One UI and HyperOS write the percentage inside the battery. -->
 			<span
 				role="img"
-				aria-label={`Μπαταρία ${battery}%`}
+				aria-label={`${localize('Μπαταρία', 'Battery')} ${battery}%`}
 				class={cn(
 					'relative ml-px flex h-[14px] w-[27px] items-center justify-center overflow-hidden text-[10.5px] leading-none font-bold tabular-nums',
 					isXiaomi ? 'rounded-[4px]' : isSamsung ? 'rounded-full' : 'rounded-[4.5px]'
@@ -214,7 +221,7 @@
 		{:else}
 			<span
 				role="img"
-				aria-label={`Μπαταρία ${battery}%`}
+				aria-label={`${localize('Μπαταρία', 'Battery')} ${battery}%`}
 				class="relative inline-block h-[14px] w-[9px] rounded-[2px] border border-current"
 			>
 				<span
@@ -303,12 +310,12 @@
 	)}
 	role="group"
 	aria-label={isIos
-		? 'Προσομοίωση οθόνης iPhone'
+		? localize('Προσομοίωση οθόνης iPhone', 'iPhone screen simulation')
 		: isSamsung
-			? 'Προσομοίωση οθόνης Samsung'
+			? localize('Προσομοίωση οθόνης Samsung', 'Samsung screen simulation')
 			: isXiaomi
-				? 'Προσομοίωση οθόνης Xiaomi'
-				: 'Προσομοίωση οθόνης Android'}
+				? localize('Προσομοίωση οθόνης Xiaomi', 'Xiaomi screen simulation')
+				: localize('Προσομοίωση οθόνης Android', 'Android screen simulation')}
 >
 	<!-- Side keys where each phone has them: iPhone (and the shipped Android
 	     lesson's wording) volume left, Samsung and Xiaomi everything right. -->
@@ -366,8 +373,11 @@
 					}}
 					class="chrome status absolute inset-x-0 z-10 cursor-grab touch-none focus-visible:ring-4 focus-visible:ring-blue-400 focus-visible:outline-none focus-visible:ring-inset"
 					title={isIos
-						? 'Σύρε προς τα κάτω για το Κέντρο ελέγχου'
-						: 'Σύρε προς τα κάτω για τις γρήγορες ρυθμίσεις'}
+						? localize('Σύρε προς τα κάτω για το Κέντρο ελέγχου', 'Swipe down for Control Center')
+						: localize(
+								'Σύρε προς τα κάτω για τις γρήγορες ρυθμίσεις',
+								'Swipe down for Quick Settings'
+							)}
 				>
 					{@render statusContent()}
 				</button>
@@ -411,7 +421,7 @@
 							type="button"
 							data-testid="mobile-recents-button"
 							onclick={onRecents}
-							aria-label="Πρόσφατες εφαρμογές"
+							aria-label={localize('Πρόσφατες εφαρμογές', 'Recent apps')}
 							class="nav-button">{@render recentsGlyph()}</button
 						>
 					{:else}
@@ -421,12 +431,15 @@
 						<button
 							type="button"
 							onclick={onHome}
-							aria-label="Αρχική οθόνη"
+							aria-label={localize('Αρχική οθόνη', 'Home screen')}
 							data-guide="phone-home"
 							class="nav-button">{@render homeGlyph()}</button
 						>
-						<button type="button" onclick={goBack} aria-label="Πίσω" class="nav-button"
-							>{@render backGlyph()}</button
+						<button
+							type="button"
+							onclick={goBack}
+							aria-label={localize('Πίσω', 'Back')}
+							class="nav-button">{@render backGlyph()}</button
 						>
 					{:else}
 						<span class="nav-button">{@render homeGlyph()}</span>
@@ -441,7 +454,7 @@
 						<button
 							type="button"
 							onclick={onHome}
-							aria-label="Αρχική οθόνη"
+							aria-label={localize('Αρχική οθόνη', 'Home screen')}
 							data-guide="phone-home"
 							class="pointer-events-auto flex h-11 justify-center rounded-xl px-6 focus-visible:ring-4 focus-visible:ring-blue-400 focus-visible:outline-none"
 							>{@render homeGlyph()}</button
@@ -454,7 +467,7 @@
 							type="button"
 							data-testid="mobile-recents-button"
 							onclick={onRecents}
-							aria-label="Πρόσφατες εφαρμογές"
+							aria-label={localize('Πρόσφατες εφαρμογές', 'Recent apps')}
 							class="pointer-events-auto absolute right-3 bottom-0 flex h-11 w-11 items-center justify-center rounded-xl focus-visible:ring-4 focus-visible:ring-blue-400 focus-visible:outline-none"
 							>{@render recentsGlyph()}</button
 						>

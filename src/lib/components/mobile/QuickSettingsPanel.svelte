@@ -13,6 +13,7 @@
 	import Pencil from '@lucide/svelte/icons/pencil';
 	import ChevronUp from '@lucide/svelte/icons/chevron-up';
 	import { cn } from '$lib/utils';
+	import { localize } from '$lib/i18n/ui';
 	import { PhoneState } from './phoneState.svelte';
 	import PhoneWallpaper from './PhoneWallpaper.svelte';
 	import { phoneTime } from './phoneTime';
@@ -49,42 +50,45 @@
 			label: 'Wi-Fi',
 			icon: Wifi,
 			on: () => phone.wifiOn,
-			sub: () => (phone.wifiOn ? (phone.connectedSsid ?? 'Ενεργό') : 'Κλειστό')
+			sub: () =>
+				phone.wifiOn
+					? (phone.connectedSsid ?? localize('Ενεργό', 'On'))
+					: localize('Κλειστό', 'Off')
 		},
 		{
 			id: 'bluetooth',
 			label: 'Bluetooth',
 			icon: Bluetooth,
 			on: () => phone.bluetoothOn,
-			sub: () => (phone.bluetoothOn ? 'Ενεργό' : 'Κλειστό')
+			sub: () => (phone.bluetoothOn ? localize('Ενεργό', 'On') : localize('Κλειστό', 'Off'))
 		},
 		{
 			id: 'torch',
-			label: 'Φακός',
+			label: localize('Φακός', 'Flashlight'),
 			icon: Flashlight,
 			on: () => phone.torchOn,
-			sub: () => (phone.torchOn ? 'Αναμμένος' : 'Σβηστός')
+			sub: () => (phone.torchOn ? localize('Αναμμένος', 'On') : localize('Σβηστός', 'Off'))
 		},
 		{
 			id: 'airplane',
-			label: 'Λειτουργία πτήσης',
+			label: localize('Λειτουργία πτήσης', 'Airplane mode'),
 			icon: Plane,
 			on: () => phone.airplaneMode,
-			sub: () => (phone.airplaneMode ? 'Ενεργή' : 'Κλειστή')
+			sub: () => (phone.airplaneMode ? localize('Ενεργή', 'On') : localize('Κλειστή', 'Off'))
 		},
 		{
 			id: 'rotation',
-			label: 'Αυτόματη περιστροφή',
+			label: localize('Αυτόματη περιστροφή', 'Auto-rotate'),
 			icon: RotateCcw,
 			on: () => !phone.rotationLock,
-			sub: () => (phone.rotationLock ? 'Κλειδωμένη' : 'Ενεργή')
+			sub: () => (phone.rotationLock ? localize('Κλειδωμένη', 'Locked') : localize('Ενεργή', 'On'))
 		},
 		{
 			id: 'saver',
-			label: 'Εξοικονόμηση μπαταρίας',
+			label: localize('Εξοικονόμηση μπαταρίας', 'Battery saver'),
 			icon: Leaf,
 			on: () => phone.batterySaver,
-			sub: () => (phone.batterySaver ? 'Ενεργή' : 'Κλειστή')
+			sub: () => (phone.batterySaver ? localize('Ενεργή', 'On') : localize('Κλειστή', 'Off'))
 		}
 	] as const;
 
@@ -98,7 +102,11 @@
 	const smallTiles = TILES.slice(2);
 	const now = new Date();
 	const clock = phoneTime(now);
-	const date = now.toLocaleDateString('el-GR', { weekday: 'long', day: 'numeric', month: 'long' });
+	const date = now.toLocaleDateString(localize('el-GR', 'en-US'), {
+		weekday: 'long',
+		day: 'numeric',
+		month: 'long'
+	});
 
 	let notice = $state('');
 	const focus = 'focus-visible:ring-4 focus-visible:ring-white/80 focus-visible:outline-none';
@@ -159,7 +167,7 @@
 			max="100"
 			value={phone.brightness}
 			oninput={(e) => (phone.brightness = Number(e.currentTarget.value))}
-			aria-label="Φωτεινότητα"
+			aria-label={localize('Φωτεινότητα', 'Brightness')}
 			class="absolute inset-0 h-full w-full cursor-pointer opacity-0"
 		/>
 	</label>
@@ -183,16 +191,20 @@
 			focus
 		)}
 	>
-		<ChevronUp class="h-4 w-4" aria-hidden="true" /> Κλείσιμο
+		<ChevronUp class="h-4 w-4" aria-hidden="true" />
+		{localize('Κλείσιμο', 'Close')}
 	</button>
 {/snippet}
 
 {#snippet powerButton()}
 	<button
 		type="button"
-		aria-label="Κουμπί λειτουργίας"
+		aria-label={localize('Κουμπί λειτουργίας', 'Power button')}
 		onclick={() =>
-			(notice = 'Από εδώ σβήνει ή επανεκκινεί το κινητό. Στην εξάσκηση μένει ανοιχτό.')}
+			(notice = localize(
+				'Από εδώ σβήνει ή επανεκκινεί το κινητό. Στην εξάσκηση μένει ανοιχτό.',
+				'This is where you power off or restart the phone. In the exercise it stays on.'
+			))}
 		class={cn('flex h-11 w-11 items-center justify-center rounded-full active:bg-white/15', focus)}
 	>
 		<Power class="h-5 w-5" aria-hidden="true" />
@@ -202,9 +214,12 @@
 {#snippet settingsButton()}
 	<button
 		type="button"
-		aria-label="Όλες οι ρυθμίσεις"
+		aria-label={localize('Όλες οι ρυθμίσεις', 'All settings')}
 		onclick={() =>
-			(notice = 'Το γρανάζι ανοίγει τις πλήρεις Ρυθμίσεις — τις βρίσκεις και στην αρχική οθόνη.')}
+			(notice = localize(
+				'Το γρανάζι ανοίγει τις πλήρεις Ρυθμίσεις — τις βρίσκεις και στην αρχική οθόνη.',
+				'The gear opens the full Settings — you can also find them on the home screen.'
+			))}
 		class={cn('flex h-11 w-11 items-center justify-center rounded-full active:bg-white/15', focus)}
 	>
 		<Settings class="h-5 w-5" aria-hidden="true" />
@@ -214,9 +229,12 @@
 {#snippet editButton()}
 	<button
 		type="button"
-		aria-label="Επεξεργασία πλακιδίων"
+		aria-label={localize('Επεξεργασία πλακιδίων', 'Edit tiles')}
 		onclick={() =>
-			(notice = 'Επεξεργασία: αλλάζεις τη σειρά των πλακιδίων. Δεν χρειάζεται στο μάθημα.')}
+			(notice = localize(
+				'Επεξεργασία: αλλάζεις τη σειρά των πλακιδίων. Δεν χρειάζεται στο μάθημα.',
+				'Edit: you change the order of the tiles. Not needed in the lesson.'
+			))}
 		class={cn('flex h-11 w-11 items-center justify-center rounded-full active:bg-white/15', focus)}
 	>
 		<Pencil class="h-5 w-5" aria-hidden="true" />
@@ -315,7 +333,7 @@
 		data-chrome="light"
 		class="absolute inset-0 isolate z-30 flex flex-col gap-3.5 overflow-y-auto px-5 pt-[calc(var(--sat)+1rem)] pb-[calc(var(--sab)+0.5rem)] text-white"
 		role="dialog"
-		aria-label="Κέντρο ελέγχου"
+		aria-label={localize('Κέντρο ελέγχου', 'Control Center')}
 		tabindex="-1"
 	>
 		<div class="absolute inset-0 -z-10 overflow-hidden bg-[#1c2140]">
@@ -325,18 +343,20 @@
 			<div class="grid aspect-square grid-cols-2 gap-3 rounded-[32px] bg-white/20 p-3.5">
 				{@render iosToggle(
 					'airplane',
-					'Λειτουργία πτήσης',
+					localize('Λειτουργία πτήσης', 'Airplane mode'),
 					Plane,
 					phone.airplaneMode,
 					'bg-[#ff9500]'
 				)}
 				<button
 					type="button"
-					aria-label="Δεδομένα κινητής"
+					aria-label={localize('Δεδομένα κινητής', 'Mobile data')}
 					aria-pressed="true"
 					onclick={() =>
-						(notice =
-							'Δεδομένα κινητής: το ίντερνετ μέσω της κάρτας SIM. Μένει ανοιχτό στο μάθημα.')}
+						(notice = localize(
+							'Δεδομένα κινητής: το ίντερνετ μέσω της κάρτας SIM. Μένει ανοιχτό στο μάθημα.',
+							'Mobile data: internet through the SIM card. It stays on in the lesson.'
+						))}
 					class={cn(
 						'flex aspect-square items-center justify-center rounded-full bg-[#34c759]',
 						focus
@@ -349,49 +369,55 @@
 			</div>
 			<div class="grid grid-cols-2 gap-3.5">
 				{@render tallSlider(
-					'Φωτεινότητα',
+					localize('Φωτεινότητα', 'Brightness'),
 					Sun,
 					phone.brightness,
 					10,
 					(v) => (phone.brightness = v)
 				)}
-				{@render tallSlider('Ένταση ήχου', Volume2, phone.volume, 0, (v) => (phone.volume = v))}
+				{@render tallSlider(
+					localize('Ένταση ήχου', 'Volume'),
+					Volume2,
+					phone.volume,
+					0,
+					(v) => (phone.volume = v)
+				)}
 			</div>
 		</div>
 		<div class="grid h-[68px] shrink-0 grid-cols-2 gap-3.5">
 			{@render iosToggle(
 				'dnd',
-				'Συγκέντρωση',
+				localize('Συγκέντρωση', 'Focus'),
 				Moon,
 				phone.doNotDisturb,
 				'bg-[#5e5ce6]',
-				'Συγκέντρωση'
+				localize('Συγκέντρωση', 'Focus')
 			)}
 			{@render iosToggle(
 				'rotation',
-				'Αυτόματη περιστροφή',
+				localize('Αυτόματη περιστροφή', 'Auto-rotate'),
 				RotateCcw,
 				!phone.rotationLock,
 				'bg-[#ff3b30]',
-				'Αυτόματη περιστροφή'
+				localize('Αυτόματη περιστροφή', 'Auto-rotate')
 			)}
 		</div>
 		<div class="grid h-[68px] shrink-0 grid-cols-2 gap-3.5">
 			{@render iosToggle(
 				'torch',
-				'Φακός',
+				localize('Φακός', 'Flashlight'),
 				Flashlight,
 				phone.torchOn,
 				'bg-white text-[#0a60d0]',
-				'Φακός'
+				localize('Φακός', 'Flashlight')
 			)}
 			{@render iosToggle(
 				'saver',
-				'Εξοικονόμηση μπαταρίας',
+				localize('Εξοικονόμηση μπαταρίας', 'Battery saver'),
 				Leaf,
 				phone.batterySaver,
 				'bg-[#ffcc00] text-slate-900',
-				'Εξοικονόμηση μπαταρίας'
+				localize('Εξοικονόμηση μπαταρίας', 'Battery saver')
 			)}
 		</div>
 		{@render noticeLine()}
@@ -411,7 +437,7 @@
 					: 'rounded-b-[2rem] bg-[#1a1c1e] pb-4'
 		)}
 		role="dialog"
-		aria-label="Γρήγορες ρυθμίσεις"
+		aria-label={localize('Γρήγορες ρυθμίσεις', 'Quick Settings')}
 		tabindex="-1"
 	>
 		{#if isSamsung}
@@ -455,13 +481,19 @@
 				</div>
 				<div class="grid grid-cols-2 gap-3">
 					{@render tallSlider(
-						'Φωτεινότητα',
+						localize('Φωτεινότητα', 'Brightness'),
 						Sun,
 						phone.brightness,
 						10,
 						(v) => (phone.brightness = v)
 					)}
-					{@render tallSlider('Ένταση ήχου', Volume2, phone.volume, 0, (v) => (phone.volume = v))}
+					{@render tallSlider(
+						localize('Ένταση ήχου', 'Volume'),
+						Volume2,
+						phone.volume,
+						0,
+						(v) => (phone.volume = v)
+					)}
 				</div>
 			</div>
 			<div class="grid grid-cols-4 gap-1 pt-1">

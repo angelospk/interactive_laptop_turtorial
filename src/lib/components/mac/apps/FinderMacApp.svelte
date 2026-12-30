@@ -15,6 +15,7 @@
 	import type { MacState } from '../macState.svelte';
 	import MacFileIcon from '../MacFileIcon.svelte';
 	import { cn } from '$lib/utils';
+	import { localize } from '$lib/i18n/ui';
 
 	/**
 	 * Finder: toolbar (back/forward, view switcher, search), the «Αγαπημένα»
@@ -64,10 +65,10 @@
 	/** Sidebar glyph per well-known folder name, one colour as in Finder. */
 	function sidebarIcon(name: string): typeof Folder {
 		const n = fold(name);
-		if (n.includes('εγγραφα')) return FileText;
-		if (n.includes('ληψεις')) return CircleArrowDown;
-		if (n.includes('εικονες') || n.includes('φωτογραφ')) return Image;
-		if (n.includes('επιφανεια')) return Monitor;
+		if (n.includes('εγγραφα') || n.includes('documents')) return FileText;
+		if (n.includes('ληψεις') || n.includes('downloads')) return CircleArrowDown;
+		if (n.includes('εικονες') || n.includes('φωτογραφ') || n.includes('pictures')) return Image;
+		if (n.includes('επιφανεια') || n.includes('desktop')) return Monitor;
 		return Folder;
 	}
 
@@ -76,35 +77,94 @@
 		const n = fold(folder.name);
 		if (n.includes('εγγραφα') || n.includes('documents'))
 			return [
-				{ name: 'Συνταγή Κέικ.pages', kind: 'document', modified: 'Χθες, 18:40', size: '24 KB' },
-				{ name: 'Λογαριασμός ΔΕΗ.pdf', kind: 'pdf', modified: '28 Σεπ 2026', size: '310 KB' },
-				{ name: 'Έξοδα 2026.numbers', kind: 'sheet', modified: '15 Σεπ 2026', size: '58 KB' },
-				{ name: 'Φάκελος φωτογραφιών', kind: 'folder', modified: '2 Σεπ 2026' }
+				{
+					name: localize('Συνταγή Κέικ.pages', 'Cake Recipe.pages'),
+					kind: 'document',
+					modified: localize('Χθες, 18:40', 'Yesterday, 18:40'),
+					size: '24 KB'
+				},
+				{
+					name: localize('Λογαριασμός ΔΕΗ.pdf', 'Electricity Bill.pdf'),
+					kind: 'pdf',
+					modified: localize('28 Σεπ 2026', 'Sep 28, 2026'),
+					size: '310 KB'
+				},
+				{
+					name: localize('Έξοδα 2026.numbers', 'Expenses 2026.numbers'),
+					kind: 'sheet',
+					modified: localize('15 Σεπ 2026', 'Sep 15, 2026'),
+					size: '58 KB'
+				},
+				{
+					name: localize('Φάκελος φωτογραφιών', 'Photo folder'),
+					kind: 'folder',
+					modified: localize('2 Σεπ 2026', 'Sep 2, 2026')
+				}
 			];
 		if (n.includes('ληψεις') || n.includes('downloads'))
 			return [
-				{ name: 'Βεβαίωση gov.gr.pdf', kind: 'pdf', modified: 'Σήμερα, 09:12', size: '142 KB' },
-				{ name: 'Οδηγίες εκτυπωτή.pdf', kind: 'pdf', modified: '20 Σεπ 2026', size: '1,2 MB' },
-				{ name: 'Αρχείο.zip', kind: 'archive', modified: '11 Σεπ 2026', size: '4,8 MB' }
+				{
+					name: localize('Βεβαίωση gov.gr.pdf', 'gov.gr Certificate.pdf'),
+					kind: 'pdf',
+					modified: localize('Σήμερα, 09:12', 'Today, 09:12'),
+					size: '142 KB'
+				},
+				{
+					name: localize('Οδηγίες εκτυπωτή.pdf', 'Printer Guide.pdf'),
+					kind: 'pdf',
+					modified: localize('20 Σεπ 2026', 'Sep 20, 2026'),
+					size: localize('1,2 MB', '1.2 MB')
+				},
+				{
+					name: localize('Αρχείο.zip', 'Archive.zip'),
+					kind: 'archive',
+					modified: localize('11 Σεπ 2026', 'Sep 11, 2026'),
+					size: localize('4,8 MB', '4.8 MB')
+				}
 			];
 		if (n.includes('εικονες') || n.includes('φωτογραφ') || n.includes('pictures'))
 			return [
-				{ name: 'Διακοπές.jpg', kind: 'image', modified: '12 Αυγ 2026', size: '2,1 MB' },
-				{ name: 'Εγγόνια.jpg', kind: 'image', modified: '3 Αυγ 2026', size: '1,7 MB' }
+				{
+					name: localize('Διακοπές.jpg', 'Vacation.jpg'),
+					kind: 'image',
+					modified: localize('12 Αυγ 2026', 'Aug 12, 2026'),
+					size: localize('2,1 MB', '2.1 MB')
+				},
+				{
+					name: localize('Εγγόνια.jpg', 'Grandchildren.jpg'),
+					kind: 'image',
+					modified: localize('3 Αυγ 2026', 'Aug 3, 2026'),
+					size: localize('1,7 MB', '1.7 MB')
+				}
 			];
 		if (n.includes('επιφανεια') || n.includes('desktop'))
 			return [
-				{ name: 'Σημείωμα.txt', kind: 'document', modified: 'Σήμερα, 08:05', size: '1 KB' },
 				{
-					name: 'Στιγμιότυπο 2026-10-01.png',
+					name: localize('Σημείωμα.txt', 'Note.txt'),
+					kind: 'document',
+					modified: localize('Σήμερα, 08:05', 'Today, 08:05'),
+					size: '1 KB'
+				},
+				{
+					name: localize('Στιγμιότυπο 2026-10-01.png', 'Screenshot 2026-10-01.png'),
 					kind: 'image',
-					modified: '1 Οκτ 2026',
+					modified: localize('1 Οκτ 2026', 'Oct 1, 2026'),
 					size: '640 KB'
 				}
 			];
 		return [
-			{ name: 'Έγγραφο.txt', kind: 'document', modified: 'Χθες, 12:00', size: '2 KB' },
-			{ name: 'Φωτογραφία.jpg', kind: 'image', modified: '10 Σεπ 2026', size: '1,3 MB' }
+			{
+				name: localize('Έγγραφο.txt', 'Document.txt'),
+				kind: 'document',
+				modified: localize('Χθες, 12:00', 'Yesterday, 12:00'),
+				size: '2 KB'
+			},
+			{
+				name: localize('Φωτογραφία.jpg', 'Photo.jpg'),
+				kind: 'image',
+				modified: localize('10 Σεπ 2026', 'Sep 10, 2026'),
+				size: localize('1,3 MB', '1.3 MB')
+			}
 		];
 	}
 
@@ -116,12 +176,12 @@
 	});
 
 	const KIND_LABEL: Record<MacSimFolderItem['kind'], string> = {
-		folder: 'Φάκελος',
-		document: 'Έγγραφο',
-		image: 'Εικόνα',
-		pdf: 'Έγγραφο PDF',
-		sheet: 'Υπολογιστικό φύλλο',
-		archive: 'Συμπιεσμένο αρχείο'
+		folder: localize('Φάκελος', 'Folder'),
+		document: localize('Έγγραφο', 'Document'),
+		image: localize('Εικόνα', 'Image'),
+		pdf: localize('Έγγραφο PDF', 'PDF Document'),
+		sheet: localize('Υπολογιστικό φύλλο', 'Spreadsheet'),
+		archive: localize('Συμπιεσμένο αρχείο', 'Archive')
 	};
 
 	let selected = $state<string | null>(null);
@@ -156,8 +216,14 @@
 		selected = item.name;
 		itemNotice =
 			item.kind === 'folder'
-				? `«${item.name}»: υποφάκελος. Σε αυτή την άσκηση ανοίγουν μόνο οι φάκελοι της πλαϊνής στήλης.`
-				: `«${item.name}» (${KIND_LABEL[item.kind]}): θα άνοιγε στο αντίστοιχο πρόγραμμα. Δεν χρειάζεται στο μάθημα.`;
+				? localize(
+						`«${item.name}»: υποφάκελος. Σε αυτή την άσκηση ανοίγουν μόνο οι φάκελοι της πλαϊνής στήλης.`,
+						`“${item.name}”: subfolder. In this exercise only folders in the sidebar open.`
+					)
+				: localize(
+						`«${item.name}» (${KIND_LABEL[item.kind]}): θα άνοιγε στο αντίστοιχο πρόγραμμα. Δεν χρειάζεται στο μάθημα.`,
+						`“${item.name}” (${KIND_LABEL[item.kind]}): it would open in the matching app. Not needed in the lesson.`
+					);
 	}
 
 	const toolBtn =
@@ -169,10 +235,12 @@
 		<!-- Sidebar -->
 		<nav
 			class="w-44 shrink-0 space-y-3 overflow-y-auto border-r border-black/10 bg-[#ebebee] p-2 pt-0"
-			aria-label="Πλαϊνή στήλη Finder"
+			aria-label={localize('Πλαϊνή στήλη Finder', 'Finder sidebar')}
 		>
 			<div>
-				<p class="px-2 py-1 text-[11px] font-semibold text-neutral-500">Αγαπημένα</p>
+				<p class="px-2 py-1 text-[11px] font-semibold text-neutral-500">
+					{localize('Αγαπημένα', 'Favorites')}
+				</p>
 				{#each folders as folder (folder.id)}
 					{@const Icon = sidebarIcon(folder.name)}
 					<button
@@ -194,16 +262,24 @@
 				<p class="px-2 py-1 text-[11px] font-semibold text-neutral-500">iCloud</p>
 				<p
 					class="flex items-center gap-2 px-2 py-1.5 text-neutral-500"
-					title="Αρχεία στο cloud της Apple — δεν χρειάζονται στο μάθημα"
+					title={localize(
+						'Αρχεία στο cloud της Apple — δεν χρειάζονται στο μάθημα',
+						'Files in Apple’s cloud — not needed in the lesson'
+					)}
 				>
 					<Cloud class="h-4 w-4" aria-hidden="true" /> iCloud Drive
 				</p>
 			</div>
-			<div aria-label="Θέσεις">
-				<p class="px-2 py-1 text-[11px] font-semibold text-neutral-500">Θέσεις</p>
+			<div aria-label={localize('Θέσεις', 'Locations')}>
+				<p class="px-2 py-1 text-[11px] font-semibold text-neutral-500">
+					{localize('Θέσεις', 'Locations')}
+				</p>
 				<p
 					class="flex items-center gap-2 px-2 py-1.5 text-neutral-500"
-					title="Ο δίσκος του υπολογιστή — δεν χρειάζεται στο μάθημα"
+					title={localize(
+						'Ο δίσκος του υπολογιστή — δεν χρειάζεται στο μάθημα',
+						'The computer’s disk — not needed in the lesson'
+					)}
 				>
 					<HardDrive class="h-4 w-4" aria-hidden="true" /> Macintosh HD
 				</p>
@@ -215,34 +291,38 @@
 			<div
 				class="flex shrink-0 items-center gap-1 border-b border-black/10 bg-[#f6f6f6] px-2 pb-1.5"
 			>
-				<button type="button" class={toolBtn} onclick={back} disabled={!canBack} aria-label="Πίσω"
-					><ChevronLeft class="h-4 w-4" /></button
+				<button
+					type="button"
+					class={toolBtn}
+					onclick={back}
+					disabled={!canBack}
+					aria-label={localize('Πίσω', 'Back')}><ChevronLeft class="h-4 w-4" /></button
 				>
 				<button
 					type="button"
 					class={toolBtn}
 					onclick={forward}
 					disabled={!canForward}
-					aria-label="Μπροστά"><ChevronRight class="h-4 w-4" /></button
+					aria-label={localize('Μπροστά', 'Forward')}><ChevronRight class="h-4 w-4" /></button
 				>
 				<span class="ml-2 truncate font-semibold text-neutral-700">{openFolder?.name ?? ''}</span>
 				<div
 					class="ml-auto flex items-center rounded-md bg-black/5 p-0.5"
 					role="group"
-					aria-label="Προβολή"
+					aria-label={localize('Προβολή', 'View')}
 				>
 					<button
 						type="button"
 						class={cn(toolBtn, 'h-7 w-8', view === 'icons' && 'bg-white shadow-sm')}
 						aria-pressed={view === 'icons'}
-						aria-label="Προβολή ως εικονίδια"
+						aria-label={localize('Προβολή ως εικονίδια', 'View as icons')}
 						onclick={() => setView('icons')}><LayoutGrid class="h-4 w-4" /></button
 					>
 					<button
 						type="button"
 						class={cn(toolBtn, 'h-7 w-8', view === 'list' && 'bg-white shadow-sm')}
 						aria-pressed={view === 'list'}
-						aria-label="Προβολή ως λίστα"
+						aria-label={localize('Προβολή ως λίστα', 'View as list')}
 						onclick={() => setView('list')}><List class="h-4 w-4" /></button
 					>
 				</div>
@@ -253,8 +333,8 @@
 					<input
 						type="search"
 						bind:value={query}
-						placeholder="Αναζήτηση"
-						aria-label="Αναζήτηση στον φάκελο"
+						placeholder={localize('Αναζήτηση', 'Search')}
+						aria-label={localize('Αναζήτηση στον φάκελο', 'Search in folder')}
 						disabled={!openFolder}
 						class="w-full min-w-0 border-0 bg-transparent p-0 text-[13px] outline-none placeholder:text-neutral-500 focus:ring-0 disabled:cursor-not-allowed"
 					/>
@@ -268,22 +348,31 @@
 						class="flex h-full flex-col items-center justify-center gap-2 p-6 text-center text-neutral-500"
 					>
 						<MacFileIcon kind="folder" class="h-16 w-16" />
-						<p>Διάλεξε έναν φάκελο από τα «Αγαπημένα» στα αριστερά.</p>
+						<p>
+							{localize(
+								'Διάλεξε έναν φάκελο από τα «Αγαπημένα» στα αριστερά.',
+								'Choose a folder from “Favorites” on the left.'
+							)}
+						</p>
 					</div>
 				{:else if items.length === 0}
 					<p class="p-6 text-center text-neutral-500">
 						{query.trim()
-							? `Τίποτα για «${query.trim()}» σε αυτόν τον φάκελο.`
-							: 'Ο φάκελος είναι άδειος.'}
+							? localize(
+									`Τίποτα για «${query.trim()}» σε αυτόν τον φάκελο.`,
+									`Nothing for “${query.trim()}” in this folder.`
+								)
+							: localize('Ο φάκελος είναι άδειος.', 'The folder is empty.')}
 					</p>
 				{:else if view === 'list'}
 					<table class="w-full border-collapse text-left">
 						<thead class="sticky top-0 bg-white text-[11px] text-neutral-500">
 							<tr class="border-b border-black/10">
-								<th class="px-3 py-1.5 font-medium">Όνομα</th>
-								<th class="hidden px-3 py-1.5 font-medium sm:table-cell">Ημερομηνία τροποποίησης</th
+								<th class="px-3 py-1.5 font-medium">{localize('Όνομα', 'Name')}</th>
+								<th class="hidden px-3 py-1.5 font-medium sm:table-cell"
+									>{localize('Ημερομηνία τροποποίησης', 'Date modified')}</th
 								>
-								<th class="px-3 py-1.5 font-medium">Μέγεθος</th>
+								<th class="px-3 py-1.5 font-medium">{localize('Μέγεθος', 'Size')}</th>
 							</tr>
 						</thead>
 						<tbody>
@@ -352,14 +441,18 @@
 				class="flex shrink-0 items-center gap-1 border-t border-black/10 bg-[#f6f6f6] px-3 py-1 text-[11px] text-neutral-500"
 			>
 				<HardDrive class="h-3 w-3" aria-hidden="true" /><span>Macintosh HD</span>
-				<span aria-hidden="true">›</span><span>Χρήστες</span>
-				<span aria-hidden="true">›</span><span>Μαθητής</span>
+				<span aria-hidden="true">›</span><span>{localize('Χρήστες', 'Users')}</span>
+				<span aria-hidden="true">›</span><span>{localize('Μαθητής', 'Student')}</span>
 				{#if openFolder}
 					<span aria-hidden="true">›</span><span class="font-medium text-neutral-700"
 						>{openFolder.name}</span
 					>
 					<span class="ml-auto tabular-nums"
-						>{items.length} {items.length === 1 ? 'στοιχείο' : 'στοιχεία'}</span
+						>{items.length}
+						{localize(
+							items.length === 1 ? 'στοιχείο' : 'στοιχεία',
+							items.length === 1 ? 'item' : 'items'
+						)}</span
 					>
 				{/if}
 			</div>

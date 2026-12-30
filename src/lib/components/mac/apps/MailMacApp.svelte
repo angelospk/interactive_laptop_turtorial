@@ -5,6 +5,7 @@
 	import FileText from '@lucide/svelte/icons/file-text';
 	import Trash2 from '@lucide/svelte/icons/trash-2';
 	import { cn } from '$lib/utils';
+	import { localize } from '$lib/i18n/ui';
 
 	/**
 	 * Mail: mailboxes, message list, reading pane. The messages are samples and
@@ -12,33 +13,42 @@
 	 * compose button that would lead nowhere. Emits no lesson event.
 	 */
 	const MAILBOXES = [
-		{ label: 'Εισερχόμενα', Icon: Inbox },
-		{ label: 'Με σημαία', Icon: Star },
-		{ label: 'Πρόχειρα', Icon: FileText },
-		{ label: 'Απεσταλμένα', Icon: Send },
-		{ label: 'Κάδος', Icon: Trash2 }
+		{ label: localize('Εισερχόμενα', 'Inbox'), Icon: Inbox },
+		{ label: localize('Με σημαία', 'Flagged'), Icon: Star },
+		{ label: localize('Πρόχειρα', 'Drafts'), Icon: FileText },
+		{ label: localize('Απεσταλμένα', 'Sent'), Icon: Send },
+		{ label: localize('Κάδος', 'Trash'), Icon: Trash2 }
 	];
 	const MESSAGES = [
 		{
 			id: 'sunday',
-			from: 'Μαρία',
-			subject: 'Κυριακάτικο τραπέζι',
+			from: localize('Μαρία', 'Maria'),
+			subject: localize('Κυριακάτικο τραπέζι', 'Sunday lunch'),
 			time: '10:24',
-			body: 'Καλημέρα!\n\nΣας περιμένουμε την Κυριακή στη μία. Θα φτιάξω γεμιστά.\n\nΦιλιά,\nΜαρία'
+			body: localize(
+				'Καλημέρα!\n\nΣας περιμένουμε την Κυριακή στη μία. Θα φτιάξω γεμιστά.\n\nΦιλιά,\nΜαρία',
+				'Good morning!\n\nWe are waiting for you on Sunday at one. I will make gemista (stuffed vegetables).\n\nLove,\nMaria'
+			)
 		},
 		{
 			id: 'library',
-			from: 'Δημοτική Βιβλιοθήκη',
-			subject: 'Το βιβλίο σας είναι έτοιμο',
-			time: 'Χθες',
-			body: 'Καλησπέρα σας,\n\nΤο βιβλίο που ζητήσατε έφτασε. Μπορείτε να το παραλάβετε τις ώρες λειτουργίας.'
+			from: localize('Δημοτική Βιβλιοθήκη', 'Municipal Library'),
+			subject: localize('Το βιβλίο σας είναι έτοιμο', 'Your book is ready'),
+			time: localize('Χθες', 'Yesterday'),
+			body: localize(
+				'Καλησπέρα σας,\n\nΤο βιβλίο που ζητήσατε έφτασε. Μπορείτε να το παραλάβετε τις ώρες λειτουργίας.',
+				'Good evening,\n\nThe book you requested has arrived. You can pick it up during opening hours.'
+			)
 		},
 		{
 			id: 'photos',
-			from: 'Νίκος',
-			subject: 'Φωτογραφίες από την εκδρομή',
-			time: 'Παρ',
-			body: 'Γεια σου!\n\nΠέρασα πολύ όμορφα στην εκδρομή. Θα σου δείξω τις φωτογραφίες από κοντά.\n\nΝίκος'
+			from: localize('Νίκος', 'Nikos'),
+			subject: localize('Φωτογραφίες από την εκδρομή', 'Photos from the trip'),
+			time: localize('Παρ', 'Fri'),
+			body: localize(
+				'Γεια σου!\n\nΠέρασα πολύ όμορφα στην εκδρομή. Θα σου δείξω τις φωτογραφίες από κοντά.\n\nΝίκος',
+				'Hi!\n\nI had a wonderful time on the trip. I will show you the photos in person.\n\nNikos'
+			)
 		}
 	];
 
@@ -49,7 +59,9 @@
 <div class="@container h-full text-[13px] text-[#1d1d1f]" data-testid="mac-mail">
 	<div class="flex h-full flex-col @lg:flex-row">
 		<div class="hidden w-44 shrink-0 border-r border-black/10 bg-[#ebebee] p-2 @2xl:block">
-			<p class="px-2 py-1 text-[11px] font-semibold text-neutral-500">Θυρίδες</p>
+			<p class="px-2 py-1 text-[11px] font-semibold text-neutral-500">
+				{localize('Θυρίδες', 'Mailboxes')}
+			</p>
 			<ul>
 				{#each MAILBOXES as { label, Icon }, i (label)}
 					<li
@@ -67,7 +79,7 @@
 		</div>
 		<ul
 			class="shrink-0 overflow-y-auto border-b border-black/10 bg-white p-1.5 @lg:w-56 @lg:border-r @lg:border-b-0"
-			aria-label="Μηνύματα"
+			aria-label={localize('Μηνύματα', 'Messages')}
 		>
 			{#each MESSAGES as m (m.id)}
 				<li>
