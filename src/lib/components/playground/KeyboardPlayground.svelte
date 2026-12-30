@@ -308,7 +308,7 @@
 			class="typing-area"
 			placeholder={activePrompt
 				? localize(`Γράψε εδώ: ${activePrompt}`, `Type here: ${activePrompt}`)
-				: localize('Πάτησε εδώ και γράψε ό,τι θέλεις…', 'Click here and type whatever you like…')}
+				: localize('Πατήστε εδώ και γράψτε ό,τι θέλετε…', 'Click here and type whatever you like…')}
 			aria-describedby="typing-counter"
 			autocapitalize="off"
 			spellcheck="false"
@@ -418,7 +418,7 @@
 			</h2>
 			<p class="text-base text-muted-foreground">
 				{localize(
-					'Πάτησε τα πλήκτρα στον υπολογιστή ή εδώ.',
+					'Πατήστε τα πλήκτρα στον υπολογιστή ή εδώ στην οθόνη.',
 					'Press keys on your computer or here.'
 				)}
 			</p>

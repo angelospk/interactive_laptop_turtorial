@@ -214,30 +214,30 @@
 							'You called a different contact. Try again.'
 						)
 					: localize(
-							'Κάλεσες λάθος αριθμό. Σβήσε τον και δοκίμασε ξανά.',
+							'Καλέσατε διαφορετικό αριθμό. Σβήστε τον και δοκιμάστε ξανά.',
 							'You called the wrong number. Clear it and try again.'
 						)
 			);
 		} else if (action === 'mobile-videocall-started') {
 			miss(
 				localize(
-					'Ξεκίνησες βιντεοκλήση με άλλη επαφή. Κλείσε την και δοκίμασε ξανά.',
+					'Ξεκινήσατε βιντεοκλήση με άλλη επαφή. Κλείστε την και δοκιμάστε ξανά.',
 					'You started a video call with a different contact. End it and try again.'
 				)
 			);
 		} else if (action === 'mobile-message-sent') {
 			miss(
 				localize(
-					'Το μήνυμα δεν πήγε εκεί που έπρεπε. Δοκίμασε άλλη συνομιλία.',
+					'Το μήνυμα πήγε σε άλλη συνομιλία. Δοκιμάστε τη συνομιλία που ζητά το μάθημα.',
 					"The message didn't go where it should. Try another conversation."
 				)
 			);
 		} else if (action === 'mobile-font-size-set') {
-			miss(localize('Σχεδόν! Δοκίμασε άλλο μέγεθος.', 'Almost! Try another size.'));
+			miss(localize('Σχεδόν! Δοκιμάστε άλλο μέγεθος.', 'Almost! Try another size.'));
 		} else if (action === 'mobile-wifi-connected') {
 			miss(
 				localize(
-					'Συνδέθηκες σε άλλο δίκτυο. Δοκίμασε ξανά.',
+					'Συνδεθήκατε σε άλλο δίκτυο. Δοκιμάστε ξανά.',
 					'You connected to a different network. Try again.'
 				)
 			);
@@ -245,49 +245,49 @@
 			// The link was opened but its host is not the official domain.
 			miss(
 				localize(
-					'Προσοχή: αυτή η διεύθυνση δεν είναι το επίσημο gov.gr. Καλύτερα μην την ανοίξεις.',
+					'Αυτή η διεύθυνση δεν είναι το επίσημο gov.gr — καλύτερα να μην την ανοίξετε.',
 					"Careful: this address isn't the official gov.gr. Better not open it."
 				)
 			);
 		} else if (action === 'mobile-app-updated') {
 			miss(
 				localize(
-					'Ενημέρωσες άλλη εφαρμογή. Ψάξε αυτή που ζητά το μάθημα.',
+					'Ενημερώσατε άλλη εφαρμογή. Δοκιμάστε αυτή που ζητά το μάθημα.',
 					'You updated a different app. Look for the one the lesson asks for.'
 				)
 			);
 		} else if (action === 'mobile-quick-toggle') {
 			miss(
 				localize(
-					'Άλλο πλακίδιο. Διάβασε τα ονόματα και πάτησε αυτό που ζητάει το μάθημα.',
+					'Δοκιμάστε το άλλο πλακίδιο: διαβάστε τα ονόματα και πατήστε αυτό που ζητά το μάθημα.',
 					'Wrong tile. Read the names and tap the one the lesson asks for.'
 				)
 			);
 		} else if (action === 'mobile-app-installed') {
 			miss(
 				localize(
-					'Δεν είναι η επίσημη εφαρμογή. Κοίτα ποιος την έχει φτιάξει (κάτω από το όνομα).',
+					'Δεν είναι η επίσημη εφαρμογή. Κοιτάξτε ποιος την έχει φτιάξει (κάτω από το όνομα).',
 					"This isn't the official app. Check who made it (under the name)."
 				)
 			);
 		} else if (action === 'mobile-assistant-command') {
 			miss(
 				localize(
-					'Ο βοηθός δεν το κατάλαβε καλά. Διάλεξε πιο ξεκάθαρη διατύπωση.',
+					'Ο βοηθός δεν το κατάλαβε καλά. Διαλέξτε μια πιο ξεκάθαρη διατύπωση.',
 					"The assistant didn't understand well. Choose a clearer phrase."
 				)
 			);
 		} else if (action === 'mobile-sms-verdict') {
 			miss(
 				localize(
-					'Κοίτα ξανά: άγνωστος αποστολέας και σύνδεσμος που πιέζει, είναι ύποπτο.',
+					'Κοιτάξτε ξανά: άγνωστος αποστολέας και σύνδεσμος που πιέζει είναι σημάδια απάτης.',
 					'Look again: an unknown sender and a pushy link is suspicious.'
 				)
 			);
 		} else if (action === 'mobile-2fa-submitted') {
 			miss(
 				localize(
-					'Λάθος κωδικός. Δες ξανά το SMS και γράψε τα ίδια ψηφία.',
+					'Δεν ταιριάζει ο κωδικός. Ρίξτε μια ματιά ξανά στο SMS και γράψτε τα ίδια ψηφία.',
 					'Wrong code. Look at the SMS again and type the same digits.'
 				)
 			);

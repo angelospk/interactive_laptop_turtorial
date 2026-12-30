@@ -136,7 +136,7 @@
 			target: 'home-level-row',
 			title: localize('Το επίπεδό σου', 'Your level'),
 			text: localize(
-				'Διάλεξε πόσο εξοικειωμένος είσαι με τον υπολογιστή. Έτσι η σελίδα δείχνει πρώτα ό,τι σου χρειάζεται και κρύβει τα υπόλοιπα.',
+				'Διαλέξτε πόσο εξοικειωμένοι είστε με τον υπολογιστή. Έτσι η σελίδα δείχνει πρώτα ό,τι σας χρειάζεται και κρύβει τα υπόλοιπα.',
 				'Choose how familiar you are with the computer. The page then shows what you need first and folds the rest away.'
 			)
 		},

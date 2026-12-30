@@ -220,7 +220,7 @@ export const module8Lessons: NewLesson[] = [
 			goal: 'open-privacy-settings',
 			initialApps: ['browser'],
 			instructions:
-				'1. Πατήστε το μενού του browser (⋮ ή ☰).\n2. Επιλέξτε "Ρυθμίσεις".\n3. Βρείτε την ενότητα "Απόρρητο και ασφάλεια".\n\n💡 Εδώ μπορείτε να διαγράψετε ιστορικό και cookies.'
+				'1. Πατήστε το μενού του προγράμματος περιήγησης (⋮ ή ☰).\n2. Επιλέξτε «Ρυθμίσεις».\n3. Βρείτε την ενότητα «Απόρρητο και ασφάλεια».\n\n💡 Από εδώ μπορείτε να διαγράψετε ιστορικό και cookies.'
 		},
 		enabled: true,
 		requiredLessonId: 'module8-lesson9'

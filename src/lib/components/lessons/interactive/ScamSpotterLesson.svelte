@@ -224,13 +224,13 @@
 								<strong
 									>{wasCorrect
 										? localize('Σωστά!', 'Correct!')
-										: localize('Λάθος.', 'Wrong.')}</strong
+										: localize('Όχι ακριβώς.', 'Not quite.')}</strong
 								>
 								{localize('Αυτό το μήνυμα είναι', 'This message is')}
 								<strong
 									>{card.isScam
-										? localize('ΑΠΑΤΗ', 'A SCAM')
-										: localize('ΝΟΜΙΜΟ', 'LEGITIMATE')}</strong
+										? localize('απάτη', 'a scam')
+										: localize('νόμιμο', 'legitimate')}</strong
 								>.
 							</p>
 						</div>

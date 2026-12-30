@@ -903,9 +903,9 @@
 					>
 						{isSuccess
 							? getMessage('lesson_completed') ||
-								localize('Μπράβο, τα κατάφερες', 'Well done, you did it')
+								localize('Μπράβο, τα καταφέρατε', 'Well done, you did it')
 							: localize(
-									'Το μάθημα δεν ολοκληρώθηκε επιτυχώς',
+									'Δεν πειράζει — δοκιμάστε ξανά όποτε θέλετε',
 									'The lesson was not completed successfully'
 								)}
 					</h3>

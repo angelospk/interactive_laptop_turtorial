@@ -91,7 +91,7 @@ describe('MobileSimLesson — dialer flow', () => {
 		await screen.getByRole('button', { name: 'Ψηφίο 9' }).click();
 		await screen.getByRole('button', { name: 'Κλήση' }).click();
 
-		await expect.element(screen.getByText(/λάθος αριθμό/i)).toBeInTheDocument();
+		await expect.element(screen.getByText(/διαφορετικό αριθμό/i)).toBeInTheDocument();
 		expect(onComplete).not.toHaveBeenCalled();
 	});
 
@@ -278,7 +278,7 @@ describe('MobileSimLesson — suspicious SMS verdict', () => {
 		await screen.getByRole('button', { name: 'Άνοιγμα Μηνύματα' }).click();
 		await screen.getByRole('button', { name: 'Συνομιλία με Άγνωστος αριθμός' }).click();
 		await screen.getByRole('button', { name: 'Ασφαλές' }).click();
-		await expect.element(screen.getByText(/Κοίτα ξανά/)).toBeInTheDocument();
+		await expect.element(screen.getByText(/Κοιτάξτε ξανά/)).toBeInTheDocument();
 		expect(onComplete).not.toHaveBeenCalled();
 	});
 });
@@ -312,7 +312,7 @@ describe('MobileSimLesson — 2FA login', () => {
 		await screen.getByRole('button', { name: 'Άνοιγμα Chrome' }).click();
 		await screen.getByRole('textbox', { name: 'Κωδικός μιας χρήσης' }).fill('000000');
 		await screen.getByRole('button', { name: 'Επιβεβαίωση' }).click();
-		await expect.element(screen.getByText(/γράψε τα ίδια ψηφία/)).toBeInTheDocument();
+		await expect.element(screen.getByText(/γράψτε τα ίδια ψηφία/)).toBeInTheDocument();
 		expect(onComplete).not.toHaveBeenCalled();
 	});
 });
@@ -388,7 +388,7 @@ describe('MobileSimLesson — store app update', () => {
 		const screen = render(MobileSimLesson, { lesson: storeLesson, onComplete, onBack: vi.fn() });
 		await screen.getByRole('button', { name: 'Άνοιγμα Play Store' }).click();
 		await screen.getByRole('button', { name: 'Ενημέρωση Χάρτες' }).click();
-		await expect.element(screen.getByText(/Ενημέρωσες άλλη εφαρμογή/)).toBeInTheDocument();
+		await expect.element(screen.getByText(/Ενημερώσατε άλλη εφαρμογή/)).toBeInTheDocument();
 		expect(onComplete).not.toHaveBeenCalled();
 	});
 });
@@ -666,7 +666,7 @@ describe('MobileSimLesson — quick settings panel', () => {
 		const screen = render(MobileSimLesson, { lesson: torchLesson, onComplete, onBack: vi.fn() });
 		await screen.getByRole('button', { name: 'Γρήγορες ρυθμίσεις' }).click();
 		await screen.getByRole('switch', { name: 'Λειτουργία πτήσης' }).click();
-		await expect.element(screen.getByText(/Άλλο πλακίδιο/)).toBeInTheDocument();
+		await expect.element(screen.getByText(/άλλο πλακίδιο/i)).toBeInTheDocument();
 		expect(onComplete).not.toHaveBeenCalled();
 	});
 

@@ -68,7 +68,7 @@
 	<meta
 		name="description"
 		content={localize(
-			'Εξασκηθείτε να ξεχωρίζετε τις απάτες (phishing) σε email και SMS. Χωρίς λογαριασμό, δωρεάν.',
+			'Εξασκηθείτε να ξεχωρίζετε τις ηλεκτρονικές απάτες σε email, SMS, Viber και τηλεφωνικές κλήσεις. Χωρίς λογαριασμό, δωρεάν.',
 			'Practice telling scams (phishing) apart in emails and SMS. No account, free.'
 		)}
 	/>

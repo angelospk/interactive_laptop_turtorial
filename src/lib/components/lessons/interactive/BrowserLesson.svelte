@@ -221,39 +221,39 @@
 
 	const instructions = {
 		'new-tab': localize(
-			'Κάνε κλικ στο κουμπί "+" για να ανοίξεις μια νέα καρτέλα.',
+			'Κάντε κλικ στο κουμπί «+» για να ανοίξετε μια νέα καρτέλα.',
 			'Click the "+" button to open a new tab.'
 		),
 		navigate: localize(
-			`Γράψε "${config?.targetUrl || 'news.gr'}" στη γραμμή διευθύνσεων και πάτησε Enter.`,
+			`Γράψτε «${config?.targetUrl || 'news.gr'}» στη γραμμή διευθύνσεων και πατήστε Enter.`,
 			`Type "${config?.targetUrl || 'news.gr'}" in the address bar and press Enter.`
 		),
 		search: localize(
-			'Κάνε αναζήτηση γράφοντας "καιρός" στο Google.',
+			'Κάντε αναζήτηση γράφοντας «καιρός» στο Google.',
 			'Search by typing "weather" in Google.'
 		),
 		'switch-tab': localize(
-			'Άλλαξε καρτέλα κάνοντας κλικ σε μια άλλη καρτέλα από αυτή που είσαι.',
+			'Αλλάξτε καρτέλα κάνοντας κλικ σε μια άλλη καρτέλα από αυτή που είστε.',
 			'Switch tabs by clicking a different tab than the one you are on.'
 		),
 		'switch-tabs': localize(
-			'Άλλαξε καρτέλα κάνοντας κλικ σε μια άλλη καρτέλα από αυτή που είσαι.',
+			'Αλλάξτε καρτέλα κάνοντας κλικ σε μια άλλη καρτέλα από αυτή που είστε.',
 			'Switch tabs by clicking a different tab than the one you are on.'
 		),
 		'close-tab': localize(
-			'Κλείσε μια καρτέλα πατώντας το X δίπλα στο όνομά της.',
+			'Κλείστε μια καρτέλα πατώντας το X δίπλα στο όνομά της.',
 			'Close a tab by pressing the X next to its name.'
 		),
 		bookmark: localize(
-			`Πρόσθεσε στα Αγαπημένα το ${config?.targetSite || 'gov.gr'}.`,
+			`Προσθέστε στα Αγαπημένα το ${config?.targetSite || 'gov.gr'}.`,
 			`Bookmark ${config?.targetSite || 'gov.gr'}.`
 		),
 		'open-history': localize(
-			'Άνοιξε το Ιστορικό: πάτησε το εικονίδιο με το ρολόι, πάνω δεξιά δίπλα στο αστέρι. Θα δεις τις σελίδες που επισκέφτηκες.',
+			'Ανοίξτε το Ιστορικό: πατήστε το εικονίδιο με το ρολόι, πάνω δεξιά δίπλα στο αστέρι. Θα δείτε τις σελίδες που επισκεφτήκατε.',
 			'Open History: press the clock icon at the top right next to the star. You will see the pages you visited.'
 		),
 		'back-forward': localize(
-			'Είσαι στη σελίδα «Καιρός». Πάτησε το βελάκι «Πίσω» (←), πάνω αριστερά, για να γυρίσεις στις «Ειδήσεις». Μετά πάτησε το βελάκι «Μπροστά» (→) για να ξαναπάς στον «Καιρό».',
+			'Είστε στη σελίδα «Καιρός». Πατήστε το βελάκι «Πίσω» (←), πάνω αριστερά, για να γυρίσετε στις «Ειδήσεις». Μετά πατήστε το βελάκι «Μπροστά» (→) για να ξαναπάτε στον «Καιρό».',
 			'You are on the "Weather" page. Press the "Back" arrow (←) at the top left to go back to "News". Then press the "Forward" arrow (→) to return to "Weather".'
 		)
 	};

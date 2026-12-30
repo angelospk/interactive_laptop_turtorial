@@ -143,27 +143,27 @@
 	// Get instruction text based on action
 	const instructions = {
 		open: localize(
-			'Κάνε κλικ στο κουμπί "📝 Σημειωματάριο" στην μπάρα εργασιών για να ανοίξεις την εφαρμογή.',
+			'Κάντε κλικ στο κουμπί «📝 Σημειωματάριο» στη γραμμή εργασιών για να ανοίξετε την εφαρμογή.',
 			'Click the "📝 Notepad" button on the taskbar to open the app.'
 		),
 		minimize: localize(
-			'Κάνε κλικ στο κουμπί (-) στην πάνω δεξιά γωνία για να ελαχιστοποιήσεις το παράθυρο.',
+			'Κάντε κλικ στο κουμπί (-) στην πάνω δεξιά γωνία για να ελαχιστοποιήσετε το παράθυρο.',
 			'Click the (-) button in the top-right corner to minimize the window.'
 		),
 		restore: localize(
-			'Κάνε κλικ ξανά στο "📝 Σημειωματάριο" στην μπάρα εργασιών για να επαναφέρεις το παράθυρο.',
+			'Κάντε κλικ ξανά στο «📝 Σημειωματάριο» στη γραμμή εργασιών για να επαναφέρετε το παράθυρο.',
 			'Click "📝 Notepad" on the taskbar again to restore the window.'
 		),
 		maximize: localize(
-			'Κάνε κλικ στο κουμπί (☐) για να μεγιστοποιήσεις το παράθυρο.',
+			'Κάντε κλικ στο κουμπί (☐) για να μεγιστοποιήσετε το παράθυρο.',
 			'Click the (☐) button to maximize the window.'
 		),
 		close: localize(
-			'Κάνε κλικ στο κουμπί (X) για να κλείσεις το παράθυρο.',
+			'Κάντε κλικ στο κουμπί (X) για να κλείσετε το παράθυρο.',
 			'Click the (X) button to close the window.'
 		),
 		'quick-settings': localize(
-			'Άνοιξε τις Γρήγορες Ρυθμίσεις (κάτω δεξιά) και βάλε την ένταση στο 50%.',
+			'Ανοίξτε τις Γρήγορες Ρυθμίσεις (κάτω δεξιά) και βάλτε την ένταση στο 50%.',
 			'Open Quick Settings (bottom right) and set the volume to 50%.'
 		)
 	};

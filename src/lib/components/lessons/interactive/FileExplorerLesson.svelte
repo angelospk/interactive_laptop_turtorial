@@ -255,31 +255,31 @@
 	// Get instruction text
 	const instructions = {
 		navigate: localize(
-			'Κάνε διπλό κλικ στο φάκελο "Έγγραφα" για να μπεις μέσα.',
+			'Κάντε διπλό κλικ στον φάκελο «Έγγραφα» για να μπείτε μέσα.',
 			'Double-click the "Documents" folder to open it.'
 		),
 		'create-folder': localize(
-			`Δημιούργησε έναν νέο φάκελο με όνομα "${config?.targetName || 'Εργασία'}".`,
+			`Δημιουργήστε έναν νέο φάκελο με όνομα «${config?.targetName || 'Εργασία'}».`,
 			`Create a new folder named "${config?.targetName || 'Work'}".`
 		),
-		select: localize('Κάνε κλικ σε ένα αρχείο για να το επιλέξεις.', 'Click a file to select it.'),
+		select: localize('Κάντε κλικ σε ένα αρχείο για να το επιλέξετε.', 'Click a file to select it.'),
 		copy: localize(
-			'Κάνε δεξί κλικ σε ένα αρχείο και επίλεξε "Αντιγραφή".',
+			'Κάντε δεξί κλικ σε ένα αρχείο και επιλέξτε «Αντιγραφή».',
 			'Right-click a file and choose "Copy".'
 		),
 		cut: localize(
-			`Μετάφερε (Αποκοπή & Επικόλληση) το "${config?.targetFile || 'αρχείο'}" στον φάκελο "${config?.targetFolder || 'Έγγραφα'}".`,
+			`Μεταφέρετε (Αποκοπή & Επικόλληση) το «${config?.targetFile || 'αρχείο'}» στον φάκελο «${config?.targetFolder || 'Έγγραφα'}».`,
 			`Move (Cut & Paste) "${config?.targetFile || 'file'}" to the "${config?.targetFolder || 'Documents'}" folder.`
 		),
 		rename: localize(
-			`Μετονόμασε το "${config?.oldName || 'στοιχείο'}" σε "${config?.newName || 'νέο όνομα'}".`,
+			`Μετονομάστε το «${config?.oldName || 'στοιχείο'}» σε «${config?.newName || 'νέο όνομα'}».`,
 			`Rename "${config?.oldName || 'item'}" to "${config?.newName || 'new name'}".`
 		),
 		delete: localize(
-			`Διέγραψε το αρχείο "${config?.targetFile || 'Διακοπές.jpg'}".`,
+			`Διαγράψτε το αρχείο «${config?.targetFile || 'Διακοπές.jpg'}».`,
 			`Delete the file "${config?.targetFile || 'Holidays.jpg'}".`
 		),
-		'drag-drop': localize('Σύρε ένα αρχείο μέσα σε έναν φάκελο.', 'Drag a file into a folder.')
+		'drag-drop': localize('Σύρετε ένα αρχείο μέσα σε έναν φάκελο.', 'Drag a file into a folder.')
 	};
 </script>
 

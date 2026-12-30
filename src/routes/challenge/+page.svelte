@@ -166,7 +166,7 @@
 				{#if view === 'mouse'}
 					<p class="mt-4 text-lg leading-relaxed text-foreground">
 						{localize(
-							'Αυτό το μάθημα γίνεται με ποντίκι ή πληκτρολόγιο. Άνοιξε τον ίδιο σύνδεσμο σε υπολογιστή.',
+							'Αυτό το μάθημα γίνεται με ποντίκι ή πληκτρολόγιο. Ανοίξτε τον ίδιο σύνδεσμο σε υπολογιστή.',
 							'This lesson is done with a mouse or keyboard. Open the same link on a computer.'
 						)}
 					</p>
