@@ -1,6 +1,8 @@
 <script lang="ts">
 	import { tick } from 'svelte';
 	import { invalidate } from '$app/navigation';
+	import { localProgress } from '$lib/localProgress.svelte';
+	import { IS_STATIC_SITE, apiUrl } from '$lib/runtimeConfig';
 	import type { Lesson } from '$lib/db/schema';
 	import { Button } from '$lib/components/ui/button';
 	import { Volume2, VolumeX, RotateCcw, LogOut, LifeBuoy, Hand } from '@lucide/svelte';
@@ -237,8 +239,12 @@
 	}
 
 	async function send(answers: Record<string, Answer>) {
+		if (IS_STATIC_SITE) {
+			localProgress.applyGuideAnswers(answers);
+			return true;
+		}
 		try {
-			const res = await fetch('/api/lessons/guide-answers', {
+			const res = await fetch(apiUrl('/api/lessons/guide-answers'), {
 				method: 'POST',
 				headers: { 'Content-Type': 'application/json' },
 				body: JSON.stringify({ guideLessonId: lessonId, answers })
@@ -269,12 +275,14 @@
 			finishing = false;
 			return;
 		}
-		try {
-			await invalidate('app:progress');
-		} catch {
-			refreshFailed = true;
-			finishing = false;
-			return;
+		if (!IS_STATIC_SITE) {
+			try {
+				await invalidate('app:progress');
+			} catch {
+				refreshFailed = true;
+				finishing = false;
+				return;
+			}
 		}
 		finishing = false;
 		audio.stop();

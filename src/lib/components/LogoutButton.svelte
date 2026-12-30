@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { Button } from '$lib/components/ui/button';
 	import * as m from '$lib/paraglide/messages.js';
+	import { apiUrl } from '$lib/runtimeConfig';
 	import { LogOut } from '@lucide/svelte';
 
 	// It used to be a ghost button whose only cue was red text, sitting among the
@@ -14,7 +15,7 @@
 		busy = true;
 		failed = false;
 		try {
-			const res = await fetch('/api/auth/logout', { method: 'POST' });
+			const res = await fetch(apiUrl('/api/auth/logout'), { method: 'POST' });
 			if (!res.ok) throw new Error(`logout failed: ${res.status}`);
 			// Full reload, so no stale user state survives the sign-out.
 			window.location.href = '/login';

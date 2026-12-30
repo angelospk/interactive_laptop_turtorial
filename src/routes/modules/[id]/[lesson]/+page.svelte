@@ -6,13 +6,19 @@
 	import { ArrowLeft } from '@lucide/svelte';
 	import * as m from '$lib/paraglide/messages.js';
 	import { rememberTitle } from '$lib/offlineLessons';
+	import { localProgress } from '$lib/localProgress.svelte';
+	import { IS_STATIC_SITE } from '$lib/runtimeConfig';
 
 	let { data } = $props();
 
 	// SSR decides the initial lesson via `startIndex`; the client only mirrors
 	// advancement afterwards. No `$effect` racing against `$page.params` here.
 	let moduleLessons = $derived(data.moduleLessons || []);
-	let progress = $derived((data.progress || {}) as ComponentProps<typeof LessonRunner>['progress']);
+	let progress = $derived(
+		((IS_STATIC_SITE ? localProgress.progress : data.progress) || {}) as unknown as ComponentProps<
+			typeof LessonRunner
+		>['progress']
+	);
 
 	// `replaceState` is shallow: it rewrites the address bar but leaves the route
 	// params, `page.url` and so `data.startIndex` at the last real navigation. The

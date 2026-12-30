@@ -5,6 +5,12 @@ import tailwindcss from '@tailwindcss/vite';
 import { sveltekit } from '@sveltejs/kit/vite';
 
 export default defineConfig({
+	define: {
+		// `bun run build:static` sets BUILD_TARGET=static; Vercel/Cloudflare builds stay dynamic.
+		__STATIC_SITE__: JSON.stringify(process.env.BUILD_TARGET === 'static'),
+		// Optional external API origin for the static build (auth/progress sync, phase 2).
+		__API_BASE__: JSON.stringify(process.env.PUBLIC_API_BASE_URL ?? '')
+	},
 	plugins: [
 		tailwindcss(),
 		sveltekit(),

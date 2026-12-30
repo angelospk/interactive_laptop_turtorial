@@ -1,4 +1,4 @@
-import type { PageServerLoad } from './$types';
+import type { PageLoad } from './$types';
 import { module10Lessons } from '$lib/db/seeds/module10-lessons';
 
 export interface ScamCard {
@@ -25,12 +25,9 @@ export interface ScamExercise {
  * Public "Απάτη ή Όχι;" practice page.
  *
  * Serves the `scam-spotter` exercises straight from the seed data — no account,
- * no login, no progress tracking. The whole point is that anyone can land here
- * (e.g. via a QR code on a printed cheat-sheet) and practice spotting scams.
- *
- * The route is whitelisted in hooks.server.ts so it bypasses the auth redirect.
+ * no login, no progress tracking.
  */
-export const load: PageServerLoad = async () => {
+export const load: PageLoad = async () => {
 	const exercises: ScamExercise[] = module10Lessons
 		.filter((lesson) => lesson.lessonType === 'scam-spotter' && lesson.enabled !== false)
 		.map((lesson) => ({

@@ -15,6 +15,8 @@
 		"test:e2e": "playwright test",
 		"test": "bun run test:e2e && bun run test:unit -- --run",
 		"test:unit": "vitest",
+		"test:static-ids": "vitest run src/lib/content/stableIds.test.ts",
+		"build:static": "BUILD_TARGET=static vite build",
 		"db:generate": "drizzle-kit generate",
 		"db:push": "drizzle-kit push",
 		"db:studio": "drizzle-kit studio",
@@ -23,9 +25,7 @@
 		"db:push:local": "TURSO_DATABASE_URL=\"\" TURSO_AUTH_TOKEN=\"\" drizzle-kit push --force",
 		"db:seed:local": "TURSO_DATABASE_URL=\"\" TURSO_AUTH_TOKEN=\"\" bun run scripts/seed-lessons.ts",
 		"db:setup:local": "bun run db:push:local && bun run db:seed:local",
-		"content:audit": "bun run scripts/audit-content.ts",
-		"build:static-catalog": "node scripts/build-static-catalog.mjs",
-		"test:static-catalog": "node --test scripts/build-static-catalog.test.mjs"
+		"content:audit": "bun run scripts/audit-content.ts"
 	},
 	"devDependencies": {
 		"@eslint/compat": "^1.4.0",
@@ -35,6 +35,7 @@
 		"@lucide/svelte": "^0.554.0",
 		"@playwright/test": "^1.56.1",
 		"@sveltejs/adapter-cloudflare": "7.2.10",
+		"@sveltejs/adapter-static": "^3",
 		"@sveltejs/adapter-vercel": "^6.3.2",
 		"@sveltejs/kit": "^2.70.3",
 		"@sveltejs/vite-plugin-svelte": "^6.2.1",

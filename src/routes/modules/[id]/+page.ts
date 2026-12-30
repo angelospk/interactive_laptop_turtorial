@@ -1,19 +1,20 @@
-import type { PageServerLoad } from './$types';
+import type { PageLoad } from './$types';
 import {
+	enabledModuleEntries,
 	getNextModuleId,
 	listEnabledLessonSummariesForModule,
 	listEnabledModules
-} from '$lib/server/lessonQueries';
+} from '$lib/content/catalog';
 
-export const load: PageServerLoad = async ({ params, parent }) => {
+export const entries = () => enabledModuleEntries();
+
+export const load: PageLoad = async ({ params, parent }) => {
 	const moduleId = params.id;
 
-	// Run both queries in parallel and skip the large unused `config` JSON blob.
-	// Parent layout data (user, progress) is merged automatically by SvelteKit.
 	const [layoutData, moduleLessons, allModules] = await Promise.all([
 		parent(),
-		listEnabledLessonSummariesForModule(moduleId),
-		listEnabledModules()
+		Promise.resolve(listEnabledLessonSummariesForModule(moduleId)),
+		Promise.resolve(listEnabledModules())
 	]);
 
 	const sortedModuleIds = allModules.map((m) => m.id);

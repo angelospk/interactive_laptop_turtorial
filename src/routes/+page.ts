@@ -1,14 +1,11 @@
-import type { PageServerLoad } from './$types';
-import { listEnabledLessonMeta, listEnabledModules } from '$lib/server/lessonQueries';
+import type { PageLoad } from './$types';
+import { listEnabledLessonMeta, listEnabledModules } from '$lib/content/catalog';
 
-export const load: PageServerLoad = async () => {
-	// Fetch enabled modules and lessons in parallel to avoid sequential DB RTTs.
-	// Enabled lessons only, and with enough of each row to work out where
-	// somebody left off. A lesson switched off since their last visit is not
-	// somewhere to send them back to.
+export const load: PageLoad = async () => {
+	// Catalogue comes from the versioned seeds (client-safe, no DB round-trip).
 	const [allModules, allLessons] = await Promise.all([
-		listEnabledModules(),
-		listEnabledLessonMeta()
+		Promise.resolve(listEnabledModules()),
+		Promise.resolve(listEnabledLessonMeta())
 	]);
 
 	const moduleCounts: Record<string, number> = {};

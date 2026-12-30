@@ -1,7 +1,8 @@
 <script lang="ts">
 	import { goto, invalidateAll } from '$app/navigation';
 	import { resolve } from '$app/paths';
-	import { page } from '$app/stores';
+	import { onMount } from 'svelte';
+	import { apiUrl } from '$lib/runtimeConfig';
 	import { Input } from '$lib/components/ui/input';
 	import { Label } from '$lib/components/ui/label';
 	import * as m from '$lib/paraglide/messages.js';
@@ -14,6 +15,11 @@
 
 	let username = $state('');
 	let loading = $state(false);
+	// Read on the client only: `url.searchParams` cannot be read while prerendering.
+	let redirectTo = $state<string | null>(null);
+	onMount(() => {
+		redirectTo = new URLSearchParams(window.location.search).get('redirectTo');
+	});
 	// Shown next to the field until the name changes: a toast disappears before
 	// a slow reader has worked out what to fix.
 	let errorMessage = $state<string | null>(null);
@@ -31,7 +37,7 @@
 		loading = true;
 
 		try {
-			const response = await fetch('/api/auth/login', {
+			const response = await fetch(apiUrl('/api/auth/login'), {
 				method: 'POST',
 				headers: { 'Content-Type': 'application/json' },
 				body: JSON.stringify({ username: trimmed })
@@ -49,7 +55,7 @@
 			await invalidateAll();
 
 			// Send the user back where they were heading (validated), else home.
-			const target = safeRedirect($page.url.searchParams.get('redirectTo')) ?? '/';
+			const target = safeRedirect(redirectTo) ?? '/';
 			// eslint-disable-next-line svelte/no-navigation-without-resolve -- target is validated by safeRedirect (same-origin path from ?redirectTo), not a route id
 			goto(target, { replaceState: true });
 		} catch (error) {
@@ -91,8 +97,8 @@
 			<form onsubmit={handleLogin} novalidate>
 				<!-- Enter before the page has finished loading submits natively, and a
 				     GET replaces the query: carry the destination along so it survives. -->
-				{#if $page.url.searchParams.get('redirectTo')}
-					<input type="hidden" name="redirectTo" value={$page.url.searchParams.get('redirectTo')} />
+				{#if redirectTo}
+					<input type="hidden" name="redirectTo" value={redirectTo} />
 				{/if}
 				<Label for="username" class="text-lg font-medium">{m.login_username()}</Label>
 				<Input

@@ -4,11 +4,18 @@
 	import { Toaster } from '$lib/components/ui/sonner';
 	import { onMount, type Component } from 'svelte';
 	import { setLocale, getLocale } from '$lib/paraglide/runtime';
+	import { localProgress } from '$lib/localProgress.svelte';
+	import { IS_STATIC_SITE } from '$lib/runtimeConfig';
 
 	let { children, data } = $props();
 
-	// First-time device confirmation: logged-in user who hasn't picked a track yet.
-	const needsDeviceOnboarding = $derived(!!data.user && !data.user.preferredDevice);
+	// First-time device confirmation: logged-in user (server) or local-first visitor
+	// (static site) who hasn't picked a track yet.
+	const needsDeviceOnboarding = $derived(
+		IS_STATIC_SITE
+			? localProgress.hydrated && !localProgress.preferredDevice
+			: !!data.user && !data.user.preferredDevice
+	);
 	// Lazy-load the onboarding dialog so returning users never download bits-ui Dialog on boot.
 	let OnboardingDialog = $state.raw<Component | null>(null);
 	let onboardingFailed = $state(false);
@@ -39,6 +46,7 @@
 
 	// Read saved locale preference on mount, default to Greek
 	onMount(() => {
+		localProgress.init();
 		const savedLocale = localStorage.getItem('preferred-locale');
 		if (savedLocale === 'en' || savedLocale === 'el') {
 			if (getLocale() !== savedLocale) {

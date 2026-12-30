@@ -11,6 +11,7 @@
 
 	import { Button } from '$lib/components/ui/button';
 	import { ArrowRight, RotateCcw } from '@lucide/svelte';
+	import { resolve } from '$app/paths';
 	import PracticeScreen from '$lib/components/PracticeScreen.svelte';
 	import * as m from '$lib/paraglide/messages.js';
 	import type { ResumeLesson } from '$lib/resume';
@@ -34,7 +35,8 @@
 		nextModule?: { id: string; title: string; done: number; total: number };
 	} = $props();
 
-	const href = (l: ResumeLesson) => `/modules/${l.moduleId}/${l.lessonKey}`;
+	const href = (l: ResumeLesson) =>
+		resolve('/modules/[id]/[lesson]', { id: l.moduleId, lesson: encodeURIComponent(l.lessonKey) });
 </script>
 
 <section

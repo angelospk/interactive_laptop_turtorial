@@ -25,5 +25,4 @@ run() { echo "pre-push: $*" >&2; "$@"; }
 # Playwright e2e is too slow for every push; run `bun run test:e2e` by hand.
 run bun run check
 run bun run test:unit --run
-run bun run build:static-catalog
-run bun run test:static-catalog
+run bun run test:static-ids

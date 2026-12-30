@@ -14,7 +14,7 @@
 //  - API/auth routes are never cached and never intercepted.
 //  - Old caches keyed by a previous `version` are cleaned up on activate.
 
-import { build, files, prerendered, version } from '$service-worker';
+import { base, build, files, version } from '$service-worker';
 
 const sw = self as unknown as ServiceWorkerGlobalScope;
 
@@ -27,15 +27,17 @@ const PRECACHE_BUILD = new Set(build);
 // decks (/kapi) and lesson markdown (/content) stay runtime-cached on demand so
 // first-time SW install never blocks slow connections with megabytes of content.
 const PRECACHE_FILES = files.filter(
-	(path) => !path.startsWith('/content/') && !path.startsWith('/kapi/')
+	(path) => !path.includes('/content/') && !path.includes('/kapi/')
 );
-// Full precache manifest: build + shell static files + prerendered pages.
-const PRECACHE = [...build, ...PRECACHE_FILES, ...prerendered];
+// Full precache manifest: build chunks + shell static files only. Prerendered
+// lesson/theory HTML stays runtime-cached on first visit, so installing the
+// service worker never blocks on downloading the whole course (more so with
+// the English catalogue).
+const PRECACHE = [...build, ...PRECACHE_FILES];
 
-// The offline fallback is SSR-rendered (not prerendered), so it's precached
-// separately at install time via a network fetch — tolerantly, so a failure
-// here can never break the whole install.
-const OFFLINE_URL = '/offline';
+// The offline fallback is precached at install time via a network fetch —
+// tolerantly, so a failure here can never break the whole install.
+const OFFLINE_URL = `${base}/offline`;
 
 function isApiOrAuth(url: URL): boolean {
 	// Decode before matching so encoded paths (/%61dmin, /%61pi/…, /%5F%5Fdata.json)
@@ -48,9 +50,15 @@ function isApiOrAuth(url: URL): boolean {
 		return true;
 	}
 	pathname = pathname.replace(/\/+$/, '') || '/';
-	const inRoute = (base: string) => pathname === base || pathname.startsWith(`${base}/`);
+	// Strip the deployment base path (e.g. /interactive_laptop_turtorial) before
+	// matching app routes.
+	const routePath =
+		base && (pathname === base || pathname.startsWith(`${base}/`))
+			? pathname.slice(base.length) || '/'
+			: pathname;
+	const inRoute = (prefix: string) => routePath === prefix || routePath.startsWith(`${prefix}/`);
 	return (
-		inRoute('/api') || inRoute('/login') || inRoute('/admin') || pathname.endsWith('/__data.json')
+		inRoute('/api') || inRoute('/login') || inRoute('/admin') || routePath.endsWith('/__data.json')
 	);
 }
 

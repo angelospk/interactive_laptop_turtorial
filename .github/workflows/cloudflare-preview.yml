@@ -30,8 +30,8 @@ jobs:
         run: bun run check
       - name: Lint
         run: bun run lint
-      - name: Build and test static catalogue
-        run: bun run build:static-catalog && bun run test:static-catalog
+      - name: Build and verify static site
+        run: bun run test:static-ids && bun run build:static
       - name: Install Playwright Chromium
         run: bunx playwright install chromium --with-deps
       - name: Unit tests

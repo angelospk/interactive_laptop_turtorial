@@ -88,7 +88,7 @@
 				<Button
 					variant="outline"
 					class="h-auto max-w-[48%] flex-col items-start py-2 text-left whitespace-normal"
-					href="/library/{data.courseId}/{data.prev.id}"
+					href={resolve('/library/[course]/[sub]', { course: data.courseId, sub: data.prev.id })}
 				>
 					<span class="flex items-center gap-1 text-sm text-muted-foreground"
 						><ChevronLeft class="h-3 w-3" /> Προηγούμενο</span
@@ -104,7 +104,7 @@
 				<Button
 					variant="outline"
 					class="h-auto max-w-[48%] flex-col items-end py-2 text-right whitespace-normal"
-					href="/library/{data.courseId}/{data.next.id}"
+					href={resolve('/library/[course]/[sub]', { course: data.courseId, sub: data.next.id })}
 				>
 					<span class="flex items-center gap-1 text-sm text-muted-foreground"
 						>Επόμενο <ChevronRight class="h-3 w-3" /></span

@@ -8,6 +8,8 @@
 	import { detectDevice, type Device } from '$lib/utils/deviceDetect';
 	import { invalidateAll } from '$app/navigation';
 	import * as m from '$lib/paraglide/messages.js';
+	import { localProgress } from '$lib/localProgress.svelte';
+	import { IS_STATIC_SITE, apiUrl } from '$lib/runtimeConfig';
 
 	type ChoosableDevice = Exclude<Device, 'unknown'>;
 
@@ -61,8 +63,14 @@
 	async function choose(device: ChoosableDevice) {
 		saving = device;
 		error = null;
+		if (IS_STATIC_SITE) {
+			localProgress.setDevice(device);
+			open = false;
+			saving = null;
+			return;
+		}
 		try {
-			const res = await fetch('/api/user/device', {
+			const res = await fetch(apiUrl('/api/user/device'), {
 				method: 'POST',
 				headers: { 'Content-Type': 'application/json' },
 				body: JSON.stringify({ device })

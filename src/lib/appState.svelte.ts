@@ -4,6 +4,8 @@
 
 import { invalidate } from '$app/navigation';
 import type { UserSession, UserLessonProgress } from '$lib/types';
+import { localProgress } from '$lib/localProgress.svelte';
+import { IS_STATIC_SITE, apiUrl } from '$lib/runtimeConfig';
 
 // Reactive state using Svelte 5 $state rune
 class AppState {
@@ -46,8 +48,12 @@ class AppState {
 	 * reflects the new progress. (Formerly `gameState.updateProgress`.)
 	 */
 	async updateProgress(lessonId: string, score: number): Promise<boolean> {
+		if (IS_STATIC_SITE) {
+			localProgress.recordCompletion(lessonId, score);
+			return true;
+		}
 		try {
-			const response = await fetch('/api/lessons/complete', {
+			const response = await fetch(apiUrl('/api/lessons/complete'), {
 				method: 'POST',
 				headers: { 'Content-Type': 'application/json' },
 				body: JSON.stringify({ lessonId, score })
@@ -70,8 +76,12 @@ class AppState {
 	 * `reset()` below, which only clears in-memory client state.
 	 */
 	async resetProgress(): Promise<boolean> {
+		if (IS_STATIC_SITE) {
+			localProgress.clear();
+			return true;
+		}
 		try {
-			const response = await fetch('/api/lessons/reset', { method: 'POST' });
+			const response = await fetch(apiUrl('/api/lessons/reset'), { method: 'POST' });
 			if (!response.ok) {
 				console.error('Failed to reset progress');
 				return false;

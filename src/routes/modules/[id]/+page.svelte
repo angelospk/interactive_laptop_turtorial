@@ -1,5 +1,9 @@
 <script lang="ts">
 	import { page } from '$app/stores';
+	import { browser } from '$app/environment';
+	import { resolve } from '$app/paths';
+	import { localProgress } from '$lib/localProgress.svelte';
+	import { IS_STATIC_SITE } from '$lib/runtimeConfig';
 	import TextSizeToggle from '$lib/components/TextSizeToggle.svelte';
 	import type { Lesson } from '$lib/db/schema';
 	import type { UserLessonProgress } from '$lib/types';
@@ -26,7 +30,12 @@
 	);
 
 	let moduleLessons = $derived(data.moduleLessons || []);
-	let progress = $derived((data.progress || {}) as Record<string, UserLessonProgress | undefined>);
+	let progress = $derived(
+		(IS_STATIC_SITE ? localProgress.progress : data.progress || {}) as unknown as Record<
+			string,
+			UserLessonProgress | undefined
+		>
+	);
 
 	let doneCount = $derived(moduleLessons.filter((lesson) => progress[lesson.id]?.completed).length);
 	let Icon = $derived(moduleIcon($page.params.id!));
@@ -42,7 +51,8 @@
 	);
 
 	// Notice surfaced after a guarded redirect from a lesson URL (locked / missing).
-	let notice = $derived($page.url.searchParams.get('notice'));
+	// Read from the client only: url.searchParams is unavailable while prerendering.
+	let notice = $derived(browser ? new URLSearchParams($page.url.search).get('notice') : null);
 
 	const listClass =
 		'divide-y divide-hairline overflow-hidden rounded-[14px] border border-hairline bg-card';
@@ -63,7 +73,7 @@
 			<div class="flex flex-wrap items-center justify-between gap-3">
 				<Button
 					variant="ghost"
-					href="/"
+					href={resolve('/')}
 					class="-ms-3 h-11 gap-2 rounded-[10px] px-3 text-base hover:bg-foreground/5 has-[>svg]:px-3"
 				>
 					<ArrowLeft class="size-5 text-muted-foreground" strokeWidth={1.75} />
@@ -134,7 +144,7 @@
 						</p>
 					</div>
 					<Button
-						href={`/modules/${$page.params.id}/${encodeURIComponent(nextLesson.lessonKey)}`}
+						href={resolve('/modules/[id]/[lesson]', { id: $page.params.id!, lesson: encodeURIComponent(nextLesson.lessonKey) })}
 						class="key key-primary h-12 gap-2 px-6 text-base"
 						data-testid="module-next-lesson"
 					>
@@ -159,7 +169,7 @@
 					{lesson}
 					progress={progress[lesson.id]}
 					isLocked={checkLocked(index, lesson)}
-					href={`/modules/${$page.params.id}/${encodeURIComponent(lesson.lessonKey)}`}
+					href={resolve('/modules/[id]/[lesson]', { id: $page.params.id!, lesson: encodeURIComponent(lesson.lessonKey) })}
 					recommended={nextLesson?.id === lesson.id}
 				/>
 			</li>
@@ -215,7 +225,7 @@
 		{:else}
 			<div class="mt-8 rounded-[14px] border border-hairline bg-card px-6 py-12 text-center">
 				<p class="text-base text-muted-foreground">{m.no_lessons_in_module()}</p>
-				<Button class="key key-primary mt-6 h-12 px-6 text-base" href="/">{m.nav_home()}</Button>
+				<Button class="key key-primary mt-6 h-12 px-6 text-base" href={resolve('/')}>{m.nav_home()}</Button>
 			</div>
 		{/if}
 	</div>

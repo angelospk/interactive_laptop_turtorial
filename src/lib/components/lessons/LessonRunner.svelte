@@ -34,6 +34,8 @@
 		previousNavigableIndex
 	} from '$lib/lessons/lessonNavigation';
 	import { createLessonProgressQueue } from '$lib/lessons/lessonProgressQueue';
+	import { localProgress } from '$lib/localProgress.svelte';
+	import { IS_STATIC_SITE, apiUrl } from '$lib/runtimeConfig';
 
 	// Shape of one lesson's progress: the stored row, or the optimistic update made here.
 	type LessonProgress = {
@@ -117,8 +119,9 @@
 	// A fresh guide answer may request practice of an exercise solved in an earlier session.
 	let practiceLessonIds = $state<string[]>([]);
 	let practiceLoadedFor = $state<string | null>(null);
+	const profileId = $derived(page.data?.user?.id ?? (IS_STATIC_SITE ? 'local' : null));
 	const practiceStorageKey = $derived(
-		moduleId && page.data?.user?.id ? `guide-practice:${page.data.user.id}:${moduleId}` : null
+		moduleId && profileId ? `guide-practice:${profileId}:${moduleId}` : null
 	);
 	$effect(() => {
 		const key = practiceStorageKey;
@@ -196,6 +199,12 @@
 			completedAt: new Date().toISOString()
 		};
 
+		// Static site: save to the local-first store; no accounts or API needed.
+		if (IS_STATIC_SITE) {
+			localProgress.recordCompletion(lessonId, score);
+			return;
+		}
+
 		// Save progress using the new API endpoint
 		// Skipped if a Retry came first: this result no longer stands.
 		let res: Response | null;
@@ -203,7 +212,7 @@
 		try {
 			res = await progressQueue.inOrder(lessonId, () =>
 				progressQueue.isCurrentAttempt(lessonId, mine)
-					? fetch('/api/lessons/complete', {
+					? fetch(apiUrl('/api/lessons/complete'), {
 							method: 'POST',
 							headers: { 'Content-Type': 'application/json' },
 							body: JSON.stringify({ lessonId, score })
@@ -262,10 +271,15 @@
 		// like a repeat instead of the first completion it now is.
 		localUpdates = { ...localUpdates, [lessonId]: { completed: false } };
 
+		if (IS_STATIC_SITE) {
+			localProgress.removeProgress(lessonId);
+			return;
+		}
+
 		// Delete progress from database, in turn with this lesson's other requests.
 		try {
 			const res = await progressQueue.inOrder(lessonId, () =>
-				fetch('/api/lessons/delete-progress', {
+				fetch(apiUrl('/api/lessons/delete-progress'), {
 					method: 'POST',
 					headers: { 'Content-Type': 'application/json' },
 					body: JSON.stringify({ lessonId })

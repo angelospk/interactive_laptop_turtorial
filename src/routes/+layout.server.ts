@@ -1,12 +1,14 @@
 import type { LayoutServerLoad } from './$types';
-import { db, userProgress, type UserProgress } from '$lib/db/client';
-import { eq } from 'drizzle-orm';
+import type { UserProgress } from '$lib/db/schema';
+import { IS_STATIC_SITE } from '$lib/runtimeConfig';
 
 export const load: LayoutServerLoad = async ({ locals, depends }) => {
 	depends('app:progress');
 
-	// Load user session
-	if (!locals.user) {
+	// The static build has no accounts: progress lives in the browser
+	// (local-first) and is merged in the page components. Skipping this branch
+	// also keeps the DB client out of the prerender build.
+	if (IS_STATIC_SITE || !locals.user) {
 		return {
 			user: null,
 			progress: {}
@@ -15,6 +17,10 @@ export const load: LayoutServerLoad = async ({ locals, depends }) => {
 
 	// Load user's progress from database (only needed columns)
 	try {
+		const [{ db, userProgress }, { eq }] = await Promise.all([
+			import('$lib/db/client'),
+			import('drizzle-orm')
+		]);
 		const progressData = await db
 			.select({
 				lessonId: userProgress.lessonId,

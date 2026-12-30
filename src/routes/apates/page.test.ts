@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { load } from './+page.server';
+import { load } from './+page';
 
 /**
  * The public "Απάτη ή Όχι;" page must serve the scam-spotter exercises straight

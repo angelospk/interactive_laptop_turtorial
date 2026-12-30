@@ -3,6 +3,7 @@ import { paraglideMiddleware } from '$lib/paraglide/server';
 import { sequence } from '@sveltejs/kit/hooks';
 import { verifySessionCookie, verifyAdminCookie } from '$lib/server/session';
 import { getSessionSecret } from '$lib/server/sessionSecret';
+import { IS_STATIC_SITE } from '$lib/runtimeConfig';
 
 // Authentication handle
 const handleAuth: Handle = async ({ event, resolve }) => {
@@ -80,5 +81,6 @@ const handleParaglide: Handle = ({ event, resolve }) =>
 		});
 	});
 
-// Combine handles
-export const handle: Handle = sequence(handleAuth, handleParaglide);
+// Combine handles. The static build has no accounts: every page is public and
+// progress is local-first, so the auth handle must not redirect during prerender.
+export const handle: Handle = IS_STATIC_SITE ? handleParaglide : sequence(handleAuth, handleParaglide);

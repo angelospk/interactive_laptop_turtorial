@@ -24,7 +24,9 @@
 	import LessonSteps from '$lib/components/LessonSteps.svelte';
 	import { moduleIcon } from '$lib/config/moduleIcons';
 	import { splitTrialTitle } from '$lib/utils/moduleTitle';
-	import { describeGap, pickResumePoint, type ResumeLesson } from '$lib/resume';
+	import { describeGap, pickResumePoint, type ResumeLesson, type ResumeProgress } from '$lib/resume';
+	import { localProgress } from '$lib/localProgress.svelte';
+	import { IS_STATIC_SITE } from '$lib/runtimeConfig';
 
 	// Cast messages to an indexable map to avoid indexing errors until types are generated
 	const messages = m as unknown as Record<string, (params?: Record<string, unknown>) => string>;
@@ -32,11 +34,16 @@
 	// Get progress from server
 	let { data } = $props();
 
-	function getCompletion(moduleId: string) {
-		return getModuleCompletion(moduleId, data.moduleLessonIds, data.progress);
-	}
+	const progress = $derived(
+		(IS_STATIC_SITE ? localProgress.progress : (data.progress ?? {})) as Record<
+			string,
+			ResumeProgress
+		>
+	);
 
-	const progress = $derived((data.progress ?? {}) as Record<string, { completed?: boolean }>);
+	function getCompletion(moduleId: string) {
+		return getModuleCompletion(moduleId, data.moduleLessonIds, progress);
+	}
 	function lessonCount(moduleId: string) {
 		const ids = data.moduleLessonIds?.[moduleId] ?? [];
 		return { done: ids.filter((id) => progress[id]?.completed).length, total: ids.length };
@@ -58,7 +65,9 @@
 		iphone: { label: 'iPhone' }
 	};
 
-	let preferredDevice = $derived((data.user?.preferredDevice ?? null) as ModuleDevice | null);
+	const preferredDevice = $derived(
+		(IS_STATIC_SITE ? localProgress.preferredDevice : (data.user?.preferredDevice ?? null)) as ModuleDevice | null
+	);
 	// Each module appears once: device-specific modules up top, relevant ones in
 	// their themed categories, other-device modules folded away below.
 	let homeGroups = $derived(groupModulesForHome(data.modules ?? [], preferredDevice));
@@ -86,7 +95,7 @@
 	// the progress map is already here, and a stored "current lesson" would go
 	// stale the moment a lesson is disabled or reordered.
 	let resume = $derived(
-		pickResumePoint((data.lessons ?? []) as ResumeLesson[], data.progress ?? {}, new Date(), {
+		pickResumePoint((data.lessons ?? []) as ResumeLesson[], progress, new Date(), {
 			moduleOrder: deviceResumeModuleOrder(data.modules ?? [], preferredDevice),
 			isRelevant: preferredDevice
 				? (moduleId) => isModuleForDevice(moduleId, preferredDevice!)
@@ -124,10 +133,10 @@
 					<BookOpen class="size-5 text-muted-foreground" strokeWidth={1.75} />
 					Βιβλιοθήκη
 				</Button>
-				{#if data.user}
+				{#if data.user || IS_STATIC_SITE}
 					<Button
 						variant="ghost"
-						href="/synergos"
+						href={resolve('/synergos')}
 						class="h-11 justify-start gap-2 rounded-[10px] text-base hover:bg-foreground/5 has-[>svg]:px-1 sm:has-[>svg]:px-3"
 					>
 						<HeartHandshake class="size-5 text-muted-foreground" strokeWidth={1.75} />
@@ -164,7 +173,7 @@
 				{/if}
 			</section>
 
-			{#if data.user}
+			{#if data.user || IS_STATIC_SITE}
 				<ResumeCard
 					last={resume.last}
 					next={resume.next}
@@ -344,7 +353,7 @@
 			{/if}
 		</div>
 
-		{#if data.user}
+		{#if data.user || IS_STATIC_SITE}
 			<div class="mt-4 border-t border-hairline py-6 text-center">
 				<Button
 					variant="ghost"
@@ -381,6 +390,6 @@
 </AlertDialog.Root>
 
 <!-- Change-device modal, opened from the "Για τη συσκευή σου" chip -->
-{#if data.user}
+{#if data.user || IS_STATIC_SITE}
 	<DeviceOnboarding bind:open={changeDeviceOpen} currentDevice={preferredDevice} dismissable />
 {/if}

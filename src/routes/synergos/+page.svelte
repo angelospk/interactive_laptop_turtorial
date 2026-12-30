@@ -1,5 +1,8 @@
 <script lang="ts">
 	import TextSizeToggle from '$lib/components/TextSizeToggle.svelte';
+	import { resolve } from '$app/paths';
+	import { localProgress } from '$lib/localProgress.svelte';
+	import { IS_STATIC_SITE } from '$lib/runtimeConfig';
 	// «Για τον βοηθό μου» — the page a relative opens, once, on a phone, standing
 	// next to the learner.
 	//
@@ -39,10 +42,17 @@
 		iphone: { label: 'iPhone', icon: TabletSmartphone }
 	};
 
-	let preferredDevice = $derived((data.user?.preferredDevice ?? null) as ModuleDevice | null);
-	let learnerName = $derived(data.user?.displayName || data.user?.username || '');
+	let preferredDevice = $derived(
+		(IS_STATIC_SITE ? localProgress.preferredDevice : (data.user?.preferredDevice ?? null)) as ModuleDevice | null
+	);
+	let learnerName = $derived(IS_STATIC_SITE ? '' : data.user?.displayName || data.user?.username || '');
 	let groupedModules = $derived(groupModulesByCategory(data.modules ?? []));
-	let progress = $derived((data.progress ?? {}) as Record<string, { completed?: boolean }>);
+	let progress = $derived(
+		(IS_STATIC_SITE ? localProgress.progress : (data.progress ?? {})) as Record<
+			string,
+			{ completed?: boolean }
+		>
+	);
 	let lessonsByModule = $derived(data.moduleLessonMeta ?? {});
 
 	let totals = $derived(countProgress(lessonsByModule, progress));
@@ -74,7 +84,7 @@
 <main class="min-h-[100dvh] bg-background">
 	<div class="mx-auto max-w-2xl px-4 py-6 sm:px-6 md:py-10">
 		<header class="mb-8 flex flex-wrap items-center justify-between gap-3 print:hidden">
-			<Button variant="outline" href="/" class="shadow-soft h-12 gap-2 rounded-full px-5 text-base">
+			<Button variant="outline" href={resolve('/')} class="shadow-soft h-12 gap-2 rounded-full px-5 text-base">
 				<ArrowLeft class="h-5 w-5" strokeWidth={1.75} />
 				Πίσω στην αρχική
 			</Button>
@@ -119,7 +129,7 @@
 				</p>
 
 				<Button
-					href={`/modules/${activity.moduleId}/${encodeURIComponent(activity.lesson.lessonKey)}`}
+					href={resolve('/modules/[id]/[lesson]', { id: activity.moduleId, lesson: encodeURIComponent(activity.lesson.lessonKey) })}
 					class="shadow-soft mt-6 h-14 w-full justify-center rounded-2xl text-lg print:hidden"
 					data-testid="together-open"
 				>
