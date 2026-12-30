@@ -3,8 +3,15 @@ import { render } from 'vitest-browser-svelte';
 
 const current = vi.hoisted(() => ({ locale: 'el', page: { route: { id: '/' }, params: {} } }));
 vi.mock('$app/state', () => ({
-	get page() {
-		return current.page;
+	// A stable page object with live getters: the component imports `page` once,
+	// while each test assigns a different route/params before rendering.
+	page: {
+		get route() {
+			return current.page.route;
+		},
+		get params() {
+			return current.page.params;
+		}
 	}
 }));
 vi.mock('$lib/paraglide/runtime', () => ({ getLocale: () => current.locale }));

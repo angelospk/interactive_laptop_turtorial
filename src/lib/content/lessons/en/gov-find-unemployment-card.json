@@ -1,15 +1,15 @@
 {
-  "prompt": "Your son has lost his job and was asked for his unemployment card. Find the ΔΥΠΑ (DYPA) service that issues it.",
+  "prompt": "Your son has lost his job and was asked for his unemployment card. Find the DYPA service that issues it.",
   "services[0].label": "Unemployment card",
-  "services[0].description": "ΔΥΠΑ (DYPA) — certificate of registration in the unemployment register",
+  "services[0].description": "DYPA — certificate of registration in the unemployment register",
   "services[1].label": "Citizen mailbox",
   "services[1].description": "The documents the State sends you",
   "services[2].label": "Social household tariff",
   "services[2].description": "Discount on electricity for vulnerable households",
   "services[3].label": "Pension information",
-  "services[3].description": "e-ΕΦΚΑ (e-EFKA) — pension payments and deductions",
+  "services[3].description": "e-EFKA — pension payments and deductions",
   "services[4].label": "Job listings",
-  "services[4].description": "ΔΥΠΑ (DYPA) — job openings in your area",
-  "successMessage": "Correct! The unemployment card is issued by ΔΥΠΑ (DYPA) through gov.gr.",
-  "hint": "Look for the card that says “Unemployment card” and below it “ΔΥΠΑ”."
+  "services[4].description": "DYPA — job openings in your area",
+  "successMessage": "Correct! The unemployment card is issued by DYPA through gov.gr.",
+  "hint": "Look for the card that says “Unemployment card” and below it “DYPA”."
 }
