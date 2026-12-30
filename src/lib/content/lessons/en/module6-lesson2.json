@@ -1,9 +1,9 @@
 {
-  "instructions": "Click on each unread message (in bold font) to read it.\n\n💡 Unread messages have a bold subject.",
-  "emails[0].sender": "Giannis <giannis@gmail.com>",
-  "emails[0].subject": "Good morning!",
-  "emails[0].body": "How are you? Shall we go for coffee?",
-  "emails[1].sender": "Maria <maria@gmail.com>",
-  "emails[1].subject": "Meeting tomorrow",
-  "emails[1].body": "Do you want to meet tomorrow at 5?"
+	"instructions": "Click on each unread message (in bold font) to read it.\n\n💡 Unread messages have a bold subject.",
+	"emails[0].sender": "Giannis <giannis@gmail.com>",
+	"emails[0].subject": "Good morning!",
+	"emails[0].body": "How are you? Shall we go for coffee?",
+	"emails[1].sender": "Maria <maria@gmail.com>",
+	"emails[1].subject": "Meeting tomorrow",
+	"emails[1].body": "Do you want to meet tomorrow at 5?"
 }

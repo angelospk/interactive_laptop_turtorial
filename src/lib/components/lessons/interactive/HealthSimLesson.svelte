@@ -36,7 +36,8 @@
 
 	function succeed() {
 		done = true;
-		feedback = config.successMessage ?? localize('Μπράβο! Τα καταφέρατε.', 'Well done! You did it.');
+		feedback =
+			config.successMessage ?? localize('Μπράβο! Τα καταφέρατε.', 'Well done! You did it.');
 		clearTimeout(completeTimer);
 		completeTimer = setTimeout(() => onComplete(scoreFor(wrongTaps)), 900);
 	}
@@ -56,12 +57,27 @@
 		}
 
 		if (action === 'health-wrong-message') {
-			miss(localize('Αυτό είναι μήνυμα από φίλη. Ανοίξτε το επίσημο μήνυμα με τον κωδικό της συνταγής.', 'This is a message from a friend. Open the official message with the prescription code.'));
+			miss(
+				localize(
+					'Αυτό είναι μήνυμα από φίλη. Ανοίξτε το επίσημο μήνυμα με τον κωδικό της συνταγής.',
+					'This is a message from a friend. Open the official message with the prescription code.'
+				)
+			);
 		} else if (action === 'health-wrong-section') {
-			miss(localize('Όχι εδώ. Πατήστε «Οι συνταγές μου» για να δείτε τα φάρμακά σας.', 'Not here. Press "My prescriptions" to see your medicines.'));
+			miss(
+				localize(
+					'Όχι εδώ. Πατήστε «Οι συνταγές μου» για να δείτε τα φάρμακά σας.',
+					'Not here. Press "My prescriptions" to see your medicines.'
+				)
+			);
 		} else if (action === 'health-appointment-booked') {
 			// Only fires here when a targetSlotId is set and the wrong slot was picked.
-			miss(localize('Διαλέξτε την ώρα που ζητά το μάθημα και πατήστε ξανά «Κλείσε ραντεβού».', 'Pick the time the lesson asks for and press "Book appointment" again.'));
+			miss(
+				localize(
+					'Διαλέξτε την ώρα που ζητά το μάθημα και πατήστε ξανά «Κλείσε ραντεβού».',
+					'Pick the time the lesson asks for and press "Book appointment" again.'
+				)
+			);
 		}
 	}
 </script>

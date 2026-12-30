@@ -62,9 +62,19 @@
 			}, 1500);
 		} else {
 			if (isCopy) {
-				toast.error(localize('Το κείμενο στο δεύτερο πεδίο πρέπει να είναι ίδιο με το πρώτο.', 'The text in the second field must match the first.'));
+				toast.error(
+					localize(
+						'Το κείμενο στο δεύτερο πεδίο πρέπει να είναι ίδιο με το πρώτο.',
+						'The text in the second field must match the first.'
+					)
+				);
 			} else {
-				toast.error(localize('Πρέπει να κάνεις αποκοπή από το πρώτο πεδίο και επικόλληση στο δεύτερο.', 'You need to cut from the first field and paste into the second.'));
+				toast.error(
+					localize(
+						'Πρέπει να κάνεις αποκοπή από το πρώτο πεδίο και επικόλληση στο δεύτερο.',
+						'You need to cut from the first field and paste into the second.'
+					)
+				);
 			}
 		}
 	}
@@ -84,9 +94,21 @@
 			</h3>
 			<p class="text-slate-600">
 				{#if isCopy}
-					{localize('Επέλεξε το κείμενο στο πρώτο πεδίο, πάτα ', 'Select the text in the first field, press ')}<span class="font-bold">{mod}+C</span>{localize(' για αντιγραφή και μετά πάτα στο δεύτερο πεδίο και πάτα ', ' to copy, then click the second field and press ')}<span class="font-bold">{mod}+V</span>{localize(' για επικόλληση.', ' to paste.')}
+					{localize(
+						'Επέλεξε το κείμενο στο πρώτο πεδίο, πάτα ',
+						'Select the text in the first field, press '
+					)}<span class="font-bold">{mod}+C</span>{localize(
+						' για αντιγραφή και μετά πάτα στο δεύτερο πεδίο και πάτα ',
+						' to copy, then click the second field and press '
+					)}<span class="font-bold">{mod}+V</span>{localize(' για επικόλληση.', ' to paste.')}
 				{:else}
-					{localize('Επέλεξε το κείμενο στο πρώτο πεδίο, πάτα ', 'Select the text in the first field, press ')}<span class="font-bold">{mod}+X</span>{localize(' για αποκοπή και μετά πάτα στο δεύτερο πεδίο και πάτα ', ' to cut, then click the second field and press ')}<span class="font-bold">{mod}+V</span>{localize(' για επικόλληση.', ' to paste.')}
+					{localize(
+						'Επέλεξε το κείμενο στο πρώτο πεδίο, πάτα ',
+						'Select the text in the first field, press '
+					)}<span class="font-bold">{mod}+X</span>{localize(
+						' για αποκοπή και μετά πάτα στο δεύτερο πεδίο και πάτα ',
+						' to cut, then click the second field and press '
+					)}<span class="font-bold">{mod}+V</span>{localize(' για επικόλληση.', ' to paste.')}
 				{/if}
 			</p>
 		</div>

@@ -74,9 +74,7 @@ export function formatShortcut(keys: ShortcutKey[], device: LearnerDevice): stri
 
 	const pc = render('windows');
 	const mac = render('mac');
-	return pc === mac
-		? pc
-		: localize(`${pc} (σε Mac: ${mac})`, `${pc} (on Mac: ${mac})`);
+	return pc === mac ? pc : localize(`${pc} (σε Mac: ${mac})`, `${pc} (on Mac: ${mac})`);
 }
 
 /** Does this keypress satisfy the shortcut on this device? */

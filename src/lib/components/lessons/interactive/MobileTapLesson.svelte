@@ -72,7 +72,8 @@
 
 		if (app.id === config.targetAppId) {
 			done = true;
-			feedback = config.successMessage ?? localize('Μπράβο! Το βρήκες.', 'Well done! You found it.');
+			feedback =
+				config.successMessage ?? localize('Μπράβο! Το βρήκες.', 'Well done! You found it.');
 			// Small pause so the success message is seen before advancing.
 			clearTimeout(completeTimer);
 			completeTimer = setTimeout(() => onComplete(scoreFor(wrongTaps)), 900);
@@ -80,7 +81,10 @@
 		}
 
 		wrongTaps += 1;
-		feedback = localize(`Όχι αυτό. Ψάξε το «${target?.label ?? ''}».`, `Not that one. Look for "${target?.label ?? ''}".`);
+		feedback = localize(
+			`Όχι αυτό. Ψάξε το «${target?.label ?? ''}».`,
+			`Not that one. Look for "${target?.label ?? ''}".`
+		);
 		// After a couple of misses, highlight the correct icon (never punish, guide).
 		if (wrongTaps >= 2) showHint = true;
 	}

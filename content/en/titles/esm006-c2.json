@@ -1,1 +1,18 @@
-{"courseId":"esm006","course":"Module 6: Problem Solving","chapters":[{"index":2,"title":"Training and Education","sections":{"esm006-c2-s1":"Overview","esm006-c2-s2":"Basic Forms of E-Learning","esm006-c2-s3":"Advantages of Online Education","esm006-c2-s4":"Challenges and Limitations","esm006-c2-s5":"Future Trends","esm006-c2-s6":"Conclusions"}}]}
+{
+	"courseId": "esm006",
+	"course": "Module 6: Problem Solving",
+	"chapters": [
+		{
+			"index": 2,
+			"title": "Training and Education",
+			"sections": {
+				"esm006-c2-s1": "Overview",
+				"esm006-c2-s2": "Basic Forms of E-Learning",
+				"esm006-c2-s3": "Advantages of Online Education",
+				"esm006-c2-s4": "Challenges and Limitations",
+				"esm006-c2-s5": "Future Trends",
+				"esm006-c2-s6": "Conclusions"
+			}
+		}
+	]
+}

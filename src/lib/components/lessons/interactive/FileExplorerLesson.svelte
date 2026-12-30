@@ -49,7 +49,12 @@
 	let items = $state<FileSystemItem[]>([
 		{ id: '1', name: localize('Έγγραφα', 'Documents'), type: 'folder', parentId: 'root' },
 		{ id: '2', name: localize('Εικόνες', 'Pictures'), type: 'folder', parentId: 'root' },
-		{ id: '3', name: localize('Λίστα Ψώνια.txt', 'Shopping List.txt'), type: 'text', parentId: 'root' },
+		{
+			id: '3',
+			name: localize('Λίστα Ψώνια.txt', 'Shopping List.txt'),
+			type: 'text',
+			parentId: 'root'
+		},
 		{ id: '4', name: localize('Διακοπές.jpg', 'Holidays.jpg'), type: 'image', parentId: 'root' },
 		{ id: '5', name: localize('Συνταγή Κέικ.txt', 'Cake Recipe.txt'), type: 'text', parentId: '1' },
 		{ id: '6', name: localize('Γάτα.jpg', 'Cat.jpg'), type: 'image', parentId: '2' }
@@ -109,7 +114,9 @@
 				type: 'folder',
 				parentId: currentFolderId
 			});
-			toast.success(localize(`Ο φάκελος '${newItemName}' δημιουργήθηκε!`, `Folder '${newItemName}' created!`));
+			toast.success(
+				localize(`Ο φάκελος '${newItemName}' δημιουργήθηκε!`, `Folder '${newItemName}' created!`)
+			);
 
 			if (action === 'create-folder' && newItemName === config?.targetName) {
 				checkCompletion();
@@ -155,7 +162,11 @@
 	function copyItem(cut = false) {
 		if (!selectedItemId) return;
 		clipboard = { id: selectedItemId, action: cut ? 'cut' : 'copy' };
-		toast.info(cut ? localize('Αποκοπή αρχείου.', 'File cut.') : localize('Αντιγραφή αρχείου.', 'File copied.'));
+		toast.info(
+			cut
+				? localize('Αποκοπή αρχείου.', 'File cut.')
+				: localize('Αντιγραφή αρχείου.', 'File copied.')
+		);
 
 		if (action === (cut ? 'cut' : 'copy')) {
 			const item = items.find((i) => i.id === selectedItemId);
@@ -231,7 +242,9 @@
 	function checkCompletion() {
 		if (!completed) {
 			completed = true;
-			toast.success(localize('Μπράβο! Ολοκλήρωσες τη δραστηριότητα!', 'Well done! You completed the activity!'));
+			toast.success(
+				localize('Μπράβο! Ολοκλήρωσες τη δραστηριότητα!', 'Well done! You completed the activity!')
+			);
 			clearTimeout(completeTimer);
 			completeTimer = setTimeout(() => {
 				onComplete(100);
@@ -241,13 +254,31 @@
 
 	// Get instruction text
 	const instructions = {
-		navigate: localize('Κάνε διπλό κλικ στο φάκελο "Έγγραφα" για να μπεις μέσα.', 'Double-click the "Documents" folder to open it.'),
-		'create-folder': localize(`Δημιούργησε έναν νέο φάκελο με όνομα "${config?.targetName || 'Εργασία'}".`, `Create a new folder named "${config?.targetName || 'Work'}".`),
+		navigate: localize(
+			'Κάνε διπλό κλικ στο φάκελο "Έγγραφα" για να μπεις μέσα.',
+			'Double-click the "Documents" folder to open it.'
+		),
+		'create-folder': localize(
+			`Δημιούργησε έναν νέο φάκελο με όνομα "${config?.targetName || 'Εργασία'}".`,
+			`Create a new folder named "${config?.targetName || 'Work'}".`
+		),
 		select: localize('Κάνε κλικ σε ένα αρχείο για να το επιλέξεις.', 'Click a file to select it.'),
-		copy: localize('Κάνε δεξί κλικ σε ένα αρχείο και επίλεξε "Αντιγραφή".', 'Right-click a file and choose "Copy".'),
-		cut: localize(`Μετάφερε (Αποκοπή & Επικόλληση) το "${config?.targetFile || 'αρχείο'}" στον φάκελο "${config?.targetFolder || 'Έγγραφα'}".`, `Move (Cut & Paste) "${config?.targetFile || 'file'}" to the "${config?.targetFolder || 'Documents'}" folder.`),
-		rename: localize(`Μετονόμασε το "${config?.oldName || 'στοιχείο'}" σε "${config?.newName || 'νέο όνομα'}".`, `Rename "${config?.oldName || 'item'}" to "${config?.newName || 'new name'}".`),
-		delete: localize(`Διέγραψε το αρχείο "${config?.targetFile || 'Διακοπές.jpg'}".`, `Delete the file "${config?.targetFile || 'Holidays.jpg'}".`),
+		copy: localize(
+			'Κάνε δεξί κλικ σε ένα αρχείο και επίλεξε "Αντιγραφή".',
+			'Right-click a file and choose "Copy".'
+		),
+		cut: localize(
+			`Μετάφερε (Αποκοπή & Επικόλληση) το "${config?.targetFile || 'αρχείο'}" στον φάκελο "${config?.targetFolder || 'Έγγραφα'}".`,
+			`Move (Cut & Paste) "${config?.targetFile || 'file'}" to the "${config?.targetFolder || 'Documents'}" folder.`
+		),
+		rename: localize(
+			`Μετονόμασε το "${config?.oldName || 'στοιχείο'}" σε "${config?.newName || 'νέο όνομα'}".`,
+			`Rename "${config?.oldName || 'item'}" to "${config?.newName || 'new name'}".`
+		),
+		delete: localize(
+			`Διέγραψε το αρχείο "${config?.targetFile || 'Διακοπές.jpg'}".`,
+			`Delete the file "${config?.targetFile || 'Holidays.jpg'}".`
+		),
 		'drag-drop': localize('Σύρε ένα αρχείο μέσα σε έναν φάκελο.', 'Drag a file into a folder.')
 	};
 </script>
@@ -292,7 +323,8 @@
 							newItemName = '';
 						}}
 					>
-						<Folder class="mr-2 h-4 w-4" /> {localize('Νέος Φάκελος', 'New Folder')}
+						<Folder class="mr-2 h-4 w-4" />
+						{localize('Νέος Φάκελος', 'New Folder')}
 					</Button>
 					<div class="h-8 w-px bg-slate-300"></div>
 					<Button
@@ -414,7 +446,8 @@
 												if (item.type === 'folder') navigate(item.id);
 											}}
 										>
-											<Folder class="mr-2 h-4 w-4" /> {localize('Άνοιγμα', 'Open')}
+											<Folder class="mr-2 h-4 w-4" />
+											{localize('Άνοιγμα', 'Open')}
 										</ContextMenu.Item>
 										<ContextMenu.Separator />
 										<ContextMenu.Item
@@ -423,7 +456,8 @@
 												copyItem(true);
 											}}
 										>
-											<Scissors class="mr-2 h-4 w-4" /> {localize('Αποκοπή', 'Cut')}
+											<Scissors class="mr-2 h-4 w-4" />
+											{localize('Αποκοπή', 'Cut')}
 										</ContextMenu.Item>
 										<ContextMenu.Item
 											onclick={() => {
@@ -431,7 +465,8 @@
 												copyItem(false);
 											}}
 										>
-											<Copy class="mr-2 h-4 w-4" /> {localize('Αντιγραφή', 'Copy')}
+											<Copy class="mr-2 h-4 w-4" />
+											{localize('Αντιγραφή', 'Copy')}
 										</ContextMenu.Item>
 										<ContextMenu.Separator />
 										<ContextMenu.Item
@@ -441,7 +476,8 @@
 												newItemName = item.name;
 											}}
 										>
-											<Edit class="mr-2 h-4 w-4" /> {localize('Μετονομασία', 'Rename')}
+											<Edit class="mr-2 h-4 w-4" />
+											{localize('Μετονομασία', 'Rename')}
 										</ContextMenu.Item>
 										<ContextMenu.Item
 											class="text-red-600"
@@ -450,7 +486,8 @@
 												deleteItem();
 											}}
 										>
-											<Trash2 class="mr-2 h-4 w-4" /> {localize('Διαγραφή', 'Delete')}
+											<Trash2 class="mr-2 h-4 w-4" />
+											{localize('Διαγραφή', 'Delete')}
 										</ContextMenu.Item>
 									</ContextMenu.Content>
 								</ContextMenu.Root>
@@ -474,10 +511,12 @@
 								newItemName = '';
 							}}
 						>
-							<Folder class="mr-2 h-4 w-4" /> {localize('Νέος Φάκελος', 'New Folder')}
+							<Folder class="mr-2 h-4 w-4" />
+							{localize('Νέος Φάκελος', 'New Folder')}
 						</ContextMenu.Item>
 						<ContextMenu.Item onclick={pasteItem} disabled={!clipboard}>
-							<ClipboardPaste class="mr-2 h-4 w-4" /> {localize('Επικόλληση', 'Paste')}
+							<ClipboardPaste class="mr-2 h-4 w-4" />
+							{localize('Επικόλληση', 'Paste')}
 						</ContextMenu.Item>
 					</ContextMenu.Content>
 				</ContextMenu.Root>
@@ -497,7 +536,9 @@
 				onkeydown={(e) => e.key === 'Enter' && createFolder()}
 			/>
 			<Dialog.Footer>
-				<Button variant="outline" onclick={() => (isCreatingFolder = false)}>{localize('Άκυρο', 'Cancel')}</Button>
+				<Button variant="outline" onclick={() => (isCreatingFolder = false)}
+					>{localize('Άκυρο', 'Cancel')}</Button
+				>
 				<Button onclick={createFolder}>{localize('Δημιουργία', 'Create')}</Button>
 			</Dialog.Footer>
 		</Dialog.Content>
@@ -514,7 +555,9 @@
 				onkeydown={(e) => e.key === 'Enter' && renameItem()}
 			/>
 			<Dialog.Footer>
-				<Button variant="outline" onclick={() => (isRenaming = false)}>{localize('Άκυρο', 'Cancel')}</Button>
+				<Button variant="outline" onclick={() => (isRenaming = false)}
+					>{localize('Άκυρο', 'Cancel')}</Button
+				>
 				<Button onclick={renameItem}>{localize('Αποθήκευση', 'Save')}</Button>
 			</Dialog.Footer>
 		</Dialog.Content>

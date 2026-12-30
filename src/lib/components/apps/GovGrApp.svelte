@@ -75,7 +75,7 @@
 		if (authName.trim().length === 0 || authAfm.trim().length === 0) {
 			authError = localize(
 				'Συμπληρώστε το Ονοματεπώνυμο και το ΑΦΜ του ατόμου.',
-				'Fill in the person\'s Full Name and Tax ID (AFM).'
+				"Fill in the person's Full Name and Tax ID (AFM)."
 			);
 			return;
 		}
@@ -146,13 +146,18 @@
 					{#if config.demoUsername || config.demoPassword}
 						<div class="rounded-lg bg-blue-50 p-3 text-sm text-blue-900">
 							<p class="font-medium">
-								{localize('Δοκιμαστικοί κωδικοί για την άσκηση:', 'Test credentials for the exercise:')}
+								{localize(
+									'Δοκιμαστικοί κωδικοί για την άσκηση:',
+									'Test credentials for the exercise:'
+								)}
 							</p>
 							<p>
-								{localize('Όνομα χρήστη:', 'Username:')} <strong>{config.demoUsername ?? 'kaph'}</strong>
+								{localize('Όνομα χρήστη:', 'Username:')}
+								<strong>{config.demoUsername ?? 'kaph'}</strong>
 							</p>
 							<p>
-								{localize('Κωδικός:', 'Password:')} <strong>{config.demoPassword ?? '123456'}</strong>
+								{localize('Κωδικός:', 'Password:')}
+								<strong>{config.demoPassword ?? '123456'}</strong>
 							</p>
 						</div>
 					{/if}

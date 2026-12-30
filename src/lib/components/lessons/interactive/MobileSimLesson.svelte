@@ -199,37 +199,98 @@
 			// Only a lesson that expects a specific app treats a different tap as a
 			// miss. System-control lessons (screenshot) have no targetAppId, so
 			// exploring apps must not penalise the learner.
-			miss(localize(`Όχι αυτό. Ψάξε το «${targetApp?.label ?? ''}».`, `Not that one. Look for "${targetApp?.label ?? ''}".`));
+			miss(
+				localize(
+					`Όχι αυτό. Ψάξε το «${targetApp?.label ?? ''}».`,
+					`Not that one. Look for "${targetApp?.label ?? ''}".`
+				)
+			);
 		} else if (action === 'mobile-call-placed') {
 			// A call happened but didn't satisfy the goal (wrong number/contact).
 			miss(
 				data.contactId
-					? localize('Κάλεσες άλλη επαφή. Δοκίμασε ξανά.', 'You called a different contact. Try again.')
-					: localize('Κάλεσες λάθος αριθμό. Σβήσε τον και δοκίμασε ξανά.', 'You called the wrong number. Clear it and try again.')
+					? localize(
+							'Κάλεσες άλλη επαφή. Δοκίμασε ξανά.',
+							'You called a different contact. Try again.'
+						)
+					: localize(
+							'Κάλεσες λάθος αριθμό. Σβήσε τον και δοκίμασε ξανά.',
+							'You called the wrong number. Clear it and try again.'
+						)
 			);
 		} else if (action === 'mobile-videocall-started') {
-			miss(localize('Ξεκίνησες βιντεοκλήση με άλλη επαφή. Κλείσε την και δοκίμασε ξανά.', 'You started a video call with a different contact. End it and try again.'));
+			miss(
+				localize(
+					'Ξεκίνησες βιντεοκλήση με άλλη επαφή. Κλείσε την και δοκίμασε ξανά.',
+					'You started a video call with a different contact. End it and try again.'
+				)
+			);
 		} else if (action === 'mobile-message-sent') {
-			miss(localize('Το μήνυμα δεν πήγε εκεί που έπρεπε. Δοκίμασε άλλη συνομιλία.', "The message didn't go where it should. Try another conversation."));
+			miss(
+				localize(
+					'Το μήνυμα δεν πήγε εκεί που έπρεπε. Δοκίμασε άλλη συνομιλία.',
+					"The message didn't go where it should. Try another conversation."
+				)
+			);
 		} else if (action === 'mobile-font-size-set') {
 			miss(localize('Σχεδόν! Δοκίμασε άλλο μέγεθος.', 'Almost! Try another size.'));
 		} else if (action === 'mobile-wifi-connected') {
-			miss(localize('Συνδέθηκες σε άλλο δίκτυο. Δοκίμασε ξανά.', 'You connected to a different network. Try again.'));
+			miss(
+				localize(
+					'Συνδέθηκες σε άλλο δίκτυο. Δοκίμασε ξανά.',
+					'You connected to a different network. Try again.'
+				)
+			);
 		} else if (action === 'mobile-qr-link-opened') {
 			// The link was opened but its host is not the official domain.
-			miss(localize('Προσοχή: αυτή η διεύθυνση δεν είναι το επίσημο gov.gr. Καλύτερα μην την ανοίξεις.', "Careful: this address isn't the official gov.gr. Better not open it."));
+			miss(
+				localize(
+					'Προσοχή: αυτή η διεύθυνση δεν είναι το επίσημο gov.gr. Καλύτερα μην την ανοίξεις.',
+					"Careful: this address isn't the official gov.gr. Better not open it."
+				)
+			);
 		} else if (action === 'mobile-app-updated') {
-			miss(localize('Ενημέρωσες άλλη εφαρμογή. Ψάξε αυτή που ζητά το μάθημα.', 'You updated a different app. Look for the one the lesson asks for.'));
+			miss(
+				localize(
+					'Ενημέρωσες άλλη εφαρμογή. Ψάξε αυτή που ζητά το μάθημα.',
+					'You updated a different app. Look for the one the lesson asks for.'
+				)
+			);
 		} else if (action === 'mobile-quick-toggle') {
-			miss(localize('Άλλο πλακίδιο. Διάβασε τα ονόματα και πάτησε αυτό που ζητάει το μάθημα.', 'Wrong tile. Read the names and tap the one the lesson asks for.'));
+			miss(
+				localize(
+					'Άλλο πλακίδιο. Διάβασε τα ονόματα και πάτησε αυτό που ζητάει το μάθημα.',
+					'Wrong tile. Read the names and tap the one the lesson asks for.'
+				)
+			);
 		} else if (action === 'mobile-app-installed') {
-			miss(localize('Δεν είναι η επίσημη εφαρμογή. Κοίτα ποιος την έχει φτιάξει (κάτω από το όνομα).', "This isn't the official app. Check who made it (under the name)."));
+			miss(
+				localize(
+					'Δεν είναι η επίσημη εφαρμογή. Κοίτα ποιος την έχει φτιάξει (κάτω από το όνομα).',
+					"This isn't the official app. Check who made it (under the name)."
+				)
+			);
 		} else if (action === 'mobile-assistant-command') {
-			miss(localize('Ο βοηθός δεν το κατάλαβε καλά. Διάλεξε πιο ξεκάθαρη διατύπωση.', "The assistant didn't understand well. Choose a clearer phrase."));
+			miss(
+				localize(
+					'Ο βοηθός δεν το κατάλαβε καλά. Διάλεξε πιο ξεκάθαρη διατύπωση.',
+					"The assistant didn't understand well. Choose a clearer phrase."
+				)
+			);
 		} else if (action === 'mobile-sms-verdict') {
-			miss(localize('Κοίτα ξανά: άγνωστος αποστολέας και σύνδεσμος που πιέζει, είναι ύποπτο.', 'Look again: an unknown sender and a pushy link is suspicious.'));
+			miss(
+				localize(
+					'Κοίτα ξανά: άγνωστος αποστολέας και σύνδεσμος που πιέζει, είναι ύποπτο.',
+					'Look again: an unknown sender and a pushy link is suspicious.'
+				)
+			);
 		} else if (action === 'mobile-2fa-submitted') {
-			miss(localize('Λάθος κωδικός. Δες ξανά το SMS και γράψε τα ίδια ψηφία.', 'Wrong code. Look at the SMS again and type the same digits.'));
+			miss(
+				localize(
+					'Λάθος κωδικός. Δες ξανά το SMS και γράψε τα ίδια ψηφία.',
+					'Wrong code. Look at the SMS again and type the same digits.'
+				)
+			);
 		}
 	}
 
@@ -251,7 +312,12 @@
 		if (chord === screenshotChord) {
 			dispatch('mobile-screenshot-taken', { chord });
 		} else if (!embedded) {
-			miss(localize('Άλλος συνδυασμός κουμπιών. Δοκίμασε ξανά τα δύο σωστά κουμπιά μαζί.', 'Wrong button combination. Try the two right buttons together again.'));
+			miss(
+				localize(
+					'Άλλος συνδυασμός κουμπιών. Δοκίμασε ξανά τα δύο σωστά κουμπιά μαζί.',
+					'Wrong button combination. Try the two right buttons together again.'
+				)
+			);
 		}
 	}
 
@@ -277,7 +343,12 @@
 		if (appId === config.targetAppId) {
 			showRecents = false; // frozen app closed → back to a responsive phone
 		} else {
-			miss(localize('Έκλεισες άλλη εφαρμογή. Ψάξε αυτή που «κόλλησε».', 'You closed a different app. Look for the one that is "stuck".'));
+			miss(
+				localize(
+					'Έκλεισες άλλη εφαρμογή. Ψάξε αυτή που «κόλλησε».',
+					'You closed a different app. Look for the one that is "stuck".'
+				)
+			);
 		}
 	}
 
@@ -285,8 +356,10 @@
 	function reopenRecent(appId: string) {
 		if (isForceCloseLesson && appId === config.targetAppId) {
 			// Guidance only: looking at the frozen app is not a mistake.
-			feedback =
-				localize('Αυτή η εφαρμογή κόλλησε και δεν ανοίγει. Πάτησε «Κλείσιμο» κάτω από την κάρτα της.', 'This app is stuck and won\'t open. Tap "Close" under its card.');
+			feedback = localize(
+				'Αυτή η εφαρμογή κόλλησε και δεν ανοίγει. Πάτησε «Κλείσιμο» κάτω από την κάρτα της.',
+				'This app is stuck and won\'t open. Tap "Close" under its card.'
+			);
 			return;
 		}
 		currentAppId = appId;
@@ -495,10 +568,14 @@
 				/>
 				<p class="text-xl font-semibold text-slate-900">{currentApp.label}</p>
 				<p class="text-base text-slate-600">
-					{localize('Αυτή η εφαρμογή δεν χρειάζεται σε αυτό το μάθημα.', "This app isn't needed in this lesson.")} {variant === 'samsung' ||
-					variant === 'xiaomi'
+					{localize(
+						'Αυτή η εφαρμογή δεν χρειάζεται σε αυτό το μάθημα.',
+						"This app isn't needed in this lesson."
+					)}
+					{variant === 'samsung' || variant === 'xiaomi'
 						? localize('Πάτησε το μεσαίο κουμπί κάτω', 'Tap the middle button at the bottom')
-						: localize('Πάτησε τη γραμμή κάτω', 'Tap the bar at the bottom')} {localize('για να γυρίσεις στην αρχική οθόνη.', 'to go back to the home screen.')}
+						: localize('Πάτησε τη γραμμή κάτω', 'Tap the bar at the bottom')}
+					{localize('για να γυρίσεις στην αρχική οθόνη.', 'to go back to the home screen.')}
 				</p>
 			</div>
 		{/if}
@@ -511,7 +588,9 @@
 	>
 		{#if failedApps[key]}
 			<div class="flex flex-col items-center gap-3" role="alert">
-				<p class="text-base text-slate-700">{localize('Δεν ήταν δυνατή η φόρτωση της εφαρμογής.', "The app couldn't load.")}</p>
+				<p class="text-base text-slate-700">
+					{localize('Δεν ήταν δυνατή η φόρτωση της εφαρμογής.', "The app couldn't load.")}
+				</p>
 				<button
 					type="button"
 					class="min-h-11 rounded-lg border-2 border-slate-400 bg-white px-4 py-2 text-base font-semibold hover:bg-slate-50 focus-visible:ring-4 focus-visible:ring-blue-300 focus-visible:outline-none"
@@ -521,7 +600,9 @@
 				</button>
 			</div>
 		{:else}
-			<p class="text-sm text-slate-600" role="status" aria-live="polite">{localize('Φόρτωση εφαρμογής…', 'Loading app…')}</p>
+			<p class="text-sm text-slate-600" role="status" aria-live="polite">
+				{localize('Φόρτωση εφαρμογής…', 'Loading app…')}
+			</p>
 		{/if}
 	</div>
 {/snippet}

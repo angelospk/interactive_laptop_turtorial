@@ -52,9 +52,9 @@
 						fold(app.name).includes(fold(searchQuery.trim()))
 				)
 	);
-	const sortedApps = $derived([
-		...filteredApps
-	].sort((a, b) => a.name.localeCompare(b.name, localize('el', 'en'))));
+	const sortedApps = $derived(
+		[...filteredApps].sort((a, b) => a.name.localeCompare(b.name, localize('el', 'en')))
+	);
 
 	const RECENT = [
 		{
@@ -140,16 +140,15 @@
 			{#if view === 'pinned'}
 				<div class="mb-3 flex items-center justify-between">
 					<h3 class="text-sm font-semibold">
-						{searching
-							? localize('Αποτελέσματα', 'Results')
-							: localize('Καρφιτσωμένα', 'Pinned')}
+						{searching ? localize('Αποτελέσματα', 'Results') : localize('Καρφιτσωμένα', 'Pinned')}
 					</h3>
 					<button
 						type="button"
 						class="flex items-center gap-1 rounded-md bg-(--win-hover) px-2.5 py-1 text-xs text-(--win-text) hover:bg-(--win-hover) focus-visible:ring-2 focus-visible:ring-(--win-accent) focus-visible:outline-none"
 						onclick={() => (view = 'all')}
 					>
-						{localize('Όλες οι εφαρμογές', 'All apps')} <ChevronRight class="h-3 w-3" />
+						{localize('Όλες οι εφαρμογές', 'All apps')}
+						<ChevronRight class="h-3 w-3" />
 					</button>
 				</div>
 
@@ -209,7 +208,8 @@
 						class="flex items-center gap-1 rounded-md bg-(--win-hover) px-2.5 py-1 text-xs text-(--win-text) hover:bg-(--win-hover) focus-visible:ring-2 focus-visible:ring-(--win-accent) focus-visible:outline-none"
 						onclick={() => (view = 'pinned')}
 					>
-						<ChevronLeft class="h-3 w-3" /> {localize('Πίσω', 'Back')}
+						<ChevronLeft class="h-3 w-3" />
+						{localize('Πίσω', 'Back')}
 					</button>
 				</div>
 				<ul class="space-y-0.5">
@@ -225,9 +225,9 @@
 							</button>
 						</li>
 					{:else}
-						<li class="py-4 text-center text-xs text-(--win-text-2)"
-							>{localize('Δεν βρέθηκαν εφαρμογές.', 'No apps found.')}</li
-						>
+						<li class="py-4 text-center text-xs text-(--win-text-2)">
+							{localize('Δεν βρέθηκαν εφαρμογές.', 'No apps found.')}
+						</li>
 					{/each}
 				</ul>
 			{/if}

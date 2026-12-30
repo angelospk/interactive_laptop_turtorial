@@ -112,7 +112,9 @@
 
 		<CardContent class="space-y-6 p-6 sm:p-8">
 			{#if total === 0}
-				<p class="text-center text-slate-600">{localize('Δεν υπάρχει διαθέσιμο περιεχόμενο.', 'No content available.')}</p>
+				<p class="text-center text-slate-600">
+					{localize('Δεν υπάρχει διαθέσιμο περιεχόμενο.', 'No content available.')}
+				</p>
 			{:else if finished}
 				<div class="py-8 text-center">
 					<CheckCircle2 class="mx-auto mb-4 h-14 w-14 text-green-600" />
@@ -123,7 +125,10 @@
 					>
 						{localize('Ολοκληρώθηκε!', 'Completed!')}
 					</h2>
-					<p class="text-xl text-slate-700">{localize('Σωστές απαντήσεις:', 'Correct answers:')} {correctCount} / {total}</p>
+					<p class="text-xl text-slate-700">
+						{localize('Σωστές απαντήσεις:', 'Correct answers:')}
+						{correctCount} / {total}
+					</p>
 				</div>
 			{:else if card}
 				{#if config.instructions}
@@ -144,7 +149,9 @@
 								<p class="font-semibold text-slate-900">{card.from}</p>
 								{#if card.fromAddress}
 									<p class="sender-detail text-base break-all text-slate-600">
-										<span class="sr-only">{localize('Διεύθυνση αποστολέα: ', 'Sender address: ')}</span>{card.fromAddress}
+										<span class="sr-only"
+											>{localize('Διεύθυνση αποστολέα: ', 'Sender address: ')}</span
+										>{card.fromAddress}
 									</p>
 								{/if}
 							</div>
@@ -159,7 +166,10 @@
 									class="flex items-center gap-2 rounded-md bg-slate-100 p-2 font-mono text-sm break-all text-blue-700"
 								>
 									<LinkIcon class="h-4 w-4 shrink-0" aria-hidden="true" />
-									<span><span class="sr-only">{localize('Σύνδεσμος: ', 'Link: ')}</span>{card.link}</span>
+									<span
+										><span class="sr-only">{localize('Σύνδεσμος: ', 'Link: ')}</span
+										>{card.link}</span
+									>
 								</p>
 							{/if}
 						</div>
@@ -168,7 +178,8 @@
 						<div class="flex items-center gap-2 border-b border-purple-200 bg-purple-50 p-3">
 							<MessageCircle class="h-5 w-5 text-purple-600" aria-hidden="true" />
 							<p class="font-semibold text-slate-900">
-								<span class="sr-only">{localize('Επαφή Viber: ', 'Viber contact: ')}</span>{card.from}
+								<span class="sr-only">{localize('Επαφή Viber: ', 'Viber contact: ')}</span
+								>{card.from}
 							</p>
 							<span class="ml-auto text-xs font-medium text-purple-500">Viber</span>
 						</div>
@@ -196,7 +207,9 @@
 								<Phone class="h-5 w-5" />
 							</div>
 							<div class="min-w-0 flex-1">
-								<p class="text-xs text-slate-300">{localize('Εισερχόμενη κλήση', 'Incoming call')}</p>
+								<p class="text-xs text-slate-300">
+									{localize('Εισερχόμενη κλήση', 'Incoming call')}
+								</p>
 								<p class="sender-detail font-semibold break-words">{card.from}</p>
 								{#if card.fromAddress}
 									<p class="sender-detail text-base break-all text-slate-300">{card.fromAddress}</p>
@@ -204,7 +217,9 @@
 							</div>
 						</div>
 						<div class="space-y-2 p-4">
-							<p class="text-sm font-medium text-slate-500">{localize('Ο/Η καλών λέει:', 'The caller says:')}</p>
+							<p class="text-sm font-medium text-slate-500">
+								{localize('Ο/Η καλών λέει:', 'The caller says:')}
+							</p>
 							<p class="leading-relaxed whitespace-pre-line text-slate-700 italic">«{card.body}»</p>
 							{#if card.link}
 								<p class="font-mono text-sm break-all text-blue-700">
@@ -276,13 +291,16 @@
 								<XCircle class="h-6 w-6" aria-hidden="true" /> {localize('Λάθος.', 'Wrong.')}
 							{/if}
 							<span class="font-medium">
-								{localize('Αυτό το μήνυμα είναι', 'This message is')} {card.isScam ? localize('ΑΠΑΤΗ', 'A SCAM') : localize('ΝΟΜΙΜΟ', 'LEGITIMATE')}.
+								{localize('Αυτό το μήνυμα είναι', 'This message is')}
+								{card.isScam ? localize('ΑΠΑΤΗ', 'A SCAM') : localize('ΝΟΜΙΜΟ', 'LEGITIMATE')}.
 							</span>
 						</div>
 
 						<div class="rounded-lg border border-slate-200 bg-white p-4">
 							<p class="mb-2 font-semibold text-slate-800">
-								{card.isScam ? localize('Σημάδια που το προδίδουν:', 'Red flags:') : localize('Γιατί είναι ασφαλές:', 'Why it is safe:')}
+								{card.isScam
+									? localize('Σημάδια που το προδίδουν:', 'Red flags:')
+									: localize('Γιατί είναι ασφαλές:', 'Why it is safe:')}
 							</p>
 							<ul class="space-y-1.5">
 								{#each card.redFlags as flag (flag)}
@@ -307,9 +325,13 @@
 
 		<CardFooter class="flex justify-between rounded-b-lg border-t bg-slate-50 p-6">
 			{#if finished}
-				<Button size="lg" class="h-12 text-lg" onclick={onBack}>{localize('Επιστροφή στις ασκήσεις', 'Back to exercises')}</Button>
+				<Button size="lg" class="h-12 text-lg" onclick={onBack}
+					>{localize('Επιστροφή στις ασκήσεις', 'Back to exercises')}</Button
+				>
 			{:else}
-				<Button variant="ghost" class="h-12 text-base" onclick={onBack}>{localize('Πίσω', 'Back')}</Button>
+				<Button variant="ghost" class="h-12 text-base" onclick={onBack}
+					>{localize('Πίσω', 'Back')}</Button
+				>
 			{/if}
 			{#if !finished && card && answer !== null}
 				<Button size="lg" class="h-12 text-lg" onclick={next}>

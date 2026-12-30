@@ -79,7 +79,11 @@
 		{@render children()}
 	</div>
 
-	<TutorialAssistant title={localize('Βοηθός', 'Helper')} lessonId={lesson.id} instructions={assistantContent} />
+	<TutorialAssistant
+		title={localize('Βοηθός', 'Helper')}
+		lessonId={lesson.id}
+		instructions={assistantContent}
+	/>
 </div>
 
 <style>

@@ -144,24 +144,52 @@
 
 		if (action === 'mac-app-opened') {
 			if (config.goal === 'mac-spotlight-search') {
-				miss(localize('Δοκίμασε από το Spotlight (τον μεγεθυντικό φακό πάνω δεξιά) και άνοιξε το σωστό.', 'Try from Spotlight (the magnifying glass at the top right) and open the right app.'));
+				miss(
+					localize(
+						'Δοκίμασε από το Spotlight (τον μεγεθυντικό φακό πάνω δεξιά) και άνοιξε το σωστό.',
+						'Try from Spotlight (the magnifying glass at the top right) and open the right app.'
+					)
+				);
 			} else if (config.targetAppId && data.appId !== config.targetAppId) {
-				miss(localize(`Όχι αυτό. Ψάξε το «${targetApp?.label ?? ''}».`, `Not that one. Look for "${targetApp?.label ?? ''}".`));
+				miss(
+					localize(
+						`Όχι αυτό. Ψάξε το «${targetApp?.label ?? ''}».`,
+						`Not that one. Look for "${targetApp?.label ?? ''}".`
+					)
+				);
 			}
 		} else if (action === 'mac-window-closed') {
 			// The teachable miss for the quit lesson: closing ≠ quitting.
 			miss(
-				localize('Έκλεισες μόνο το παράθυρο, το πρόγραμμα τρέχει ακόμα (δες την τελίτσα στο Dock). Χρησιμοποίησε το μενού «Τερματισμός».', 'You only closed the window, the app is still running (look for the dot in the Dock). Use the "Quit" menu.')
+				localize(
+					'Έκλεισες μόνο το παράθυρο, το πρόγραμμα τρέχει ακόμα (δες την τελίτσα στο Dock). Χρησιμοποίησε το μενού «Τερματισμός».',
+					'You only closed the window, the app is still running (look for the dot in the Dock). Use the "Quit" menu.'
+				)
 			);
 		} else if (
 			action === 'mac-window-control-used' &&
 			(config.goal === 'mac-close-window' || config.goal === 'mac-quit-app')
 		) {
-			miss(localize('Αυτό το κουμπί δεν κλείνει το παράθυρο. Το κόκκινο (αριστερά) είναι το κλείσιμο.', "This button doesn't close the window. The red one (on the left) closes it."));
+			miss(
+				localize(
+					'Αυτό το κουμπί δεν κλείνει το παράθυρο. Το κόκκινο (αριστερά) είναι το κλείσιμο.',
+					"This button doesn't close the window. The red one (on the left) closes it."
+				)
+			);
 		} else if (action === 'mac-app-quit') {
-			miss(localize('Τερμάτισες άλλο πρόγραμμα. Δοκίμασε ξανά.', 'You quit a different app. Try again.'));
+			miss(
+				localize(
+					'Τερμάτισες άλλο πρόγραμμα. Δοκίμασε ξανά.',
+					'You quit a different app. Try again.'
+				)
+			);
 		} else if (action === 'mac-folder-opened') {
-			miss(localize('Άλλος φάκελος. Ψάξε αυτόν που ζητά το μάθημα.', 'Wrong folder. Look for the one the lesson asks for.'));
+			miss(
+				localize(
+					'Άλλος φάκελος. Ψάξε αυτόν που ζητά το μάθημα.',
+					'Wrong folder. Look for the one the lesson asks for.'
+				)
+			);
 		} else if (action === 'mac-size-changed') {
 			miss(localize('Σχεδόν! Διάλεξε το σωστό μέγεθος.', 'Almost! Pick the right size.'));
 		}
@@ -327,7 +355,10 @@
 						<span class="text-5xl" aria-hidden="true">{frontApp.icon}</span>
 						<p class="text-lg font-semibold text-neutral-800">{frontApp.label}</p>
 						<p class="text-sm">
-							{localize('Αυτό το πρόγραμμα είναι απλώς ανοιχτό για την άσκηση. Δοκίμασε τα τρία κουμπάκια πάνω αριστερά ή το μενού με το όνομά του.', 'This app is open just for the exercise. Try the three buttons at the top left or the menu with its name.')}
+							{localize(
+								'Αυτό το πρόγραμμα είναι απλώς ανοιχτό για την άσκηση. Δοκίμασε τα τρία κουμπάκια πάνω αριστερά ή το μενού με το όνομά του.',
+								'This app is open just for the exercise. Try the three buttons at the top left or the menu with its name.'
+							)}
 						</p>
 					</div>
 				{/if}

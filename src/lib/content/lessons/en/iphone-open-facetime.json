@@ -1,10 +1,10 @@
 {
-  "prompt": "Tap the FaceTime icon to make a video call.",
-  "apps[0].label": "Phone",
-  "apps[1].label": "Messages",
-  "apps[3].label": "Camera",
-  "apps[4].label": "Photos",
-  "apps[5].label": "Settings",
-  "successMessage": "Well done! You opened FaceTime.",
-  "hint": "FaceTime has a green camera."
+	"prompt": "Tap the FaceTime icon to make a video call.",
+	"apps[0].label": "Phone",
+	"apps[1].label": "Messages",
+	"apps[3].label": "Camera",
+	"apps[4].label": "Photos",
+	"apps[5].label": "Settings",
+	"successMessage": "Well done! You opened FaceTime.",
+	"hint": "FaceTime has a green camera."
 }

@@ -423,7 +423,10 @@
 	let aiChatMessages = $state<{ role: 'user' | 'ai'; text: string }[]>([
 		{
 			role: 'ai',
-			text: localize('Γεια σας! Πώς μπορώ να σας βοηθήσω σήμερα;', 'Hello! How can I help you today?')
+			text: localize(
+				'Γεια σας! Πώς μπορώ να σας βοηθήσω σήμερα;',
+				'Hello! How can I help you today?'
+			)
 		}
 	]);
 
@@ -491,7 +494,10 @@
 			scheduleUiTimer(() => {
 				aiChatMessages.push({
 					role: 'ai',
-					text: localize('Ευχαριστώ! Επεξεργάζομαι την απάντηση...', 'Thank you! Processing the answer...')
+					text: localize(
+						'Ευχαριστώ! Επεξεργάζομαι την απάντηση...',
+						'Thank you! Processing the answer...'
+					)
 				});
 			}, 500);
 		}
@@ -888,7 +894,10 @@
 							<div
 								class="text-[20px] leading-snug font-normal text-[#1a0dab] group-hover:underline visited:text-purple-900"
 							>
-								{localize('Ειδήσεις τώρα - Όλες οι εξελίξεις', 'News now - All the latest developments')}
+								{localize(
+									'Ειδήσεις τώρα - Όλες οι εξελίξεις',
+									'News now - All the latest developments'
+								)}
 							</div>
 							<div class="mt-1 text-sm leading-normal text-[#4d5156]">
 								{localize(
@@ -956,7 +965,10 @@
 								<Newspaper class="h-10 w-10 text-slate-400" />
 							</div>
 							<h2 class="font-serif text-3xl leading-tight font-bold">
-								{localize('Νέα πλατφόρμα εκπαίδευσης για αρχάριους', 'New learning platform for beginners')}
+								{localize(
+									'Νέα πλατφόρμα εκπαίδευσης για αρχάριους',
+									'New learning platform for beginners'
+								)}
 							</h2>
 							<p class="leading-relaxed text-slate-700">
 								{localize(
@@ -995,7 +1007,10 @@
 								</div>
 								<div class="p-4">
 									<h3 class="font-serif text-lg leading-snug font-bold">
-										{localize('Πώς να αναγνωρίσετε ένα ύποπτο email', 'How to recognise a suspicious email')}
+										{localize(
+											'Πώς να αναγνωρίσετε ένα ύποπτο email',
+											'How to recognise a suspicious email'
+										)}
 									</h3>
 									<p class="mt-1 text-sm text-slate-500">
 										{localize('πριν από 5 ώρες', '5 hours ago')}
@@ -1148,7 +1163,10 @@
 								>
 							</div>
 							<p class="mt-4 text-xs text-slate-500">
-								{localize('Ποτέ μην δίνετε τον κωδικό σας τηλεφωνικά!', 'Never give your password over the phone!')}
+								{localize(
+									'Ποτέ μην δίνετε τον κωδικό σας τηλεφωνικά!',
+									'Never give your password over the phone!'
+								)}
 							</p>
 						</div>
 					{:else if bankState === 'dashboard'}
@@ -1316,7 +1334,9 @@
 			{:else if activeTab.type === 'browser-settings'}
 				<!-- Browser Settings Page -->
 				<div class="mx-auto min-h-full max-w-2xl bg-white p-8">
-					<h2 class="mb-6 text-2xl font-bold text-slate-900">{localize('Ρυθμίσεις', 'Settings')}</h2>
+					<h2 class="mb-6 text-2xl font-bold text-slate-900">
+						{localize('Ρυθμίσεις', 'Settings')}
+					</h2>
 					<div class="space-y-2">
 						{#each [localize('Γενικά', 'General'), localize('Απόρρητο & Ασφάλεια', 'Privacy & Security'), localize('Εμφάνιση', 'Appearance'), localize('Γλώσσα', 'Language')] as section, i (section)}
 							<button

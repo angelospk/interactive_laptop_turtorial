@@ -1,10 +1,10 @@
 {
-  "prompt": "Tap the Viber icon to open it.",
-  "apps[0].label": "Phone",
-  "apps[1].label": "Messages",
-  "apps[3].label": "Camera",
-  "apps[4].label": "Photos",
-  "apps[5].label": "Settings",
-  "successMessage": "Well done! You opened Viber.",
-  "hint": "Viber is purple."
+	"prompt": "Tap the Viber icon to open it.",
+	"apps[0].label": "Phone",
+	"apps[1].label": "Messages",
+	"apps[3].label": "Camera",
+	"apps[4].label": "Photos",
+	"apps[5].label": "Settings",
+	"successMessage": "Well done! You opened Viber.",
+	"hint": "Viber is purple."
 }

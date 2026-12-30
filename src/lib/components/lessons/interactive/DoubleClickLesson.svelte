@@ -134,12 +134,18 @@
 				<p class="mb-2 text-xl">
 					{m.successful_hovers?.() || localize('Επιτυχίες', 'Successes')}: {successfulClicks}/{targetCount}
 				</p>
-				<p class="text-lg text-slate-500">{m.final_score?.() || localize('Βαθμολογία', 'Score')}: {score}</p>
+				<p class="text-lg text-slate-500">
+					{m.final_score?.() || localize('Βαθμολογία', 'Score')}: {score}
+				</p>
 			</div>
 		{:else}
 			<div class="game-ui">
 				<p class="mx-4 mt-4 text-center text-lg font-semibold text-slate-700">
-					{config.instructions || localize('Κάντε διπλό κλικ για να ανοίξετε τα αντικείμενα.', 'Double-click to open the items.')}
+					{config.instructions ||
+						localize(
+							'Κάντε διπλό κλικ για να ανοίξετε τα αντικείμενα.',
+							'Double-click to open the items.'
+						)}
 				</p>
 				<div
 					class="hud mx-4 mt-4 flex justify-between rounded-lg bg-white/80 p-4 shadow-sm backdrop-blur"
@@ -147,7 +153,9 @@
 					<div class="font-bold text-slate-700">
 						{m.progress?.() || localize('Πρόοδος', 'Progress')}: {successfulClicks}/{targetCount}
 					</div>
-					<div class="font-bold text-green-600">{m.score?.() || localize('Σκορ', 'Score')}: {score}</div>
+					<div class="font-bold text-green-600">
+						{m.score?.() || localize('Σκορ', 'Score')}: {score}
+					</div>
 				</div>
 				<div
 					class="game-area relative m-4 flex-1 overflow-hidden rounded-lg border-2 border-slate-200/50"

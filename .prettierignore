@@ -20,3 +20,5 @@ bun.lockb
 # Reviewed lesson prose (source of truth, see exported_courses/build_manifest.py).
 # Markdown reformatting could change how a lesson renders.
 /content/md/
+# The English mirror of the same reviewed prose.
+/content/en/md/

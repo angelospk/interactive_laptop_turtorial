@@ -22,11 +22,7 @@
 	const statusLabel = (status: string) =>
 		localize(
 			status,
-			status === 'Δεν αποκρίνεται'
-				? 'Not responding'
-				: status === 'Εκτελείται'
-					? 'Running'
-					: status
+			status === 'Δεν αποκρίνεται' ? 'Not responding' : status === 'Εκτελείται' ? 'Running' : status
 		);
 
 	function endTask() {

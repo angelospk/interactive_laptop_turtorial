@@ -1,7 +1,7 @@
 {
-  "questions[0].text": "Which of the following is a sign of phishing?",
-  "questions[0].options[0].text": "Spelling mistakes and urgent language",
-  "questions[0].options[1].text": "Personal greeting (e.g. \"Dear Giannis\")",
-  "questions[0].options[2].text": "Sender from a known address",
-  "questions[0].explanation": "Spelling mistakes and an urgent tone are often signs of fraud. Always check the sender's address and don't rush to reply."
+	"questions[0].text": "Which of the following is a sign of phishing?",
+	"questions[0].options[0].text": "Spelling mistakes and urgent language",
+	"questions[0].options[1].text": "Personal greeting (e.g. \"Dear Giannis\")",
+	"questions[0].options[2].text": "Sender from a known address",
+	"questions[0].explanation": "Spelling mistakes and an urgent tone are often signs of fraud. Always check the sender's address and don't rush to reply."
 }

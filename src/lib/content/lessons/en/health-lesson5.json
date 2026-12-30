@@ -1,9 +1,9 @@
 {
-  "prompt": "Book an appointment with your doctor for Monday at 10:00.",
-  "doctor": "Dr. Ioannou, Internist",
-  "slots[0].label": "Monday 10:00",
-  "slots[1].label": "Tuesday 12:00",
-  "slots[2].label": "Wednesday 09:00",
-  "successMessage": "Well done! Your appointment has been booked.",
-  "hint": "First choose “Monday 10:00”, then click “Book appointment”."
+	"prompt": "Book an appointment with your doctor for Monday at 10:00.",
+	"doctor": "Dr. Ioannou, Internist",
+	"slots[0].label": "Monday 10:00",
+	"slots[1].label": "Tuesday 12:00",
+	"slots[2].label": "Wednesday 09:00",
+	"successMessage": "Well done! Your appointment has been booked.",
+	"hint": "First choose “Monday 10:00”, then click “Book appointment”."
 }

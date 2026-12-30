@@ -160,7 +160,8 @@
 				)}
 				aria-hidden="true"
 			>
-				<Plus class="h-4 w-4" /> {localize('Νέα επιφάνεια', 'New desktop')}
+				<Plus class="h-4 w-4" />
+				{localize('Νέα επιφάνεια', 'New desktop')}
 			</div>
 		</div>
 	</div>

@@ -1,1 +1,28 @@
-{"courseId":"esm004","course":"Module 4: Creating Digital Content","chapters":[{"index":1,"title":"Using Office Applications","sections":{"esm004-c1-s1":"Overview","esm004-c1-s2":"Word Processor","esm004-c1-s3":"Spreadsheet Application","esm004-c1-s4":"Presentation Application","esm004-c1-s5":"Guidelines for Developing Accessible Content"}},{"index":2,"title":"Multimedia","sections":{"esm004-c2-s1":"Overview","esm004-c2-s2":"Basic Types of Multimedia","esm004-c2-s3":"Multimedia Applications","esm004-c2-s4":"Creating Accessible Multimedia","esm004-c2-s5":"Searching for Accessible Multimedia Content Online"}}]}
+{
+	"courseId": "esm004",
+	"course": "Module 4: Creating Digital Content",
+	"chapters": [
+		{
+			"index": 1,
+			"title": "Using Office Applications",
+			"sections": {
+				"esm004-c1-s1": "Overview",
+				"esm004-c1-s2": "Word Processor",
+				"esm004-c1-s3": "Spreadsheet Application",
+				"esm004-c1-s4": "Presentation Application",
+				"esm004-c1-s5": "Guidelines for Developing Accessible Content"
+			}
+		},
+		{
+			"index": 2,
+			"title": "Multimedia",
+			"sections": {
+				"esm004-c2-s1": "Overview",
+				"esm004-c2-s2": "Basic Types of Multimedia",
+				"esm004-c2-s3": "Multimedia Applications",
+				"esm004-c2-s4": "Creating Accessible Multimedia",
+				"esm004-c2-s5": "Searching for Accessible Multimedia Content Online"
+			}
+		}
+	]
+}

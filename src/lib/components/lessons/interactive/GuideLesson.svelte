@@ -299,7 +299,8 @@
 {#if !guide || !tour}
 	<div class="p-8 text-center" role="alert">
 		<p class="text-lg">{localize('Αυτός ο οδηγός δεν βρέθηκε.', 'This guide was not found.')}</p>
-		<Button class="mt-4" onclick={onBack}>{localize('Πίσω στα μαθήματα', 'Back to lessons')}</Button>
+		<Button class="mt-4" onclick={onBack}>{localize('Πίσω στα μαθήματα', 'Back to lessons')}</Button
+		>
 	</div>
 {:else}
 	{#snippet soundControls()}
@@ -321,7 +322,8 @@
 			onclick={replay}
 			disabled={!shownClip || tour?.phase === 'start'}
 		>
-			<RotateCcw class="h-6 w-6" /> {localize('Ξανά', 'Replay')}
+			<RotateCcw class="h-6 w-6" />
+			{localize('Ξανά', 'Replay')}
 		</Button>
 	{/snippet}
 
@@ -343,9 +345,14 @@
 			{#if tour.phase === 'start'}
 				<div class="absolute inset-0 z-40 flex items-center justify-center bg-slate-900/60 p-4">
 					<div class="max-w-lg rounded-2xl bg-white p-8 text-center shadow-2xl">
-						<h2 class="mb-3 text-2xl font-bold">{localize('Ένας σύντομος οδηγός', 'A short guide')}</h2>
+						<h2 class="mb-3 text-2xl font-bold">
+							{localize('Ένας σύντομος οδηγός', 'A short guide')}
+						</h2>
 						<p class="mb-6 text-lg text-slate-700">
-							{localize('Θα σας δείξω ένα-ένα τα κουμπιά, με φωνή και γραμμένο κείμενο. Ανοίξτε τον ήχο του υπολογιστή, αν θέλετε να με ακούτε.', "I'll show you the buttons one by one, with voice and written text. Turn on your computer's sound if you want to hear me.")}
+							{localize(
+								'Θα σας δείξω ένα-ένα τα κουμπιά, με φωνή και γραμμένο κείμενο. Ανοίξτε τον ήχο του υπολογιστή, αν θέλετε να με ακούτε.',
+								"I'll show you the buttons one by one, with voice and written text. Turn on your computer's sound if you want to hear me."
+							)}
 						</p>
 						<Button
 							class="min-h-14 px-10 text-xl"
@@ -367,12 +374,16 @@
 			<div class="mb-2 flex flex-wrap items-center justify-between gap-2">
 				<p class="flex flex-wrap items-center gap-2 text-sm font-semibold text-muted-foreground">
 					{#if step && (tour.phase === 'step' || tour.phase === 'feedback')}
-						{localize(`Βήμα ${tour.stepIndex + 1} από ${tour.guide.steps.length}`, `Step ${tour.stepIndex + 1} of ${tour.guide.steps.length}`)}
+						{localize(
+							`Βήμα ${tour.stepIndex + 1} από ${tour.guide.steps.length}`,
+							`Step ${tour.stepIndex + 1} of ${tour.guide.steps.length}`
+						)}
 						{#if practical}
 							<span
 								class="inline-flex items-center gap-1 rounded-full bg-amber-100 px-3 py-1 text-base text-amber-900"
 							>
-								<Hand class="h-5 w-5" aria-hidden="true" /> {localize('Δοκιμάστε το εσείς', 'Try it yourself')}
+								<Hand class="h-5 w-5" aria-hidden="true" />
+								{localize('Δοκιμάστε το εσείς', 'Try it yourself')}
 							</span>
 						{/if}
 					{/if}
@@ -382,7 +393,10 @@
 			{#if tour.phase === 'done'}
 				<!-- The answer buttons it replaces had the focus; it moves here, not to <body>. -->
 				<h2 class="mb-2 text-2xl font-bold" tabindex="-1" {@attach focusOnMount}>
-					{localize(`Ξέρατε ${result.known} από τα ${result.total}`, `You knew ${result.known} of ${result.total}`)}
+					{localize(
+						`Ξέρατε ${result.known} από τα ${result.total}`,
+						`You knew ${result.known} of ${result.total}`
+					)}
 				</h2>
 			{/if}
 			{#if clipsError}
@@ -390,8 +404,15 @@
 					class="mb-2 flex flex-wrap items-center gap-3 rounded-lg bg-amber-50 p-3 text-base text-amber-900"
 					role="alert"
 				>
-					<span>{localize('Δεν ήταν δυνατή η φόρτωση της αφήγησης.', "The narration couldn't load.")}</span>
-					<Button variant="outline" class="min-h-11" onclick={loadClips}>{localize('Δοκιμάστε ξανά', 'Try again')}</Button>
+					<span
+						>{localize(
+							'Δεν ήταν δυνατή η φόρτωση της αφήγησης.',
+							"The narration couldn't load."
+						)}</span
+					>
+					<Button variant="outline" class="min-h-11" onclick={loadClips}
+						>{localize('Δοκιμάστε ξανά', 'Try again')}</Button
+					>
 				</div>
 			{/if}
 			<p
@@ -414,7 +435,8 @@
 						disabled={tour.phase !== 'step'}
 						onclick={askHelp}
 					>
-						<LifeBuoy class="h-6 w-6" aria-hidden="true" /> {localize('Βοήθεια', 'Help')}
+						<LifeBuoy class="h-6 w-6" aria-hidden="true" />
+						{localize('Βοήθεια', 'Help')}
 					</Button>
 					<Button
 						variant="ghost"
@@ -443,12 +465,18 @@
 				{:else if tour.phase === 'done'}
 					{#if refreshFailed}
 						<div class="w-full rounded-lg bg-amber-50 p-3 text-lg text-amber-900" role="alert">
-							{localize('Η πρόοδός σας αποθηκεύτηκε, αλλά η σελίδα δεν ανανεώθηκε. Πατήστε «Συνέχεια» ξανά.', 'Your progress was saved, but the page did not refresh. Press "Continue" again.')}
+							{localize(
+								'Η πρόοδός σας αποθηκεύτηκε, αλλά η σελίδα δεν ανανεώθηκε. Πατήστε «Συνέχεια» ξανά.',
+								'Your progress was saved, but the page did not refresh. Press "Continue" again.'
+							)}
 						</div>
 					{/if}
 					{#if Object.keys(unsaved).length}
 						<div class="w-full rounded-lg bg-amber-50 p-3 text-lg text-amber-900" role="alert">
-							{localize('Κάποιες απαντήσεις δεν αποθηκεύτηκαν. Ελέγξτε τη σύνδεση και πατήστε «Ξαναδοκιμάστε».', 'Some answers were not saved. Check your connection and press "Try again".')}
+							{localize(
+								'Κάποιες απαντήσεις δεν αποθηκεύτηκαν. Ελέγξτε τη σύνδεση και πατήστε «Ξαναδοκιμάστε».',
+								'Some answers were not saved. Check your connection and press "Try again".'
+							)}
 							<Button
 								variant="outline"
 								class="ml-2 min-h-12"
@@ -464,7 +492,8 @@
 					</Button>
 				{/if}
 				<Button variant="ghost" class="ml-auto min-h-12 gap-2 px-4 text-base" onclick={exit}>
-					<LogOut class="h-5 w-5" /> {localize('Έξοδος', 'Exit')}
+					<LogOut class="h-5 w-5" />
+					{localize('Έξοδος', 'Exit')}
 				</Button>
 			</div>
 		</div>

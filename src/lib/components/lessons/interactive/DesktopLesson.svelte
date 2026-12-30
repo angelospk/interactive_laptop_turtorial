@@ -250,8 +250,16 @@
 	}
 
 	const desktopMenu = $derived([
-		{ label: localize('Μεγάλα εικονίδια', 'Large icons'), checked: largeIcons, onSelect: () => (largeIcons = true) },
-		{ label: localize('Μεσαία εικονίδια', 'Medium icons'), checked: !largeIcons, onSelect: () => (largeIcons = false) },
+		{
+			label: localize('Μεγάλα εικονίδια', 'Large icons'),
+			checked: largeIcons,
+			onSelect: () => (largeIcons = true)
+		},
+		{
+			label: localize('Μεσαία εικονίδια', 'Medium icons'),
+			checked: !largeIcons,
+			onSelect: () => (largeIcons = false)
+		},
 		{
 			label: localize('Ρυθμίσεις οθόνης', 'Display settings'),
 			onSelect: () => {
@@ -327,7 +335,12 @@
 
 			if (checkGoalMatch(goal as GoalId, action, data, config)) {
 				completed = true;
-				toast.success(localize('Μπράβο! Ολοκλήρωσες τη δραστηριότητα!', 'Well done! You completed the activity!'));
+				toast.success(
+					localize(
+						'Μπράβο! Ολοκλήρωσες τη δραστηριότητα!',
+						'Well done! You completed the activity!'
+					)
+				);
 				clearTimeout(completeTimer);
 				completeTimer = setTimeout(() => {
 					onComplete(100);
@@ -335,7 +348,12 @@
 			}
 		} catch (err) {
 			console.error('Error checking goal:', err);
-			toast.error(localize('Παρουσιάστηκε σφάλμα κατά τον έλεγχο της δραστηριότητας.', 'An error occurred while checking the activity.'));
+			toast.error(
+				localize(
+					'Παρουσιάστηκε σφάλμα κατά τον έλεγχο της δραστηριότητας.',
+					'An error occurred while checking the activity.'
+				)
+			);
 		}
 	}
 
@@ -453,7 +471,12 @@
 							<div class="flex h-full items-center justify-center bg-white p-4 text-center">
 								{#if appDef && appFailed}
 									<div class="flex flex-col items-center gap-3" role="alert">
-										<p class="text-base text-slate-700">{localize('Δεν ήταν δυνατή η φόρτωση της εφαρμογής.', "The app couldn't load.")}</p>
+										<p class="text-base text-slate-700">
+											{localize(
+												'Δεν ήταν δυνατή η φόρτωση της εφαρμογής.',
+												"The app couldn't load."
+											)}
+										</p>
 										<button
 											type="button"
 											class="min-h-11 rounded-lg border-2 border-slate-400 bg-white px-4 py-2 text-base font-semibold hover:bg-slate-50 focus-visible:ring-4 focus-visible:ring-blue-300 focus-visible:outline-none"
@@ -463,9 +486,13 @@
 										</button>
 									</div>
 								{:else if appDef}
-									<p class="text-slate-600" role="status" aria-live="polite">{localize('Φόρτωση εφαρμογής…', 'Loading app…')}</p>
+									<p class="text-slate-600" role="status" aria-live="polite">
+										{localize('Φόρτωση εφαρμογής…', 'Loading app…')}
+									</p>
 								{:else}
-									<p class="text-slate-400">{localize('Η εφαρμογή δεν είναι διαθέσιμη', 'The app is not available')}</p>
+									<p class="text-slate-400">
+										{localize('Η εφαρμογή δεν είναι διαθέσιμη', 'The app is not available')}
+									</p>
 								{/if}
 							</div>
 						</Window>

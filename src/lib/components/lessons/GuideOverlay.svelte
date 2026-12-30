@@ -39,7 +39,9 @@
 			</div>
 
 			<div class="flex justify-end">
-				<Button onclick={onClose} class="w-full sm:w-auto">{localize('Κατάλαβα!', 'Got it!')}</Button>
+				<Button onclick={onClose} class="w-full sm:w-auto"
+					>{localize('Κατάλαβα!', 'Got it!')}</Button
+				>
 			</div>
 		</div>
 	</div>

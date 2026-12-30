@@ -170,7 +170,9 @@
 					</Button>
 				{:else if isCorrect}
 					<Button size="lg" onclick={handleNext}>
-						{currentQuestionIndex < questions.length - 1 ? localize('Επόμενη ερώτηση', 'Next question') : localize('Τέλος', 'Finish')}
+						{currentQuestionIndex < questions.length - 1
+							? localize('Επόμενη ερώτηση', 'Next question')
+							: localize('Τέλος', 'Finish')}
 					</Button>
 				{:else}
 					<Button size="lg" variant="secondary" onclick={handleRetry}>

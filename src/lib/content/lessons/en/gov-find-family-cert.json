@@ -1,13 +1,13 @@
 {
-  "prompt": "Find and open the “Family status certificate” service.",
-  "services[0].label": "Family status certificate",
-  "services[0].description": "Official document for your family",
-  "services[1].label": "Birth certificate",
-  "services[1].description": "Birth details from the registry office",
-  "services[2].label": "Tax clearance certificate",
-  "services[2].description": "Certificate that you have no tax debts",
-  "services[3].label": "Permanent residence certificate",
-  "services[3].description": "Confirmation of your address",
-  "successMessage": "Great! You found the right service.",
-  "hint": "Read the title on each card. We are looking for the one that says “family status”."
+	"prompt": "Find and open the “Family status certificate” service.",
+	"services[0].label": "Family status certificate",
+	"services[0].description": "Official document for your family",
+	"services[1].label": "Birth certificate",
+	"services[1].description": "Birth details from the registry office",
+	"services[2].label": "Tax clearance certificate",
+	"services[2].description": "Certificate that you have no tax debts",
+	"services[3].label": "Permanent residence certificate",
+	"services[3].description": "Confirmation of your address",
+	"successMessage": "Great! You found the right service.",
+	"hint": "Read the title on each card. We are looking for the one that says “family status”."
 }

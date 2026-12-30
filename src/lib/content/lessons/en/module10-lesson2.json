@@ -1,5 +1,5 @@
 {
-  "instructions": "Watch out for the links! Find the email trying to steal passwords.",
-  "emails[0].subject": "Your subscription has expired",
-  "emails[0].body": "To keep watching, click here and sign in again: www.netflix-login-secure.com"
+	"instructions": "Watch out for the links! Find the email trying to steal passwords.",
+	"emails[0].subject": "Your subscription has expired",
+	"emails[0].body": "To keep watching, click here and sign in again: www.netflix-login-secure.com"
 }

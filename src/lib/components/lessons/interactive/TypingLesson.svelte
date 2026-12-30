@@ -31,32 +31,56 @@
 		},
 		capitals: {
 			target: localize('ΕΛΛΑΔΑ', 'GREECE'),
-			instruction: localize('Γράψε τη λέξη "ΕΛΛΑΔΑ" με κεφαλαία (Caps Lock ή Shift)', 'Type the word "GREECE" in capitals (Caps Lock or Shift)')
+			instruction: localize(
+				'Γράψε τη λέξη "ΕΛΛΑΔΑ" με κεφαλαία (Caps Lock ή Shift)',
+				'Type the word "GREECE" in capitals (Caps Lock or Shift)'
+			)
 		},
 		'mixed-case': {
 			target: localize('Αθήνα', 'Athens'),
-			instruction: localize('Γράψε τη λέξη "Αθήνα" (Shift + Α)', 'Type the word "Athens" (Shift + A)')
+			instruction: localize(
+				'Γράψε τη λέξη "Αθήνα" (Shift + Α)',
+				'Type the word "Athens" (Shift + A)'
+			)
 		},
 		accents: {
 			target: localize('παιδί', 'child'),
-			instruction: localize('Γράψε τη λέξη "παιδί" (πάτα πρώτα τον τόνο ";", μετά το "ι")', 'Type the word "child" (press the accent key ";" first, then "i")')
+			instruction: localize(
+				'Γράψε τη λέξη "παιδί" (πάτα πρώτα τον τόνο ";", μετά το "ι")',
+				'Type the word "child" (press the accent key ";" first, then "i")'
+			)
 		},
 		'with-errors': {
 			target: localize('Καλημέρα', 'Morning'),
-			instruction: localize('Διόρθωσε τη λέξη "Καλημέρραα" σε "Καλημέρα"', 'Fix the word "Mornning" to "Morning"'),
+			instruction: localize(
+				'Διόρθωσε τη λέξη "Καλημέρραα" σε "Καλημέρα"',
+				'Fix the word "Mornning" to "Morning"'
+			),
 			initial: localize('Καλημέρραα', 'Mornning')
 		},
 		'special-chars': {
 			target: 'test@example.com',
-			instruction: localize('Γράψε το email "test@example.com" (Shift + 2 για το @)', 'Type the email "test@example.com" (Shift + 2 for @)')
+			instruction: localize(
+				'Γράψε το email "test@example.com" (Shift + 2 για το @)',
+				'Type the email "test@example.com" (Shift + 2 for @)'
+			)
 		},
 		paragraph: {
 			target: localize('Ο καιρός είναι ωραίος σήμερα.', 'The weather is nice today.'),
-			instruction: localize('Γράψε την πρόταση: "Ο καιρός είναι ωραίος σήμερα."', 'Type the sentence: "The weather is nice today."')
+			instruction: localize(
+				'Γράψε την πρόταση: "Ο καιρός είναι ωραίος σήμερα."',
+				'Type the sentence: "The weather is nice today."'
+			)
 		},
 		'full-test': {
-			target: localize('Η γρήγορη καφέ αλεπού πηδάει πάνω από το τεμπέλικο σκυλί.', 'The quick brown fox jumps over the lazy dog.'),
-			instruction: localize('Γράψε την πρόταση: "Η γρήγορη καφέ αλεπού πηδάει πάνω από το τεμπέλικο σκυλί."', 'Type the sentence: "The quick brown fox jumps over the lazy dog."')
+			target: localize(
+				'Η γρήγορη καφέ αλεπού πηδάει πάνω από το τεμπέλικο σκυλί.',
+				'The quick brown fox jumps over the lazy dog.'
+			),
+			instruction: localize(
+				'Γράψε την πρόταση: "Η γρήγορη καφέ αλεπού πηδάει πάνω από το τεμπέλικο σκυλί."',
+				'Type the sentence: "The quick brown fox jumps over the lazy dog."'
+			)
 		}
 	};
 
@@ -84,7 +108,9 @@
 	// The learner sees where they are: click into the box, type, press Enter.
 	const step = $derived(!focused ? 'click' : isCorrect ? 'enter' : 'type');
 	const typeLabel = $derived(
-		challenge.target.includes(' ') ? localize('Γράψτε την πρόταση', 'Type the sentence') : localize('Γράψτε τη λέξη', 'Type the word')
+		challenge.target.includes(' ')
+			? localize('Γράψτε την πρόταση', 'Type the sentence')
+			: localize('Γράψτε τη λέξη', 'Type the word')
 	);
 
 	// Put the cursor in the box on start, so the first key press already types.
@@ -134,7 +160,9 @@
 					class:done={step !== 'click'}
 					aria-current={step === 'click' ? 'step' : undefined}
 				>
-					<span class="step-num">{step !== 'click' ? '✓' : 1}</span><span>{localize('Κλικ μέσα στο κουτί', 'Click inside the box')}</span>
+					<span class="step-num">{step !== 'click' ? '✓' : 1}</span><span
+						>{localize('Κλικ μέσα στο κουτί', 'Click inside the box')}</span
+					>
 				</li>
 				<li
 					class:current={step === 'type'}
@@ -157,10 +185,18 @@
 					</button>
 				{:else if !isCorrect}
 					<p class="cursor-note">
-						{localize('✓ Η γραμμή που αναβοσβήνει μέσα στο κουτί είναι ο κέρσορας. Ό,τι γράψετε μπαίνει εκεί.', '✓ The blinking line inside the box is the cursor. Whatever you type goes there.')}
+						{localize(
+							'✓ Η γραμμή που αναβοσβήνει μέσα στο κουτί είναι ο κέρσορας. Ό,τι γράψετε μπαίνει εκεί.',
+							'✓ The blinking line inside the box is the cursor. Whatever you type goes there.'
+						)}
 					</p>
 				{:else}
-					<p class="cursor-note">{localize('✓ Σωστά! Τώρα πατήστε το πλήκτρο Enter.', '✓ Correct! Now press the Enter key.')}</p>
+					<p class="cursor-note">
+						{localize(
+							'✓ Σωστά! Τώρα πατήστε το πλήκτρο Enter.',
+							'✓ Correct! Now press the Enter key.'
+						)}
+					</p>
 				{/if}
 			</div>
 
@@ -203,7 +239,9 @@
 					>Enter <CornerDownLeft class="inline h-5 w-5" aria-hidden="true" /></span
 				>
 				<span
-					>{isCorrect ? localize('Πατήστε Enter για να τελειώσετε', 'Press Enter to finish') : localize('Όταν τελειώσετε, πατήστε Enter', 'When you are done, press Enter')}</span
+					>{isCorrect
+						? localize('Πατήστε Enter για να τελειώσετε', 'Press Enter to finish')
+						: localize('Όταν τελειώσετε, πατήστε Enter', 'When you are done, press Enter')}</span
 				>
 			</button>
 		</div>

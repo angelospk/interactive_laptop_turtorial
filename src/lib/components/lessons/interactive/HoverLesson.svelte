@@ -165,7 +165,12 @@
 		{#if configError}
 			<div class="start-screen">
 				<h2>{localize('Το μάθημα δεν είναι διαθέσιμο', "This lesson isn't available")}</h2>
-				<p>{localize('Χρειάζεται ενημέρωση του περιεχομένου. Δοκιμάστε ένα άλλο μάθημα.', 'The content needs an update. Try another lesson.')}</p>
+				<p>
+					{localize(
+						'Χρειάζεται ενημέρωση του περιεχομένου. Δοκιμάστε ένα άλλο μάθημα.',
+						'The content needs an update. Try another lesson.'
+					)}
+				</p>
 				<button class="back-button" onclick={onBack}>{localize('Πίσω', 'Back')}</button>
 			</div>
 		{:else if isComplete}
@@ -175,7 +180,9 @@
 					<p>{localize('Φτάσατε στο τέλος της διαδρομής.', 'You reached the end of the path.')}</p>
 					<p>{localize('Εκτροπές:', 'Slips:')} {run.slips}</p>
 				{:else}
-					<p>{m.successful_hovers?.() || localize('Επιτυχίες', 'Successes')}: {successfulHovers}/{targetCount}</p>
+					<p>
+						{m.successful_hovers?.() || localize('Επιτυχίες', 'Successes')}: {successfulHovers}/{targetCount}
+					</p>
 					<p>{m.final_score?.() || localize('Βαθμολογία', 'Score')}: {score}</p>
 				{/if}
 			</div>
@@ -185,7 +192,10 @@
 				<p class="play-instructions">
 					{config.instructions ||
 						m.hover_instructions?.() ||
-						localize('Μετακινήστε το ποντίκι πάνω από τους στόχους.', 'Move the mouse over the targets.')}
+						localize(
+							'Μετακινήστε το ποντίκι πάνω από τους στόχους.',
+							'Move the mouse over the targets.'
+						)}
 				</p>
 				<div class="hud">
 					<div class="stat">
@@ -200,7 +210,9 @@
 					</div>
 					<div class="stat">
 						<span class="stat-label">
-							{theme === 'shape-path' ? localize('Εκτροπές', 'Slips') : m.score?.() || localize('Σκορ', 'Score')}:
+							{theme === 'shape-path'
+								? localize('Εκτροπές', 'Slips')
+								: m.score?.() || localize('Σκορ', 'Score')}:
 						</span>
 						<span class="stat-value">{theme === 'shape-path' ? run.slips : score}</span>
 					</div>

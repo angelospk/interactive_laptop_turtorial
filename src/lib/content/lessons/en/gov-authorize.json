@@ -1,5 +1,5 @@
 {
-  "prompt": "Authorize a trusted person to handle a matter for you.",
-  "successMessage": "Well done! You granted the authorization successfully.",
-  "hint": "Type the person's Full name and Tax ID (AFM), and click “Grant authorization”."
+	"prompt": "Authorize a trusted person to handle a matter for you.",
+	"successMessage": "Well done! You granted the authorization successfully.",
+	"hint": "Type the person's Full name and Tax ID (AFM), and click “Grant authorization”."
 }

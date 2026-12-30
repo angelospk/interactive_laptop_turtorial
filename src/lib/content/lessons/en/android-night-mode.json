@@ -1,11 +1,11 @@
 {
-  "prompt": "Turn on «Night mode» from Settings so your eyes can rest at night.",
-  "successMessage": "Well done! You turned on night mode.",
-  "hint": "Settings → Night mode → tap the switch so it turns green.",
-  "apps[0].label": "Phone",
-  "apps[1].label": "Messages",
-  "apps[3].label": "Camera",
-  "apps[4].label": "Photos",
-  "apps[6].label": "Digital assistant",
-  "apps[8].label": "Settings"
+	"prompt": "Turn on «Night mode» from Settings so your eyes can rest at night.",
+	"successMessage": "Well done! You turned on night mode.",
+	"hint": "Settings → Night mode → tap the switch so it turns green.",
+	"apps[0].label": "Phone",
+	"apps[1].label": "Messages",
+	"apps[3].label": "Camera",
+	"apps[4].label": "Photos",
+	"apps[6].label": "Digital assistant",
+	"apps[8].label": "Settings"
 }

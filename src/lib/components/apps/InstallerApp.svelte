@@ -111,8 +111,8 @@
 				</h3>
 				<div class="mb-4">
 					<label for="installer-path" class="mb-2 block text-sm text-slate-600"
-							>{localize('Φάκελος εγκατάστασης:', 'Installation folder:')}</label
-						>
+						>{localize('Φάκελος εγκατάστασης:', 'Installation folder:')}</label
+					>
 					<div class="flex gap-2">
 						<input
 							id="installer-path"

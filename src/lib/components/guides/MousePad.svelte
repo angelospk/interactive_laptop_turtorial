@@ -84,7 +84,14 @@
 		>
 			{localize('Πατήστε με', 'Click me')}
 		</button>
-		<p>{clicks ? localize(`Πατήσατε ${clicks} φορές`, `Clicked ${clicks} ${clicks === 1 ? 'time' : 'times'}`) : localize('Ένα πάτημα, αριστερό κουμπί', 'One press, left button')}</p>
+		<p>
+			{clicks
+				? localize(
+						`Πατήσατε ${clicks} φορές`,
+						`Clicked ${clicks} ${clicks === 1 ? 'time' : 'times'}`
+					)
+				: localize('Ένα πάτημα, αριστερό κουμπί', 'One press, left button')}
+		</p>
 	</section>
 
 	<section data-guide="double-click" class="spot">
@@ -100,7 +107,11 @@
 			<span class="text-5xl" aria-hidden="true">{opened ? '📂' : '📁'}</span>
 			<span>{localize('Φάκελος', 'Folder')}</span>
 		</button>
-		<p>{opened ? localize('Άνοιξε!', 'It opened!') : localize('Δύο γρήγορα πατήματα', 'Two quick presses')}</p>
+		<p>
+			{opened
+				? localize('Άνοιξε!', 'It opened!')
+				: localize('Δύο γρήγορα πατήματα', 'Two quick presses')}
+		</p>
 	</section>
 
 	<section data-guide="right-click" class="spot">

@@ -1,11 +1,11 @@
 {
-  "prompt": "Connect the phone to the network «SPITI-WIFI».",
-  "successMessage": "Well done! You connected to the home Wi-Fi.",
-  "hint": "Settings → Wi-Fi → tap the name of your network.",
-  "apps[0].label": "Phone",
-  "apps[1].label": "Messages",
-  "apps[4].label": "Camera",
-  "apps[5].label": "Photos",
-  "apps[7].label": "Digital assistant",
-  "apps[9].label": "Settings"
+	"prompt": "Connect the phone to the network «SPITI-WIFI».",
+	"successMessage": "Well done! You connected to the home Wi-Fi.",
+	"hint": "Settings → Wi-Fi → tap the name of your network.",
+	"apps[0].label": "Phone",
+	"apps[1].label": "Messages",
+	"apps[4].label": "Camera",
+	"apps[5].label": "Photos",
+	"apps[7].label": "Digital assistant",
+	"apps[9].label": "Settings"
 }

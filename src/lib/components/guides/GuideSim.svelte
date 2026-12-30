@@ -101,7 +101,9 @@
 		class="flex h-full flex-col items-center justify-center gap-4 bg-slate-50 p-6 text-center text-base text-slate-700"
 		role="alert"
 	>
-		<p>{localize('Δεν ήταν δυνατή η φόρτωση της προσομοίωσης.', "The simulation couldn't load.")}</p>
+		<p>
+			{localize('Δεν ήταν δυνατή η φόρτωση της προσομοίωσης.', "The simulation couldn't load.")}
+		</p>
 		<button
 			type="button"
 			class="min-h-12 rounded-lg border-2 border-slate-400 bg-white px-5 py-2 text-base font-semibold hover:bg-slate-50 focus-visible:ring-4 focus-visible:ring-blue-300 focus-visible:outline-none"

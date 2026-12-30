@@ -42,7 +42,8 @@
 
 	{#if lastScore !== null}
 		<p class="mx-auto mb-4 max-w-xl text-center text-sm font-semibold text-green-700" role="status">
-			{localize('Ολοκληρώθηκε — σκορ:', 'Completed — score:')} {lastScore}
+			{localize('Ολοκληρώθηκε — σκορ:', 'Completed — score:')}
+			{lastScore}
 		</p>
 	{/if}
 

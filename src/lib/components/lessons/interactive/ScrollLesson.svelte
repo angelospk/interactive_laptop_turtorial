@@ -94,9 +94,12 @@
 				class="flex shrink-0 items-center justify-between rounded-t-lg bg-blue-600 p-4 text-white"
 			>
 				<div class="font-bold">
-					{config.instructions || localize('Κυλήστε μέχρι το τέλος της σελίδας.', 'Scroll to the bottom of the page.')}
+					{config.instructions ||
+						localize('Κυλήστε μέχρι το τέλος της σελίδας.', 'Scroll to the bottom of the page.')}
 				</div>
-				<div class="font-mono">{m.progress?.() || localize('Πρόοδος', 'Progress')}: {Math.round(progress)}%</div>
+				<div class="font-mono">
+					{m.progress?.() || localize('Πρόοδος', 'Progress')}: {Math.round(progress)}%
+				</div>
 			</div>
 
 			<!-- Scroll Container -->

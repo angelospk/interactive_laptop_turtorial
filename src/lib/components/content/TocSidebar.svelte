@@ -16,7 +16,8 @@
 	<p
 		class="mb-2 flex items-center gap-2 text-xs font-semibold tracking-wide text-muted-foreground uppercase"
 	>
-		<List class="h-4 w-4" /> {localize('Περιεχόμενα', 'Contents')}
+		<List class="h-4 w-4" />
+		{localize('Περιεχόμενα', 'Contents')}
 	</p>
 	<ContentToc {toc} />
 </div>

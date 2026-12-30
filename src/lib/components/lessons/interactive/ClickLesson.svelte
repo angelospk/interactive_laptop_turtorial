@@ -160,11 +160,20 @@
 	function getWrongClickMessage(): string {
 		switch (currentTheme.type) {
 			case 'click':
-				return m.wrong_click_need_single?.() || localize('Χρειάζεται απλό κλικ!', 'This needs a single click!');
+				return (
+					m.wrong_click_need_single?.() ||
+					localize('Χρειάζεται απλό κλικ!', 'This needs a single click!')
+				);
 			case 'double-click':
-				return m.wrong_click_need_double?.() || localize('Χρειάζεται διπλό κλικ!', 'This needs a double-click!');
+				return (
+					m.wrong_click_need_double?.() ||
+					localize('Χρειάζεται διπλό κλικ!', 'This needs a double-click!')
+				);
 			case 'right-click':
-				return m.wrong_click_need_right?.() || localize('Χρειάζεται δεξί κλικ!', 'This needs a right-click!');
+				return (
+					m.wrong_click_need_right?.() ||
+					localize('Χρειάζεται δεξί κλικ!', 'This needs a right-click!')
+				);
 			default:
 				return '';
 		}
@@ -231,7 +240,9 @@
 				<p class="mb-2 text-xl">
 					{m.successful_hovers?.() || localize('Επιτυχίες', 'Successes')}: {successfulClicks}/{targetCount}
 				</p>
-				<p class="text-lg text-muted-foreground">{m.final_score?.() || localize('Βαθμολογία', 'Score')}: {score}</p>
+				<p class="text-lg text-muted-foreground">
+					{m.final_score?.() || localize('Βαθμολογία', 'Score')}: {score}
+				</p>
 			</div>
 		{:else}
 			<div class="game-ui">

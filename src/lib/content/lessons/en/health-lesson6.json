@@ -1,7 +1,7 @@
 {
-  "question": "You went to the pharmacy for your paperless prescription. What do you need?",
-  "explanation": "At the pharmacy, all you need to do is show the prescription code (from the SMS or the app) and give your AMKA (social security number). You show the code only at the pharmacy. Never send it to strangers who call you.",
-  "options[0].text": "Show the prescription code and give my AMKA",
-  "options[1].text": "Send the code to anyone who asks for it on the phone",
-  "options[2].text": "Go back to the doctor for a paper prescription"
+	"question": "You went to the pharmacy for your paperless prescription. What do you need?",
+	"explanation": "At the pharmacy, all you need to do is show the prescription code (from the SMS or the app) and give your AMKA (social security number). You show the code only at the pharmacy. Never send it to strangers who call you.",
+	"options[0].text": "Show the prescription code and give my AMKA",
+	"options[1].text": "Send the code to anyone who asks for it on the phone",
+	"options[2].text": "Go back to the doctor for a paper prescription"
 }

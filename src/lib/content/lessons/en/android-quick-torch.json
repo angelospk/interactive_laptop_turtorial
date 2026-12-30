@@ -1,11 +1,11 @@
 {
-  "prompt": "The power is out and you are looking for the lock. Swipe your finger from the top edge of the screen downwards (or tap the bar with the time) and turn on the «Flashlight».",
-  "successMessage": "Well done! The flashlight is on. From there you can also quickly turn on Wi-Fi or Bluetooth.",
-  "hint": "The bar with the time and battery, right at the top, opens the quick settings. The flashlight has a 🔦 icon.",
-  "apps[0].label": "Phone",
-  "apps[1].label": "Messages",
-  "apps[3].label": "Camera",
-  "apps[4].label": "Photos",
-  "apps[6].label": "Digital assistant",
-  "apps[8].label": "Settings"
+	"prompt": "The power is out and you are looking for the lock. Swipe your finger from the top edge of the screen downwards (or tap the bar with the time) and turn on the «Flashlight».",
+	"successMessage": "Well done! The flashlight is on. From there you can also quickly turn on Wi-Fi or Bluetooth.",
+	"hint": "The bar with the time and battery, right at the top, opens the quick settings. The flashlight has a 🔦 icon.",
+	"apps[0].label": "Phone",
+	"apps[1].label": "Messages",
+	"apps[3].label": "Camera",
+	"apps[4].label": "Photos",
+	"apps[6].label": "Digital assistant",
+	"apps[8].label": "Settings"
 }

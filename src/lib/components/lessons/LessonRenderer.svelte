@@ -27,8 +27,15 @@
 {#snippet failed()}
 	<div class="error-container" role="alert">
 		<h2>{localize('Αυτό το μάθημα δεν άνοιξε', "This lesson didn't open")}</h2>
-		<p>{localize('Δεν φταίτε εσείς. Δοκιμάστε ξανά αργότερα ή διαλέξτε ένα άλλο μάθημα.', "It's not your fault. Try again later or pick another lesson.")}</p>
-		<button class="key key-primary" onclick={onBack}>{localize('Πίσω στα μαθήματα', 'Back to lessons')}</button>
+		<p>
+			{localize(
+				'Δεν φταίτε εσείς. Δοκιμάστε ξανά αργότερα ή διαλέξτε ένα άλλο μάθημα.',
+				"It's not your fault. Try again later or pick another lesson."
+			)}
+		</p>
+		<button class="key key-primary" onclick={onBack}
+			>{localize('Πίσω στα μαθήματα', 'Back to lessons')}</button
+		>
 	</div>
 {/snippet}
 

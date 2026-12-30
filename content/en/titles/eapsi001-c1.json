@@ -1,1 +1,17 @@
-{"courseId":"eapsi001","course":"Module 3: Communication and Collaboration","chapters":[{"index":1,"title":"Electronic Communication","sections":{"eapsi001-c1-s1":"Overview","eapsi001-c1-s2":"Ways of Electronic Communication","eapsi001-c1-s3":"Email","eapsi001-c1-s4":"The Messenger App","eapsi001-c1-s5":"The Viber App"}}]}
+{
+	"courseId": "eapsi001",
+	"course": "Module 3: Communication and Collaboration",
+	"chapters": [
+		{
+			"index": 1,
+			"title": "Electronic Communication",
+			"sections": {
+				"eapsi001-c1-s1": "Overview",
+				"eapsi001-c1-s2": "Ways of Electronic Communication",
+				"eapsi001-c1-s3": "Email",
+				"eapsi001-c1-s4": "The Messenger App",
+				"eapsi001-c1-s5": "The Viber App"
+			}
+		}
+	]
+}

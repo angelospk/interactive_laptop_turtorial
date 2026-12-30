@@ -1,8 +1,8 @@
 {
-  "prompt": "Open Safari from the Dock (the row of icons at the bottom).",
-  "successMessage": "Well done! You opened Safari from the Dock.",
-  "hint": "The Dock is the row of icons at the bottom. Click the compass icon 🧭.",
-  "apps[3].label": "Notes",
-  "apps[4].label": "Settings",
-  "apps[5].label": "Calculator"
+	"prompt": "Open Safari from the Dock (the row of icons at the bottom).",
+	"successMessage": "Well done! You opened Safari from the Dock.",
+	"hint": "The Dock is the row of icons at the bottom. Click the compass icon 🧭.",
+	"apps[3].label": "Notes",
+	"apps[4].label": "Settings",
+	"apps[5].label": "Calculator"
 }

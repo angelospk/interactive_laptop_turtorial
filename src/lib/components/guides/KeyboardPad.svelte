@@ -49,7 +49,12 @@
 		{#each sent as line, i (i)}
 			<p class="bubble">{line}</p>
 		{:else}
-			<p class="empty">{localize('Ό,τι γράψετε και στείλετε με Enter, εμφανίζεται εδώ.', 'Whatever you type and send with Enter shows up here.')}</p>
+			<p class="empty">
+				{localize(
+					'Ό,τι γράψετε και στείλετε με Enter, εμφανίζεται εδώ.',
+					'Whatever you type and send with Enter shows up here.'
+				)}
+			</p>
 		{/each}
 	</div>
 
@@ -73,13 +78,20 @@
 			}}
 			onblur={() => (focused = false)}
 		/>
-		<span data-guide="language" class="language" title={localize('Γλώσσα πληκτρολογίου', 'Keyboard language')}>
+		<span
+			data-guide="language"
+			class="language"
+			title={localize('Γλώσσα πληκτρολογίου', 'Keyboard language')}
+		>
 			{language ?? localize('ΕΛ / EN', 'EL / EN')}
 		</span>
 	</div>
 	<p class="status">
 		{#if focused}
-			{localize('✓ Η γραμμή που αναβοσβήνει είναι ο κέρσορας. Ό,τι γράψετε μπαίνει εκεί.', '✓ The blinking line is the cursor. Whatever you type goes there.')}
+			{localize(
+				'✓ Η γραμμή που αναβοσβήνει είναι ο κέρσορας. Ό,τι γράψετε μπαίνει εκεί.',
+				'✓ The blinking line is the cursor. Whatever you type goes there.'
+			)}
 		{:else}
 			<button type="button" class="click-hint" onclick={() => input?.focus()}>
 				{localize('👆 Πατήστε μέσα στο κουτί για να γράψετε', '👆 Click inside the box to type')}

@@ -145,7 +145,10 @@
 
 		if (config.targetFormula && cleanUpper.includes(config.targetFormula)) {
 			toast.success(
-				localize('Σωστός τύπος! Αποτέλεσμα: ' + (result ?? ''), 'Correct formula! Result: ' + (result ?? ''))
+				localize(
+					'Σωστός τύπος! Αποτέλεσμα: ' + (result ?? ''),
+					'Correct formula! Result: ' + (result ?? '')
+				)
 			);
 			onAction('formula-success', { formula });
 		} else if (result !== null) {

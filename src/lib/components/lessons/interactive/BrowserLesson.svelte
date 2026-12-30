@@ -109,7 +109,9 @@
 	function closeTab(id: number, e: Event) {
 		e.stopPropagation();
 		if (tabs.length === 1) {
-			toast.error(localize('Δεν μπορείς να κλείσεις την τελευταία καρτέλα!', "You can't close the last tab!"));
+			toast.error(
+				localize('Δεν μπορείς να κλείσεις την τελευταία καρτέλα!', "You can't close the last tab!")
+			);
 			return;
 		}
 		const index = tabs.findIndex((t) => t.id === id);
@@ -207,7 +209,9 @@
 	function checkCompletion() {
 		if (!completed) {
 			completed = true;
-			toast.success(localize('Μπράβο! Ολοκλήρωσες τη δραστηριότητα!', 'Well done! You completed the activity!'));
+			toast.success(
+				localize('Μπράβο! Ολοκλήρωσες τη δραστηριότητα!', 'Well done! You completed the activity!')
+			);
 			clearTimeout(completeTimer);
 			completeTimer = setTimeout(() => {
 				onComplete(100);
@@ -216,17 +220,42 @@
 	}
 
 	const instructions = {
-		'new-tab': localize('Κάνε κλικ στο κουμπί "+" για να ανοίξεις μια νέα καρτέλα.', 'Click the "+" button to open a new tab.'),
-		navigate: localize(`Γράψε "${config?.targetUrl || 'news.gr'}" στη γραμμή διευθύνσεων και πάτησε Enter.`, `Type "${config?.targetUrl || 'news.gr'}" in the address bar and press Enter.`),
-		search: localize('Κάνε αναζήτηση γράφοντας "καιρός" στο Google.', 'Search by typing "weather" in Google.'),
-		'switch-tab': localize('Άλλαξε καρτέλα κάνοντας κλικ σε μια άλλη καρτέλα από αυτή που είσαι.', 'Switch tabs by clicking a different tab than the one you are on.'),
-		'switch-tabs': localize('Άλλαξε καρτέλα κάνοντας κλικ σε μια άλλη καρτέλα από αυτή που είσαι.', 'Switch tabs by clicking a different tab than the one you are on.'),
-		'close-tab': localize('Κλείσε μια καρτέλα πατώντας το X δίπλα στο όνομά της.', 'Close a tab by pressing the X next to its name.'),
-		bookmark: localize(`Πρόσθεσε στα Αγαπημένα το ${config?.targetSite || 'gov.gr'}.`, `Bookmark ${config?.targetSite || 'gov.gr'}.`),
-		'open-history':
-			localize('Άνοιξε το Ιστορικό: πάτησε το εικονίδιο με το ρολόι, πάνω δεξιά δίπλα στο αστέρι. Θα δεις τις σελίδες που επισκέφτηκες.', 'Open History: press the clock icon at the top right next to the star. You will see the pages you visited.'),
-		'back-forward':
-			localize('Είσαι στη σελίδα «Καιρός». Πάτησε το βελάκι «Πίσω» (←), πάνω αριστερά, για να γυρίσεις στις «Ειδήσεις». Μετά πάτησε το βελάκι «Μπροστά» (→) για να ξαναπάς στον «Καιρό».', 'You are on the "Weather" page. Press the "Back" arrow (←) at the top left to go back to "News". Then press the "Forward" arrow (→) to return to "Weather".')
+		'new-tab': localize(
+			'Κάνε κλικ στο κουμπί "+" για να ανοίξεις μια νέα καρτέλα.',
+			'Click the "+" button to open a new tab.'
+		),
+		navigate: localize(
+			`Γράψε "${config?.targetUrl || 'news.gr'}" στη γραμμή διευθύνσεων και πάτησε Enter.`,
+			`Type "${config?.targetUrl || 'news.gr'}" in the address bar and press Enter.`
+		),
+		search: localize(
+			'Κάνε αναζήτηση γράφοντας "καιρός" στο Google.',
+			'Search by typing "weather" in Google.'
+		),
+		'switch-tab': localize(
+			'Άλλαξε καρτέλα κάνοντας κλικ σε μια άλλη καρτέλα από αυτή που είσαι.',
+			'Switch tabs by clicking a different tab than the one you are on.'
+		),
+		'switch-tabs': localize(
+			'Άλλαξε καρτέλα κάνοντας κλικ σε μια άλλη καρτέλα από αυτή που είσαι.',
+			'Switch tabs by clicking a different tab than the one you are on.'
+		),
+		'close-tab': localize(
+			'Κλείσε μια καρτέλα πατώντας το X δίπλα στο όνομά της.',
+			'Close a tab by pressing the X next to its name.'
+		),
+		bookmark: localize(
+			`Πρόσθεσε στα Αγαπημένα το ${config?.targetSite || 'gov.gr'}.`,
+			`Bookmark ${config?.targetSite || 'gov.gr'}.`
+		),
+		'open-history': localize(
+			'Άνοιξε το Ιστορικό: πάτησε το εικονίδιο με το ρολόι, πάνω δεξιά δίπλα στο αστέρι. Θα δεις τις σελίδες που επισκέφτηκες.',
+			'Open History: press the clock icon at the top right next to the star. You will see the pages you visited.'
+		),
+		'back-forward': localize(
+			'Είσαι στη σελίδα «Καιρός». Πάτησε το βελάκι «Πίσω» (←), πάνω αριστερά, για να γυρίσεις στις «Ειδήσεις». Μετά πάτησε το βελάκι «Μπροστά» (→) για να ξαναπάς στον «Καιρό».',
+			'You are on the "Weather" page. Press the "Back" arrow (←) at the top left to go back to "News". Then press the "Forward" arrow (→) to return to "Weather".'
+		)
 	};
 </script>
 
@@ -371,15 +400,21 @@
 								/>
 							</div>
 							<div class="mt-6 flex gap-4">
-								<Button variant="secondary" onclick={handleSearch}>{localize('Αναζήτηση Google', 'Google Search')}</Button>
-								<Button variant="ghost">{localize('Αισθάνομαι τυχερός', "I'm Feeling Lucky")}</Button>
+								<Button variant="secondary" onclick={handleSearch}
+									>{localize('Αναζήτηση Google', 'Google Search')}</Button
+								>
+								<Button variant="ghost"
+									>{localize('Αισθάνομαι τυχερός', "I'm Feeling Lucky")}</Button
+								>
 							</div>
 						</div>
 					{:else if activeTab.type === 'news'}
 						<!-- News Site Simulator -->
 						<div class="mx-auto min-h-full max-w-3xl bg-white p-8 shadow-sm">
 							<header class="mb-6 border-b pb-4">
-								<h1 class="font-serif text-3xl font-bold text-slate-900">{localize('Ειδήσεις 24/7', 'News 24/7')}</h1>
+								<h1 class="font-serif text-3xl font-bold text-slate-900">
+									{localize('Ειδήσεις 24/7', 'News 24/7')}
+								</h1>
 								<p class="mt-1 text-sm text-slate-500">
 									{new Date().toLocaleDateString(localize('el-GR', 'en-GB'), {
 										weekday: 'long',
@@ -391,9 +426,17 @@
 							</header>
 							<article class="space-y-4">
 								<div class="mb-4 h-48 w-full rounded-lg bg-slate-200"></div>
-								<h2 class="text-2xl font-bold">{localize('Νέα πλατφόρμα εκπαίδευσης για αρχάριους', 'New learning platform for beginners')}</h2>
+								<h2 class="text-2xl font-bold">
+									{localize(
+										'Νέα πλατφόρμα εκπαίδευσης για αρχάριους',
+										'New learning platform for beginners'
+									)}
+								</h2>
 								<p class="leading-relaxed text-slate-700">
-									{localize('Μια νέα πρωτοποριακή εφαρμογή βοηθάει τους χρήστες να εξοικειωθούν με την τεχνολογία...', 'A new pioneering app helps users get comfortable with technology...')}
+									{localize(
+										'Μια νέα πρωτοποριακή εφαρμογή βοηθάει τους χρήστες να εξοικειωθούν με την τεχνολογία...',
+										'A new pioneering app helps users get comfortable with technology...'
+									)}
 								</p>
 							</article>
 						</div>
@@ -402,22 +445,37 @@
 						<div class="mx-auto min-h-full max-w-4xl bg-white p-8">
 							<header class="mb-8 border-b-4 border-blue-600 pb-4">
 								<h1 class="text-3xl font-bold text-blue-900">Gov.gr</h1>
-								<p class="mt-2 text-slate-600">{localize('Ενιαία Ψηφιακή Πύλη της Δημόσιας Διοίκησης', 'Single Digital Portal of Public Administration')}</p>
+								<p class="mt-2 text-slate-600">
+									{localize(
+										'Ενιαία Ψηφιακή Πύλη της Δημόσιας Διοίκησης',
+										'Single Digital Portal of Public Administration'
+									)}
+								</p>
 							</header>
 							<div class="grid grid-cols-2 gap-6">
 								<div class="rounded-lg border-2 border-slate-200 p-6 hover:border-blue-500">
-									<h3 class="mb-2 font-bold">{localize('Υπηρεσίες Πολιτών', 'Citizen Services')}</h3>
-									<p class="text-sm text-slate-600">{localize('Βρείτε υπηρεσίες και πληροφορίες', 'Find services and information')}</p>
+									<h3 class="mb-2 font-bold">
+										{localize('Υπηρεσίες Πολιτών', 'Citizen Services')}
+									</h3>
+									<p class="text-sm text-slate-600">
+										{localize('Βρείτε υπηρεσίες και πληροφορίες', 'Find services and information')}
+									</p>
 								</div>
 								<div class="rounded-lg border-2 border-slate-200 p-6 hover:border-blue-500">
-									<h3 class="mb-2 font-bold">{localize('Ψηφιακή Ταυτότητα', 'Digital Identity')}</h3>
-									<p class="text-sm text-slate-600">{localize('Είσοδος στις υπηρεσίες', 'Sign in to services')}</p>
+									<h3 class="mb-2 font-bold">
+										{localize('Ψηφιακή Ταυτότητα', 'Digital Identity')}
+									</h3>
+									<p class="text-sm text-slate-600">
+										{localize('Είσοδος στις υπηρεσίες', 'Sign in to services')}
+									</p>
 								</div>
 							</div>
 						</div>
 					{:else if activeTab.type === 'history'}
 						<div class="mx-auto min-h-full max-w-3xl bg-white p-8">
-							<h1 class="mb-6 text-3xl font-bold text-slate-900">{localize('Ιστορικό', 'History')}</h1>
+							<h1 class="mb-6 text-3xl font-bold text-slate-900">
+								{localize('Ιστορικό', 'History')}
+							</h1>
 							{#if visits.length}
 								<ul class="divide-y rounded-lg border">
 									{#each visits as visit (visit.url)}
@@ -434,13 +492,20 @@
 									{/each}
 								</ul>
 							{:else}
-								<p class="text-slate-500">{localize('Δεν έχετε επισκεφτεί ακόμα καμία σελίδα.', "You haven't visited any pages yet.")}</p>
+								<p class="text-slate-500">
+									{localize(
+										'Δεν έχετε επισκεφτεί ακόμα καμία σελίδα.',
+										"You haven't visited any pages yet."
+									)}
+								</p>
 							{/if}
 						</div>
 					{:else if activeTab.type === 'weather'}
 						<div class="mx-auto min-h-full max-w-3xl bg-white p-8 shadow-sm">
 							<h1 class="mb-4 text-3xl font-bold text-sky-700">{localize('Καιρός', 'Weather')}</h1>
-							<p class="text-lg text-slate-700">{localize('Αθήνα: ηλιοφάνεια, 24°C', 'Athens: sunny, 24°C')}</p>
+							<p class="text-lg text-slate-700">
+								{localize('Αθήνα: ηλιοφάνεια, 24°C', 'Athens: sunny, 24°C')}
+							</p>
 						</div>
 					{:else}
 						<!-- Generic Page -->

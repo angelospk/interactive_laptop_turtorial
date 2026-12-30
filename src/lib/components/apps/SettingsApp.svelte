@@ -52,7 +52,12 @@
 			icon: Globe,
 			color: 'text-cyan-600'
 		},
-		{ id: 'devices', label: localize('Συσκευές', 'Devices'), icon: Printer, color: 'text-slate-600' },
+		{
+			id: 'devices',
+			label: localize('Συσκευές', 'Devices'),
+			icon: Printer,
+			color: 'text-slate-600'
+		},
 		{ id: 'apps', label: localize('Εφαρμογές', 'Apps'), icon: AppWindow, color: 'text-indigo-600' },
 		{
 			id: 'bluetooth',
@@ -145,7 +150,9 @@
 	function connectBluetooth(deviceId: string) {
 		const device = bluetoothDevices.find((d) => d.id === deviceId);
 		if (!device) return;
-		const id = toast.loading(localize(`Σύνδεση στο ${device.name}...`, `Connecting to ${device.name}...`));
+		const id = toast.loading(
+			localize(`Σύνδεση στο ${device.name}...`, `Connecting to ${device.name}...`)
+		);
 		scheduleAction(id, 1500, () => {
 			connectedBtDevice = deviceId;
 			toast.success(localize(`Συνδέθηκε: ${device.name}`, `Connected: ${device.name}`));

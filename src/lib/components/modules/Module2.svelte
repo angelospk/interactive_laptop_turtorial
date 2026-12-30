@@ -35,7 +35,10 @@
 		{
 			id: 2,
 			title: localize('Φώναξέ το', 'Shout It'),
-			instruction: localize("Γράψε τη λέξη 'ΕΛΛΑΔΑ' με κεφαλαία", "Type the word 'GREECE' in capitals"),
+			instruction: localize(
+				"Γράψε τη λέξη 'ΕΛΛΑΔΑ' με κεφαλαία",
+				"Type the word 'GREECE' in capitals"
+			),
 			target: localize('ΕΛΛΑΔΑ', 'GREECE'),
 			completed: false,
 			progressValue: 30
@@ -43,7 +46,10 @@
 		{
 			id: 3,
 			title: localize('Αθήνα (Shift)', 'Athens (Shift)'),
-			instruction: localize("Γράψε τη λέξη 'Αθήνα' (Shift + 'α')", "Type the word 'Athens' (Shift + 'a')"),
+			instruction: localize(
+				"Γράψε τη λέξη 'Αθήνα' (Shift + 'α')",
+				"Type the word 'Athens' (Shift + 'a')"
+			),
 			target: localize('Αθήνα', 'Athens'),
 			completed: false,
 			progressValue: 40
@@ -51,7 +57,10 @@
 		{
 			id: 4,
 			title: localize('Ο Τονισμός', 'The Accent'),
-			instruction: localize("Γράψε τη λέξη 'παιδί' (πάτα πρώτα τον τόνο ';', μετά το 'ι')", "Type the word 'child' (press the accent key first, then 'i')"),
+			instruction: localize(
+				"Γράψε τη λέξη 'παιδί' (πάτα πρώτα τον τόνο ';', μετά το 'ι')",
+				"Type the word 'child' (press the accent key first, then 'i')"
+			),
 			target: localize('παιδί', 'child'),
 			completed: false,
 			progressValue: 60
@@ -59,7 +68,10 @@
 		{
 			id: 5,
 			title: localize('Ο Διορθωτής', 'The Fixer'),
-			instruction: localize("Διόρθωσε τη λέξη 'Καλημέρραα' σε 'Καλημέρα'", "Fix the word 'Mornning' to 'Morning'"),
+			instruction: localize(
+				"Διόρθωσε τη λέξη 'Καλημέρραα' σε 'Καλημέρα'",
+				"Fix the word 'Mornning' to 'Morning'"
+			),
 			target: localize('Καλημέρα', 'Morning'),
 			completed: false,
 			progressValue: 75,
@@ -68,7 +80,10 @@
 		{
 			id: 6,
 			title: localize('Ο Δίγλωσσος', 'The Bilingual'),
-			instruction: localize("Γράψε 'Hello' (ίσως χρειαστεί να αλλάξεις γλώσσα με Alt+Shift)", "Type 'Hello' (you may need to switch language with Alt+Shift)"),
+			instruction: localize(
+				"Γράψε 'Hello' (ίσως χρειαστεί να αλλάξεις γλώσσα με Alt+Shift)",
+				"Type 'Hello' (you may need to switch language with Alt+Shift)"
+			),
 			target: 'Hello',
 			completed: false,
 			progressValue: 90
@@ -76,7 +91,10 @@
 		{
 			id: 7,
 			title: localize('Το Παπάκι', 'The Rubber Duck'),
-			instruction: localize("Γράψε το email 'test@example.com' (Shift + 2 για το '@')", "Type the email 'test@example.com' (Shift + 2 for '@')"),
+			instruction: localize(
+				"Γράψε το email 'test@example.com' (Shift + 2 για το '@')",
+				"Type the email 'test@example.com' (Shift + 2 for '@')"
+			),
 			target: 'test@example.com',
 			completed: false,
 			progressValue: 100
@@ -109,14 +127,24 @@
 
 		if (isValid) {
 			currentChallenge.completed = true;
-			toast.success(localize(`Άσκηση ${currentChallenge.id}: Επιτυχία!`, `Exercise ${currentChallenge.id}: Success!`));
+			toast.success(
+				localize(
+					`Άσκηση ${currentChallenge.id}: Επιτυχία!`,
+					`Exercise ${currentChallenge.id}: Success!`
+				)
+			);
 			appState.updateProgress('module2', currentChallenge.progressValue);
 
 			if (currentChallengeIndex < challenges.length - 1) {
 				currentChallengeIndex++;
 				setupCurrentChallenge();
 			} else {
-				toast.info(localize('Ολοκλήρωσες όλες τις ασκήσεις πληκτρολογίου!', 'You finished all the typing exercises!'));
+				toast.info(
+					localize(
+						'Ολοκλήρωσες όλες τις ασκήσεις πληκτρολογίου!',
+						'You finished all the typing exercises!'
+					)
+				);
 			}
 		} else {
 			toast.error(localize('Δεν είναι σωστό. Προσπάθησε ξανά!', "That's not right. Try again!"));

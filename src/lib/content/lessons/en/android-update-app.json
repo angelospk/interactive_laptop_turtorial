@@ -1,13 +1,13 @@
 {
-  "prompt": "Update «Viber» from the Play Store (the official store).",
-  "storeItems[1].label": "Maps",
-  "storeItems[2].label": "Weather",
-  "successMessage": "Well done! You updated Viber from the official store.",
-  "hint": "Open the store, find «Viber» and tap «Update».",
-  "apps[0].label": "Phone",
-  "apps[1].label": "Messages",
-  "apps[3].label": "Camera",
-  "apps[4].label": "Photos",
-  "apps[6].label": "Digital assistant",
-  "apps[8].label": "Settings"
+	"prompt": "Update «Viber» from the Play Store (the official store).",
+	"storeItems[1].label": "Maps",
+	"storeItems[2].label": "Weather",
+	"successMessage": "Well done! You updated Viber from the official store.",
+	"hint": "Open the store, find «Viber» and tap «Update».",
+	"apps[0].label": "Phone",
+	"apps[1].label": "Messages",
+	"apps[3].label": "Camera",
+	"apps[4].label": "Photos",
+	"apps[6].label": "Digital assistant",
+	"apps[8].label": "Settings"
 }

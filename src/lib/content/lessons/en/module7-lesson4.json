@@ -1,5 +1,5 @@
 {
-  "initialData.A1": "Category",
-  "initialData.B1": "Amount (€)",
-  "instructions": "Click cell A2, type \"Rent\" and press Tab. Then type \"450\" in B2 and press Enter."
+	"initialData.A1": "Category",
+	"initialData.B1": "Amount (€)",
+	"instructions": "Click cell A2, type \"Rent\" and press Tab. Then type \"450\" in B2 and press Enter."
 }

@@ -1,11 +1,11 @@
 {
-  "prompt": "Take a screenshot: press the Power button and «Volume down» at the same time.",
-  "successMessage": "Well done! You took a screenshot.",
-  "hint": "On Android: Power button (right) + Volume down (left), at the same time.",
-  "apps[0].label": "Phone",
-  "apps[1].label": "Messages",
-  "apps[3].label": "Camera",
-  "apps[4].label": "Photos",
-  "apps[6].label": "Digital assistant",
-  "apps[8].label": "Settings"
+	"prompt": "Take a screenshot: press the Power button and «Volume down» at the same time.",
+	"successMessage": "Well done! You took a screenshot.",
+	"hint": "On Android: Power button (right) + Volume down (left), at the same time.",
+	"apps[0].label": "Phone",
+	"apps[1].label": "Messages",
+	"apps[3].label": "Camera",
+	"apps[4].label": "Photos",
+	"apps[6].label": "Digital assistant",
+	"apps[8].label": "Settings"
 }

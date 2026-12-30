@@ -77,7 +77,7 @@
 			>
 				<span class="hidden sm:inline">{localize('Επόμενη', 'Next')}</span>
 				<ChevronDown class="h-4 w-4" />
-				</button>
+			</button>
 		{/if}
 	</nav>
 {/if}

@@ -1,5 +1,5 @@
 {
-  "instructions": "1. Right-click on the file \"Note.txt\".\n2. Choose \"Cut\" from the menu.\n3. Open the \"Work\" folder (double-click).\n4. Right-click in the empty space.\n5. Choose \"Paste\".",
-  "initialFiles[0].name": "Note.txt",
-  "initialFiles[1].name": "Work"
+	"instructions": "1. Right-click on the file \"Note.txt\".\n2. Choose \"Cut\" from the menu.\n3. Open the \"Work\" folder (double-click).\n4. Right-click in the empty space.\n5. Choose \"Paste\".",
+	"initialFiles[0].name": "Note.txt",
+	"initialFiles[1].name": "Work"
 }

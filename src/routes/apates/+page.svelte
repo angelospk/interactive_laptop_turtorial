@@ -91,7 +91,8 @@
 			{localize(
 				'Κάθε μέρα φτάνουν ψεύτικα μηνύματα που προσπαθούν να σας ξεγελάσουν. Εδώ εξασκείστε να τα ξεχωρίζετε — ',
 				'Every day fake messages try to trick you. Here you practice telling them apart — '
-			)}<strong>{localize('δωρεάν και χωρίς λογαριασμό', 'free and with no account')}</strong>{localize(
+			)}<strong>{localize('δωρεάν και χωρίς λογαριασμό', 'free and with no account')}</strong
+			>{localize(
 				'. Διαβάστε κάθε μήνυμα και αποφασίστε: είναι απάτη ή νόμιμο;',
 				'. Read each message and decide: is it a scam or legitimate?'
 			)}
@@ -102,9 +103,13 @@
 				class="mb-6 rounded-lg border border-green-300 bg-green-50 px-4 py-3 text-green-800"
 				role="status"
 			>
-				{localize('Μπράβο! Ολοκληρώσατε με σκορ ', 'Well done! You completed it with a score of ')}<strong
-					>{lastScore}%</strong
-				>{localize('. Δοκιμάστε ξανά ή κάντε την άλλη άσκηση.', '. Try again or do the other exercise.')}
+				{localize(
+					'Μπράβο! Ολοκληρώσατε με σκορ ',
+					'Well done! You completed it with a score of '
+				)}<strong>{lastScore}%</strong>{localize(
+					'. Δοκιμάστε ξανά ή κάντε την άλλη άσκηση.',
+					'. Try again or do the other exercise.'
+				)}
 			</div>
 		{/if}
 

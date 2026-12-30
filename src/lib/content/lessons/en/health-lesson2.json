@@ -1,7 +1,7 @@
 {
-  "question": "The doctor has written your prescription. Where will you find its code?",
-  "explanation": "The paperless prescription code arrives in an SMS on your mobile phone (usually from 1517) or appears in the MyHealth app/portal. You do not need to go anywhere: you already have it on your phone.",
-  "options[0].text": "By SMS on your mobile or in the MyHealth app/portal",
-  "options[1].text": "Only if you go back to the doctor's office to ask for it",
-  "options[2].text": "The pharmacy announces it on television"
+	"question": "The doctor has written your prescription. Where will you find its code?",
+	"explanation": "The paperless prescription code arrives in an SMS on your mobile phone (usually from 1517) or appears in the MyHealth app/portal. You do not need to go anywhere: you already have it on your phone.",
+	"options[0].text": "By SMS on your mobile or in the MyHealth app/portal",
+	"options[1].text": "Only if you go back to the doctor's office to ask for it",
+	"options[2].text": "The pharmacy announces it on television"
 }

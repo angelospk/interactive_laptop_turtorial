@@ -108,7 +108,9 @@
 	function completeLesson() {
 		if (!completed) {
 			completed = true;
-			toast.success(localize('Μπράβο! Ολοκλήρωσες τη δραστηριότητα!', 'Well done! You completed the activity!'));
+			toast.success(
+				localize('Μπράβο! Ολοκλήρωσες τη δραστηριότητα!', 'Well done! You completed the activity!')
+			);
 			clearTimeout(completeTimer);
 			completeTimer = setTimeout(() => {
 				onComplete(100);
@@ -140,13 +142,30 @@
 
 	// Get instruction text based on action
 	const instructions = {
-		open: localize('Κάνε κλικ στο κουμπί "📝 Σημειωματάριο" στην μπάρα εργασιών για να ανοίξεις την εφαρμογή.', 'Click the "📝 Notepad" button on the taskbar to open the app.'),
-		minimize: localize('Κάνε κλικ στο κουμπί (-) στην πάνω δεξιά γωνία για να ελαχιστοποιήσεις το παράθυρο.', 'Click the (-) button in the top-right corner to minimize the window.'),
-		restore:
-			localize('Κάνε κλικ ξανά στο "📝 Σημειωματάριο" στην μπάρα εργασιών για να επαναφέρεις το παράθυρο.', 'Click "📝 Notepad" on the taskbar again to restore the window.'),
-		maximize: localize('Κάνε κλικ στο κουμπί (☐) για να μεγιστοποιήσεις το παράθυρο.', 'Click the (☐) button to maximize the window.'),
-		close: localize('Κάνε κλικ στο κουμπί (X) για να κλείσεις το παράθυρο.', 'Click the (X) button to close the window.'),
-		'quick-settings': localize('Άνοιξε τις Γρήγορες Ρυθμίσεις (κάτω δεξιά) και βάλε την ένταση στο 50%.', 'Open Quick Settings (bottom right) and set the volume to 50%.')
+		open: localize(
+			'Κάνε κλικ στο κουμπί "📝 Σημειωματάριο" στην μπάρα εργασιών για να ανοίξεις την εφαρμογή.',
+			'Click the "📝 Notepad" button on the taskbar to open the app.'
+		),
+		minimize: localize(
+			'Κάνε κλικ στο κουμπί (-) στην πάνω δεξιά γωνία για να ελαχιστοποιήσεις το παράθυρο.',
+			'Click the (-) button in the top-right corner to minimize the window.'
+		),
+		restore: localize(
+			'Κάνε κλικ ξανά στο "📝 Σημειωματάριο" στην μπάρα εργασιών για να επαναφέρεις το παράθυρο.',
+			'Click "📝 Notepad" on the taskbar again to restore the window.'
+		),
+		maximize: localize(
+			'Κάνε κλικ στο κουμπί (☐) για να μεγιστοποιήσεις το παράθυρο.',
+			'Click the (☐) button to maximize the window.'
+		),
+		close: localize(
+			'Κάνε κλικ στο κουμπί (X) για να κλείσεις το παράθυρο.',
+			'Click the (X) button to close the window.'
+		),
+		'quick-settings': localize(
+			'Άνοιξε τις Γρήγορες Ρυθμίσεις (κάτω δεξιά) και βάλε την ένταση στο 50%.',
+			'Open Quick Settings (bottom right) and set the volume to 50%.'
+		)
 	};
 </script>
 
@@ -191,7 +210,8 @@
 							role="group"
 						>
 							<div class="flex items-center text-sm text-slate-600">
-								<GripHorizontal class="mr-2 h-4 w-4" /> {localize('Σημειωματάριο', 'Notepad')}
+								<GripHorizontal class="mr-2 h-4 w-4" />
+								{localize('Σημειωματάριο', 'Notepad')}
 							</div>
 							<div class="flex gap-1">
 								<Button
@@ -285,7 +305,9 @@
 								<Battery class="h-4 w-4" />
 								<span>85%</span>
 							</div>
-							<button class="hover:text-white">{localize('Όλες οι ρυθμίσεις', 'All settings')}</button>
+							<button class="hover:text-white"
+								>{localize('Όλες οι ρυθμίσεις', 'All settings')}</button
+							>
 						</div>
 					</div>
 				{/if}

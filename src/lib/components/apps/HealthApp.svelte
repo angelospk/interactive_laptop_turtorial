@@ -96,7 +96,8 @@
 								>{config.sender ?? localize('ΕΦΚΑ 1517', 'EFKA 1517')}</span
 							>
 							<span class="block truncate text-sm text-slate-500"
-								>{config.smsPreview ?? localize('Ο κωδικός της συνταγής σας', 'Your prescription code')}</span
+								>{config.smsPreview ??
+									localize('Ο κωδικός της συνταγής σας', 'Your prescription code')}</span
 							>
 						</span>
 						<ChevronRight class="h-5 w-5 shrink-0 text-slate-400" />
@@ -206,7 +207,9 @@
 					>
 						<Pill class="h-7 w-7 shrink-0 text-[#003476]" />
 						<span class="flex-1">
-							<span class="block font-semibold">{localize('Οι συνταγές μου', 'My prescriptions')}</span>
+							<span class="block font-semibold"
+								>{localize('Οι συνταγές μου', 'My prescriptions')}</span
+							>
 							<span class="block text-sm text-slate-500"
 								>{localize('Δείτε τα φάρμακά σας', 'View your medications')}</span
 							>
@@ -221,7 +224,9 @@
 					>
 						<FileText class="h-7 w-7 shrink-0 text-slate-500" />
 						<span class="flex-1">
-							<span class="block font-semibold">{localize('Τα παραπεμπτικά μου', 'My referrals')}</span>
+							<span class="block font-semibold"
+								>{localize('Τα παραπεμπτικά μου', 'My referrals')}</span
+							>
 							<span class="block text-sm text-slate-500"
 								>{localize('Εξετάσεις & παραπομπές', 'Tests & referrals')}</span
 							>
@@ -235,7 +240,9 @@
 					>
 						<Calendar class="h-7 w-7 shrink-0 text-slate-500" />
 						<span class="flex-1">
-							<span class="block font-semibold">{localize('Τα ραντεβού μου', 'My appointments')}</span>
+							<span class="block font-semibold"
+								>{localize('Τα ραντεβού μου', 'My appointments')}</span
+							>
 							<span class="block text-sm text-slate-500"
 								>{localize('Επισκέψεις σε γιατρούς', 'Doctor visits')}</span
 							>

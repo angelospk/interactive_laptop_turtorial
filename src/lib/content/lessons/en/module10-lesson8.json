@@ -1,4 +1,4 @@
 {
-  "questions[0].text": "Which is the safest password?",
-  "questions[0].explanation": "The safest password is long and includes uppercase, lowercase, numbers and symbols. Don't use easy passwords like «123456» or «password»."
+	"questions[0].text": "Which is the safest password?",
+	"questions[0].explanation": "The safest password is long and includes uppercase, lowercase, numbers and symbols. Don't use easy passwords like «123456» or «password»."
 }

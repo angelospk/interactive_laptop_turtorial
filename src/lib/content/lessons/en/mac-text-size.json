@@ -1,8 +1,8 @@
 {
-  "prompt": "Increase the text size in Settings so it is easier to read.",
-  "successMessage": "Well done! The text looks bigger now.",
-  "hint": "Open “Settings” from the Dock and choose “Large”.",
-  "apps[3].label": "Notes",
-  "apps[4].label": "Settings",
-  "apps[5].label": "Calculator"
+	"prompt": "Increase the text size in Settings so it is easier to read.",
+	"successMessage": "Well done! The text looks bigger now.",
+	"hint": "Open “Settings” from the Dock and choose “Large”.",
+	"apps[3].label": "Notes",
+	"apps[4].label": "Settings",
+	"apps[5].label": "Calculator"
 }

@@ -225,10 +225,7 @@
 		if (!selectedItemId) return;
 		clipboard = { id: selectedItemId, action: cut ? 'cut' : 'copy' };
 		toast.info(
-			localize(
-				cut ? 'Αποκοπή αρχείου.' : 'Αντιγραφή αρχείου.',
-				cut ? 'File cut.' : 'File copied.'
-			)
+			localize(cut ? 'Αποκοπή αρχείου.' : 'Αντιγραφή αρχείου.', cut ? 'File cut.' : 'File copied.')
 		);
 		onAction(cut ? 'cut' : 'copy', { id: selectedItemId });
 	}
@@ -299,7 +296,8 @@
 				}
 			}}
 		>
-			<AppIcon id="folder" class="h-5 w-5" /> {localize('Νέος Φάκελος', 'New folder')}
+			<AppIcon id="folder" class="h-5 w-5" />
+			{localize('Νέος Φάκελος', 'New folder')}
 		</Button>
 		<div class="mx-1 h-6 w-px bg-slate-300"></div>
 		<Button
@@ -512,7 +510,8 @@
 										if (item.type === 'folder') navigate(item.id);
 									}}
 								>
-									<Folder class="mr-2 h-4 w-4" /> {localize('Άνοιγμα', 'Open')}
+									<Folder class="mr-2 h-4 w-4" />
+									{localize('Άνοιγμα', 'Open')}
 								</ContextMenu.Item>
 								<ContextMenu.Separator />
 								<ContextMenu.Item
@@ -521,7 +520,8 @@
 										copyItem(true);
 									}}
 								>
-									<Scissors class="mr-2 h-4 w-4" /> {localize('Αποκοπή', 'Cut')}
+									<Scissors class="mr-2 h-4 w-4" />
+									{localize('Αποκοπή', 'Cut')}
 								</ContextMenu.Item>
 								<ContextMenu.Item
 									onclick={() => {
@@ -529,7 +529,8 @@
 										copyItem(false);
 									}}
 								>
-									<Copy class="mr-2 h-4 w-4" /> {localize('Αντιγραφή', 'Copy')}
+									<Copy class="mr-2 h-4 w-4" />
+									{localize('Αντιγραφή', 'Copy')}
 								</ContextMenu.Item>
 								<ContextMenu.Separator />
 								<ContextMenu.Item
@@ -539,7 +540,8 @@
 										newItemName = item.name;
 									}}
 								>
-									<Edit class="mr-2 h-4 w-4" /> {localize('Μετονομασία', 'Rename')}
+									<Edit class="mr-2 h-4 w-4" />
+									{localize('Μετονομασία', 'Rename')}
 								</ContextMenu.Item>
 								<ContextMenu.Item
 									class="text-red-600"
@@ -548,7 +550,8 @@
 										deleteItem();
 									}}
 								>
-									<Trash2 class="mr-2 h-4 w-4" /> {localize('Διαγραφή', 'Delete')}
+									<Trash2 class="mr-2 h-4 w-4" />
+									{localize('Διαγραφή', 'Delete')}
 								</ContextMenu.Item>
 							</ContextMenu.Content>
 						</ContextMenu.Root>
@@ -581,10 +584,12 @@
 						}
 					}}
 				>
-					<Folder class="mr-2 h-4 w-4" /> {localize('Νέος Φάκελος', 'New folder')}
+					<Folder class="mr-2 h-4 w-4" />
+					{localize('Νέος Φάκελος', 'New folder')}
 				</ContextMenu.Item>
 				<ContextMenu.Item onclick={pasteItem} disabled={!clipboard}>
-					<ClipboardPaste class="mr-2 h-4 w-4" /> {localize('Επικόλληση', 'Paste')}
+					<ClipboardPaste class="mr-2 h-4 w-4" />
+					{localize('Επικόλληση', 'Paste')}
 				</ContextMenu.Item>
 			</ContextMenu.Content>
 		</ContextMenu.Root>

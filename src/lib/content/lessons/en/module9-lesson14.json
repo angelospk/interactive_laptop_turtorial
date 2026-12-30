@@ -1,8 +1,8 @@
 {
-  "taskManagerApps[0].name": "Word Processor",
-  "taskManagerApps[0].status": "Not responding",
-  "taskManagerApps[1].status": "Running",
-  "taskManagerApps[2].name": "Virus Protection",
-  "taskManagerApps[2].status": "Running",
-  "instructions": "Word Processor is frozen and will not close with the X. Right-click the taskbar (at the bottom), open «Task Manager», select the program that is «Not responding» and click «End task»."
+	"taskManagerApps[0].name": "Word Processor",
+	"taskManagerApps[0].status": "Not responding",
+	"taskManagerApps[1].status": "Running",
+	"taskManagerApps[2].name": "Virus Protection",
+	"taskManagerApps[2].status": "Running",
+	"instructions": "Word Processor is frozen and will not close with the X. Right-click the taskbar (at the bottom), open «Task Manager», select the program that is «Not responding» and click «End task»."
 }

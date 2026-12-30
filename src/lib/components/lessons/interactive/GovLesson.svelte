@@ -39,7 +39,8 @@
 
 	function succeed() {
 		done = true;
-		feedback = config.successMessage ?? localize('Μπράβο! Τα καταφέρατε.', 'Well done! You did it.');
+		feedback =
+			config.successMessage ?? localize('Μπράβο! Τα καταφέρατε.', 'Well done! You did it.');
 		clearTimeout(completeTimer);
 		completeTimer = setTimeout(() => onComplete(scoreFor(wrongTaps)), 900);
 	}
@@ -65,11 +66,26 @@
 
 		// Contextual, gentle misses per screen.
 		if (action === 'gov-login' && !data.success) {
-			miss(localize('Συμπληρώστε και τα δύο πεδία (Όνομα χρήστη και Κωδικός) και πατήστε «Σύνδεση».', 'Fill in both fields (Username and Password) and press "Sign in".'));
+			miss(
+				localize(
+					'Συμπληρώστε και τα δύο πεδία (Όνομα χρήστη και Κωδικός) και πατήστε «Σύνδεση».',
+					'Fill in both fields (Username and Password) and press "Sign in".'
+				)
+			);
 		} else if (action === 'gov-service-selected') {
-			miss(localize('Δεν είναι αυτή η υπηρεσία. Δείτε ξανά τον τίτλο και διαλέξτε τη σωστή.', 'That is not the right service. Check the title again and choose the correct one.'));
+			miss(
+				localize(
+					'Δεν είναι αυτή η υπηρεσία. Δείτε ξανά τον τίτλο και διαλέξτε τη σωστή.',
+					'That is not the right service. Check the title again and choose the correct one.'
+				)
+			);
 		} else if (action === 'gov-authorize') {
-			miss(localize('Σχεδόν! Ελέγξτε ότι συμπληρώσατε σωστά το Ονοματεπώνυμο και το ΑΦΜ.', 'Almost! Check that you filled in the full name and tax number (AFM) correctly.'));
+			miss(
+				localize(
+					'Σχεδόν! Ελέγξτε ότι συμπληρώσατε σωστά το Ονοματεπώνυμο και το ΑΦΜ.',
+					'Almost! Check that you filled in the full name and tax number (AFM) correctly.'
+				)
+			);
 		}
 	}
 </script>

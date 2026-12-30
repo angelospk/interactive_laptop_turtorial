@@ -813,9 +813,10 @@
 					<div class="flex items-center gap-2">
 						<Maximize2 class="h-5 w-5 shrink-0 text-muted-foreground" strokeWidth={1.75} />
 						<span
-							>{localize('Για καλύτερη εμπειρία, ανοίξτε σε ', 'For a better experience, open in ')}<strong
-								class="font-medium">{localize('πλήρη οθόνη', 'full screen')}</strong
-							>.</span
+							>{localize(
+								'Για καλύτερη εμπειρία, ανοίξτε σε ',
+								'For a better experience, open in '
+							)}<strong class="font-medium">{localize('πλήρη οθόνη', 'full screen')}</strong>.</span
 						>
 					</div>
 					<div class="flex shrink-0 items-center gap-2">

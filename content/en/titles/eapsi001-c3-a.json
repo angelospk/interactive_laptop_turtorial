@@ -1,16 +1,16 @@
 {
-  "courseId": "eapsi001",
-  "course": "Module 3: Communication and Collaboration",
-  "chapters": [
-    {
-      "index": 3,
-      "title": "Useful Applications",
-      "sections": {
-        "eapsi001-c3-s1": "Overview",
-        "eapsi001-c3-s2": "Online Calendar",
-        "eapsi001-c3-s3": "Microsoft Teams",
-        "eapsi001-c3-s4": "Google Meet"
-      }
-    }
-  ]
+	"courseId": "eapsi001",
+	"course": "Module 3: Communication and Collaboration",
+	"chapters": [
+		{
+			"index": 3,
+			"title": "Useful Applications",
+			"sections": {
+				"eapsi001-c3-s1": "Overview",
+				"eapsi001-c3-s2": "Online Calendar",
+				"eapsi001-c3-s3": "Microsoft Teams",
+				"eapsi001-c3-s4": "Google Meet"
+			}
+		}
+	]
 }

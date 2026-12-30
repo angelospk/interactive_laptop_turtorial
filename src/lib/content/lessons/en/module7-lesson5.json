@@ -1,6 +1,6 @@
 {
-  "initialData.A1": "Category",
-  "initialData.B1": "Amount (€)",
-  "initialData.A2": "Rent",
-  "instructions": "Fill in the remaining expenses:\nA3: Electricity, B3: 120\nA4: Water, B4: 45\nA5: Phone, B5: 35\nA6: Supermarket, B6: 200"
+	"initialData.A1": "Category",
+	"initialData.B1": "Amount (€)",
+	"initialData.A2": "Rent",
+	"instructions": "Fill in the remaining expenses:\nA3: Electricity, B3: 120\nA4: Water, B4: 45\nA5: Phone, B5: 35\nA6: Supermarket, B6: 200"
 }

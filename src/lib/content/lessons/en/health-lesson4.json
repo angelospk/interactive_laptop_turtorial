@@ -1,10 +1,10 @@
 {
-  "prompt": "Sign in to MyHealth and view your prescriptions.",
-  "patientName": "Maria Papadopoulou",
-  "prescriptions[0].title": "Paracetamol 500mg",
-  "prescriptions[0].detail": "Dr. Ioannou · 1 box · expires 30/09",
-  "prescriptions[1].title": "Vitamin D3",
-  "prescriptions[1].detail": "Dr. Ioannou · 1 box · expires 15/10",
-  "successMessage": "Great! Here you can see all the medicines your doctor has prescribed for you.",
-  "hint": "First click “Sign in with Taxisnet”, then click the “My prescriptions” card."
+	"prompt": "Sign in to MyHealth and view your prescriptions.",
+	"patientName": "Maria Papadopoulou",
+	"prescriptions[0].title": "Paracetamol 500mg",
+	"prescriptions[0].detail": "Dr. Ioannou · 1 box · expires 30/09",
+	"prescriptions[1].title": "Vitamin D3",
+	"prescriptions[1].detail": "Dr. Ioannou · 1 box · expires 15/10",
+	"successMessage": "Great! Here you can see all the medicines your doctor has prescribed for you.",
+	"hint": "First click “Sign in with Taxisnet”, then click the “My prescriptions” card."
 }

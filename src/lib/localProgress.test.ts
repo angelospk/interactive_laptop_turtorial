@@ -18,11 +18,7 @@ describe('local-first progress', () => {
 
 	it('guide answers: known marks incomplete as guide, real solutions are kept', () => {
 		const base = applyCompletion({}, 'solved', 100, now);
-		const next = applyGuideAnswerMap(
-			base,
-			{ solved: 'known', fresh: 'known' },
-			now
-		);
+		const next = applyGuideAnswerMap(base, { solved: 'known', fresh: 'known' }, now);
 		expect(next['solved']).toMatchObject({ completed: true, score: 100, source: null });
 		expect(next['fresh']).toMatchObject({ completed: true, source: 'guide' });
 	});
@@ -30,11 +26,7 @@ describe('local-first progress', () => {
 	it('guide answers: unknown only removes guide-marked rows', () => {
 		const base = applyGuideAnswerMap({}, { guided: 'known', solved: 'known' }, now);
 		const withReal = applyCompletion(base, 'solved', 80, now);
-		const next = applyGuideAnswerMap(
-			withReal,
-			{ guided: 'unknown', solved: 'unknown' },
-			now
-		);
+		const next = applyGuideAnswerMap(withReal, { guided: 'unknown', solved: 'unknown' }, now);
 		expect(next['guided']).toBeUndefined();
 		expect(next['solved']).toMatchObject({ completed: true, score: 80 });
 	});

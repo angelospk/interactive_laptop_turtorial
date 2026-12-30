@@ -1,7 +1,7 @@
 {
-  "question": "You receive an SMS: “Your account has been blocked! Click here and confirm your password: http://mybank-verify.info”. What do you do?",
-  "explanation": "Well done! The bank NEVER asks for passwords by SMS or through a link. The look-alike address (“mybank-verify.info” instead of the real one) and “http” without a padlock are clear signs of fraud.",
-  "options[0].text": "I click the link and enter my password immediately",
-  "options[1].text": "I ignore it and go to the bank only by typing the correct address myself",
-  "options[2].text": "I reply to the SMS with my password"
+	"question": "You receive an SMS: “Your account has been blocked! Click here and confirm your password: http://mybank-verify.info”. What do you do?",
+	"explanation": "Well done! The bank NEVER asks for passwords by SMS or through a link. The look-alike address (“mybank-verify.info” instead of the real one) and “http” without a padlock are clear signs of fraud.",
+	"options[0].text": "I click the link and enter my password immediately",
+	"options[1].text": "I ignore it and go to the bank only by typing the correct address myself",
+	"options[2].text": "I reply to the SMS with my password"
 }

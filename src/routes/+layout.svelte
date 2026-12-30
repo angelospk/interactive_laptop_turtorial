@@ -63,7 +63,10 @@
 			role="alert"
 		>
 			<p class="text-lg text-slate-700">
-				{localize('Δεν ήταν δυνατή η φόρτωση της επιλογής συσκευής.', 'Could not load device selection.')}
+				{localize(
+					'Δεν ήταν δυνατή η φόρτωση της επιλογής συσκευής.',
+					'Could not load device selection.'
+				)}
 			</p>
 			<button
 				type="button"

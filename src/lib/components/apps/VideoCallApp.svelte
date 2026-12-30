@@ -197,9 +197,7 @@
 						? 'bg-yellow-500 hover:bg-yellow-600'
 						: 'bg-slate-700 hover:bg-slate-600'} shadow-lg"
 					onclick={toggleMute}
-					title={muted
-						? localize('Άρση σίγασης', 'Unmute')
-						: localize('Σίγαση', 'Mute')}
+					title={muted ? localize('Άρση σίγασης', 'Unmute') : localize('Σίγαση', 'Mute')}
 					data-guide="videocall-mute"
 				>
 					{#if muted}

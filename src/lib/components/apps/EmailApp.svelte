@@ -181,7 +181,9 @@
 		if (email) {
 			if (email.folder === 'trash') {
 				emailList = emailList.filter((e) => e.id !== id);
-				toast.success(localize('Το μήνυμα διαγράφηκε οριστικά', 'The message was permanently deleted'));
+				toast.success(
+					localize('Το μήνυμα διαγράφηκε οριστικά', 'The message was permanently deleted')
+				);
 			} else {
 				email.folder = 'trash';
 				toast.success(localize('Το μήνυμα μετακινήθηκε στον Κάδο', 'The message moved to Trash'));
@@ -208,7 +210,7 @@
 						`Παρατήρησε ότι ο αποστολέας "${senderDomain}" δεν είναι ο επίσημος (π.χ. piraeusbank.gr).`,
 						`Notice that the sender "${senderDomain}" is not the official one (e.g. piraeusbank.gr).`
 					),
-				duration: 5000
+					duration: 5000
 				}
 			);
 			onAction('report-phishing', { id, correct: true });
@@ -217,12 +219,11 @@
 			toast.error(
 				localize('Προσοχή! Αυτό το email φαίνεται ασφαλές.', 'Careful! This email looks safe.'),
 				{
-				description:
-					localize(
+					description: localize(
 						'Ελέγξτε τον αποστολέα και το περιεχόμενο ξανά. Δεν υπάρχουν ύποπτοι σύνδεσμοι.',
 						'Check the sender and the content again. There are no suspicious links.'
 					),
-				duration: 4000
+					duration: 4000
 				}
 			);
 			onAction('report-phishing', { id, correct: false });
@@ -362,9 +363,7 @@
 						>
 							<Paperclip class="h-5 w-5" />
 						</Button>
-						<Button variant="ghost" onclick={saveDraft}
-							>{localize('Αποθήκευση', 'Save')}</Button
-						>
+						<Button variant="ghost" onclick={saveDraft}>{localize('Αποθήκευση', 'Save')}</Button>
 					</div>
 					<div class="flex gap-2">
 						<Button variant="ghost" onclick={() => (isComposing = false)}
@@ -375,7 +374,8 @@
 							class="rounded-full bg-blue-600 px-5 text-white hover:bg-blue-700"
 							onclick={sendEmail}
 						>
-							<Send class="mr-2 h-4 w-4" /> {localize('Αποστολή', 'Send')}
+							<Send class="mr-2 h-4 w-4" />
+							{localize('Αποστολή', 'Send')}
 						</Button>
 					</div>
 				</div>
@@ -391,7 +391,8 @@
 				class="h-12 w-auto gap-3 rounded-full bg-white px-5 text-slate-700 shadow-md hover:bg-slate-100 hover:shadow-lg"
 				onclick={startCompose}
 			>
-				<Pencil class="h-4 w-4 text-red-600" /> {localize('Σύνταξη', 'Compose')}
+				<Pencil class="h-4 w-4 text-red-600" />
+				{localize('Σύνταξη', 'Compose')}
 			</Button>
 		</div>
 		<nav class="space-y-0.5">
@@ -402,7 +403,8 @@
 					: 'font-medium text-slate-700 hover:bg-slate-200'}"
 				onclick={() => (currentView = 'inbox')}
 			>
-				<Inbox class="h-4 w-4" /> {localize('Εισερχόμενα', 'Inbox')}
+				<Inbox class="h-4 w-4" />
+				{localize('Εισερχόμενα', 'Inbox')}
 				{#if unreadCount > 0}
 					<span class="ml-auto text-xs font-bold">{unreadCount}</span>
 				{/if}
@@ -414,7 +416,8 @@
 					: 'font-medium text-slate-700 hover:bg-slate-200'}"
 				onclick={() => (currentView = 'drafts')}
 			>
-				<FileText class="h-4 w-4" /> {localize('Πρόχειρα', 'Drafts')}
+				<FileText class="h-4 w-4" />
+				{localize('Πρόχειρα', 'Drafts')}
 			</button>
 			<button
 				class="flex w-full items-center gap-3 rounded-r-full py-2 pr-3 pl-6 text-sm {currentView ===
@@ -423,7 +426,8 @@
 					: 'font-medium text-slate-700 hover:bg-slate-200'}"
 				onclick={() => (currentView = 'sent')}
 			>
-				<Send class="h-4 w-4" /> {localize('Απεσταλμένα', 'Sent')}
+				<Send class="h-4 w-4" />
+				{localize('Απεσταλμένα', 'Sent')}
 			</button>
 			<button
 				class="flex w-full items-center gap-3 rounded-r-full py-2 pr-3 pl-6 text-sm {currentView ===
@@ -432,7 +436,8 @@
 					: 'font-medium text-slate-700 hover:bg-slate-200'}"
 				onclick={() => (currentView = 'trash')}
 			>
-				<Trash2 class="h-4 w-4" /> {localize('Κάδος', 'Trash')}
+				<Trash2 class="h-4 w-4" />
+				{localize('Κάδος', 'Trash')}
 			</button>
 		</nav>
 	</div>
@@ -445,7 +450,8 @@
 			class="m-2 h-11 gap-2 rounded-full bg-white text-slate-700 shadow-md hover:bg-slate-100 md:hidden"
 			onclick={startCompose}
 		>
-			<Pencil class="h-4 w-4 text-red-600" /> {localize('Σύνταξη', 'Compose')}
+			<Pencil class="h-4 w-4 text-red-600" />
+			{localize('Σύνταξη', 'Compose')}
 		</Button>
 		<div class="border-b bg-slate-50 p-3 text-xs font-bold tracking-wider text-slate-500 uppercase">
 			{currentView === 'inbox'
@@ -612,10 +618,8 @@
 								{localize(
 									'Μην ανοίξεις άγνωστο συνημμένο. Ένα αρχείο',
 									'Do not open an unknown attachment. An'
-								)} <strong>.exe</strong> {localize(
-									'είναι πρόγραμμα, όχι απόδειξη.',
-									'file is a program, not proof.'
-								)}
+								)} <strong>.exe</strong>
+								{localize('είναι πρόγραμμα, όχι απόδειξη.', 'file is a program, not proof.')}
 							</p>
 						{/if}
 					</div>

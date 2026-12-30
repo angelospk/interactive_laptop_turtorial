@@ -309,8 +309,7 @@
 					{:else}
 						<p class="max-w-2xl text-base text-muted-foreground">
 							{localize('Τα ξεχωριστά μαθήματα για ', 'Separate lessons for ')}<strong
-								class="font-medium text-foreground"
-								>{dm.label}</strong
+								class="font-medium text-foreground">{dm.label}</strong
 							>
 							{localize(
 								'έρχονται σύντομα. Στο μεταξύ, όλα τα μαθήματα πιο κάτω ισχύουν και για τη δική σου συσκευή.',

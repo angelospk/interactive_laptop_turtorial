@@ -2,9 +2,9 @@
 
 The learning app has **one repo and two builds**:
 
-| Build | Command | Host | What is inside |
-|---|---|---|---|
-| Server app | `bun run build` | Vercel (default) / Cloudflare preview | Login, admin, Turso progress API, all pages |
+| Build       | Command                | Host                                                               | What is inside                                                      |
+| ----------- | ---------------------- | ------------------------------------------------------------------ | ------------------------------------------------------------------- |
+| Server app  | `bun run build`        | Vercel (default) / Cloudflare preview                              | Login, admin, Turso progress API, all pages                         |
 | Static site | `bun run build:static` | GitHub Pages at **https://laptop.haroldpoi.dev/** (`static-site/`) | Every content page prerendered; local-first progress in the browser |
 
 ## Static build

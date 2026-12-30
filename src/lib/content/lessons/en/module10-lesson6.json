@@ -1,5 +1,5 @@
 {
-  "instructions": "Is Microsoft asking for access?",
-  "emails[0].subject": "Your computer has a virus",
-  "emails[0].body": "We detected 5 viruses on your computer. Call us immediately at 800-123-FAKE or download the cleanup tool."
+	"instructions": "Is Microsoft asking for access?",
+	"emails[0].subject": "Your computer has a virus",
+	"emails[0].body": "We detected 5 viruses on your computer. Call us immediately at 800-123-FAKE or download the cleanup tool."
 }

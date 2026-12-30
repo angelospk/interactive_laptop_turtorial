@@ -1,1 +1,26 @@
-{"courseId":"esm002","course":"Module 2: Information and Data","chapters":[{"index":1,"title":"The Internet","sections":{"esm002-c1-s1":"Overview","esm002-c1-s2":"The Internet","esm002-c1-s3":"Websites and Browsers","esm002-c1-s4":"Browser Functions","esm002-c1-s5":"Organising Information"}},{"index":2,"title":"Searching for Information","sections":{"esm002-c2-s1":"Overview","esm002-c2-s2":"Search Engines","esm002-c2-s3":"Searching for Information with Large Language Models"}}]}
+{
+	"courseId": "esm002",
+	"course": "Module 2: Information and Data",
+	"chapters": [
+		{
+			"index": 1,
+			"title": "The Internet",
+			"sections": {
+				"esm002-c1-s1": "Overview",
+				"esm002-c1-s2": "The Internet",
+				"esm002-c1-s3": "Websites and Browsers",
+				"esm002-c1-s4": "Browser Functions",
+				"esm002-c1-s5": "Organising Information"
+			}
+		},
+		{
+			"index": 2,
+			"title": "Searching for Information",
+			"sections": {
+				"esm002-c2-s1": "Overview",
+				"esm002-c2-s2": "Search Engines",
+				"esm002-c2-s3": "Searching for Information with Large Language Models"
+			}
+		}
+	]
+}
