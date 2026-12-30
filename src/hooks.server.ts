@@ -57,6 +57,12 @@ const handleAuth: Handle = async ({ event, resolve }) => {
 		!pathname.startsWith('/content') &&
 		// Public "Απάτη ή Όχι;" scam-spotter practice (seed-only, no user data)
 		!pathname.startsWith('/apates') &&
+		// Public trust, playground, and challenge pages
+		!pathname.startsWith('/about') &&
+		!pathname.startsWith('/privacy') &&
+		!pathname.startsWith('/terms') &&
+		!pathname.startsWith('/playground') &&
+		!pathname.startsWith('/challenge') &&
 		// Public offline fallback page so the service worker caches real offline HTML
 		pathname !== '/offline'
 	) {

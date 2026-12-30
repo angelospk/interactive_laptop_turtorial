@@ -193,6 +193,11 @@ export function englishEntries(): `/en/${string}`[] {
 		'/en/library',
 		'/en/apates',
 		'/en/synergos',
+		'/en/about',
+		'/en/privacy',
+		'/en/terms',
+		'/en/playground',
+		'/en/challenge',
 		...greekManifest.courses.flatMap((course) =>
 			course.chapters.flatMap((chapter) =>
 				chapter.subsections.map((sub) => `/en/library/${course.id}/${sub.id}` as const)

@@ -350,8 +350,8 @@
 						</h2>
 						<p class="mb-6 text-lg text-slate-700">
 							{localize(
-								'Θα σας δείξω ένα-ένα τα κουμπιά, με φωνή και γραμμένο κείμενο. Ανοίξτε τον ήχο του υπολογιστή, αν θέλετε να με ακούτε.',
-								"I'll show you the buttons one by one, with voice and written text. Turn on your computer's sound if you want to hear me."
+								'Θα σας δείξω ένα-ένα τα κουμπιά με καθαρές οδηγίες βήμα-βήμα στην οθόνη.',
+								"I'll show you the buttons one by one with clear step-by-step instructions on screen."
 							)}
 						</p>
 						<Button

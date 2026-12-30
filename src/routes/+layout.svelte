@@ -5,11 +5,19 @@
 	import { onMount, type Component } from 'svelte';
 	import { page } from '$app/state';
 	import NotTranslated from '$lib/components/NotTranslated.svelte';
+	import SiteFooter from '$lib/components/SiteFooter.svelte';
 	import { localProgress } from '$lib/localProgress.svelte';
+	import { initAnalytics } from '$lib/analytics';
 	import { IS_STATIC_SITE } from '$lib/runtimeConfig';
 	import { localize } from '$lib/i18n/ui';
+	import { SITE_NAME, SITE_TAGLINE } from '$lib/config/site';
 
 	let { children, data } = $props();
+
+	// Hide public footer on admin routes and full-viewport lesson screens (`100dvh`).
+	const hideFooter = $derived(
+		(page.route.id?.startsWith('/admin') ?? false) || page.route.id === '/modules/[id]/[lesson]'
+	);
 
 	// First-time device confirmation: logged-in user (server) or local-first visitor
 	// (static site) who hasn't picked a track yet.
@@ -46,11 +54,16 @@
 		onboardingAttempt++;
 	}
 
-	onMount(() => localProgress.init());
+	onMount(() => {
+		localProgress.init();
+		initAnalytics();
+	});
 </script>
 
 <svelte:head>
 	<link rel="icon" href={favicon} />
+	<title>{SITE_NAME} — {SITE_TAGLINE}</title>
+	<meta name="description" content={SITE_TAGLINE} />
 </svelte:head>
 
 <Toaster richColors position="top-right" expand={true} />
@@ -90,4 +103,7 @@
 	<NotTranslated />
 {:else}
 	{@render children()}
+{/if}
+{#if !hideFooter}
+	<SiteFooter />
 {/if}
