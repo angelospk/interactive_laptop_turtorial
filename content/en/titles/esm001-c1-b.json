@@ -1,0 +1,13 @@
+{
+  "courseId": "esm001",
+  "course": "Module 1: Introduction",
+  "chapters": [
+    {
+      "index": 1,
+      "title": "Using a Computer",
+      "sections": {
+        "esm001-c1-s4": "Accessibility Settings"
+      }
+    }
+  ]
+}
