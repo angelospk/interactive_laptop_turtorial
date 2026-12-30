@@ -29,3 +29,14 @@ subdomain (`laptop.haroldpoi.dev`)._
 - **Πρόοδος:** μόνο `localStorage` (ίδια σταθερά lesson/module/section IDs).
 - Τα παλιά UI chrome keys (`messages/{el,en}.json`) παραμένουν και επεκτείνονται
   για νέα μηνύματα (π.χ. fallback).
+
+## Κατάσταση (2026-12-30)
+
+Ολοκληρωμένη η μετάφραση της εφαρμογής: **91/91** ενότητες θεωρίας
+(`content/en/md/**` + 19 title shards), **20/20** modules και **256/256**
+ενεργά μαθήματα (172 αρχεία overlays στο `src/lib/content/lessons/en/`· τα
+υπόλοιπα 84 δεν έχουν ελληνικά στο config), όλο το UI/simulator copy μέσω
+`localize(el, en)` και `messages/en.json`, και δίγλωσσα offline fallbacks
+`/offline` + `/en/offline`. Τα legacy ΚΑΠΗ decks έχουν αγγλικά αντίστοιχα στο
+`static/kapi/en/`. Το `bun run check:static-locales` περνά χωρίς notices και
+το static build βγάζει 385 ελληνικές + 373 αγγλικές σελίδες.

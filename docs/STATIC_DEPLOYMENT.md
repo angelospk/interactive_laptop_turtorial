@@ -56,3 +56,25 @@ has a DNS-only CNAME record `laptop → angelospk.github.io` in the
 - The bilingual (Greek root, English `/en/...`) edition, translation overlays
   and untranslated-content fallback are described in
   `docs/decisions/bilingual-content.md`.
+
+## Bilingual static edition
+
+- **Greek root / English `/en/...`**: every content page has a prerendered twin
+  (91 theory sections, 20 modules, 256 lessons, plus `/en/`, `/en/library`,
+  `/en/apates`, `/en/synergos`, `/en/login` and `/en/offline`).
+- **Translation sources:** `content/en/md/**` + `content/en/titles/*.json`
+  (theory), `src/lib/content/lessons/en/<lessonId>.json` (172 lesson config
+  overlays; the other 84 lessons have no Greek in their config),
+  `messages/{el,en}.json` (UI catalog) and inline `localize(el, en)` calls for
+  simulator/app copy. Greek source files stay unchanged.
+- **Offline fallbacks:** the service worker precaches `/offline` and
+  `/en/offline` and picks the edition matching the navigation URL.
+- **KAPI offline decks:** `static/kapi/index.html` and
+  `static/kapi/en/index.html` (summary: `static/kapi/en/slides.html`) both work
+  from `file://`; the Greek decks link to their English counterparts.
+- **Verification before deploy:** `bun run check`, `bun run test:static-ids`,
+  `bun run test:unit -- --run`, `bun run lint`, `bun run build:static` and
+  `bun run check:static-locales` (checks `<html lang>`, language switch links,
+  English theory/lesson copy and that untranslated notices are absent or shown
+  correctly). The current static build produces 758 HTML pages (385 Greek /
+  373 English).
