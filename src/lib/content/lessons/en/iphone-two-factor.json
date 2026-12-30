@@ -1,0 +1,11 @@
+{
+  "prompt": "Sign in safely: read the one-time code from the SMS and type it on the page.",
+  "successMessage": "Well done! You used the one-time code correctly.",
+  "hint": "Tap «Open SMS», look at the 6 digits and type them. Never share them with anyone.",
+  "apps[0].label": "Phone",
+  "apps[1].label": "Messages",
+  "apps[4].label": "Camera",
+  "apps[5].label": "Photos",
+  "apps[7].label": "Digital assistant",
+  "apps[9].label": "Settings"
+}

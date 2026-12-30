@@ -1,0 +1,15 @@
+{
+  "prompt": "Send a message to «Eleni (daughter)» in Viber.",
+  "conversations[0].name": "Eleni (daughter)",
+  "conversations[0].messages[0].text": "Good morning! How are you?",
+  "conversations[1].name": "Giorgos (son)",
+  "conversations[1].messages[0].text": "I'll drop by in the afternoon.",
+  "successMessage": "Well done! You sent a message on Viber.",
+  "hint": "Viber is purple. It works just like Messages.",
+  "apps[0].label": "Phone",
+  "apps[1].label": "Messages",
+  "apps[3].label": "Camera",
+  "apps[4].label": "Photos",
+  "apps[6].label": "Digital assistant",
+  "apps[8].label": "Settings"
+}

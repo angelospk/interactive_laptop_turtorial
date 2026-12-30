@@ -1,0 +1,13 @@
+{
+  "prompt": "Open Messages, read the SMS from the unknown number and judge: safe or suspicious?",
+  "conversations[0].name": "Unknown number",
+  "conversations[0].messages[0].text": "ELTA: Your parcel is on hold. Pay 1,99€ customs here: http://elta-parcel.info/pay",
+  "successMessage": "Well done! You recognized it as suspicious. Do not tap the link.",
+  "hint": "Unknown number, urgency to pay and a strange address = signs of fraud.",
+  "apps[0].label": "Phone",
+  "apps[1].label": "Messages",
+  "apps[3].label": "Camera",
+  "apps[4].label": "Photos",
+  "apps[6].label": "Digital assistant",
+  "apps[8].label": "Settings"
+}

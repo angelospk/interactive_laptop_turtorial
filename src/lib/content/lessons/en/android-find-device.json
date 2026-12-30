@@ -1,0 +1,11 @@
+{
+  "prompt": "Turn on «Find device» from Settings so you can find the phone if it gets lost.",
+  "successMessage": "Well done! Now you can locate the phone if it gets lost.",
+  "hint": "Settings → Find device → tap the switch so it turns green.",
+  "apps[0].label": "Phone",
+  "apps[1].label": "Messages",
+  "apps[3].label": "Camera",
+  "apps[4].label": "Photos",
+  "apps[6].label": "Digital assistant",
+  "apps[8].label": "Settings"
+}

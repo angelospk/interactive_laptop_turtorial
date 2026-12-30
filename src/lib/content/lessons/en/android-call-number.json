@@ -1,0 +1,11 @@
+{
+  "prompt": "Open Phone and call 210 1234567.",
+  "successMessage": "Well done! You made your first call.",
+  "hint": "First tap the green «Phone» icon, then the digits one by one.",
+  "apps[0].label": "Phone",
+  "apps[1].label": "Messages",
+  "apps[3].label": "Camera",
+  "apps[4].label": "Photos",
+  "apps[6].label": "Digital assistant",
+  "apps[8].label": "Settings"
+}

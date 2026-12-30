@@ -1,0 +1,11 @@
+{
+  "prompt": "Take a screenshot: press the Side button and «Volume up» at the same time.",
+  "successMessage": "Well done! You took a screenshot.",
+  "hint": "On iPhone: Side button (right) + Volume up (left), at the same time.",
+  "apps[0].label": "Phone",
+  "apps[1].label": "Messages",
+  "apps[4].label": "Camera",
+  "apps[5].label": "Photos",
+  "apps[7].label": "Digital assistant",
+  "apps[9].label": "Settings"
+}

@@ -1,0 +1,15 @@
+{
+  "prompt": "Ask the «Digital assistant» to remind you to take your pill. Choose the right wording.",
+  "assistantConfirm": "I will remind you to take your pill at 9 p.m. (educational simulation)",
+  "phrases[0].text": "Remind me to take my pill at 9 p.m.",
+  "phrases[1].text": "Pill",
+  "phrases[2].text": "I keep forgetting my medication",
+  "successMessage": "Well done! You asked for a reminder clearly.",
+  "hint": "Say WHAT to remember and WHEN: «Remind me to take my pill at 9».",
+  "apps[0].label": "Phone",
+  "apps[1].label": "Messages",
+  "apps[3].label": "Camera",
+  "apps[4].label": "Photos",
+  "apps[6].label": "Digital assistant",
+  "apps[8].label": "Settings"
+}

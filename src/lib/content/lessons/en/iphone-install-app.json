@@ -1,0 +1,14 @@
+{
+  "prompt": "Your grandson told you to put «Gov.gr Wallet» on your phone for your digital ID. Find it on the App Store and install the official one.",
+  "storeItems[1].label": "Weather",
+  "storeItems[2].label": "Wallet ID 2024",
+  "storeItems[3].developer": "Hellenic Republic",
+  "successMessage": "Well done! You installed the official app — made by the Hellenic Republic.",
+  "hint": "Type «wallet» in the store search. Choose the one that says «Hellenic Republic» underneath.",
+  "apps[0].label": "Phone",
+  "apps[1].label": "Messages",
+  "apps[4].label": "Camera",
+  "apps[5].label": "Photos",
+  "apps[7].label": "Digital assistant",
+  "apps[9].label": "Settings"
+}

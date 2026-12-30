@@ -1,0 +1,11 @@
+{
+  "prompt": "Scan the QR code with Camera and open the link after making sure it is the official gov.gr.",
+  "successMessage": "Well done! You checked the address and opened the official link.",
+  "hint": "Open «Camera», tap «Scan» and read the address: it must say gov.gr.",
+  "apps[0].label": "Phone",
+  "apps[1].label": "Messages",
+  "apps[4].label": "Camera",
+  "apps[5].label": "Photos",
+  "apps[7].label": "Digital assistant",
+  "apps[9].label": "Settings"
+}

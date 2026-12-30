@@ -1,0 +1,6 @@
+{
+  "emails[0].sender": "Municipal Elderly Care Centre <kapi@example.gr>",
+  "emails[0].subject": "Invitation: Online health talk, Thursday 11:00",
+  "emails[0].body": "Good evening! On Thursday at 11:00 there will be an online talk with the doctor from the Municipal Elderly Care Centre. To join, open the video meeting app and enter the meeting code: 845 220 193. Join a few minutes early.",
+  "instructions": "You received an invitation for an online talk. Open the email from the Municipal Elderly Care Centre, find the meeting code, enter it in the «Video meeting» window and click «Join»."
+}

@@ -1,0 +1,11 @@
+{
+  "prompt": "«Camera» has frozen. Open recent apps and close it.",
+  "successMessage": "Well done! You closed the app that froze.",
+  "hint": "Tap the «Recent apps» button (bottom right); find «Camera» and tap «Close» or swipe it up.",
+  "apps[0].label": "Phone",
+  "apps[1].label": "Messages",
+  "apps[3].label": "Camera",
+  "apps[4].label": "Photos",
+  "apps[6].label": "Digital assistant",
+  "apps[8].label": "Settings"
+}
