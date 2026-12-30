@@ -1,0 +1,9 @@
+{
+  "prompt": "Find “Calculator” with Spotlight (it is not in the Dock) and open it.",
+  "spotlightQuery": "Calc",
+  "successMessage": "Well done! You used Spotlight to find an app.",
+  "hint": "Click the magnifying glass 🔍 at the top right, type “Calc”, and choose Calculator.",
+  "apps[3].label": "Notes",
+  "apps[4].label": "Settings",
+  "apps[5].label": "Calculator"
+}

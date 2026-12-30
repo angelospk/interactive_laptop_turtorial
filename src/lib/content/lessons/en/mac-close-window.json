@@ -1,0 +1,8 @@
+{
+  "prompt": "Notes is open. Close the window with the red button (top left).",
+  "successMessage": "Well done! You closed the window with the red button.",
+  "hint": "At the top left there are three round buttons: red = close, yellow = minimize, green = maximize.",
+  "apps[3].label": "Notes",
+  "apps[4].label": "Settings",
+  "apps[5].label": "Calculator"
+}

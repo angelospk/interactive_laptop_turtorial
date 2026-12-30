@@ -1,0 +1,11 @@
+{
+  "prompt": "Open Finder and go into the “Documents” folder.",
+  "folders[0].name": "Documents",
+  "folders[1].name": "Downloads",
+  "folders[2].name": "Pictures",
+  "successMessage": "Well done! You found “Documents” inside Finder.",
+  "hint": "Finder is the face 🗂️ in the Dock. On the left, under “Favorites”, click “Documents”.",
+  "apps[3].label": "Notes",
+  "apps[4].label": "Settings",
+  "apps[5].label": "Calculator"
+}

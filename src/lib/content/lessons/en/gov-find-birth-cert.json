@@ -1,0 +1,13 @@
+{
+  "prompt": "This time, find the “Birth certificate” service.",
+  "services[0].label": "Family status certificate",
+  "services[0].description": "Official document for your family",
+  "services[1].label": "Birth certificate",
+  "services[1].description": "Birth details from the registry office",
+  "services[2].label": "Tax clearance certificate",
+  "services[2].description": "Certificate that you have no tax debts",
+  "services[3].label": "Permanent residence certificate",
+  "services[3].description": "Confirmation of your address",
+  "successMessage": "Excellent! You are learning to find services on your own.",
+  "hint": "Look for the card with the baby 👶 and the title “Birth certificate”."
+}

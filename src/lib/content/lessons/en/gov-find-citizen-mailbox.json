@@ -1,0 +1,15 @@
+{
+  "prompt": "You received an SMS saying you have a new document from the State. Open the mailbox where citizen documents arrive.",
+  "services[0].label": "Unemployment card",
+  "services[0].description": "ΔΥΠΑ (DYPA) — certificate of registration in the unemployment register",
+  "services[1].label": "Citizen mailbox",
+  "services[1].description": "The documents the State sends you",
+  "services[2].label": "Social household tariff",
+  "services[2].description": "Discount on electricity for vulnerable households",
+  "services[3].label": "Pension information",
+  "services[3].description": "e-ΕΦΚΑ (e-EFKA) — pension payments and deductions",
+  "services[4].label": "Job listings",
+  "services[4].description": "ΔΥΠΑ (DYPA) — job openings in your area",
+  "successMessage": "Exactly! In the Citizen mailbox you see documents from the State. Always sign in through gov.gr, not through a link in an SMS.",
+  "hint": "Look for the card with the mailbox 📬 and the title “Citizen mailbox”."
+}

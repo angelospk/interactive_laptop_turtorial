@@ -1,0 +1,8 @@
+{
+  "prompt": "Your prescription has arrived! Open the official message and read the code.",
+  "sender": "ΕΦΚΑ 1517",
+  "smsPreview": "Your prescription code is ready",
+  "medication": "Paracetamol 500mg",
+  "successMessage": "Well done! This is the code you will show at the pharmacy.",
+  "hint": "Tap the message with the green badge (ΕΦΚΑ 1517), not the message from your friend."
+}

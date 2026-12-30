@@ -1,0 +1,7 @@
+{
+  "question": "What is “paperless prescribing”?",
+  "explanation": "With paperless prescribing you no longer need paper. The doctor sends the prescription electronically, and you receive a code (by SMS or in the app). At the pharmacy you show the code and collect your medicines.",
+  "options[0].text": "A prescription that the doctor prints on paper and hands to you",
+  "options[1].text": "An electronic prescription that you receive as a code by SMS or in the app, without paper",
+  "options[2].text": "A medicine that you order online"
+}

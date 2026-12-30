@@ -1,0 +1,7 @@
+{
+  "question": "How do you know that your connection to the bank is encrypted?",
+  "explanation": "Correct! The padlock 🔒 and “https://” show that the connection is encrypted. BUT BE CAREFUL: the padlock alone does NOT mean the page is authentic. Scammers have it too. ALWAYS check that the address is correct as well (e.g. mybank.gr).",
+  "options[0].text": "When the page has lots of colors and nice pictures",
+  "options[1].text": "When the padlock 🔒 appears and the address starts with “https://”",
+  "options[2].text": "When it asks for my password right away"
+}

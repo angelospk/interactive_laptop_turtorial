@@ -1,0 +1,8 @@
+{
+  "prompt": "Increase the mouse pointer (arrow) size in Settings.",
+  "successMessage": "Well done! The mouse pointer looks bigger now.",
+  "hint": "Open “Settings” from the Dock and under “Pointer size (mouse)” choose “Large”.",
+  "apps[3].label": "Notes",
+  "apps[4].label": "Settings",
+  "apps[5].label": "Calculator"
+}

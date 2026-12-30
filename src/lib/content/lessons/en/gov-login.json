@@ -1,0 +1,5 @@
+{
+  "prompt": "Sign in to gov.gr with your TaxisNet credentials.",
+  "successMessage": "Well done! You signed in securely to gov.gr.",
+  "hint": "Type your Username in the first field, your Password in the second, and click the blue “Sign in” button."
+}
