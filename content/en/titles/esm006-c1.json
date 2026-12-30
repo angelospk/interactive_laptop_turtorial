@@ -1,0 +1,19 @@
+{
+  "courseId": "esm006",
+  "course": "Module 6: Problem Solving",
+  "chapters": [
+    {
+      "index": 1,
+      "title": "Common Problems and Ways to Solve Them",
+      "sections": {
+        "esm006-c1-s1": "Overview",
+        "esm006-c1-s2": "Common Computer Problems and Possible Solutions",
+        "esm006-c1-s3": "Common Mobile Device Problems and Possible Solutions",
+        "esm006-c1-s4": "Simple Ways to Solve Problems",
+        "esm006-c1-s5": "Other Useful Troubleshooting Tools",
+        "esm006-c1-s6": "Help from the Internet",
+        "esm006-c1-s7": "Tips for Preventing Problems"
+      }
+    }
+  ]
+}
