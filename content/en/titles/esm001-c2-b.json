@@ -1,0 +1,15 @@
+{
+  "courseId": "esm001",
+  "course": "Module 1: Introduction",
+  "chapters": [
+    {
+      "index": 2,
+      "title": "Using a Smartphone",
+      "sections": {
+        "esm001-c2-s5": "Managing Applications",
+        "esm001-c2-s6": "Quick Settings and Notifications",
+        "esm001-c2-s7": "Accessibility Settings on Mobile Devices"
+      }
+    }
+  ]
+}
