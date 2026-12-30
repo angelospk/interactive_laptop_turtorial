@@ -1,0 +1,5 @@
+{
+  "instructions": "The bank sends an email. Is it genuine?",
+  "emails[0].subject": "Unauthorized access",
+  "emails[0].body": "Someone tried to access your account. Click here to verify your details."
+}

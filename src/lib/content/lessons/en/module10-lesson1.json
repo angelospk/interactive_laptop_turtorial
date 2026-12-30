@@ -1,0 +1,8 @@
+{
+  "instructions": "Spot the suspicious email that asks for an urgent payment.",
+  "emails[0].subject": "URGENT: Money transfer",
+  "emails[0].body": "I'm in a meeting and can't talk. I need you to make an urgent transfer to this account now. Don't delay.",
+  "emails[1].sender": "Giorgos <giorgos@company.com>",
+  "emails[1].subject": "Weekly report",
+  "emails[1].body": "Here's the report you asked for."
+}
