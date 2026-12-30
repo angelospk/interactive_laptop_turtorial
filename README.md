@@ -1,5 +1,7 @@
 # Interactive Laptop Tutorial
 
+<a href="https://deepwiki.com/angelospk/interactive_laptop_turtorial"><img src="https://deepwiki.com/badge.svg" alt="Ask DeepWiki"></a>
+
 Svelte 5 educational platform for teaching elderly users Windows 11 skills.
 
 ## Features
