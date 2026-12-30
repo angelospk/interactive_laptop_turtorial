@@ -4,6 +4,7 @@
 	// the browser, so the page itself still needs nothing from the server.
 	import { onMount } from 'svelte';
 	import { offlinePages, readTitles, titleFromHtml } from '$lib/offlineLessons';
+	import { localize } from '$lib/i18n/ui';
 
 	type Entry = { href: string; label: string; reload: boolean };
 	let entries = $state<Entry[]>([]);
@@ -28,7 +29,8 @@
 					(html && titleFromHtml(html)) ||
 					remembered[page.path] ||
 					decodeURIComponent(page.path.split('/').pop() ?? '');
-				const kind = page.kind === 'lesson' ? 'Μάθημα' : 'Θεωρία';
+				const kind =
+					page.kind === 'lesson' ? localize('Μάθημα', 'Lesson') : localize('Θεωρία', 'Theory');
 				found.push({ href: page.href, label: `${kind}: ${title}`, reload: page.hasHtml });
 			}
 			entries = found;
@@ -39,21 +41,25 @@
 </script>
 
 <svelte:head>
-	<title>Εκτός σύνδεσης — Ψηφιακά Βήματα</title>
+	<title>{localize('Εκτός σύνδεσης — Ψηφιακά Βήματα', 'Offline — Digital Literacy')}</title>
 	<meta name="robots" content="noindex" />
 </svelte:head>
 
 <main class="offline">
 	<div class="card">
 		<div class="icon" aria-hidden="true">📶</div>
-		<h1>Είστε εκτός σύνδεσης</h1>
+		<h1>{localize('Είστε εκτός σύνδεσης', 'You are offline')}</h1>
 		<p>
-			Δεν υπάρχει σύνδεση στο διαδίκτυο αυτή τη στιγμή. Τα μαθήματα που έχετε ήδη ανοίξει παραμένουν
-			διαθέσιμα. Μόλις επανέλθει η σύνδεση, όλα θα δουλέψουν ξανά κανονικά.
+			{localize(
+				'Δεν υπάρχει σύνδεση στο διαδίκτυο αυτή τη στιγμή. Τα μαθήματα που έχετε ήδη ανοίξει παραμένουν διαθέσιμα. Μόλις επανέλθει η σύνδεση, όλα θα δουλέψουν ξανά κανονικά.',
+				'There is no internet connection right now. Lessons you have already opened stay available. Once the connection returns, everything will work normally again.'
+			)}
 		</p>
-		<button type="button" onclick={() => location.reload()}>Δοκιμάστε ξανά</button>
+		<button type="button" onclick={() => location.reload()}
+			>{localize('Δοκιμάστε ξανά', 'Try again')}</button
+		>
 		{#if entries.length}
-			<h2>Ανοίγουν και χωρίς ίντερνετ</h2>
+			<h2>{localize('Ανοίγουν και χωρίς ίντερνετ', 'Open without internet too')}</h2>
 			<ul>
 				{#each entries as entry (entry.href)}
 					<li>

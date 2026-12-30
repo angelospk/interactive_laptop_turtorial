@@ -32,6 +32,7 @@
 	} from '$lib/resume';
 	import { localProgress } from '$lib/localProgress.svelte';
 	import { IS_STATIC_SITE } from '$lib/runtimeConfig';
+	import { localize } from '$lib/i18n/ui';
 
 	// Cast messages to an indexable map to avoid indexing errors until types are generated
 	const messages = m as unknown as Record<string, (params?: Record<string, unknown>) => string>;
@@ -138,7 +139,7 @@
 					class="-ms-1 h-11 justify-start gap-2 rounded-[10px] text-base hover:bg-foreground/5 has-[>svg]:px-1 sm:-ms-3 sm:has-[>svg]:px-3"
 				>
 					<BookOpen class="size-5 text-muted-foreground" strokeWidth={1.75} />
-					Βιβλιοθήκη
+					{localize('Βιβλιοθήκη', 'Library')}
 				</Button>
 				{#if data.user || IS_STATIC_SITE}
 					<Button
@@ -147,7 +148,7 @@
 						class="h-11 justify-start gap-2 rounded-[10px] text-base hover:bg-foreground/5 has-[>svg]:px-1 sm:has-[>svg]:px-3"
 					>
 						<HeartHandshake class="size-5 text-muted-foreground" strokeWidth={1.75} />
-						Για τον βοηθό μου
+						{localize('Για τον βοηθό μου', 'For my helper')}
 					</Button>
 				{/if}
 			</div>
@@ -248,11 +249,14 @@
 							{:else if baseDone}
 								<span class="inline-flex items-center gap-1 font-medium text-success">
 									<Check class="size-4" strokeWidth={2} aria-hidden="true" />
-									Βασική διαδρομή
+									{localize('Βασική διαδρομή', 'Core path')}
 								</span>
 								{#if completion.extensionCompleted < completion.extensionTotal}
 									<span class="ms-1">
-										+{completion.extensionCompleted}/{completion.extensionTotal} επιπλέον
+										{localize(
+											`+${completion.extensionCompleted}/${completion.extensionTotal} επιπλέον`,
+											`+${completion.extensionCompleted}/${completion.extensionTotal} extra`
+										)}
 									</span>
 								{/if}
 							{:else}
@@ -304,10 +308,14 @@
 						</div>
 					{:else}
 						<p class="max-w-2xl text-base text-muted-foreground">
-							Τα ξεχωριστά μαθήματα για <strong class="font-medium text-foreground"
+							{localize('Τα ξεχωριστά μαθήματα για ', 'Separate lessons for ')}<strong
+								class="font-medium text-foreground"
 								>{dm.label}</strong
 							>
-							έρχονται σύντομα. Στο μεταξύ, όλα τα μαθήματα πιο κάτω ισχύουν και για τη δική σου συσκευή.
+							{localize(
+								'έρχονται σύντομα. Στο μεταξύ, όλα τα μαθήματα πιο κάτω ισχύουν και για τη δική σου συσκευή.',
+								'are coming soon. In the meantime, all the lessons below also apply to your device.'
+							)}
 						</p>
 					{/if}
 				</section>

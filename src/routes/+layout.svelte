@@ -7,6 +7,7 @@
 	import NotTranslated from '$lib/components/NotTranslated.svelte';
 	import { localProgress } from '$lib/localProgress.svelte';
 	import { IS_STATIC_SITE } from '$lib/runtimeConfig';
+	import { localize } from '$lib/i18n/ui';
 
 	let { children, data } = $props();
 
@@ -61,13 +62,15 @@
 			class="fixed inset-0 z-50 flex flex-col items-center justify-center gap-4 bg-white p-6 text-center"
 			role="alert"
 		>
-			<p class="text-lg text-slate-700">Δεν ήταν δυνατή η φόρτωση της επιλογής συσκευής.</p>
+			<p class="text-lg text-slate-700">
+				{localize('Δεν ήταν δυνατή η φόρτωση της επιλογής συσκευής.', 'Could not load device selection.')}
+			</p>
 			<button
 				type="button"
 				class="min-h-12 rounded-xl border-2 border-slate-400 bg-white px-6 py-2 text-lg font-semibold hover:bg-slate-50 focus-visible:ring-4 focus-visible:ring-blue-300 focus-visible:outline-none"
 				onclick={retryOnboarding}
 			>
-				Δοκιμάστε ξανά
+				{localize('Δοκιμάστε ξανά', 'Try again')}
 			</button>
 		</div>
 	{:else}
@@ -76,7 +79,7 @@
 			role="status"
 			aria-live="polite"
 		>
-			Φόρτωση…
+			{localize('Φόρτωση…', 'Loading…')}
 		</div>
 	{/if}
 {/if}

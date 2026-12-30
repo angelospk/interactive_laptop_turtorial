@@ -14,6 +14,7 @@
 	import ChevronLeft from '@lucide/svelte/icons/chevron-left';
 	import ChevronRight from '@lucide/svelte/icons/chevron-right';
 	import * as m from '$lib/paraglide/messages.js';
+	import { localize } from '$lib/i18n/ui';
 	let { data } = $props();
 
 	const messages = m as unknown as Record<string, (() => string) | undefined>;
@@ -33,7 +34,7 @@
 <ScrollToTop />
 
 <svelte:head>
-	<title>{data.sub.title} — Βιβλιοθήκη</title>
+	<title>{data.sub.title} — {localize('Βιβλιοθήκη', 'Library')}</title>
 </svelte:head>
 
 <div class="mx-auto max-w-6xl px-4 pt-20 pb-8 sm:px-6 lg:flex lg:gap-8">
@@ -42,7 +43,9 @@
 		<nav class="mb-4 flex flex-wrap items-center gap-x-1 text-base text-muted-foreground">
 			<a class="hover:text-foreground hover:underline" href={resolve('/')}>{m.nav_home()}</a>
 			<span aria-hidden="true">›</span>
-			<a class="hover:text-foreground hover:underline" href={resolve('/library')}>Βιβλιοθήκη</a>
+			<a class="hover:text-foreground hover:underline" href={resolve('/library')}
+				>{localize('Βιβλιοθήκη', 'Library')}</a
+			>
 			<span class="mx-1">›</span>
 			<span>{data.courseTitle}</span>
 			<span class="mx-1">›</span>
@@ -55,7 +58,9 @@
 
 		{#if data.sub.lessonLinks?.length}
 			<div class="mt-8 border-t pt-4">
-				<h3 class="mb-3 font-semibold">Δοκιμάστε το στην πράξη</h3>
+				<h3 class="mb-3 font-semibold">
+					{localize('Δοκιμάστε το στην πράξη', 'Try it in practice')}
+				</h3>
 				<ul class="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
 					{#each data.sub.lessonLinks as link, li (li)}
 						<li>
@@ -64,7 +69,7 @@
 								href={resolve('/modules/[id]/[lesson]', { id: link.module, lesson: link.lesson })}
 							>
 								<span aria-hidden="true">▶</span>
-								{link.label ?? 'Άσκηση'}
+								{link.label ?? localize('Άσκηση', 'Exercise')}
 							</a>
 						</li>
 					{/each}
@@ -74,7 +79,7 @@
 
 		{#if data.sub.modules.length}
 			<div class="mt-6 {data.sub.lessonLinks?.length ? '' : 'border-t pt-4'}">
-				<h3 class="mb-2 font-semibold">Σχετικές ασκήσεις</h3>
+				<h3 class="mb-2 font-semibold">{localize('Σχετικές ασκήσεις', 'Related exercises')}</h3>
 				<ul class="flex flex-wrap gap-2">
 					{#each data.sub.modules as mod, mi (mi)}
 						<li>
@@ -97,7 +102,7 @@
 					href={resolve('/library/[course]/[sub]', { course: data.courseId, sub: data.prev.id })}
 				>
 					<span class="flex items-center gap-1 text-sm text-muted-foreground"
-						><ChevronLeft class="h-3 w-3" /> Προηγούμενο</span
+						><ChevronLeft class="h-3 w-3" /> {localize('Προηγούμενο', 'Previous')}</span
 					>
 					<span class="text-base leading-snug font-medium break-words whitespace-normal"
 						>{data.prev.title}</span
@@ -113,7 +118,7 @@
 					href={resolve('/library/[course]/[sub]', { course: data.courseId, sub: data.next.id })}
 				>
 					<span class="flex items-center gap-1 text-sm text-muted-foreground"
-						>Επόμενο <ChevronRight class="h-3 w-3" /></span
+						>{localize('Επόμενο', 'Next')} <ChevronRight class="h-3 w-3" /></span
 					>
 					<span class="text-base leading-snug font-medium break-words whitespace-normal"
 						>{data.next.title}</span

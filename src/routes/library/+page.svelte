@@ -5,6 +5,7 @@
 	import { Button } from '$lib/components/ui/button';
 	import * as m from '$lib/paraglide/messages.js';
 	import { ArrowLeft, Search } from '@lucide/svelte';
+	import { localize } from '$lib/i18n/ui';
 
 	let { data } = $props();
 
@@ -57,7 +58,7 @@
 		</div>
 	</header>
 
-	<h1 class="text-3xl font-bold">Βιβλιοθήκη Θεωρίας</h1>
+	<h1 class="text-3xl font-bold">{localize('Βιβλιοθήκη Θεωρίας', 'Theory Library')}</h1>
 	<p class="mt-2 text-lg text-muted-foreground">{m.library_intro()}</p>
 
 	<div class="mt-6">

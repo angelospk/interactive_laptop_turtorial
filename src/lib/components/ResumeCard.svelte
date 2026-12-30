@@ -15,6 +15,7 @@
 	import PracticeScreen from '$lib/components/PracticeScreen.svelte';
 	import * as m from '$lib/paraglide/messages.js';
 	import type { ResumeLesson } from '$lib/resume';
+	import { localize } from '$lib/i18n/ui';
 
 	let {
 		last,
@@ -52,22 +53,28 @@
 			class="text-2xl leading-8 font-semibold text-foreground sm:text-3xl sm:leading-10"
 		>
 			{#if !last}
-				Ας ξεκινήσουμε
+				{localize('Ας ξεκινήσουμε', "Let's get started")}
 			{:else if finished}
-				Τα κατάφερες
+				{localize('Τα κατάφερες', 'You did it')}
 			{:else}
-				Καλώς ήρθες πάλι
+				{localize('Καλώς ήρθες πάλι', 'Welcome back')}
 			{/if}
 		</h2>
 
 		<p class="mt-2 max-w-md text-lg leading-7 text-muted-foreground">
 			{#if !last}
-				Το πρώτο μάθημα σε περιμένει. Δεν χρειάζεται να ξέρεις τίποτα από πριν.
+				{localize(
+					'Το πρώτο μάθημα σε περιμένει. Δεν χρειάζεται να ξέρεις τίποτα από πριν.',
+					'Your first lesson is waiting. You do not need to know anything beforehand.'
+				)}
 			{:else if finished}
-				Έχεις τελειώσει όλα τα μαθήματα. Αν θέλεις, ξανακάνε κάποιο — δεν χάνεται τίποτα.
+				{localize(
+					'Έχεις τελειώσει όλα τα μαθήματα. Αν θέλεις, ξανακάνε κάποιο — δεν χάνεται τίποτα.',
+					'You have finished all the lessons. If you like, do one again — nothing is lost.'
+				)}
 			{:else}
-				{#if gap}Ήσουν εδώ {gap}.{/if}
-				Σταμάτησες στο
+				{#if gap}{localize(`Ήσουν εδώ ${gap}.`, `You were here ${gap}.`)}{/if}
+				{localize('Σταμάτησες στο', 'You stopped at')}
 				<strong class="font-medium text-foreground">«{lessonTitle(last)}»</strong>.
 			{/if}
 		</p>
@@ -79,7 +86,7 @@
 					class="key key-primary h-14 justify-center gap-2 px-7 text-lg has-[>svg]:px-7"
 					data-testid="resume-continue"
 				>
-					Συνέχεια
+					{localize('Συνέχεια', 'Continue')}
 					<ArrowRight class="size-5" strokeWidth={1.75} />
 				</Button>
 			{/if}
@@ -95,7 +102,7 @@
 					data-testid="resume-repeat"
 				>
 					<RotateCcw class="size-5" strokeWidth={1.75} />
-					Να το θυμηθούμε μαζί
+					{localize('Να το θυμηθούμε μαζί', "Let's remember it together")}
 				</Button>
 			{/if}
 		</div>

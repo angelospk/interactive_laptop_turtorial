@@ -7,6 +7,7 @@
 	import { Button } from '$lib/components/ui/button';
 	import { Card, CardContent, CardHeader, CardTitle } from '$lib/components/ui/card';
 	import { ShieldAlert, Mail, MessageSquare, MessageCircle, Phone } from 'lucide-svelte';
+	import { localize } from '$lib/i18n/ui';
 
 	let { data } = $props();
 
@@ -40,10 +41,10 @@
 
 	const channelIcons = { email: Mail, sms: MessageSquare, viber: MessageCircle, phone: Phone };
 	const channelTitles = {
-		email: 'Απάτες σε Email',
-		sms: 'Απάτες σε SMS & μηνύματα',
-		viber: 'Απάτες σε Viber & μηνύματα',
-		phone: 'Απάτες σε τηλεφωνικές κλήσεις'
+		email: localize('Απάτες σε Email', 'Email scams'),
+		sms: localize('Απάτες σε SMS & μηνύματα', 'SMS & message scams'),
+		viber: localize('Απάτες σε Viber & μηνύματα', 'Viber & message scams'),
+		phone: localize('Απάτες σε τηλεφωνικές κλήσεις', 'Phone call scams')
 	};
 
 	function channelOf(ex: (typeof exercises)[number]) {
@@ -53,15 +54,18 @@
 		return channelIcons[channelOf(ex)] ?? Mail;
 	}
 	function titleFor(ex: (typeof exercises)[number]) {
-		return channelTitles[channelOf(ex)] ?? 'Απάτες';
+		return channelTitles[channelOf(ex)] ?? localize('Απάτες', 'Scams');
 	}
 </script>
 
 <svelte:head>
-	<title>Απάτη ή Όχι; — Δωρεάν εξάσκηση</title>
+	<title>{localize('Απάτη ή Όχι; — Δωρεάν εξάσκηση', 'Scam or Not? — Free practice')}</title>
 	<meta
 		name="description"
-		content="Εξασκηθείτε να ξεχωρίζετε τις απάτες (phishing) σε email και SMS. Χωρίς λογαριασμό, δωρεάν."
+		content={localize(
+			'Εξασκηθείτε να ξεχωρίζετε τις απάτες (phishing) σε email και SMS. Χωρίς λογαριασμό, δωρεάν.',
+			'Practice telling scams (phishing) apart in emails and SMS. No account, free.'
+		)}
 	/>
 </svelte:head>
 
@@ -80,13 +84,17 @@
 		</div>
 		<div class="mb-6 flex items-center gap-3">
 			<ShieldAlert class="h-9 w-9 text-indigo-700" />
-			<h1 class="text-3xl font-bold">Απάτη ή Όχι;</h1>
+			<h1 class="text-3xl font-bold">{localize('Απάτη ή Όχι;', 'Scam or Not?')}</h1>
 		</div>
 
 		<p class="mb-6 text-lg leading-relaxed text-muted-foreground">
-			Κάθε μέρα φτάνουν ψεύτικα μηνύματα που προσπαθούν να σας ξεγελάσουν. Εδώ εξασκείστε να τα
-			ξεχωρίζετε — <strong>δωρεάν και χωρίς λογαριασμό</strong>. Διαβάστε κάθε μήνυμα και
-			αποφασίστε: είναι απάτη ή νόμιμο;
+			{localize(
+				'Κάθε μέρα φτάνουν ψεύτικα μηνύματα που προσπαθούν να σας ξεγελάσουν. Εδώ εξασκείστε να τα ξεχωρίζετε — ',
+				'Every day fake messages try to trick you. Here you practice telling them apart — '
+			)}<strong>{localize('δωρεάν και χωρίς λογαριασμό', 'free and with no account')}</strong>{localize(
+				'. Διαβάστε κάθε μήνυμα και αποφασίστε: είναι απάτη ή νόμιμο;',
+				'. Read each message and decide: is it a scam or legitimate?'
+			)}
 		</p>
 
 		{#if lastScore !== null}
@@ -94,8 +102,9 @@
 				class="mb-6 rounded-lg border border-green-300 bg-green-50 px-4 py-3 text-green-800"
 				role="status"
 			>
-				Μπράβο! Ολοκληρώσατε με σκορ <strong>{lastScore}%</strong>. Δοκιμάστε ξανά ή κάντε την άλλη
-				άσκηση.
+				{localize('Μπράβο! Ολοκληρώσατε με σκορ ', 'Well done! You completed it with a score of ')}<strong
+					>{lastScore}%</strong
+				>{localize('. Δοκιμάστε ξανά ή κάντε την άλλη άσκηση.', '. Try again or do the other exercise.')}
 			</div>
 		{/if}
 
@@ -111,10 +120,13 @@
 					</CardHeader>
 					<CardContent>
 						<p class="mb-4 text-sm text-muted-foreground">
-							{ex.config?.cards?.length ?? 0} μηνύματα για εξάσκηση.
+							{localize(
+								`${ex.config?.cards?.length ?? 0} μηνύματα για εξάσκηση.`,
+								`${ex.config?.cards?.length ?? 0} messages to practice.`
+							)}
 						</p>
 						<Button bind:ref={startButtons[i]} class="h-12 w-full text-lg" onclick={() => start(i)}
-							>Ξεκινήστε</Button
+							>{localize('Ξεκινήστε', 'Start')}</Button
 						>
 					</CardContent>
 				</Card>
@@ -122,9 +134,9 @@
 		</div>
 
 		<p class="mt-8 text-center text-base text-muted-foreground">
-			Θέλετε περισσότερο υλικό; Δείτε τη
+			{localize('Θέλετε περισσότερο υλικό; Δείτε τη ', 'Want more material? See the ')}
 			<a class="inline-block py-2 text-primary underline" href={resolve('/library')}
-				>Βιβλιοθήκη Θεωρίας</a
+				>{localize('Βιβλιοθήκη Θεωρίας', 'Theory Library')}</a
 			>.
 		</p>
 	</div>

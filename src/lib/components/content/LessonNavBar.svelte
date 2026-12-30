@@ -5,6 +5,7 @@
 	import type { TocEntry } from './renderMarkdown';
 	import ChevronLeft from '@lucide/svelte/icons/chevron-left';
 	import ChevronRight from '@lucide/svelte/icons/chevron-right';
+	import { localize } from '$lib/i18n/ui';
 
 	interface NavLink {
 		id: string;
@@ -58,7 +59,7 @@
 					>
 						<ChevronLeft class="h-5 w-5 shrink-0" />
 						<span class="hidden max-w-[10rem] truncate text-sm sm:inline">{prev.title}</span>
-						<span class="sr-only">Προηγούμενο μάθημα</span>
+						<span class="sr-only">{localize('Προηγούμενο μάθημα', 'Previous lesson')}</span>
 					</a>
 				{/if}
 			</div>
@@ -77,7 +78,7 @@
 						class="flex max-w-full items-center gap-1 rounded-lg px-2 py-1.5 text-muted-foreground hover:bg-muted hover:text-foreground"
 					>
 						<span class="hidden max-w-[10rem] truncate text-sm sm:inline">{next.title}</span>
-						<span class="sr-only">Επόμενο μάθημα</span>
+						<span class="sr-only">{localize('Επόμενο μάθημα', 'Next lesson')}</span>
 						<ChevronRight class="h-5 w-5 shrink-0" />
 					</a>
 				{/if}

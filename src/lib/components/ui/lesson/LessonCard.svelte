@@ -3,6 +3,7 @@
 	import type { Lesson } from '$lib/db/schema';
 	import type { UserLessonProgress } from '$lib/types';
 	import * as m from '$lib/paraglide/messages.js';
+	import { localize } from '$lib/i18n/ui';
 
 	let {
 		lesson,
@@ -34,7 +35,11 @@
 	);
 
 	const kind = $derived(
-		lesson.lessonType === 'guide' ? 'Οδηγός' : lesson.lessonType === 'reading' ? 'Θεωρία' : null
+		lesson.lessonType === 'guide'
+			? localize('Οδηγός', 'Guide')
+			: lesson.lessonType === 'reading'
+				? localize('Θεωρία', 'Theory')
+				: null
 	);
 </script>
 
@@ -70,7 +75,7 @@
 			<span>{getMessage(`difficulty_${lesson.difficulty}`)}</span>
 			{#if progress?.completed && progress.source === 'guide'}
 				<span aria-hidden="true">·</span>
-				<span class="text-success">Το ήξερες</span>
+				<span class="text-success">{localize('Το ήξερες', 'You knew it')}</span>
 			{/if}
 			{#if progress?.completed && progress.score}
 				<span class="sm:hidden" aria-hidden="true">·</span>

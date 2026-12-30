@@ -4,6 +4,7 @@
 	import { resolve } from '$lib/i18n/paths';
 	import { apiUrl } from '$lib/runtimeConfig';
 	import { LogOut } from '@lucide/svelte';
+	import { localize } from '$lib/i18n/ui';
 
 	// It used to be a ghost button whose only cue was red text, sitting among the
 	// navigation links. Learners looking to sign out could not find it, so it now
@@ -38,12 +39,15 @@
 		class="key h-12 w-full gap-2 px-4 text-base has-[>svg]:px-4"
 	>
 		<LogOut class="size-5" strokeWidth={1.75} aria-hidden="true" />
-		{m.logout ? m.logout() : 'Αποσύνδεση'}
+		{m.logout ? m.logout() : localize('Αποσύνδεση', 'Logout')}
 	</Button>
 
 	{#if failed}
 		<p class="text-sm font-medium text-red-700" role="alert">
-			Η αποσύνδεση δεν ολοκληρώθηκε. Δοκιμάστε ξανά.
+			{localize(
+				'Η αποσύνδεση δεν ολοκληρώθηκε. Δοκιμάστε ξανά.',
+				'Logout was not completed. Try again.'
+			)}
 		</p>
 	{/if}
 </div>

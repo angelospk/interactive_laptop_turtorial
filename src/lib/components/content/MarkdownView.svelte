@@ -2,6 +2,7 @@
 	import { resolveContentUrl } from '$lib/content/contentUrl';
 	import { renderMarkdown, type TocEntry } from './renderMarkdown';
 	import ImageLightbox from './ImageLightbox.svelte';
+	import { localize } from '$lib/i18n/ui';
 
 	interface Props {
 		mdPath: string;
@@ -63,7 +64,9 @@
 		></div>
 	</div>
 {:else if error}
-	<p class="text-red-500">Σφάλμα φόρτωσης περιεχομένου: {error}</p>
+	<p class="text-red-500">
+		{localize(`Σφάλμα φόρτωσης περιεχομένου: ${error}`, `Content loading error: ${error}`)}
+	</p>
 {:else}
 	<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions -->
 	<article
@@ -75,9 +78,12 @@
 	</article>
 	{#if sourceUrl}
 		<p class="mt-8 border-t pt-4 text-base text-muted-foreground">
-			Πηγή:
+			{localize('Πηγή:', 'Source:')}
 			<a class="underline" href={sourceUrl} target="_blank" rel="noopener noreferrer"
-				>Εθνική Ακαδημία Ψηφιακών Ικανοτήτων (nadia.gov.gr)</a
+				>{localize(
+					'Εθνική Ακαδημία Ψηφιακών Ικανοτήτων (nadia.gov.gr)',
+					'National Academy of Digital Competences (nadia.gov.gr)'
+				)}</a
 			>
 		</p>
 	{/if}

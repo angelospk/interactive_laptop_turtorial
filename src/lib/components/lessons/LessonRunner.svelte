@@ -36,6 +36,7 @@
 	import { createLessonProgressQueue } from '$lib/lessons/lessonProgressQueue';
 	import { localProgress } from '$lib/localProgress.svelte';
 	import { IS_STATIC_SITE, apiUrl } from '$lib/runtimeConfig';
+	import { localize } from '$lib/i18n/ui';
 
 	// Shape of one lesson's progress: the stored row, or the optimistic update made here.
 	type LessonProgress = {
@@ -718,7 +719,11 @@
 			The whole row stays in fullscreen: hiding it left the learner with no visible
 			way out, and hiding Previous/Next left them with no familiar way on.
 		-->
-		<nav class="lesson-nav" aria-label={getMessage('lesson_nav_aria') || 'Πλοήγηση μαθήματος'}>
+		<nav
+			class="lesson-nav"
+			aria-label={getMessage('lesson_nav_aria') ||
+				localize('Πλοήγηση μαθήματος', 'Lesson navigation')}
+		>
 			<Button
 				variant="outline"
 				onclick={prevLesson}
@@ -757,7 +762,7 @@
 			>
 				{nextNavigableIndex(lessons, currentLessonIndex) === null
 					? nextModuleId
-						? 'Επόμενη Ενότητα'
+						? localize('Επόμενη Ενότητα', 'Next Module')
 						: getMessage('nav_finish')
 					: getMessage('nav_next')}
 			</Button>
@@ -808,19 +813,20 @@
 					<div class="flex items-center gap-2">
 						<Maximize2 class="h-5 w-5 shrink-0 text-muted-foreground" strokeWidth={1.75} />
 						<span
-							>Για καλύτερη εμπειρία, ανοίξτε σε <strong class="font-medium">πλήρη οθόνη</strong
+							>{localize('Για καλύτερη εμπειρία, ανοίξτε σε ', 'For a better experience, open in ')}<strong
+								class="font-medium">{localize('πλήρη οθόνη', 'full screen')}</strong
 							>.</span
 						>
 					</div>
 					<div class="flex shrink-0 items-center gap-2">
 						<Button onclick={enterFullscreenFromBanner} class="key min-h-11 px-4 text-base">
-							Πλήρης οθόνη
+							{localize('Πλήρης οθόνη', 'Enter fullscreen')}
 						</Button>
 						<button
 							class="min-h-11 rounded-[10px] px-3 text-base font-medium text-foreground underline underline-offset-4 hover:bg-foreground/5"
 							onclick={() => (dismissedForLessonId = currentLesson?.id ?? null)}
 						>
-							Όχι τώρα
+							{localize('Όχι τώρα', 'Not now')}
 						</button>
 					</div>
 				</div>
@@ -870,8 +876,12 @@
 						class="mt-5 text-2xl leading-8 font-semibold text-foreground sm:text-3xl sm:leading-10"
 					>
 						{isSuccess
-							? getMessage('lesson_completed') || 'Μπράβο, τα κατάφερες'
-							: 'Το μάθημα δεν ολοκληρώθηκε επιτυχώς'}
+							? getMessage('lesson_completed') ||
+								localize('Μπράβο, τα κατάφερες', 'Well done, you did it')
+							: localize(
+									'Το μάθημα δεν ολοκληρώθηκε επιτυχώς',
+									'The lesson was not completed successfully'
+								)}
 					</h3>
 					{#if mergedProgress[currentLesson.id]?.score !== undefined && mergedProgress[currentLesson.id]?.score !== 100}
 						<p class="mt-2 text-lg text-muted-foreground tabular-nums">
@@ -886,7 +896,7 @@
 							onclick={handleRetry}
 							class="key h-14 w-full px-4 text-lg"
 						>
-							{getMessage('try_again') || 'Δοκίμασε ξανά'}
+							{getMessage('try_again') || localize('Δοκίμασε ξανά', 'Try Again')}
 						</Button>
 
 						{#if isSuccess}
@@ -899,8 +909,8 @@
 									class="key key-primary order-first h-14 w-full gap-2 px-4 text-lg has-[>svg]:px-4 sm:order-none"
 								>
 									{nextOpenIndex !== null
-										? getMessage('next_lesson') || 'Επόμενο Μάθημα'
-										: 'Επόμενη Ενότητα'}
+										? getMessage('next_lesson') || localize('Επόμενο Μάθημα', 'Next Lesson')
+										: localize('Επόμενη Ενότητα', 'Next Module')}
 									<ArrowRight class="size-5" strokeWidth={1.75} aria-hidden="true" />
 								</Button>
 							{:else}
@@ -910,7 +920,8 @@
 									onclick={onExit}
 									class="key key-primary order-first h-14 w-full px-4 text-lg sm:order-none"
 								>
-									{getMessage('back_to_modules') || 'Πίσω στις Ενότητες'}
+									{getMessage('back_to_modules') ||
+										localize('Πίσω στις Ενότητες', 'Back to modules')}
 								</Button>
 							{/if}
 						{/if}

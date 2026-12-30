@@ -31,15 +31,16 @@
 		type ModuleDevice
 	} from '$lib/config/moduleOrganization';
 	import { countProgress, pickTogetherActivity } from '$lib/together';
+	import { localize } from '$lib/i18n/ui';
 
 	const messages = m as unknown as Record<string, (params?: Record<string, unknown>) => string>;
 
 	let { data } = $props();
 
 	const DEVICE_META: Record<ModuleDevice, { label: string; icon: typeof Monitor }> = {
-		windows: { label: 'Windows υπολογιστή', icon: Monitor },
-		mac: { label: 'Mac υπολογιστή', icon: Laptop },
-		android: { label: 'Android κινητό', icon: Smartphone },
+		windows: { label: localize('Windows υπολογιστή', 'Windows computer'), icon: Monitor },
+		mac: { label: localize('Mac υπολογιστή', 'Mac computer'), icon: Laptop },
+		android: { label: localize('Android κινητό', 'Android phone'), icon: Smartphone },
 		iphone: { label: 'iPhone', icon: TabletSmartphone }
 	};
 
@@ -83,7 +84,7 @@
 </script>
 
 <svelte:head>
-	<title>Για τον βοηθό μου</title>
+	<title>{localize('Για τον βοηθό μου', 'For my helper')}</title>
 </svelte:head>
 
 <main class="min-h-[100dvh] bg-background">
@@ -95,7 +96,7 @@
 				class="shadow-soft h-12 gap-2 rounded-full px-5 text-base"
 			>
 				<ArrowLeft class="h-5 w-5" strokeWidth={1.75} />
-				Πίσω στην αρχική
+				{localize('Πίσω στην αρχική', 'Back to home')}
 			</Button>
 			<div class="flex flex-wrap items-center gap-3">
 				<TextSizeToggle />
@@ -103,41 +104,57 @@
 			</div>
 		</header>
 
-		<h1 class="text-3xl font-extrabold text-foreground sm:text-4xl">Για τον βοηθό μου</h1>
+		<h1 class="text-3xl font-extrabold text-foreground sm:text-4xl">
+			{localize('Για τον βοηθό μου', 'For my helper')}
+		</h1>
 		<p class="mt-3 text-lg text-muted-foreground">
 			{#if learnerName}
-				Αυτή η σελίδα είναι για όποιον κάθεται δίπλα {learnerName
-					? `στον/στην ${learnerName}`
-					: ''}.
+				{localize(
+					`Αυτή η σελίδα είναι για όποιον κάθεται δίπλα στον/στην ${learnerName}.`,
+					`This page is for whoever sits next to ${learnerName}.`
+				)}
 			{:else}
-				Αυτή η σελίδα είναι για όποιον κάθεται δίπλα στον μαθητή.
+				{localize(
+					'Αυτή η σελίδα είναι για όποιον κάθεται δίπλα στον μαθητή.',
+					'This page is for whoever sits next to the learner.'
+				)}
 			{/if}
-			Δεν αλλάζει τίποτα, μόνο δείχνει.
+			{localize('Δεν αλλάζει τίποτα, μόνο δείχνει.', 'It changes nothing; it only shows.')}
 		</p>
 
 		<!-- The answer to the only question a helper actually arrives with. -->
 		{#if activity}
 			<section class="mt-8 rounded-3xl border-2 border-brand/25 bg-brand/[0.05] p-6 sm:p-8">
-				<h2 class="text-2xl font-bold text-foreground sm:text-3xl">Τι να κάνετε μαζί τώρα</h2>
+				<h2 class="text-2xl font-bold text-foreground sm:text-3xl">
+					{localize('Τι να κάνετε μαζί τώρα', 'What to do together now')}
+				</h2>
 
 				<p class="mt-4 text-xl font-semibold text-foreground sm:text-2xl">
 					{lessonTitle(activity.lesson.titleKey, activity.lesson.lessonKey)}
 				</p>
 				<p class="mt-1 text-base text-muted-foreground">
 					{#if activity.isReview}
-						Τα έχει τελειώσει όλα. Αυτό αξίζει να το ξανακάνετε μαζί.
+						{localize(
+							'Τα έχει τελειώσει όλα. Αυτό αξίζει να το ξανακάνετε μαζί.',
+							'They have finished everything. This one is worth doing together again.'
+						)}
 					{:else if preferredDevice && isModuleForDevice(activity.moduleId, preferredDevice)}
-						Στο {DEVICE_META[preferredDevice].label} · περίπου 5 λεπτά
+						{localize(
+							`Στο ${DEVICE_META[preferredDevice].label} · περίπου 5 λεπτά`,
+							`On ${DEVICE_META[preferredDevice].label} · about 5 minutes`
+						)}
 					{:else}
-						Περίπου 5 λεπτά
+						{localize('Περίπου 5 λεπτά', 'About 5 minutes')}
 					{/if}
 				</p>
 
 				<!-- One coaching sentence. The commonest failure of a helper is doing
 				     it for them, and it costs nothing to say so here. -->
 				<p class="mt-5 text-base text-foreground/85">
-					Αφήστε τον/την να κάνει τα βήματα. Βοηθήστε μόνο όταν κολλήσει, και με λόγια πριν με το
-					χέρι.
+					{localize(
+						'Αφήστε τον/την να κάνει τα βήματα. Βοηθήστε μόνο όταν κολλήσει, και με λόγια πριν με το χέρι.',
+						'Let them do the steps. Help only when they get stuck, with words before hands.'
+					)}
 				</p>
 
 				<Button
@@ -148,14 +165,15 @@
 					class="shadow-soft mt-6 h-14 w-full justify-center rounded-2xl text-lg print:hidden"
 					data-testid="together-open"
 				>
-					Δείτε τα βήματα
+					{localize('Δείτε τα βήματα', 'See the steps')}
 				</Button>
 			</section>
 		{/if}
 
 		<!-- One sentence of reporting, not a dashboard. -->
 		<p class="mt-8 text-lg text-foreground">
-			Έχει ολοκληρώσει <strong>{totals.completed}</strong> από {totals.total} μαθήματα.
+			{localize('Έχει ολοκληρώσει ', 'They have completed ')}<strong>{totals.completed}</strong
+			>{localize(` από ${totals.total} μαθήματα.`, ` of ${totals.total} lessons.`)}
 		</p>
 
 		<div class="mt-4 flex flex-wrap gap-3 print:hidden">
@@ -166,7 +184,7 @@
 				class="h-12 rounded-full px-5 text-base"
 				data-testid="toggle-all-progress"
 			>
-				{showAll ? 'Κλείσιμο' : 'Όλη η πρόοδος'}
+				{showAll ? localize('Κλείσιμο', 'Close') : localize('Όλη η πρόοδος', 'All progress')}
 			</Button>
 			{#if showAll}
 				<Button
@@ -175,7 +193,7 @@
 					class="h-12 gap-2 rounded-full px-5 text-base"
 				>
 					<Printer class="h-5 w-5" strokeWidth={1.75} />
-					Εκτύπωση
+					{localize('Εκτύπωση', 'Print')}
 				</Button>
 			{/if}
 		</div>
@@ -211,7 +229,7 @@
 								{#if completion.allComplete}
 									<p class="mt-3 flex items-center gap-2 text-base text-emerald-600">
 										<Check class="h-5 w-5 shrink-0" strokeWidth={2.5} />
-										Ολοκληρώθηκε
+										{localize('Ολοκληρώθηκε', 'Completed')}
 									</p>
 								{/if}
 							</div>
