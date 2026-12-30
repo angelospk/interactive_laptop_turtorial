@@ -38,6 +38,18 @@ const PRECACHE = [...build, ...PRECACHE_FILES];
 // The offline fallback is precached at install time via a network fetch —
 // tolerantly, so a failure here can never break the whole install.
 const OFFLINE_URL = `${base}/offline`;
+const OFFLINE_EN_URL = `${base}/en/offline`;
+
+async function precacheOffline(cache: Cache, url: string): Promise<void> {
+	try {
+		const response = await fetch(url);
+		if (response.ok && !response.redirected && response.type === 'basic') {
+			await cache.put(url, response);
+		}
+	} catch {
+		// ignore — navigationHandler still degrades gracefully.
+	}
+}
 
 function isApiOrAuth(url: URL): boolean {
 	// Decode before matching so encoded paths (/%61dmin, /%61pi/…, /%5F%5Fdata.json)
@@ -70,14 +82,10 @@ sw.addEventListener('install', (event) => {
 			await cache.addAll(PRECACHE);
 			// Best-effort: don't let an offline-page fetch failure abort the install,
 			// and never cache a redirect (e.g. to /login) under /offline.
-			try {
-				const offlineRes = await fetch(OFFLINE_URL);
-				if (offlineRes.ok && !offlineRes.redirected && offlineRes.type === 'basic') {
-					await cache.put(OFFLINE_URL, offlineRes);
-				}
-			} catch {
-				// ignore — navigationHandler still degrades gracefully.
-			}
+			await Promise.all([
+				precacheOffline(cache, OFFLINE_URL),
+				precacheOffline(cache, OFFLINE_EN_URL)
+			]);
 			await sw.skipWaiting();
 		})()
 	);
@@ -153,9 +161,17 @@ async function navigationHandler(request: Request): Promise<Response> {
 	} catch {
 		const cached = await caches.match(request);
 		if (cached) return cached;
-		const offline = await caches.match(OFFLINE_URL);
+		// Pick the offline fallback in the visitor's edition.
+		const url = new URL(request.url);
+		const localized =
+			base && (url.pathname === base || url.pathname.startsWith(`${base}/`))
+				? url.pathname.slice(base.length) || '/'
+				: url.pathname;
+		const preferred =
+			localized === '/en' || localized.startsWith('/en/') ? OFFLINE_EN_URL : OFFLINE_URL;
+		const offline = (await caches.match(preferred)) ?? (await caches.match(OFFLINE_URL));
 		if (offline) return offline;
-		return new Response('Είστε εκτός σύνδεσης.', {
+		return new Response('You are offline / Είστε εκτός σύνδεσης.', {
 			status: 503,
 			headers: { 'Content-Type': 'text/plain; charset=utf-8' }
 		});

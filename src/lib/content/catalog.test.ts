@@ -95,9 +95,9 @@ describe('English catalogue', () => {
 	});
 
 	it('prerenders an English twin for every Greek page', () => {
-		// 4 fixed pages + 91 sections + 20 modules + the lessons.
+		// 5 fixed pages + 91 sections + 20 modules + the lessons.
 		const entries = englishEntries();
-		expect(entries).toHaveLength(4 + 91 + 20 + enabledLessonEntries().length);
+		expect(entries).toHaveLength(5 + 91 + 20 + enabledLessonEntries().length);
 		expect(new Set(entries).size).toBe(entries.length);
 	});
 });

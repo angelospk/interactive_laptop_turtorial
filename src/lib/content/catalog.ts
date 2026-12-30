@@ -184,6 +184,7 @@ export function enabledLessonEntries(): { id: string; lesson: string }[] {
 export function englishEntries(): `/en/${string}`[] {
 	return [
 		'/en/',
+		'/en/offline',
 		'/en/library',
 		'/en/apates',
 		'/en/synergos',
