@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="el">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>Μαθήματα υπολογιστή</title>
+		<style>
+			:root {
+				color-scheme: light;
+				font-family: system-ui, sans-serif;
+				background: #f7f7f2;
+				color: #20231f;
+			}
+			body {
+				max-width: 860px;
+				margin: 0 auto;
+				padding: 2rem 1rem 4rem;
+			}
+			header {
+				display: flex;
+				justify-content: space-between;
+				gap: 1rem;
+				align-items: start;
+			}
+			h1 {
+				margin: 0;
+				font-size: clamp(2rem, 7vw, 3.5rem);
+				line-height: 1.05;
+			}
+			p {
+				font-size: 1.15rem;
+				line-height: 1.6;
+			}
+			button,
+			a {
+				font: inherit;
+			}
+			button {
+				min-height: 44px;
+				border: 1px solid #b8bbae;
+				border-radius: 0.7rem;
+				background: white;
+				padding: 0.55rem 0.8rem;
+				cursor: pointer;
+			}
+			input {
+				width: 100%;
+				min-height: 48px;
+				box-sizing: border-box;
+				border: 1px solid #b8bbae;
+				border-radius: 0.7rem;
+				padding: 0.6rem 0.8rem;
+				font-size: 1.1rem;
+			}
+			.course {
+				margin-top: 1rem;
+				border: 1px solid #d5d7cb;
+				border-radius: 1rem;
+				background: white;
+				overflow: hidden;
+			}
+			.course h2 {
+				margin: 0;
+				padding: 1rem;
+				font-size: 1.35rem;
+				background: #eef0e7;
+			}
+			.chapter {
+				padding: 0.7rem 1rem 1rem;
+			}
+			.chapter h3 {
+				margin: 0.5rem 0;
+				color: #51594a;
+			}
+			ul {
+				margin: 0;
+				padding-left: 1.2rem;
+			}
+			li {
+				margin: 0.35rem 0;
+			}
+			li a,
+			li span {
+				display: inline-block;
+				padding: 0.35rem 0;
+			}
+			li a {
+				color: #165c45;
+			}
+			.unavailable {
+				color: #777b70;
+			}
+			.notice {
+				padding: 0.8rem 1rem;
+				border-radius: 0.8rem;
+				background: #fff8dc;
+			}
+			[hidden] {
+				display: none !important;
+			}
+		</style>
+	</head>
+	<body>
+		<header>
+			<div>
+				<p id="eyebrow">Στατικός κατάλογος</p>
+				<h1 id="title">Μαθήματα υπολογιστή</h1>
+			</div>
+			<button id="language" type="button" aria-label="Change language">English</button>
+		</header>
+		<p id="intro">
+			Διάβασε τη θεωρία χωρίς σύνδεση. Για διαδραστικές ασκήσεις και αποθήκευση προόδου, άνοιξε την
+			εφαρμογή.
+		</p>
+		<p id="missing" class="notice" hidden>
+			Οι ενότητες χωρίς αγγλική μετάφραση μένουν κλειστές. Θα ανοίξουν όταν προστεθεί το αντίστοιχο
+			κείμενο.
+		</p>
+		<p id="error" class="notice" hidden role="alert">
+			<span id="error-text"></span>
+			<button id="retry" type="button">Δοκίμασε ξανά</button>
+		</p>
+		<p><input id="search" type="search" placeholder="Αναζήτηση ενότητας" /></p>
+		<main id="catalog" aria-live="polite"></main>
+		<script>
+			const state = { locale: location.hash === '#en' ? 'en' : 'el', manifest: null };
+			let manifestLocale = null;
+			let requestNumber = 0;
+			let failedLocale = null;
+			const text = {
+				el: {
+					title: 'Μαθήματα υπολογιστή',
+					eyebrow: 'Στατικός κατάλογος',
+					intro:
+						'Διάβασε τη θεωρία χωρίς σύνδεση. Για διαδραστικές ασκήσεις και αποθήκευση προόδου, άνοιξε την εφαρμογή.',
+					search: 'Αναζήτηση ενότητας',
+					language: 'English',
+					missing:
+						'Οι ενότητες χωρίς αγγλική μετάφραση μένουν κλειστές. Θα ανοίξουν όταν προστεθεί το αντίστοιχο κείμενο.'
+				},
+				en: {
+					title: 'Computer lessons',
+					eyebrow: 'Static catalogue',
+					intro:
+						'Read the theory without an account. Open the app for interactive practice and saved progress.',
+					search: 'Search sections',
+					language: 'Ελληνικά',
+					missing:
+						'Sections without an English translation stay closed until their matching text is ready.'
+				}
+			};
+			const $ = (id) => document.getElementById(id);
+			function render() {
+				if (!state.manifest || manifestLocale !== state.locale) return;
+				const t = text[state.locale];
+				document.documentElement.lang = state.locale;
+				$('title').textContent = t.title;
+				$('eyebrow').textContent = t.eyebrow;
+				$('intro').textContent = t.intro;
+				$('search').placeholder = t.search;
+				$('language').textContent = t.language;
+				$('missing').textContent = t.missing;
+				const query = $('search').value.trim().toLocaleLowerCase();
+				const root = $('catalog');
+				root.replaceChildren();
+				let unavailable = false;
+				for (const course of state.manifest.courses) {
+					const courseEl = document.createElement('section');
+					courseEl.className = 'course';
+					const heading = document.createElement('h2');
+					heading.textContent = course.title;
+					courseEl.append(heading);
+					for (const chapter of course.chapters) {
+						const chapterEl = document.createElement('div');
+						chapterEl.className = 'chapter';
+						const chapterHeading = document.createElement('h3');
+						chapterHeading.textContent = chapter.title;
+						chapterEl.append(chapterHeading);
+						const list = document.createElement('ul');
+						for (const sub of chapter.subsections) {
+							const searchable =
+								`${sub.title} ${sub.id} ${sub.searchText ?? ''}`.toLocaleLowerCase();
+							if (query && !searchable.includes(query)) continue;
+							const item = document.createElement('li');
+							const available = sub.available !== false && sub.mdPath;
+							if (available) {
+								const link = document.createElement('a');
+								link.href = `article.html?lang=${state.locale}&path=${encodeURIComponent(sub.mdPath)}&title=${encodeURIComponent(sub.title)}`;
+								link.textContent = sub.title;
+								item.append(link);
+							} else {
+								unavailable = true;
+								const span = document.createElement('span');
+								span.className = 'unavailable';
+								span.textContent = sub.title;
+								span.title = t.missing;
+								item.append(span);
+							}
+							list.append(item);
+						}
+						if (list.childElementCount) {
+							chapterEl.append(list);
+							courseEl.append(chapterEl);
+						}
+					}
+					if (courseEl.children.length > 1) root.append(courseEl);
+				}
+				$('missing').hidden = state.locale !== 'en' || !unavailable;
+			}
+			async function load(requestedLocale = state.locale) {
+				const locale = requestedLocale;
+				const request = ++requestNumber;
+				$('error').hidden = true;
+				try {
+					const response = await fetch(`catalog/${locale}/manifest.json`);
+					if (!response.ok) throw new Error(`HTTP ${response.status}`);
+					const manifest = await response.json();
+					if (request !== requestNumber || locale !== state.locale) return;
+					failedLocale = null;
+					state.manifest = manifest;
+					manifestLocale = locale;
+					render();
+				} catch (error) {
+					if (request !== requestNumber) return;
+					failedLocale = locale;
+					if (state.manifest && manifestLocale) {
+						state.locale = manifestLocale;
+						history.replaceState(
+							null,
+							'',
+							`${location.pathname}${location.search}${manifestLocale === 'en' ? '#en' : ''}`
+						);
+						render();
+					}
+					$('error-text').textContent =
+						state.locale === 'en'
+							? 'The catalogue could not load. Check your connection and try again.'
+							: 'Ο κατάλογος δεν άνοιξε. Έλεγξε τη σύνδεση και δοκίμασε ξανά.';
+					$('retry').textContent = state.locale === 'en' ? 'Try again' : 'Δοκίμασε ξανά';
+					$('error').hidden = false;
+					console.error('catalogue load failed', error);
+				}
+			}
+			$('language').onclick = () => {
+				location.hash = state.locale === 'el' ? 'en' : 'el';
+			};
+			$('retry').onclick = () => {
+				if (failedLocale) {
+					const target = failedLocale;
+					failedLocale = null;
+					state.locale = target;
+					history.replaceState(
+						null,
+						'',
+						`${location.pathname}${location.search}${target === 'en' ? '#en' : ''}`
+					);
+					load(target);
+				} else load();
+			};
+			$('search').oninput = () => {
+				if (state.manifest && manifestLocale === state.locale) render();
+			};
+			window.addEventListener('hashchange', () => {
+				state.locale = location.hash === '#en' ? 'en' : 'el';
+				load();
+			});
+			load();
+		</script>
+	</body>
+</html>

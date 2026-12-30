@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="el">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>Θεωρία</title>
+		<style>
+			body {
+				max-width: 820px;
+				margin: 0 auto;
+				padding: 2rem 1rem;
+				font-family: system-ui, sans-serif;
+				line-height: 1.6;
+				color: #20231f;
+			}
+			a {
+				color: #165c45;
+			}
+			pre {
+				white-space: pre-wrap;
+				font: inherit;
+			}
+		</style>
+	</head>
+	<body>
+		<p><a id="catalog-link" href="index.html">← Κατάλογος</a></p>
+		<h1 id="title">Θεωρία</h1>
+		<pre id="content">Φόρτωση…</pre>
+		<script>
+			const p = new URLSearchParams(location.search);
+			const lang = p.get('lang') === 'en' ? 'en' : 'el';
+			const requestedPath = p.get('path') || '';
+			const validPath = /^md\/(?!.*\.\.)[A-Za-z0-9/_-]+\.md$/.test(requestedPath);
+			const labels =
+				lang === 'en'
+					? { back: '← Catalogue', title: 'Theory', missing: 'This section is not translated yet.' }
+					: { back: '← Κατάλογος', title: 'Θεωρία', missing: 'Δεν βρέθηκε το κείμενο.' };
+			document.documentElement.lang = lang;
+			document.getElementById('catalog-link').href = `index.html#${lang}`;
+			document.getElementById('catalog-link').textContent = labels.back;
+			document.getElementById('title').textContent = p.get('title') || labels.title;
+			document.title = p.get('title') || labels.title;
+			if (!validPath) {
+				document.getElementById('content').textContent = labels.missing;
+			} else
+				fetch(`catalog/${lang}/${requestedPath}`)
+					.then((r) => (r.ok ? r.text() : Promise.reject()))
+					.then((t) => (document.getElementById('content').textContent = t))
+					.catch(() => (document.getElementById('content').textContent = labels.missing));
+		</script>
+	</body>
+</html>
