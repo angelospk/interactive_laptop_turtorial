@@ -1,0 +1,14 @@
+{
+  "courseId": "eapsi001",
+  "course": "Module 3: Communication and Collaboration",
+  "chapters": [
+    {
+      "index": 2,
+      "title": "Social Media",
+      "sections": {
+        "eapsi001-c2-s1": "Overview",
+        "eapsi001-c2-s2": "Facebook on a Computer"
+      }
+    }
+  ]
+}
