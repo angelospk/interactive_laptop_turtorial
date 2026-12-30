@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Lesson 5 — Settings, Screen &amp; Battery</title>
+<style>
+:root{
+  --bg:#f4f1ea; --ink:#1d2433; --muted:#5a6478; --card:#fff; --line:#e2ddd2;
+  --accent:#2f6f6b; --accent-soft:#e7f0ef; --warn:#a81b28;
+  --shadow:0 10px 30px rgba(20,28,46,.10); --radius:18px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased;line-height:1.45;overflow:hidden}
+.deck{height:100vh;width:100vw;position:relative}
+.slide{position:absolute;inset:0;display:none;padding:clamp(18px,3vw,52px) clamp(18px,4vw,76px) 92px;overflow-y:auto;animation:fade .35s ease}
+.slide.active{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.head{display:flex;align-items:center;gap:clamp(14px,1.6vw,24px);border-bottom:4px solid var(--accent);
+  padding-bottom:clamp(10px,1.3vw,18px);margin-bottom:clamp(14px,1.7vw,24px)}
+.badge{flex:none;width:clamp(54px,5vw,84px);height:clamp(54px,5vw,84px);border-radius:20px;background:var(--accent);
+  color:#fff;display:grid;place-items:center;font-weight:800;font-size:clamp(24px,2.5vw,40px);box-shadow:var(--shadow)}
+.head h1{font-size:clamp(24px,2.9vw,46px);letter-spacing:-.5px;line-height:1.1}
+.head .kicker{color:var(--accent);font-weight:700;font-size:clamp(13px,1.25vw,19px);text-transform:uppercase;letter-spacing:1px}
+.grid{display:grid;grid-template-columns:var(--cols,1.4fr 1fr);gap:clamp(14px,1.6vw,26px);align-items:start}
+@media (max-width:880px){.grid{grid-template-columns:1fr!important}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:clamp(16px,1.6vw,26px);box-shadow:var(--shadow)}
+.card + .card{margin-top:clamp(12px,1.4vw,20px)}
+.card h2{font-size:clamp(18px,1.7vw,27px);margin-bottom:.55em;display:flex;align-items:center;gap:.5em}
+.card h2 .ic{font-size:1.15em}
+.big{font-size:clamp(16px,1.5vw,24px)}
+ul.tips{list-style:none;display:grid;gap:clamp(9px,.9vw,15px)}
+ul.tips li{position:relative;padding-left:1.9em;font-size:clamp(16px,1.45vw,23px)}
+ul.tips li::before{content:"✓";position:absolute;left:0;top:.02em;color:var(--accent);font-weight:900;font-size:1.05em}
+ul.tips.plain li::before{content:"•";font-size:1.3em;top:-.05em}
+ul.tips li b{color:var(--ink)}
+ol.steps{list-style:none;counter-reset:s;display:grid;gap:clamp(9px,.9vw,14px)}
+ol.steps li{position:relative;padding-left:2.4em;font-size:clamp(16px,1.45vw,23px);min-height:1.6em}
+ol.steps li::before{counter-increment:s;content:counter(s);position:absolute;left:0;top:0;width:1.7em;height:1.7em;
+  border-radius:50%;background:var(--accent);color:#fff;font-weight:800;display:grid;place-items:center;font-size:.8em}
+.muted{color:var(--muted)}
+.rule{background:var(--accent-soft);border:2px solid var(--accent);border-radius:14px;
+  padding:clamp(12px,1.2vw,18px) clamp(14px,1.4vw,22px);font-size:clamp(16px,1.5vw,24px);font-weight:700;color:var(--accent);
+  margin-bottom:clamp(14px,1.6vw,22px);display:flex;gap:.6em;align-items:flex-start}
+.rule.warn{background:#fbecee;border-color:var(--warn);color:var(--warn)}
+.etym{display:grid;gap:clamp(8px,.8vw,13px)}
+.etym .row{font-size:clamp(15px,1.35vw,21px)}
+.etym .row b{color:var(--accent)}
+.check{background:#fff7e8;border-color:#f0dcab}
+.check h2{color:#9a6b00}
+.check .qs{list-style:none;display:grid;gap:clamp(8px,.8vw,13px)}
+.check .qs li{font-size:clamp(15px,1.35vw,22px);padding-left:1.6em;position:relative}
+.check .qs li::before{content:"?";position:absolute;left:0;font-weight:900;color:#c98a00}
+.scam{background:#fbecee;border-color:#e7b9c0}
+.scam .msg{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:clamp(14px,1.25vw,20px);background:#fff;
+  border:1px dashed #d99;border-radius:10px;padding:.7em .9em;margin:.2em 0 .7em;color:#7a1420;white-space:pre-wrap}
+.tag{display:inline-block;font-size:.78em;font-weight:800;text-transform:uppercase;letter-spacing:.5px;
+  padding:.18em .6em;border-radius:999px;margin-bottom:.4em}
+.tag.bad{background:var(--warn);color:#fff}.tag.ok{background:#2f6f6b;color:#fff}
+.refs{margin-top:clamp(14px,1.6vw,24px);background:#eef1f6;border:1px dashed #b9c2d4;border-radius:14px;
+  padding:clamp(12px,1.2vw,18px) clamp(14px,1.4vw,22px);font-size:clamp(13px,1.15vw,18px)}
+.refs .lbl{font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;font-size:.82em;margin-bottom:.4em;display:block}
+.refs code{font-family:"SF Mono",ui-monospace,Menlo,Consolas,monospace;background:#fff;border:1px solid #d6dce8;border-radius:6px;padding:.08em .45em}
+.refs .ref{display:inline-block;margin:.18em .55em .18em 0}
+.refs .ref b{color:var(--ink)}
+.hint{position:fixed;top:12px;left:16px;font-size:13px;color:var(--muted);z-index:5}
+.counter{position:fixed;top:12px;right:16px;font-size:14px;font-weight:700;color:var(--accent);z-index:5}
+.home{position:fixed;top:10px;right:96px;z-index:5;font-size:13px;font-weight:700;color:var(--accent);text-decoration:none;
+  background:#fff;border:1px solid var(--line);border-radius:8px;padding:.3em .7em}
+.nav{position:fixed;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:center;gap:14px;
+  padding:12px;background:linear-gradient(transparent,rgba(244,241,234,.92) 40%);z-index:5}
+.nav button{font-size:16px;font-weight:700;border:1px solid var(--line);background:#fff;color:var(--ink);
+  border-radius:10px;padding:.55em 1.1em;cursor:pointer;box-shadow:var(--shadow)}
+.nav button:disabled{opacity:.4;cursor:default}
+.dots{display:flex;gap:7px;flex-wrap:wrap;max-width:60vw;justify-content:center}
+.dot{width:11px;height:11px;border-radius:50%;border:none;background:#cdd3df;cursor:pointer}
+.dot.active{background:var(--accent);transform:scale(1.25)}
+@media print{
+  body{overflow:visible}.hint,.counter,.home,.nav{display:none}
+  .deck{height:auto}.slide{position:static;display:block!important;page-break-after:always;min-height:96vh}
+  .slide:last-child{page-break-after:auto}
+}
+
+:root{--accent:#b45309}
+.lang{right:194px}
+</style>
+</head>
+<body>
+<div class="hint">← → or swipe to change · Ctrl+P to print</div>
+<a class="home" href="index.html" title="All lessons">☰ Lessons</a>
+<a class="home lang" href="../mathima-5.html" title="Greek version">Greek</a>
+<div class="counter"><span id="cur">1</span> / 10</div>
+<div class="deck">
+<section class="slide active">
+  <div class="head"><div class="badge">1</div><div><div class="kicker">Lesson 5 · My phone</div><h1>Setting up my phone to suit me</h1></div></div>
+  <div class="rule ">📱 The phone is set up the way it suits <b>you</b> — not locking all the time, easy to read, and with a battery that lasts.</div><div class="grid" style="--cols:1.4fr 1fr"><div class="card " ><h2><span class="ic">👋</span> What we'll do today</h2><p class="big">We won't learn anything “difficult”. We'll open <b>Settings</b> and fix 4-5 things that get in the way every day.</p></div><div class="card " ><h2><span class="ic">🧭</span> A small note</h2><ul class="tips plain"><li>Every phone names its menus <b>a little differently</b>.</li><li>We look for the <b>same word</b> (e.g. “Display”, “Battery”).</li><li>If we can't find it, we use the <b>search</b> 🔍 inside Settings.</li></ul></div></div>
+</section>
+<section class="slide">
+  <div class="head"><div class="badge">2</div><div><div class="kicker">Lesson 5 · Orientation</div><h1>What we'll learn today</h1></div></div>
+  <div class="grid" style="--cols:1.4fr 1fr"><div class="card " ><h2><span class="ic">🎯</span> Goals</h2><ul class="tips"><li>So the screen doesn't <b>lock</b> too quickly.</li><li>I can adjust <b>brightness</b> &amp; night mode.</li><li>So the battery <b>lasts</b> longer.</li><li>I can <b>lock</b> my phone safely.</li></ul></div><div class="card " ><h2><span class="ic">💬</span> Today's vocabulary</h2><div class="etym"><div class="row"><b>Settings:</b> the “gear” ⚙️ — that's where we fix everything.</div><div class="row"><b>Lock screen:</b> the locked screen we see first.</div><div class="row"><b>Battery:</b> the power that keeps the phone on.</div></div></div></div>
+</section>
+<section class="slide">
+  <div class="head"><div class="badge">3</div><div><div class="kicker">Lesson 5 · Screen</div><h1>Locks too quickly? Let's fix it</h1></div></div>
+  <div class="rule ">😤 The most common complaint! The screen turns off by itself after a few seconds — but it's easy to change.</div><div class="grid" style="--cols:1.4fr 1fr"><div class="card " ><h2><span class="ic">⏱️</span> Step by step</h2><ol class="steps"><li>I open <b>Settings ⚙️</b>.</li><li>I go to <b>“Display”</b>.</li><li>I find <b>“Screen timeout”</b> or <b>“Auto lock”</b>.</li><li>I choose a longer time — e.g. <b>2 or 5 minutes</b>.</li></ol></div><div class="card " ><h2><span class="ic">💡</span> Good to know</h2><p class="big">A longer time = more convenient, but it uses <b>a little more battery</b>. 2 minutes is a good balance.</p></div></div>
+</section>
+<section class="slide">
+  <div class="head"><div class="badge">4</div><div><div class="kicker">Lesson 5 · Brightness</div><h1>Easy on the eyes — day &amp; night</h1></div></div>
+  <div class="grid" style="--cols:1.4fr 1fr"><div class="card " ><h2><span class="ic">☀️</span> Brightness</h2><ul class="tips"><li>I swipe my finger <b>from top to bottom</b> and move the <b>☀️</b> slider.</li><li><b>Auto brightness:</b> adjusts itself to the light in the room.</li><li>In the sun I turn it up, at home I turn it down.</li></ul></div><div class="card " ><h2><span class="ic">🌙</span> Night mode</h2><ul class="tips"><li><b>Night light:</b> warmer (yellowish) colours in the evening — <b>rests the eyes</b>.</li><li><b>Dark mode:</b> black background, less light in the eyes.</li><li>Settings → Display → “Night light” / “Dark theme”.</li></ul></div></div>
+</section>
+<section class="slide">
+  <div class="head"><div class="badge">5</div><div><div class="kicker">Lesson 5 · Battery</div><h1>Make it last longer</h1></div></div>
+  <div class="grid" style="--cols:1.4fr 1fr"><div class="card " ><h2><span class="ic">🔋</span> Power saving</h2><ul class="tips"><li><b>What it does:</b> cuts things running “in the background” → lasts longer.</li><li><b>Where:</b> Settings → Battery → <b>“Power saving”</b>.</li><li><b>When:</b> when the battery is low and I have no charger nearby.</li><li>It may turn on <b>by itself</b> below e.g. 20%.</li></ul></div><div class="card check" ><h2><span class="ic">❓</span> Check questions</h2><ul class="qs"><li>Does your battery run out too quickly?</li><li>Have you seen the percentage (%) indicator at the top?</li><li>Do you charge it every night?</li></ul></div></div>
+</section>
+<section class="slide">
+  <div class="head"><div class="badge">6</div><div><div class="kicker">Lesson 5 · Charging</div><h1>Powerbank &amp; good habits</h1></div></div>
+  <div class="grid" style="--cols:1.4fr 1fr"><div class="card " ><h2><span class="ic">🔌</span> The pocket spare battery</h2><ul class="tips"><li><b>Powerbank:</b> a battery we carry around that charges the phone <b>on the move</b>.</li><li>Depending on its size, it charges the phone <b>several times</b> (a chunky one ~4-5 times).</li><li>Useful on trips, outdoors, in hospital — wherever there's no socket.</li></ul></div><div class="card " ><h2><span class="ic">💚</span> A good charging habit</h2><p class="big">It doesn't need to drop to <b>0%</b>. The battery is “happier” when kept around <b>20%–80%</b>. It's fine if it sometimes fills to 100%.</p></div></div>
+</section>
+<section class="slide">
+  <div class="head"><div class="badge">7</div><div><div class="kicker">Lesson 5 · The battery ages</div><h1>Normal wear &amp; good news</h1></div></div>
+  <div class="grid" style="--cols:1.4fr 1fr"><div class="card " ><h2><span class="ic">📉</span> It gets “tired” over the years</h2><ul class="tips"><li>Every battery <b>holds less</b> over time (degrades). It's <b>normal</b> — you haven't broken anything.</li><li>Solution: a <b>battery replacement</b> (at a technician) or a new phone.</li><li>A sign: it runs out much faster than when it was new.</li></ul></div><div class="card " ><h2><span class="ic">🇪🇺</span> Good news from Europe</h2><p class="big">From <b>2027</b>, a new European law requires new phones to have a battery that is <b>easy to replace</b> — like in the old days. The future is more convenient.</p></div></div>
+</section>
+<section class="slide">
+  <div class="head"><div class="badge">8</div><div><div class="kicker">Lesson 5 · Cables</div><h1>Type-C: one cable for everything</h1></div></div>
+  <div class="rule ">🔌 Europe set <b>one common charger</b>: <b>USB-C (Type-C)</b>.</div><div class="grid" style="--cols:1.4fr 1fr"><div class="card " ><h2><span class="ic">🧩</span> What it means for me</h2><ul class="tips"><li>From <b>the end of 2024</b>, new phones &amp; tablets in the EU charge with <b>Type-C</b> — even <b>iPhones</b>.</li><li><b>One cable</b> for phone, tablet, many laptops, even shavers/toothbrushes.</li><li><b>Fewer cables</b> at home, less clutter.</li></ul></div><div class="card " ><h2><span class="ic">📖</span> Etymology</h2><div class="etym"><div class="row"><b>USB:</b> a worldwide standard for connecting devices.</div><div class="row"><b>Type-C:</b> the plug that goes in either way round — there's no “upside down”.</div></div></div></div>
+</section>
+<section class="slide">
+  <div class="head"><div class="badge">9</div><div><div class="kicker">Lesson 5 · Security</div><h1>Locking my phone</h1></div></div>
+  <div class="grid" style="--cols:1.4fr 1fr"><div class="card " ><h2><span class="ic">🔐</span> Ways to lock</h2><ul class="tips"><li><b>Why:</b> if it's lost or stolen, nobody else can get into our things.</li><li><b>PIN</b> (4-6 digits): simple &amp; secure.</li><li><b>Fingerprint</b> 👆 or <b>face</b>: unlocks instantly.</li><li>Settings → <b>Security</b> → “Screen lock”.</li></ul></div><div class="card " ><h2><span class="ic">💡</span> Tip</h2><p class="big">Choose a PIN you remember, but <b>not</b> 1234 or your birth year. Keep it somewhere safe — not stuck on the phone.</p></div></div>
+</section>
+<section class="slide">
+  <div class="head"><div class="badge">10</div><div><div class="kicker">Lesson 5 · Recap</div><h1>What we take away from today</h1></div></div>
+  <div class="grid" style="--cols:1.4fr 1fr"><div class="card " ><h2><span class="ic">✅</span> We fixed it</h2><ul class="tips"><li>The screen no longer locks instantly.</li><li>I adjust brightness &amp; night light.</li><li>I know about battery saving &amp; the powerbank.</li><li>I lock it with a PIN or fingerprint.</li></ul></div><div class="card " ><h2><span class="ic">🎯</span> Goal</h2><p class="big">The phone works for you — not you for the phone. Everything changes in Settings.</p></div><div class="refs"><span class="lbl">See / practise in the app</span><span class="ref"><b>Settings &amp; troubleshooting:</b> <code>/modules/module9</code></span></div></div>
+</section>
+</div>
+<nav class="nav">
+  <button id="prev">← Previous</button>
+  <div class="dots" id="dots"></div>
+  <button id="next">Next →</button>
+</nav>
+<script>
+const slides=[...document.querySelectorAll('.slide')];
+const dotsWrap=document.getElementById('dots'),cur=document.getElementById('cur');
+const prevBtn=document.getElementById('prev'),nextBtn=document.getElementById('next');
+let i=0;
+slides.forEach((_,n)=>{const d=document.createElement('button');d.className='dot'+(n===0?' active':'');
+  d.setAttribute('aria-label','Slide '+(n+1));d.addEventListener('click',()=>go(n));dotsWrap.appendChild(d)});
+const dots=[...dotsWrap.children];
+function go(n){i=Math.max(0,Math.min(slides.length-1,n));
+  slides.forEach((s,k)=>s.classList.toggle('active',k===i));
+  dots.forEach((d,k)=>d.classList.toggle('active',k===i));
+  cur.textContent=i+1;prevBtn.disabled=i===0;nextBtn.disabled=i===slides.length-1;slides[i].scrollTop=0}
+prevBtn.addEventListener('click',()=>go(i-1));nextBtn.addEventListener('click',()=>go(i+1));
+document.addEventListener('keydown',e=>{
+  const t=e.target;
+  if(t instanceof HTMLElement && (t.isContentEditable || ['INPUT','TEXTAREA','SELECT','BUTTON','A'].includes(t.tagName))) return;
+  if(e.key==='ArrowRight'||e.key==='PageDown'||e.key===' '){go(i+1);e.preventDefault()}
+  if(e.key==='ArrowLeft'||e.key==='PageUp'){go(i-1);e.preventDefault()}
+  if(e.key==='Home')go(0);if(e.key==='End')go(slides.length-1)});
+let x0=null,y0=null;
+document.addEventListener('touchstart',e=>{x0=e.touches[0].clientX;y0=e.touches[0].clientY},{passive:true});
+document.addEventListener('touchend',e=>{if(x0===null)return;
+  const dx=e.changedTouches[0].clientX-x0,dy=e.changedTouches[0].clientY-y0;
+  if(Math.abs(dx)>50 && Math.abs(dx)>Math.abs(dy)*1.5)go(i+(dx<0?1:-1));
+  x0=null;y0=null},{passive:true});
+go(0);
+</script>
+</body>
+</html>

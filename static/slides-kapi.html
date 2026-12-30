@@ -146,6 +146,7 @@
   .counter { position: fixed; top: 16px; right: 22px; font-size: 15px; color: var(--muted); font-weight: 700; z-index: 50; }
 
   .hint { position: fixed; top: 16px; left: 22px; font-size: 13px; color: var(--muted); z-index: 50; }
+  .lang { position: fixed; top: 14px; right: 84px; z-index: 50; font-size: 13px; font-weight: 700; color: var(--accent); text-decoration: none; background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: .3em .7em; }
 
   /* ---------- Print (A4) ---------- */
   @media print {
@@ -156,11 +157,13 @@
     .card, .badge { box-shadow: none; }
     .refs code { white-space: normal; }
   }
+  @media print { .lang { display: none !important; } }
 </style>
 </head>
 <body>
 
 <div class="hint">← → ή κλικ για αλλαγή · Ctrl+P για εκτύπωση</div>
+<a class="lang" href="kapi/en/slides.html" title="English version">English</a>
 <div class="counter"><span id="cur">1</span> / 4</div>
 
 <div class="deck" id="deck">

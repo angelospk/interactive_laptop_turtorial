@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Digital Skills — 4 Lessons (KAPI)</title>
+<style>
+  :root {
+    --bg: #f4f1ea;
+    --ink: #1d2433;
+    --muted: #5a6478;
+    --card: #ffffff;
+    --line: #e2ddd2;
+    --accent: #2f6f6b;        /* changes per lesson */
+    --accent-soft: #e7f0ef;
+    --warn: #a81b28;
+    --shadow: 0 10px 30px rgba(20,28,46,.10);
+    --radius: 18px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    font-family: -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    -webkit-font-smoothing: antialiased;
+    line-height: 1.45;
+    overflow: hidden;
+  }
+
+  /* ---------- Deck ---------- */
+  .deck { height: 100vh; width: 100vw; position: relative; }
+  .slide {
+    position: absolute; inset: 0;
+    display: none;
+    padding: clamp(20px, 3.2vw, 56px) clamp(20px, 4vw, 80px) 88px;
+    overflow-y: auto;
+    animation: fade .35s ease;
+  }
+  .slide.active { display: block; }
+  @keyframes fade { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+  /* ---------- Header ---------- */
+  .head {
+    display: flex; align-items: center; gap: clamp(14px, 1.6vw, 24px);
+    border-bottom: 4px solid var(--accent);
+    padding-bottom: clamp(12px, 1.4vw, 20px);
+    margin-bottom: clamp(14px, 1.8vw, 26px);
+  }
+  .badge {
+    flex: none;
+    width: clamp(58px, 5.2vw, 88px); height: clamp(58px, 5.2vw, 88px);
+    border-radius: 20px;
+    background: var(--accent); color: #fff;
+    display: grid; place-items: center;
+    font-weight: 800; font-size: clamp(26px, 2.6vw, 42px);
+    box-shadow: var(--shadow);
+  }
+  .head h1 { font-size: clamp(26px, 3.1vw, 50px); letter-spacing: -.5px; line-height: 1.1; }
+  .head .kicker { color: var(--accent); font-weight: 700; font-size: clamp(14px, 1.3vw, 20px); text-transform: uppercase; letter-spacing: 1px; }
+
+  /* ---------- Grid ---------- */
+  .grid { display: grid; grid-template-columns: 1.45fr 1fr; gap: clamp(14px, 1.6vw, 26px); }
+  @media (max-width: 880px) { .grid { grid-template-columns: 1fr; } }
+
+  .card {
+    background: var(--card); border: 1px solid var(--line);
+    border-radius: var(--radius); padding: clamp(16px, 1.6vw, 26px);
+    box-shadow: var(--shadow);
+  }
+  .card h2 {
+    font-size: clamp(18px, 1.7vw, 27px); margin-bottom: .55em;
+    display: flex; align-items: center; gap: .5em;
+  }
+  .card h2 .ic { font-size: 1.15em; }
+
+  ul.tips { list-style: none; display: grid; gap: clamp(9px, .9vw, 15px); }
+  ul.tips li {
+    position: relative; padding-left: 1.9em;
+    font-size: clamp(16px, 1.45vw, 23px);
+  }
+  ul.tips li::before {
+    content: "✓"; position: absolute; left: 0; top: .02em;
+    color: var(--accent); font-weight: 900; font-size: 1.05em;
+  }
+  ul.tips li b { color: var(--ink); }
+  .muted { color: var(--muted); }
+
+  /* golden rule banner */
+  .rule {
+    background: var(--accent-soft); border: 2px solid var(--accent);
+    border-radius: 14px; padding: clamp(12px,1.2vw,18px) clamp(14px,1.4vw,22px);
+    font-size: clamp(16px, 1.5vw, 24px); font-weight: 700; color: var(--accent);
+    margin-bottom: clamp(12px,1.4vw,20px);
+    display: flex; gap: .6em; align-items: flex-start;
+  }
+  .rule.warn { background: #fbecee; border-color: var(--warn); color: var(--warn); }
+
+  /* etymology */
+  .etym { display: grid; gap: clamp(8px,.8vw,13px); }
+  .etym .row { font-size: clamp(15px, 1.35vw, 21px); }
+  .etym .row b { color: var(--accent); }
+
+  /* check questions */
+  .check { background: #fff7e8; border: 1px solid #f0dcab; }
+  .check h2 { color: #9a6b00; }
+  .check ul { list-style: none; display: grid; gap: clamp(8px,.8vw,13px); }
+  .check li { font-size: clamp(15px, 1.35vw, 22px); padding-left: 1.6em; position: relative; }
+  .check li::before { content: "?"; position: absolute; left: 0; font-weight: 900; color: #c98a00; }
+
+  /* references */
+  .refs {
+    margin-top: clamp(14px, 1.6vw, 24px);
+    background: #eef1f6; border: 1px dashed #b9c2d4;
+    border-radius: 14px; padding: clamp(12px,1.2vw,18px) clamp(14px,1.4vw,22px);
+    font-size: clamp(13px, 1.15vw, 18px);
+  }
+  .refs .lbl { font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: .5px; font-size: .82em; margin-bottom: .4em; display: block; }
+  .refs code {
+    font-family: "SF Mono", ui-monospace, Menlo, Consolas, monospace;
+    background: #dde3ee; color: #2a3550; padding: .12em .5em; border-radius: 6px;
+    font-size: .92em; white-space: nowrap;
+  }
+  .refs .ref { display: inline-block; margin: .18em .55em .18em 0; }
+  .refs .ref b { color: var(--ink); }
+
+  /* ---------- Nav ---------- */
+  .nav {
+    position: fixed; left: 0; right: 0; bottom: 0;
+    height: 64px; background: rgba(255,255,255,.92);
+    backdrop-filter: blur(8px); border-top: 1px solid var(--line);
+    display: flex; align-items: center; justify-content: center; gap: 18px;
+    z-index: 50;
+  }
+  .nav button {
+    border: 1px solid var(--line); background: #fff; color: var(--ink);
+    font-size: 18px; font-weight: 700; cursor: pointer;
+    padding: 9px 20px; border-radius: 12px; transition: .15s;
+  }
+  .nav button:hover { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .nav button:disabled { opacity: .35; cursor: default; }
+  .nav button:disabled:hover { background: #fff; color: var(--ink); border-color: var(--line); }
+  .dots { display: flex; gap: 10px; align-items: center; }
+  .dot { width: 13px; height: 13px; border-radius: 50%; background: #cfd6e2; border: none; cursor: pointer; padding: 0; transition: .2s; }
+  .dot.active { background: var(--accent); transform: scale(1.25); }
+  .counter { position: fixed; top: 16px; right: 22px; font-size: 15px; color: var(--muted); font-weight: 700; z-index: 50; }
+
+  .hint { position: fixed; top: 16px; left: 22px; font-size: 13px; color: var(--muted); z-index: 50; }
+  .lang { position: fixed; top: 14px; right: 84px; z-index: 50; font-size: 13px; font-weight: 700; color: var(--accent); text-decoration: none; background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: .3em .7em; }
+
+  /* ---------- Print (A4) ---------- */
+  @media print {
+    body { overflow: visible; background: #fff; }
+    .deck { height: auto; }
+    .slide { display: block !important; position: static; height: auto; min-height: 0; page-break-after: always; padding: 18mm 14mm; box-shadow: none; animation: none; }
+    .nav, .counter, .hint { display: none !important; }
+    .card, .badge { box-shadow: none; }
+    .refs code { white-space: normal; }
+  }
+  @media print { .lang { display: none !important; } }
+</style>
+</head>
+<body>
+
+<div class="hint">← → or click to change · Ctrl+P to print</div>
+<a class="lang" href="../../slides-kapi.html" title="Greek version">Greek</a>
+<div class="counter"><span id="cur">1</span> / 4</div>
+
+<div class="deck" id="deck">
+
+  <!-- ===================== LESSON 1 ===================== -->
+  <section class="slide active" style="--accent:#2f6f6b">
+    <div class="head">
+      <div class="badge">1</div>
+      <div>
+        <div class="kicker">The first steps</div>
+        <h1>Mouse, Keyboard &amp; Screen</h1>
+      </div>
+    </div>
+
+    <div class="rule">🖐️ Golden rule: Nothing breaks. The computer waits for <b>you</b> — no rush.</div>
+
+    <div class="grid">
+      <div class="card">
+        <h2><span class="ic">💡</span> Basic tips</h2>
+        <ul class="tips">
+          <li><b>Left click</b> = select / open. <b>Double click</b> = open a file. <b>Right click</b> = shows a menu with options.</li>
+          <li>Press and hold, then drag to move something.</li>
+          <li><b>Make the letters bigger:</b> Settings → Accessibility → Text size (up to 225%).</li>
+          <li><b>Magnifier:</b> press the <b>⊞ Windows</b> key together with <b>+</b>.</li>
+          <li>Made a mistake? <b>Undo (Ctrl + Z)</b> puts it back.</li>
+        </ul>
+      </div>
+      <div>
+        <div class="card">
+          <h2><span class="ic">📖</span> Etymology</h2>
+          <div class="etym">
+            <div class="row"><b>Mouse</b>: from its shape — with a “tail” for the cable.</div>
+            <div class="row"><b>Keyboard</b>: from the “keys”.</div>
+            <div class="row"><b>Cursor</b>: Latin for “the one who runs” across the screen.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid" style="margin-top: clamp(14px,1.6vw,24px)">
+      <div class="card check">
+        <h2><span class="ic">❓</span> Check questions (to see where we are)</h2>
+        <ul>
+          <li>Have you used a mouse before? Can you tell left click from right click?</li>
+          <li>Can you read the letters on the screen clearly, or do we need to enlarge them?</li>
+          <li>Do you know how to open a program with a double click?</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h2><span class="ic">🎯</span> Lesson goal</h2>
+        <p style="font-size:clamp(16px,1.45vw,23px)">To feel comfortable with the mouse and keyboard, and to adjust the screen so we can see comfortably.</p>
+      </div>
+    </div>
+
+    <div class="refs">
+      <span class="lbl">See more in the app</span>
+      <span class="ref"><b>Mouse &amp; Click:</b> <code>/modules/module1</code></span>
+      <span class="ref"><b>Keyboard:</b> <code>/modules/module2</code></span>
+      <span class="ref"><b>Windows:</b> <code>/modules/module3</code></span>
+      <span class="ref"><b>Library — Accessibility:</b> <code>/library/esm001/esm001-c1-s4</code></span>
+    </div>
+  </section>
+
+  <!-- ===================== LESSON 2 ===================== -->
+  <section class="slide" style="--accent:#1f5fa8">
+    <div class="head">
+      <div class="badge">2</div>
+      <div>
+        <div class="kicker">Internet &amp; Communication</div>
+        <h1>Google, Email &amp; Video calls</h1>
+      </div>
+    </div>
+
+    <div class="rule">📶 With <b>Wi-Fi</b> at home the internet is free — you don't use up data from your phone.</div>
+
+    <div class="grid">
+      <div class="card">
+        <h2><span class="ic">💡</span> Basic tips</h2>
+        <ul class="tips">
+          <li><b>Google search:</b> type whatever you want and press Enter — e.g. “pharmacy on duty”.</li>
+          <li><b>Email:</b> the <b>@</b> separates the name from the company — e.g. <i>onoma@gmail.com</i>.</li>
+          <li><b>Video call</b> with Viber or Messenger: free, and you see faces — ideal for grandchildren.</li>
+          <li>Send a <b>photo</b> by tapping the paperclip 📎 or the photo icon.</li>
+          <li>Don't remember an address? That's fine — search on Google with words.</li>
+        </ul>
+      </div>
+      <div>
+        <div class="card">
+          <h2><span class="ic">📖</span> Etymology</h2>
+          <div class="etym">
+            <div class="row"><b>Internet</b>: “inter” (between) + “network” = between networks.</div>
+            <div class="row"><b>Email</b>: short for “electronic mail”.</div>
+            <div class="row"><b>Google</b>: from “googol”, a huge number.</div>
+            <div class="row"><b>Wi-Fi</b>: a brand name for wireless connection.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid" style="margin-top: clamp(14px,1.6vw,24px)">
+      <div class="card check">
+        <h2><span class="ic">❓</span> Check questions</h2>
+        <ul>
+          <li>Do you have your own email? Do you use it?</li>
+          <li>Do you video call your children/grandchildren? On which app?</li>
+          <li>Have you ever searched for something on Google yourself?</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h2><span class="ic">🎯</span> Lesson goal</h2>
+        <p style="font-size:clamp(16px,1.45vw,23px)">To find information on Google and to communicate with our loved ones by email and video call.</p>
+      </div>
+    </div>
+
+    <div class="refs">
+      <span class="lbl">See more in the app</span>
+      <span class="ref"><b>Browsing:</b> <code>/modules/module5</code></span>
+      <span class="ref"><b>Email:</b> <code>/modules/module6</code></span>
+      <span class="ref"><b>Video call:</b> <code>/modules/module11</code></span>
+      <span class="ref"><b>Library — Internet:</b> <code>/library/esm002/esm002-c1-s2</code></span>
+      <span class="ref"><b>Communication:</b> <code>/library/eapsi001/eapsi001-c1-s3</code></span>
+    </div>
+  </section>
+
+  <!-- ===================== LESSON 3 ===================== -->
+  <section class="slide" style="--accent:#a81b28">
+    <div class="head">
+      <div class="badge">3</div>
+      <div>
+        <div class="kicker">Safety &amp; Scams</div>
+        <h1>How to avoid being scammed</h1>
+      </div>
+    </div>
+
+    <div class="rule warn">🛡️ The golden rule: A bank, AADE (tax office), DEI (electricity) <b>NEVER</b> ask for your password, PIN or OTP by message or phone.</div>
+
+    <div class="grid">
+      <div class="card">
+        <h2><span class="ic">🚩</span> Signs of a scam</h2>
+        <ul class="tips">
+          <li><b>Rush &amp; fear:</b> “within 48 hours”, “it will be cut off today”, “your account is blocked”.</li>
+          <li>A <b>link</b> asking for passwords or a “small payment” (e.g. €0.79 for a parcel).</li>
+          <li><b>“Hi mum, I changed my number, send money”</b> → call the real number first.</li>
+          <li>Strange address: e.g. <i>aade-epistrofi.gr</i> instead of the correct <i>gov.gr</i>.</li>
+        </ul>
+      </div>
+      <div>
+        <div class="card" style="--accent:#a81b28; border-color:#a81b28">
+          <h2 style="color:#a81b28"><span class="ic">✅</span> The right habit</h2>
+          <p style="font-size:clamp(16px,1.5vw,24px); font-weight:600">Don't tap links in messages. Go in <b>yourself</b>: type <i>gov.gr</i> yourself or open the <b>official bank app</b>.</p>
+        </div>
+        <div class="card" style="margin-top:clamp(12px,1.4vw,20px)">
+          <h2><span class="ic">📖</span> Etymology</h2>
+          <div class="etym">
+            <div class="row" style="--accent:#a81b28"><b>Phishing</b>: from “fishing” — they cast you a “bait”.</div>
+            <div class="row" style="--accent:#a81b28"><b>OTP</b>: One-Time Password = a <b>single-use</b> password.</div>
+            <div class="row" style="--accent:#a81b28"><b>Password</b>: a “key word”.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid" style="margin-top: clamp(14px,1.6vw,24px)">
+      <div class="card check">
+        <h2><span class="ic">❓</span> Check questions</h2>
+        <ul>
+          <li>Have you ever received a suspicious message/call? What did you do?</li>
+          <li>Do you know what an OTP is? Do you ever give it to whoever calls you?</li>
+          <li>Do you tap links from SMS/Viber, or do you go in yourself?</li>
+        </ul>
+      </div>
+      <div class="card" style="--accent:#a81b28; border-color:#a81b28; background:#fbecee">
+        <h2 style="color:#a81b28"><span class="ic">🎮</span> Practice: “Scam or Not?”</h2>
+        <p style="font-size:clamp(16px,1.45vw,23px)">Play 28 realistic scenarios together (email, SMS, Viber, phone) and learn the signs. Offline: <b>/apates</b></p>
+      </div>
+    </div>
+
+    <div class="refs">
+      <span class="lbl">See more in the app</span>
+      <span class="ref"><b>Practice (public):</b> <code>/apates</code></span>
+      <span class="ref"><b>Email scams:</b> <code>/modules/module10/scam-spotter-email</code></span>
+      <span class="ref"><b>SMS scams:</b> <code>/modules/module10/scam-spotter-sms</code></span>
+      <span class="ref"><b>e-Banking &amp; passwords:</b> <code>/modules/module8</code></span>
+      <span class="ref"><b>Library — Cybersecurity:</b> <code>/library/esm005/esm005-c1-s2</code></span>
+    </div>
+  </section>
+
+  <!-- ===================== LESSON 4 ===================== -->
+  <section class="slide" style="--accent:#6b3fa0">
+    <div class="head">
+      <div class="badge">4</div>
+      <div>
+        <div class="kicker">Digital everyday life</div>
+        <h1>gov.gr, Services &amp; Help (AI)</h1>
+      </div>
+    </div>
+
+    <div class="rule">🔄 When something “gets stuck”: turn it off &amp; on again (restart) — it solves half the problems.</div>
+
+    <div class="grid">
+      <div class="card">
+        <h2><span class="ic">💡</span> Basic tips</h2>
+        <ul class="tips">
+          <li><b>gov.gr:</b> appointments, certificates, prescriptions — with your <b>TaxisNet</b> details. Always go in by typing “gov.gr” yourself.</li>
+          <li><b>AI assistant</b> (e.g. ChatGPT): ask as if you were talking to a person — “how do I send a photo on Viber?”.</li>
+          <li>Double-check anything important AI tells you — it can make mistakes.</li>
+          <li><b>Ask for help without shame</b> — every beginner started here.</li>
+        </ul>
+      </div>
+      <div>
+        <div class="card">
+          <h2><span class="ic">📖</span> Etymology</h2>
+          <div class="etym">
+            <div class="row" style="--accent:#6b3fa0"><b>Software</b>: the “soft” part (programs), as opposed to “hardware”.</div>
+            <div class="row" style="--accent:#6b3fa0"><b>Artificial Intelligence</b> (AI): “artificial” = made by humans.</div>
+            <div class="row" style="--accent:#6b3fa0"><b>Robot</b>: from the Czech “robota” = work/forced labour.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid" style="margin-top: clamp(14px,1.6vw,24px)">
+      <div class="card check">
+        <h2><span class="ic">❓</span> Check questions</h2>
+        <ul>
+          <li>Do you have TaxisNet details? Have you ever logged in to gov.gr?</li>
+          <li>Have you tried an AI assistant? What would you want it for?</li>
+          <li>What would you like to do online that you don't know how to do yet?</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h2><span class="ic">🎯</span> Lesson goal</h2>
+        <p style="font-size:clamp(16px,1.45vw,23px)">To handle simple online tasks (gov.gr) on our own and to know where to ask for help when we get stuck.</p>
+      </div>
+    </div>
+
+    <div class="refs">
+      <span class="lbl">See more in the app</span>
+      <span class="ref"><b>Government services:</b> <code>/modules/module12</code></span>
+      <span class="ref"><b>AI assistants:</b> <code>/modules/module13</code></span>
+      <span class="ref"><b>Troubleshooting:</b> <code>/modules/module9</code></span>
+      <span class="ref"><b>Library — Useful sites:</b> <code>/library/esm002/esm002-c3-s3</code></span>
+      <span class="ref"><b>Troubleshooting:</b> <code>/library/esm006/esm006-c1-s1</code></span>
+    </div>
+  </section>
+
+</div>
+
+<nav class="nav">
+  <button id="prev">← Previous</button>
+  <div class="dots" id="dots"></div>
+  <button id="next">Next →</button>
+</nav>
+
+<script>
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  const dotsWrap = document.getElementById('dots');
+  const cur = document.getElementById('cur');
+  const prevBtn = document.getElementById('prev');
+  const nextBtn = document.getElementById('next');
+  let i = 0;
+
+  slides.forEach((_, n) => {
+    const d = document.createElement('button');
+    d.className = 'dot' + (n === 0 ? ' active' : '');
+    d.setAttribute('aria-label', 'Slide ' + (n + 1));
+    d.addEventListener('click', () => go(n));
+    dotsWrap.appendChild(d);
+  });
+  const dots = Array.from(dotsWrap.children);
+
+  function go(n) {
+    i = Math.max(0, Math.min(slides.length - 1, n));
+    slides.forEach((s, k) => s.classList.toggle('active', k === i));
+    dots.forEach((d, k) => d.classList.toggle('active', k === i));
+    cur.textContent = i + 1;
+    prevBtn.disabled = i === 0;
+    nextBtn.disabled = i === slides.length - 1;
+    slides[i].scrollTop = 0;
+  }
+
+  prevBtn.addEventListener('click', () => go(i - 1));
+  nextBtn.addEventListener('click', () => go(i + 1));
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') { go(i + 1); e.preventDefault(); }
+    if (e.key === 'ArrowLeft'  || e.key === 'PageUp')  { go(i - 1); e.preventDefault(); }
+    if (e.key === 'Home') go(0);
+    if (e.key === 'End') go(slides.length - 1);
+  });
+
+  // swipe (tablet)
+  let x0 = null;
+  document.addEventListener('touchstart', e => x0 = e.touches[0].clientX, { passive: true });
+  document.addEventListener('touchend', e => {
+    if (x0 === null) return;
+    const dx = e.changedTouches[0].clientX - x0;
+    if (Math.abs(dx) > 50) go(i + (dx < 0 ? 1 : -1));
+    x0 = null;
+  }, { passive: true });
+
+  go(0);
+</script>
+</body>
+</html>
