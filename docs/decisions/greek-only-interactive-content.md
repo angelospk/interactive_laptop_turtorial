@@ -2,6 +2,11 @@
 
 _2026-07-22. Αφορά το issue C3. Ελήφθη με best-practice + codex review._
 
+> **Superseded (2026-12-30)** από το
+> [`bilingual-content.md`](bilingual-content.md): το site γίνεται δίγλωσσο
+> (ελληνικά στη ρίζα, αγγλικά στο `/en/`) και το lesson/θεωρία/UI περιεχόμενο
+> μεταφράζεται με locale overlays.
+
 ## Το όριο (τι μεταφράζεται και τι όχι)
 
 | Επίπεδο                                                                                                             | Localized (el + en);            | Πηγή                                                                                         |

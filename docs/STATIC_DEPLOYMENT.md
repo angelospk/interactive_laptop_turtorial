@@ -5,7 +5,7 @@ The learning app has **one repo and two builds**:
 | Build | Command | Host | What is inside |
 |---|---|---|---|
 | Server app | `bun run build` | Vercel (default) / Cloudflare preview | Login, admin, Turso progress API, all pages |
-| Static site | `bun run build:static` | GitHub Pages (`static-site/`) | Every content page prerendered; local-first progress in the browser |
+| Static site | `bun run build:static` | GitHub Pages at **https://laptop.haroldpoi.dev/** (`static-site/`) | Every content page prerendered; local-first progress in the browser |
 
 ## Static build
 
@@ -21,8 +21,9 @@ The learning app has **one repo and two builds**:
   `src/lib/localProgress.svelte.ts`), so a learner starts without login and the
   site works offline (service worker).
 - Server-only routes (`/api/**`, `/admin/**`) are not part of the static build.
-- `BASE_PATH` defaults to `/interactive_laptop_turtorial` (GitHub Pages project
-  URL). Set `BASE_PATH=''` for a custom domain or another subpath.
+- `BASE_PATH` defaults to `''` because the site is served from its custom domain
+  (`laptop.haroldpoi.dev`). Set `BASE_PATH=/interactive_laptop_turtorial` to
+  build for the GitHub Pages project URL instead.
 - `PUBLIC_API_BASE_URL` (compile-time, optional) points auth/progress calls to an
   external API origin. Empty = same-origin server build or local-only static build.
 
@@ -42,12 +43,16 @@ the repo at `/home/harold/backups/interactive-laptop-tutorial-2026-12-30/`.
 `.github/workflows/github-pages.yml` installs dependencies, runs the ID freeze
 test, builds the static site and publishes `static-site/` to GitHub Pages on
 every push to `main`. The repo variable `BASE_PATH` can override the base path
-(e.g. empty for a custom domain).
+(default empty). `static/CNAME` contains `laptop.haroldpoi.dev`; Cloudflare DNS
+has a DNS-only CNAME record `laptop → angelospk.github.io` in the
+`haroldpoi.dev` zone.
 
-## Known limits of this first static phase
+## Static site scope
 
-- English content is not translated yet: UI strings exist in `messages/en.json`,
-  but theory/lesson bodies are Greek. The `/en` URL layout, translation checks
-  and per-language catalogue arrive with the English phase.
-- Sign-in + cloud sync are not wired into the static build yet; the existing
-  server API (`/api/auth/*`, `/api/lessons/*`, `/api/user/device`) stays intact.
+- The static site is the production site. Existing users/history are not
+  relevant (the app was experimental), so progress lives only in `localStorage`;
+  sign-in/cloud sync is not part of the static build. The server build keeps
+  its existing API/admin routes for compatibility.
+- The bilingual (Greek root, English `/en/...`) edition, translation overlays
+  and untranslated-content fallback are described in
+  `docs/decisions/bilingual-content.md`.
