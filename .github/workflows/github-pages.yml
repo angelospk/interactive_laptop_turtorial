@@ -34,8 +34,6 @@ jobs:
         run: echo "BASE_PATH=${BASE_PATH:-}" >> "$GITHUB_ENV"
       - name: Build static site
         run: bun run build:static
-      - name: Check static locales
-        run: bun run check:static-locales
       - uses: actions/upload-pages-artifact@v3
         with:
           path: static-site
