@@ -1,31 +1,48 @@
 <script lang="ts">
 	import { untrack } from 'svelte';
-	import { findTarget } from '$lib/guides/target';
+	import { findTarget, type TargetAttribute } from '$lib/guides/target';
+	import type { Box } from '$lib/wizard/placeBubble';
 	/**
 	 * Darkens `container` except for its `[data-guide=target]` element, which gets
 	 * a thick yellow frame. Takes no clicks: the learner can still use the demo.
 	 * Tracks DOM, size, scroll and transition changes on demand instead of polling
 	 * every animation frame, so idle steps use zero main-thread CPU.
 	 */
-	let { container, target } = $props<{
+	let {
+		container,
+		target,
+		attribute = 'data-guide',
+		dim = true,
+		onBox
+	} = $props<{
 		container: HTMLElement | undefined;
 		target: string | null;
+		attribute?: TargetAttribute;
+		/** false = frame only, no dark cover. */
+		dim?: boolean;
+		/** Called wherever the measured box is set, including null. */
+		onBox?: (box: Box | null) => void;
 	}>();
 
-	type Box = { top: number; left: number; width: number; height: number };
 	let box = $state<Box | null>(null);
 
 	const PAD = 6;
 
+	function applyBox(next: Box | null) {
+		box = next;
+		untrack(() => onBox?.(next));
+	}
+
 	$effect(() => {
 		if (!container || !target) {
-			box = null;
+			applyBox(null);
 			return;
 		}
 		const root = container;
 		const currentTarget = target;
+		const currentAttribute = attribute;
 		// Never frame the old element under the new target's name.
-		box = null;
+		applyBox(null);
 
 		let rafId = 0;
 		let observedEl: HTMLElement | null = null;
@@ -34,7 +51,7 @@
 
 		function measure() {
 			rafId = 0;
-			const el = findTarget(root, currentTarget);
+			const el = findTarget(root, currentTarget, currentAttribute);
 			if (el !== observedEl) {
 				if (resizeObserver && observedEl) resizeObserver.unobserve(observedEl);
 				observedEl = el;
@@ -44,7 +61,7 @@
 			// Compare against the local snapshot so this effect never reads reactive `box`.
 			if (!sameBox(currentBox, next)) {
 				currentBox = next;
-				box = next;
+				applyBox(next);
 			}
 		}
 
@@ -63,7 +80,15 @@
 			childList: true,
 			subtree: true,
 			attributes: true,
-			attributeFilter: ['class', 'style', 'data-guide', 'hidden', 'open', 'aria-expanded']
+			attributeFilter: [
+				'class',
+				'style',
+				'data-guide',
+				'data-wizard-target',
+				'hidden',
+				'open',
+				'aria-expanded'
+			]
 		});
 
 		root.addEventListener('scroll', schedule, { capture: true, passive: true });
@@ -106,6 +131,7 @@
 {#if box}
 	<div
 		class="spotlight pointer-events-none absolute z-30 rounded-xl transition-all duration-300 motion-reduce:transition-none"
+		class:spotlight-no-dim={!dim}
 		style:top="{box.top}px"
 		style:left="{box.left}px"
 		style:width="{box.width}px"
@@ -124,5 +150,8 @@
 	.spotlight {
 		/* The "hole": everything outside the box is covered by its own shadow. */
 		box-shadow: 0 0 0 9999px rgb(15 23 42 / 0.55);
+	}
+	.spotlight.spotlight-no-dim {
+		box-shadow: none;
 	}
 </style>

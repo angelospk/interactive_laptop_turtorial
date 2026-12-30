@@ -21,9 +21,17 @@
 
 	// First-time device confirmation: logged-in user (server) or local-first visitor
 	// (static site) who hasn't picked a track yet.
+	// Shared links (/challenge, /playground, a lesson) should open straight away;
+	// the static dialog waits until the visitor reaches the home page.
+	const hideOnboardingOnRoute = $derived(
+		IS_STATIC_SITE &&
+			(page.route.id === '/challenge' ||
+				page.route.id === '/playground' ||
+				page.route.id === '/modules/[id]/[lesson]')
+	);
 	const needsDeviceOnboarding = $derived(
 		IS_STATIC_SITE
-			? localProgress.hydrated && !localProgress.preferredDevice
+			? localProgress.hydrated && !localProgress.preferredDevice && !hideOnboardingOnRoute
 			: !!data.user && !data.user.preferredDevice
 	);
 	// Lazy-load the onboarding dialog so returning users never download bits-ui Dialog on boot.

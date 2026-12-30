@@ -34,9 +34,11 @@
 		previousNavigableIndex
 	} from '$lib/lessons/lessonNavigation';
 	import { createLessonProgressQueue } from '$lib/lessons/lessonProgressQueue';
+	import { ActiveClock } from '$lib/lessons/activeClock';
 	import { localProgress } from '$lib/localProgress.svelte';
 	import { IS_STATIC_SITE, apiUrl } from '$lib/runtimeConfig';
 	import { localize } from '$lib/i18n/ui';
+	import ShareChallenge from '$lib/components/ShareChallenge.svelte';
 
 	// Shape of one lesson's progress: the stored row, or the optimistic update made here.
 	type LessonProgress = {
@@ -102,6 +104,14 @@
 	let currentLesson = $derived(lessons[currentLessonIndex]);
 	let currentNavigationPosition = $derived(navigationPosition(lessons, currentLessonIndex));
 	let totalNavigableLessons = $derived(navigableLessonCount(lessons));
+
+	const clock = new ActiveClock();
+	let lastRunSec = $state(0);
+
+	function restartClock() {
+		clock.reset();
+		clock.touch();
+	}
 
 	// Optimistic UI state
 	let localUpdates = $state<Record<string, LessonProgress>>({});
@@ -185,6 +195,8 @@
 		guidePracticeIds?: string[]
 	) {
 		if (lessonId !== currentLesson?.id) return;
+		const ms = clock.take();
+		lastRunSec = Math.round(ms / 1000);
 		practiceLessonIds = practiceAfterCompletion(practiceLessonIds, currentLesson, guidePracticeIds);
 		const mine = progressQueue.nextAttempt(lessonId);
 		forgetUnsaved(lessonId);
@@ -202,7 +214,7 @@
 
 		// Static site: save to the local-first store; no accounts or API needed.
 		if (IS_STATIC_SITE) {
-			localProgress.recordCompletion(lessonId, score);
+			localProgress.recordCompletion(lessonId, score, ms);
 			return;
 		}
 
@@ -261,6 +273,7 @@
 
 	async function handleRetry() {
 		retryEpoch++;
+		restartClock();
 		finishedHere = false;
 		forgetUnsaved(currentLesson.id);
 		justCompletedLessonId = null;
@@ -273,7 +286,7 @@
 		localUpdates = { ...localUpdates, [lessonId]: { completed: false } };
 
 		if (IS_STATIC_SITE) {
-			localProgress.removeProgress(lessonId);
+			localProgress.restart(lessonId);
 			return;
 		}
 
@@ -402,7 +415,10 @@
 		isFullscreen = !!document.fullscreenElement;
 	}
 	// Arriving already in fullscreen fires no change event.
-	onMount(handleFullscreenChange);
+	onMount(() => {
+		handleFullscreenChange();
+		restartClock();
+	});
 
 	// The lesson takes the whole screen. Title, instruction and the way to other
 	// lessons sit in a bar laid over its top edge — laid over, so showing and
@@ -433,6 +449,7 @@
 		send('arrive');
 		stuckRound = 0;
 		finishedHere = false;
+		restartClock();
 	}
 
 	async function openMenu() {
@@ -489,11 +506,18 @@
 	// On pointerup, not pointerdown: an arrival bar sits above the lesson, so
 	// putting it away moves the lesson up — after the click, never under it.
 	function onStagePointerUp() {
+		clock.touch();
 		send('stage-interact');
 	}
 
 	function onStageKeyDown(event: KeyboardEvent) {
+		clock.touch();
 		if (event.key !== 'Tab') send('stage-interact');
+	}
+
+	function onVisibilityChange() {
+		if (document.hidden) clock.pause();
+		else clock.touch();
 	}
 
 	// Scrolling up past the top of whatever is under the pointer means "show me".
@@ -595,7 +619,7 @@
 		if (event.key !== 'Tab' || !resultDialog) return;
 		const focusable = [
 			...resultDialog.querySelectorAll<HTMLElement>(
-				'button:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])'
+				'button:not([disabled]), a[href], input:not([disabled]), textarea:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])'
 			)
 		];
 		if (!focusable.length) return;
@@ -614,6 +638,7 @@
 
 <svelte:document
 	onfullscreenchange={handleFullscreenChange}
+	onvisibilitychange={onVisibilityChange}
 	onkeydown={showResultOverlay ? trapTab : undefined}
 />
 <svelte:window onpointermove={onWindowPointerMove} />
@@ -927,6 +952,17 @@
 							{/if}
 						{/if}
 					</div>
+
+					{#if IS_STATIC_SITE && isSuccess && currentLesson.lessonType !== 'guide' && currentLesson.lessonType !== 'reading'}
+						<div class="mt-6 w-full">
+							<ShareChallenge
+								lessonId={currentLesson.id}
+								{lessonTitle}
+								score={mergedProgress[currentLesson.id]?.score ?? 0}
+								durationSec={lastRunSec}
+							/>
+						</div>
+					{/if}
 				</div>
 			</div>
 		</div>

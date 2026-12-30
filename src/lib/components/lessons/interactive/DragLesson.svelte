@@ -1,8 +1,10 @@
 <script lang="ts">
-	import { onMount } from 'svelte';
 	import { toast } from 'svelte-sonner';
 	import type { Lesson } from '$lib/db/schema';
 	import LessonTemplate from '../LessonTemplate.svelte';
+	import LessonWizard from '../LessonWizard.svelte';
+	import { Button } from '$lib/components/ui/button';
+	import type { WizardStep } from '$lib/wizard/types';
 	import { coerceVariant, DRAG_THEMES, type DragTheme } from '$lib/lessons/gameConfig';
 	import { localize } from '$lib/i18n/ui';
 
@@ -148,6 +150,9 @@
 	let pieces = $state<Piece[]>([]);
 	let zones = $state<DropZone[]>([]);
 	let draggingItem: string | null = null;
+	let area = $state<HTMLElement>();
+	let wizard = $state<ReturnType<typeof LessonWizard>>();
+	let wizardOpen = $state(false);
 
 	function initGame() {
 		boardTheme = theme;
@@ -170,7 +175,30 @@
 		}
 	}
 
-	onMount(initGame);
+	initGame();
+
+	let wizardSteps = $derived.by((): WizardStep[] => {
+		const p = pieces.find((piece) => !piece.dropped);
+		if (!p || !p.target) return [];
+		const target = p.target;
+		return [
+			{
+				id: 'pick',
+				target: `piece-${p.id}`,
+				action: 'drag',
+				quiet: true,
+				task: { type: 'drag-start', where: { pieceId: p.id } }
+			},
+			{
+				id: 'drop',
+				target: `zone-${target}`,
+				action: 'drop',
+				text: localize('Πιάστε το και αφήστε το εδώ.'),
+				task: { type: 'dropped', where: { pieceId: p.id, ok: true } },
+				retryOn: [{ type: 'dropped', where: { ok: false } }]
+			}
+		];
+	});
 
 	function handleDragStart(e: DragEvent, pieceId: string) {
 		draggingItem = pieceId;
@@ -178,6 +206,7 @@
 			e.dataTransfer.setData('text/plain', pieceId);
 			e.dataTransfer.effectAllowed = 'move';
 		}
+		window.setTimeout(() => wizard?.report({ type: 'drag-start', pieceId }), 0);
 	}
 
 	function handleDragOver(e: DragEvent) {
@@ -196,9 +225,11 @@
 
 		if (piece && piece.target === targetId) {
 			piece.dropped = true;
+			wizard?.report({ type: 'dropped', pieceId: piece.id, ok: true });
 			checkCompletion();
 		} else {
 			toast.error(localize('Λάθος θέση! Προσπάθησε ξανά.', 'Wrong place! Try again.'));
+			wizard?.report({ type: 'dropped', ok: false });
 		}
 	}
 
@@ -211,12 +242,15 @@
 </script>
 
 <LessonTemplate {lesson} {onBack}>
-	<div class="flex min-h-[400px] flex-col gap-8 p-4">
-		<div class="mb-4 text-center">
+	<div class="relative flex min-h-[400px] flex-col gap-8 p-4" bind:this={area}>
+		<div class="mb-4 flex flex-col items-center gap-3 text-center">
 			<p class="text-lg text-slate-700">
 				{config.instructions ||
 					localize('Σύρετε τα αντικείμενα στη σωστή θέση.', 'Drag the items to the right place.')}
 			</p>
+			<Button variant="outline" class="min-h-12" onclick={() => (wizardOpen = true)}>
+				{localize('Δείξτε μου πώς', 'Show me how')}
+			</Button>
 		</div>
 
 		<div class="flex min-h-[100px] flex-wrap justify-center gap-4">
@@ -225,6 +259,7 @@
 					<div
 						draggable="true"
 						ondragstart={(e) => handleDragStart(e, piece.id)}
+						data-wizard-target={`piece-${piece.id}`}
 						class="h-20 w-20 {piece.color} flex cursor-grab items-center justify-center font-bold text-white shadow-md transition-transform select-none hover:scale-105"
 						class:rounded-md={piece.shapeClass === 'rounded-md'}
 						class:rounded-full={piece.shapeClass === 'rounded-full'}
@@ -252,6 +287,7 @@
 				<div
 					ondragover={handleDragOver}
 					ondrop={(e) => handleDrop(e, zone.id)}
+					data-wizard-target={`zone-${zone.id}`}
 					class="relative flex h-32 w-32 flex-col items-center justify-center border-4 border-dashed transition-colors
                     {zone.color || 'border-slate-300'}"
 					class:rounded-md={zone.shapeClass === 'rounded-md'}
@@ -289,5 +325,12 @@
 				</div>
 			{/each}
 		</div>
+		<LessonWizard
+			bind:this={wizard}
+			bind:open={wizardOpen}
+			container={area}
+			steps={wizardSteps}
+			lessonId={lesson.id}
+		/>
 	</div>
 </LessonTemplate>

@@ -17,6 +17,7 @@
 	// is still here, folded away under it, for whoever actually wants it.
 
 	import { Button } from '$lib/components/ui/button';
+	import HelperInsights from '$lib/components/HelperInsights.svelte';
 	import * as m from '$lib/paraglide/messages.js';
 	import { ArrowLeft, Check, Printer } from '@lucide/svelte';
 	import Monitor from '@lucide/svelte/icons/monitor';
@@ -170,11 +171,15 @@
 			</section>
 		{/if}
 
-		<!-- One sentence of reporting, not a dashboard. -->
-		<p class="mt-8 text-lg text-foreground">
-			{localize('Έχει ολοκληρώσει ', 'They have completed ')}<strong>{totals.completed}</strong
-			>{localize(` από ${totals.total} μαθήματα.`, ` of ${totals.total} lessons.`)}
-		</p>
+		{#if IS_STATIC_SITE}
+			<HelperInsights lessons={data.insightLessons} skipId={activity?.lesson.id ?? null} />
+		{:else}
+			<!-- One sentence of reporting, not a dashboard. -->
+			<p class="mt-8 text-lg text-foreground">
+				{localize('Έχει ολοκληρώσει ', 'They have completed ')}<strong>{totals.completed}</strong
+				>{localize(` από ${totals.total} μαθήματα.`, ` of ${totals.total} lessons.`)}
+			</p>
+		{/if}
 
 		<div class="mt-4 flex flex-wrap gap-3 print:hidden">
 			<Button

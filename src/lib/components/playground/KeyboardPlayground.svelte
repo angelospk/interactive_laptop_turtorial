@@ -1,7 +1,10 @@
 <script lang="ts">
 	import { onDestroy, tick } from 'svelte';
 	import { Check, Eraser, Sparkles } from '@lucide/svelte';
+	import { Button } from '$lib/components/ui/button';
 	import { localize } from '$lib/i18n/ui';
+	import LessonWizard from '../lessons/LessonWizard.svelte';
+	import type { WizardStep } from '$lib/wizard/types';
 	import {
 		GREEK_KEY_ROWS,
 		PRACTICE_PROMPTS,
@@ -35,6 +38,13 @@
 		enter: false
 	});
 	let activePrompt = $state<string | null>(null);
+	let area = $state<HTMLElement>();
+	let wizard = $state<ReturnType<typeof LessonWizard>>();
+	let wizardOpen = $state(false);
+	const keyboardSteps: WizardStep[] = [
+		{ id: 'type', target: 'pg-text', action: 'type', task: { type: 'pg-typed' } },
+		{ id: 'enter', target: 'pg-key-Enter', action: 'press', task: { type: 'pg-enter' } }
+	];
 
 	const characters = $derived(countCharacters(text));
 	const words = $derived(countWords(text));
@@ -97,6 +107,7 @@
 		caretStart = edit.cursor;
 		caretEnd = edit.cursor;
 		caretKnown = true;
+		if (edit.value.length > 0) wizard?.report({ type: 'pg-typed' });
 		await focusTextareaAt(edit.cursor);
 	}
 
@@ -112,6 +123,7 @@
 
 	function handleKeydown(event: KeyboardEvent) {
 		const id = resolveKeyId(event.key, event.code);
+		if (id === 'Enter') wizard?.report({ type: 'pg-enter' });
 
 		if (id) {
 			if (!pressedKeys.includes(id)) pressedKeys = [...pressedKeys, id];
@@ -186,6 +198,7 @@
 		}
 		if (key.action === 'enter') {
 			used.enter = true;
+			wizard?.report({ type: 'pg-enter' });
 			await applyEdit(insertAtCursor(text, '\n', start, end));
 			return;
 		}
@@ -263,7 +276,12 @@
 
 <svelte:window onkeydown={handleKeydown} onkeyup={handleKeyup} onblur={handleWindowBlur} />
 
-<div class="flex flex-col gap-6">
+<div class="relative flex flex-col gap-6" bind:this={area}>
+	<div class="flex justify-end">
+		<Button variant="outline" class="min-h-12" onclick={() => (wizardOpen = true)}>
+			{localize('Δείξτε μου πώς', 'Show me how')}
+		</Button>
+	</div>
 	<!-- Free typing area -->
 	<section
 		class="shadow-soft rounded-2xl border border-border bg-card p-5 sm:p-6"
@@ -295,9 +313,14 @@
 			autocapitalize="off"
 			spellcheck="false"
 			data-testid="typing-area"
+			data-wizard-target="pg-text"
 			onclick={rememberCaret}
 			onfocus={rememberCaret}
-			oninput={rememberCaret}
+			oninput={(event) => {
+				rememberCaret();
+				if ((event.currentTarget as HTMLTextAreaElement).value.length > 0)
+					wizard?.report({ type: 'pg-typed' });
+			}}
 			onkeyup={rememberCaret}
 			onselect={rememberCaret}
 		></textarea>
@@ -501,6 +524,7 @@
 							class="key kbd-key"
 							class:active
 							data-testid="key-{key.id}"
+							data-wizard-target={key.id === 'Enter' ? 'pg-key-Enter' : undefined}
 							data-pressed={active ? 'true' : 'false'}
 							aria-pressed={isToggleKey(key) ? togglePressed(key) : undefined}
 							onclick={() => pressKey(key)}
@@ -522,6 +546,7 @@
 			)}
 		</p>
 	</section>
+	<LessonWizard bind:this={wizard} bind:open={wizardOpen} container={area} steps={keyboardSteps} />
 </div>
 
 <style>

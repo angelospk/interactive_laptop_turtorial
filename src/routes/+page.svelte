@@ -8,7 +8,14 @@
 	import LogoutButton from '$lib/components/LogoutButton.svelte';
 	import LanguageToggle from '$lib/components/LanguageToggle.svelte';
 	import * as m from '$lib/paraglide/messages.js';
-	import { BookOpen, ArrowRight, Check, HeartHandshake, UserRound } from '@lucide/svelte';
+	import {
+		BookOpen,
+		ArrowRight,
+		Check,
+		HeartHandshake,
+		ShieldAlert,
+		UserRound
+	} from '@lucide/svelte';
 	import { reveal } from '$lib/actions/reveal';
 	import {
 		categoryTitle,
@@ -17,10 +24,15 @@
 		getModuleDevices,
 		getModuleCompletion,
 		isModuleForDevice,
+		type GroupedModules,
 		type ModuleDevice
 	} from '$lib/config/moduleOrganization';
 	import DeviceOnboarding from '$lib/components/DeviceOnboarding.svelte';
 	import ResumeCard from '$lib/components/ResumeCard.svelte';
+	import StarterCard from '$lib/components/StarterCard.svelte';
+	import LevelUpBanner from '$lib/components/LevelUpBanner.svelte';
+	import SkillLevelDialog from '$lib/components/SkillLevelDialog.svelte';
+	import { skillLevelLabel } from '$lib/components/SkillLevelPicker.svelte';
 	import LessonSteps from '$lib/components/LessonSteps.svelte';
 	import { moduleIcon } from '$lib/config/moduleIcons';
 	import { splitTrialTitle } from '$lib/utils/moduleTitle';
@@ -33,6 +45,9 @@
 	import { localProgress } from '$lib/localProgress.svelte';
 	import { IS_STATIC_SITE } from '$lib/runtimeConfig';
 	import { localize } from '$lib/i18n/ui';
+	import { pickStarterLesson, splitGroupsForLevel } from '$lib/homeLevel';
+
+	type HomeModule = { id: string; titleKey: string; descriptionKey: string | null };
 
 	// Cast messages to an indexable map to avoid indexing errors until types are generated
 	const messages = m as unknown as Record<string, (params?: Record<string, unknown>) => string>;
@@ -62,6 +77,8 @@
 	// Group name in a column of its own, its modules beside it.
 	const sectionClass =
 		'grid grid-cols-1 gap-5 py-8 lg:grid-cols-[13rem_minmax(0,1fr)] lg:gap-10 lg:py-10';
+	const quickLinkClass =
+		'inline-flex min-h-12 items-center rounded-lg px-2 text-base font-medium text-brand underline decoration-brand/40 underline-offset-4 hover:decoration-brand focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-brand';
 
 	// ── Device-aware prioritisation (ROADMAP Φάση 1) ──────────────────────────
 	const DEVICE_META: Record<ModuleDevice, { label: string }> = {
@@ -124,6 +141,30 @@
 			? { id: module.id, title: moduleTitle(module).title, ...lessonCount(module.id) }
 			: null;
 	});
+
+	// ── Skill levels (phase 2, static build) ───────────────────────────────────
+	let skillDialogOpen = $state(false);
+	let levelUpAccepted = $state(false);
+	const skillLevel = $derived(IS_STATIC_SITE ? localProgress.skillLevel : 'familiar');
+	const levelUpOffer = $derived(IS_STATIC_SITE ? localProgress.levelUpOffer : null);
+	const pendingHydration = $derived(IS_STATIC_SITE && !localProgress.hydrated);
+	const deviceMeta = $derived(preferredDevice ? DEVICE_META[preferredDevice] : null);
+	let groupSplit = $derived(
+		IS_STATIC_SITE
+			? splitGroupsForLevel(groupedModules, skillLevel)
+			: { open: groupedModules, folded: [] as GroupedModules<HomeModule>[] }
+	);
+	let openGroups = $derived(groupSplit.open);
+	let foldedGroups = $derived(groupSplit.folded);
+	let foldedModuleCount = $derived(
+		foldedGroups.reduce((count, group) => count + group.modules.length, 0)
+	);
+	let totalModuleCount = $derived((data.modules ?? []).length);
+	let starterLesson = $derived(
+		IS_STATIC_SITE && skillLevel === 'new'
+			? pickStarterLesson((data.lessons ?? []) as ResumeLesson[], progress, preferredDevice)
+			: null
+	);
 </script>
 
 <main class="min-h-[100dvh] bg-desk">
@@ -133,14 +174,16 @@
 			class="mb-10 grid grid-cols-[repeat(auto-fit,minmax(min(100%,10.5rem),1fr))] items-center gap-2 sm:flex sm:flex-wrap lg:mb-12 lg:justify-between lg:gap-4"
 		>
 			<div class="contents lg:flex lg:items-center lg:gap-2">
-				<Button
-					variant="ghost"
-					href={resolve('/library')}
-					class="-ms-1 h-11 justify-start gap-2 rounded-[10px] text-base hover:bg-foreground/5 has-[>svg]:px-1 sm:-ms-3 sm:has-[>svg]:px-3"
-				>
-					<BookOpen class="size-5 text-muted-foreground" strokeWidth={1.75} />
-					{localize('Βιβλιοθήκη', 'Library')}
-				</Button>
+				{#if !(IS_STATIC_SITE && skillLevel === 'new')}
+					<Button
+						variant="ghost"
+						href={resolve('/library')}
+						class="-ms-1 h-11 justify-start gap-2 rounded-[10px] text-base hover:bg-foreground/5 has-[>svg]:px-1 sm:-ms-3 sm:has-[>svg]:px-3"
+					>
+						<BookOpen class="size-5 text-muted-foreground" strokeWidth={1.75} />
+						{localize('Βιβλιοθήκη', 'Library')}
+					</Button>
+				{/if}
 				{#if data.user || IS_STATIC_SITE}
 					<Button
 						variant="ghost"
@@ -168,7 +211,10 @@
 					<h1 class="text-4xl leading-[1.1] font-semibold text-foreground sm:text-5xl">
 						{messages.app_title()}
 					</h1>
-					<p class="mt-3 text-lg text-muted-foreground sm:text-xl">
+					<p
+						class="mt-3 text-lg text-muted-foreground sm:text-xl"
+						class:invisible={pendingHydration}
+					>
 						{messages[subtitleKey]?.() ?? messages.app_subtitle()}
 					</p>
 				</div>
@@ -180,17 +226,6 @@
 					</p>
 				{/if}
 			</section>
-
-			{#if data.user || IS_STATIC_SITE}
-				<ResumeCard
-					last={resume.last}
-					next={resume.next}
-					gap={describeGap(resume.daysAway)}
-					finished={resume.finished}
-					{lessonTitle}
-					nextModule={nextModule ?? undefined}
-				/>
-			{/if}
 		</div>
 
 		<!-- Module grid, grouped into themed categories -->
@@ -283,14 +318,13 @@
 			</a>
 		{/snippet}
 
-		<div class="mt-4 divide-y divide-hairline">
-			<!-- "Για τη συσκευή σου" — device-aware prioritisation (not hiding, ROADMAP §1) -->
-			{#if preferredDevice}
-				{@const dm = DEVICE_META[preferredDevice]}
+		<!-- "Για τη συσκευή σου" — device-aware prioritisation (not hiding, ROADMAP §1) -->
+		{#snippet deviceSection()}
+			{#if preferredDevice && deviceMeta}
 				<section class={sectionClass}>
 					<div class="flex flex-wrap items-center justify-between gap-2 lg:block">
 						<h2 class="text-xl leading-7 font-semibold text-foreground">
-							{messages.for_your_device()} · {dm.label}
+							{messages.for_your_device()} · {deviceMeta.label}
 						</h2>
 						<Button
 							variant="outline"
@@ -309,7 +343,7 @@
 					{:else}
 						<p class="max-w-2xl text-base text-muted-foreground">
 							{localize('Τα ξεχωριστά μαθήματα για ', 'Separate lessons for ')}<strong
-								class="font-medium text-foreground">{dm.label}</strong
+								class="font-medium text-foreground">{deviceMeta.label}</strong
 							>
 							{localize(
 								'έρχονται σύντομα. Στο μεταξύ, όλα τα μαθήματα πιο κάτω ισχύουν και για τη δική σου συσκευή.',
@@ -319,8 +353,10 @@
 					{/if}
 				</section>
 			{/if}
+		{/snippet}
 
-			{#each groupedModules as group (group.category?.id)}
+		{#snippet groupSections(groups: GroupedModules<HomeModule>[])}
+			{#each groups as group (group.category?.id)}
 				<section class={sectionClass}>
 					<h2 class="text-xl leading-7 font-semibold text-foreground">
 						{group.category ? categoryTitle(group.category, m) : ''}
@@ -332,52 +368,192 @@
 					</div>
 				</section>
 			{/each}
+		{/snippet}
 
-			{#if preferredDevice && otherGroups.length}
-				<section class={sectionClass}>
-					<h2 class="text-xl leading-7 font-semibold text-foreground">
-						{messages.other_devices_heading()}
-					</h2>
-					<details class="rounded-[14px] border border-hairline bg-card">
-						<summary
-							class="flex min-h-14 cursor-pointer items-center justify-between gap-4 px-5 py-4 text-lg font-medium text-foreground focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-brand"
-						>
-							<span>{messages.other_modules_title()}</span>
-							<span class="text-base font-normal text-muted-foreground tabular-nums">
-								{otherModuleCount}
-							</span>
-						</summary>
-						<div class="space-y-8 border-t border-hairline px-5 py-6">
-							<p class="text-base text-muted-foreground">{messages.other_modules_hint()}</p>
-							{#each otherGroups as group (group.category?.id)}
-								<div>
-									<h3 class="text-lg leading-6 font-semibold text-foreground">
-										{group.category ? categoryTitle(group.category, m) : ''}
-									</h3>
-									<div class="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2">
-										{#each group.modules as module (module.id)}
-											{@render moduleCard(module)}
-										{/each}
+		<div class={pendingHydration ? 'invisible' : ''}>
+			<div data-reveal use:reveal>
+				{#if IS_STATIC_SITE && skillLevel === 'new' && starterLesson}
+					<StarterCard
+						lesson={starterLesson}
+						title={lessonTitle(starterLesson)}
+						started={resume.last !== null}
+					/>
+				{:else if data.user || IS_STATIC_SITE}
+					<ResumeCard
+						last={resume.last}
+						next={resume.next}
+						gap={describeGap(resume.daysAway)}
+						finished={resume.finished}
+						{lessonTitle}
+						nextModule={nextModule ?? undefined}
+					/>
+				{/if}
+			</div>
+
+			{#if IS_STATIC_SITE && (levelUpOffer || levelUpAccepted)}
+				<div class="mt-4">
+					<LevelUpBanner offer={levelUpOffer} onAccepted={() => (levelUpAccepted = true)} />
+				</div>
+			{/if}
+
+			{#if IS_STATIC_SITE}
+				<div class="mt-4 flex flex-wrap items-center justify-between gap-3">
+					<p class="text-base text-muted-foreground">
+						{#if localProgress.skill}
+							{localize('Επίπεδο: ', 'Level: ')}
+							<strong class="font-medium text-foreground">
+								{skillLevelLabel(localProgress.skill.level)}
+							</strong>
+						{:else}
+							{localize('Διάλεξε το επίπεδό σου', 'Choose your level')}
+						{/if}
+					</p>
+					<Button
+						variant="outline"
+						onclick={() => (skillDialogOpen = true)}
+						class="key h-12 px-4 text-base"
+					>
+						{localize('Αλλαγή επιπέδου', 'Change level')}
+					</Button>
+				</div>
+
+				{#if skillLevel === 'familiar'}
+					<nav aria-label={localize('Γρήγοροι σύνδεσμοι', 'Quick links')} class="mt-4">
+						<ul class="flex flex-wrap items-center gap-x-4 gap-y-1">
+							<li>
+								<a href={resolve('/library')} class={quickLinkClass}>
+									{localize('Βιβλιοθήκη', 'Library')}
+								</a>
+							</li>
+							<li>
+								<a href={resolve('/apates')} class={quickLinkClass}>
+									{localize('Απάτη ή Όχι;', 'Scam or Not?')}
+								</a>
+							</li>
+							<li>
+								<a href={resolve('/playground')} class={quickLinkClass}>
+									{localize('Ελεύθερη εξάσκηση', 'Free practice')}
+								</a>
+							</li>
+						</ul>
+					</nav>
+				{/if}
+			{/if}
+
+			<div class="mt-4 divide-y divide-hairline">
+				{#if IS_STATIC_SITE && skillLevel === 'new'}
+					<section class={sectionClass}>
+						<details class="rounded-[14px] border border-hairline bg-card">
+							<summary
+								class="flex min-h-14 cursor-pointer items-center justify-between gap-4 px-5 py-4 text-lg font-medium text-foreground focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-brand"
+							>
+								<span>{localize('Όλα τα μαθήματα', 'All lessons')}</span>
+								<span class="text-base font-normal text-muted-foreground tabular-nums">
+									{totalModuleCount}
+								</span>
+							</summary>
+							<div class="border-t border-hairline">
+								{@render deviceSection()}
+								{@render groupSections(groupedModules)}
+							</div>
+						</details>
+					</section>
+				{:else}
+					{@render deviceSection()}
+
+					{#if IS_STATIC_SITE && skillLevel === 'beginner'}
+						<section class={sectionClass}>
+							<a
+								href={resolve('/apates')}
+								class="group flex flex-col rounded-[14px] border border-hairline bg-card p-5 transition-colors duration-150 hover:border-foreground/30 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-brand"
+							>
+								<div class="flex gap-4">
+									<span class="key flex size-12 shrink-0 items-center justify-center">
+										<ShieldAlert class="size-6" strokeWidth={1.5} aria-hidden="true" />
+									</span>
+									<div class="min-w-0">
+										<h2 class="text-lg leading-6 font-semibold text-foreground sm:text-xl">
+											{localize('Απάτη ή Όχι;', 'Scam or Not?')}
+										</h2>
+										<p class="mt-1 text-base leading-6 text-muted-foreground">
+											{localize(
+												'Εξασκήσου να ξεχωρίζεις τις απάτες σε email, SMS και τηλεφωνικές κλήσεις.',
+												'Practice telling scams apart in emails, SMS and phone calls.'
+											)}
+										</p>
 									</div>
 								</div>
-							{/each}
-						</div>
-					</details>
-				</section>
+							</a>
+						</section>
+					{/if}
+
+					{@render groupSections(openGroups)}
+
+					{#if foldedGroups.length}
+						<section class={sectionClass}>
+							<details class="rounded-[14px] border border-hairline bg-card">
+								<summary
+									class="flex min-h-14 cursor-pointer items-center justify-between gap-4 px-5 py-4 text-lg font-medium text-foreground focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-brand"
+								>
+									<span>{localize('Περισσότερα μαθήματα', 'More lessons')}</span>
+									<span class="text-base font-normal text-muted-foreground tabular-nums">
+										{foldedModuleCount}
+									</span>
+								</summary>
+								<div class="border-t border-hairline">
+									{@render groupSections(foldedGroups)}
+								</div>
+							</details>
+						</section>
+					{/if}
+				{/if}
+
+				{#if preferredDevice && otherGroups.length}
+					<section class={sectionClass}>
+						<h2 class="text-xl leading-7 font-semibold text-foreground">
+							{messages.other_devices_heading()}
+						</h2>
+						<details class="rounded-[14px] border border-hairline bg-card">
+							<summary
+								class="flex min-h-14 cursor-pointer items-center justify-between gap-4 px-5 py-4 text-lg font-medium text-foreground focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-brand"
+							>
+								<span>{messages.other_modules_title()}</span>
+								<span class="text-base font-normal text-muted-foreground tabular-nums">
+									{otherModuleCount}
+								</span>
+							</summary>
+							<div class="space-y-8 border-t border-hairline px-5 py-6">
+								<p class="text-base text-muted-foreground">{messages.other_modules_hint()}</p>
+								{#each otherGroups as group (group.category?.id)}
+									<div>
+										<h3 class="text-lg leading-6 font-semibold text-foreground">
+											{group.category ? categoryTitle(group.category, m) : ''}
+										</h3>
+										<div class="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2">
+											{#each group.modules as module (module.id)}
+												{@render moduleCard(module)}
+											{/each}
+										</div>
+									</div>
+								{/each}
+							</div>
+						</details>
+					</section>
+				{/if}
+			</div>
+
+			{#if data.user || IS_STATIC_SITE}
+				<div class="mt-4 border-t border-hairline py-6 text-center">
+					<Button
+						variant="ghost"
+						onclick={() => (resetConfirmOpen = true)}
+						class="h-11 rounded-[10px] px-4 text-base text-muted-foreground hover:bg-foreground/5 hover:text-foreground"
+					>
+						{messages.progress_reset()}
+					</Button>
+				</div>
 			{/if}
 		</div>
-
-		{#if data.user || IS_STATIC_SITE}
-			<div class="mt-4 border-t border-hairline py-6 text-center">
-				<Button
-					variant="ghost"
-					onclick={() => (resetConfirmOpen = true)}
-					class="h-11 rounded-[10px] px-4 text-base text-muted-foreground hover:bg-foreground/5 hover:text-foreground"
-				>
-					{messages.progress_reset()}
-				</Button>
-			</div>
-		{/if}
 	</div>
 </main>
 
@@ -406,4 +582,7 @@
 <!-- Change-device modal, opened from the "Για τη συσκευή σου" chip -->
 {#if data.user || IS_STATIC_SITE}
 	<DeviceOnboarding bind:open={changeDeviceOpen} currentDevice={preferredDevice} dismissable />
+{/if}
+{#if IS_STATIC_SITE}
+	<SkillLevelDialog bind:open={skillDialogOpen} />
 {/if}

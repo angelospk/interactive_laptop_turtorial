@@ -24,6 +24,27 @@ describe('findTarget', () => {
 		expect(findTarget(root, 'x')).toBeNull();
 		expect(findTarget(root, 'y')).toBeNull();
 	});
+
+	it('finds targets by data-wizard-target when asked', () => {
+		document.body.innerHTML = `
+			<div id="root">
+				<button data-wizard-target="click-target" id="wizard">W</button>
+			</div>`;
+		const root = document.getElementById('root')!;
+		expect(findTarget(root, 'click-target')).toBeNull();
+		expect(findTarget(root, 'click-target', 'data-wizard-target')?.id).toBe('wizard');
+	});
+
+	it('keeps the two attributes separate', () => {
+		document.body.innerHTML = `
+			<div id="root">
+				<button data-guide="a" id="guide">G</button>
+				<button data-wizard-target="a" id="wizard">W</button>
+			</div>`;
+		const root = document.getElementById('root')!;
+		expect(findTarget(root, 'a', 'data-guide')?.id).toBe('guide');
+		expect(findTarget(root, 'a', 'data-wizard-target')?.id).toBe('wizard');
+	});
 });
 
 // A target can show up a moment after its step opens (a call's mute button

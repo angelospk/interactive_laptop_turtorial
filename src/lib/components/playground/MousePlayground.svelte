@@ -11,7 +11,10 @@
 		X,
 		ZoomIn
 	} from '@lucide/svelte';
+	import { Button } from '$lib/components/ui/button';
 	import { localize } from '$lib/i18n/ui';
+	import LessonWizard from '../lessons/LessonWizard.svelte';
+	import type { WizardStep } from '$lib/wizard/types';
 	import { scrollProgress } from './helpers';
 
 	const clickLabels = [
@@ -24,10 +27,32 @@
 	let clickCounts = $state([0, 0, 0]);
 	let lastClicked = $state<number | null>(null);
 	let totalClicks = $derived(clickCounts.reduce((sum, count) => sum + count, 0));
+	let area = $state<HTMLElement>();
+	let wizard = $state<ReturnType<typeof LessonWizard>>();
+	let wizardOpen = $state(false);
+	const touchScreen =
+		typeof window !== 'undefined' && window.matchMedia?.('(pointer: coarse)').matches;
+	const rightStep: WizardStep = {
+		id: 'right',
+		target: 'pg-right-click',
+		action: 'rightPress',
+		task: { type: 'pg-right-click' }
+	};
+	const mouseSteps: WizardStep[] = [
+		{ id: 'click', target: 'pg-click', action: 'press', task: { type: 'pg-click' } },
+		{
+			id: 'double',
+			target: 'pg-double-click',
+			action: 'doublePress',
+			task: { type: 'pg-double-click' }
+		},
+		...(touchScreen ? [] : [rightStep])
+	];
 
 	function handleSimpleClick(index: number) {
 		clickCounts[index] += 1;
 		lastClicked = index;
+		wizard?.report({ type: 'pg-click' });
 	}
 
 	// Διπλό κλικ
@@ -49,6 +74,7 @@
 		clearTimeout(folderClickTimer);
 		folderOpen = true;
 		folderHint = '';
+		wizard?.report({ type: 'pg-double-click' });
 	}
 
 	function resetFolder() {
@@ -73,6 +99,7 @@
 		event.preventDefault();
 		menuOpen = true;
 		rightClickMessage = '';
+		wizard?.report({ type: 'pg-right-click' });
 	}
 
 	function chooseMenuItem(item: 'copy' | 'zoom' | 'close') {
@@ -237,7 +264,12 @@
 
 <svelte:window onclick={handleWindowClick} onkeydown={handleWindowKeydown} />
 
-<div class="grid gap-5 lg:grid-cols-2">
+<div class="relative grid gap-5 lg:grid-cols-2" bind:this={area}>
+	<div class="flex justify-end lg:col-span-2">
+		<Button variant="outline" class="min-h-12" onclick={() => (wizardOpen = true)}>
+			{localize('Δείξτε μου πώς', 'Show me how')}
+		</Button>
+	</div>
 	<!-- 1. Απλό Κλικ -->
 	<section
 		class="station shadow-soft flex flex-col gap-4 rounded-2xl border border-border bg-card p-5 sm:p-6"
@@ -269,6 +301,7 @@
 					class:last-clicked={lastClicked === i}
 					data-tone={clickTones[i]}
 					data-testid="simple-click-{i + 1}"
+					data-wizard-target={i === 0 ? 'pg-click' : undefined}
 					onclick={() => handleSimpleClick(i)}
 				>
 					<span class="click-btn-label">{label}</span>
@@ -336,6 +369,7 @@
 				class:open={folderOpen}
 				aria-pressed={folderOpen}
 				data-testid="folder-button"
+				data-wizard-target="pg-double-click"
 				onclick={handleFolderClick}
 				ondblclick={openFolder}
 				onkeydown={handleFolderKeydown}
@@ -412,6 +446,7 @@
 				aria-haspopup="menu"
 				aria-expanded={menuOpen}
 				data-testid="right-click-card"
+				data-wizard-target="pg-right-click"
 				oncontextmenu={openContextMenu}
 				onclick={handleContextCardClick}
 			>
@@ -642,6 +677,7 @@
 			</div>
 		</div>
 	</section>
+	<LessonWizard bind:this={wizard} bind:open={wizardOpen} container={area} steps={mouseSteps} />
 </div>
 
 <style>

@@ -61,8 +61,8 @@
 				</h2>
 				<p class="mt-3">
 					{localize(
-						'Ο ιστότοπος δεν χρησιμοποιεί cookies παρακολούθησης, διαφημίσεις ή εργαλεία ανάλυσης επισκεπτών. Δεν παρακολουθούμε τι διαβάζετε ούτε πού πηγαίνετε.',
-						'This site does not use tracking cookies, advertising or visitor analytics. We do not track what you read or where you go.'
+						'Ο ιστότοπος δεν χρησιμοποιεί cookies παρακολούθησης ούτε διαφημίσεις. Ενδέχεται να χρησιμοποιούνται μόνο ανώνυμες, συγκεντρωτικές μετρήσεις χωρίς cookies (cookieless aggregate analytics) για να βλέπουμε ποια μαθήματα βοηθούν περισσότερο — χωρίς προσωπικά στοιχεία, χωρίς ονόματα και χωρίς παρακολούθηση μεταξύ ιστοτόπων.',
+						'This site does not use tracking cookies or advertising. Only anonymous, cookieless aggregate analytics may be used to see which lessons help most — without personal data, names, or cross-site tracking.'
 					)}
 				</p>
 			</section>
@@ -74,8 +74,8 @@
 				</h2>
 				<p class="mt-3">
 					{localize(
-						'Η πρόοδος των μαθημάτων, η επιλογή συσκευής, το μέγεθος γραμμάτων και η σίγαση του οδηγού αποθηκεύονται τοπικά στον φυλλομετρητή σας (localStorage). Εκεί μένουν και οι σελίδες που έχετε ανοίξει πρόσφατα, για να δουλεύει η λίστα «Εκτός σύνδεσης». Αυτά τα στοιχεία δεν αποστέλλονται σε εμάς.',
-						'Lesson progress, device choice, text size and guide mute setting are stored locally in your browser (localStorage). Recently opened pages are kept there too, so the offline list works. This data is not sent to us.'
+						'Η πρόοδος των μαθημάτων, η επιλογή συσκευής, το επίπεδο εξοικείωσης, το προαιρετικό μικρό όνομα που πληκτρολογείτε για κοινοποίηση πρόκλησης, το μέγεθος γραμμάτων και η σίγαση του οδηγού αποθηκεύονται τοπικά στον φυλλομετρητή σας (localStorage). Εκεί μένουν και οι σελίδες που έχετε ανοίξει πρόσφατα, για να δουλεύει η λίστα «Εκτός σύνδεσης». Αυτά τα στοιχεία δεν αποστέλλονται σε εμάς. Αν επιλέξετε να μοιραστείτε έναν σύνδεσμο πρόκλησης, ο ίδιος ο σύνδεσμος περιέχει το μάθημα, το σκορ, τον χρόνο και το μικρό όνομα (αν το γράψατε).',
+						'Lesson progress, device choice, skill level, the optional first name typed for sharing a challenge, text size and guide mute setting are stored locally in your browser (localStorage). Recently opened pages are kept there too, so the offline list works. This data is not sent to us. If you choose to share a challenge link, the link itself carries the lesson, score, time and first name (if you entered one).'
 					)}
 				</p>
 			</section>
@@ -87,8 +87,8 @@
 				</h2>
 				<p class="mt-3">
 					{localize(
-						'Για τη γραμματοσειρά φορτώνεται η υπηρεσία Google Fonts και κάποιες εικόνες ή βίντεο της θεωρίας μπορεί να φορτώνονται από εξωτερικούς εκπαιδευτικούς ιστότοπους. Όταν ανοίγετε τέτοιο περιεχόμενο, ο φυλλομετρητής σας συνδέεται απευθείας με τον πάροχο, ο οποίος μπορεί να βλέπει τη διεύθυνση IP σας σύμφωνα με τη δική του πολιτική απορρήτου. Το ίδιο ισχύει για τους συνδέσμους προς GitHub και Revolut όταν τους πατάτε.',
-						'The Google Fonts service is loaded for the typeface, and some theory images or videos may load from external educational websites. When you open such content, your browser connects directly to that provider, which may see your IP address under its own privacy policy. The same applies to the GitHub and Revolut links when you click them.'
+						'Για τη γραμματοσειρά φορτώνεται η υπηρεσία Google Fonts και κάποιες εικόνες ή βίντεο της θεωρίας μπορεί να φορτώνονται από εξωτερικούς εκπαιδευτικούς ιστότοπους. Όταν ανοίγετε τέτοιο περιεχόμενο, ο φυλλομετρητής σας συνδέεται απευθείας με τον πάροχο, ο οποίος μπορεί να βλέπει τη διεύθυνση IP σας σύμφωνα με τη δική του πολιτική απορρήτου. Το ίδιο ισχύει για τους συνδέσμους προς GitHub, Revolut και PayPal όταν τους πατάτε.',
+						'The Google Fonts service is loaded for the typeface, and some theory images or videos may load from external educational websites. When you open such content, your browser connects directly to that provider, which may see your IP address under its own privacy policy. The same applies to the GitHub, Revolut and PayPal links when you click them.'
 					)}
 				</p>
 			</section>

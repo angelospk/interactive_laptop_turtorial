@@ -1,11 +1,17 @@
 import type { GuideDefinition } from './types';
 
+export type TargetAttribute = 'data-guide' | 'data-wizard-target';
+
 /**
- * The step's `[data-guide]` element that is on screen. An app may render a
- * target twice, one copy per screen size; the hidden copy has no box.
+ * The step's target element that is on screen. An app may render a target
+ * twice, one copy per screen size; the hidden copy has no box.
  */
-export function findTarget(root: ParentNode, target: string): HTMLElement | null {
-	for (const el of root.querySelectorAll<HTMLElement>(`[data-guide="${target}"]`)) {
+export function findTarget(
+	root: ParentNode,
+	target: string,
+	attribute: TargetAttribute = 'data-guide'
+): HTMLElement | null {
+	for (const el of root.querySelectorAll<HTMLElement>(`[${attribute}="${target}"]`)) {
 		const r = el.getBoundingClientRect();
 		if (r.width > 0 || r.height > 0) return el;
 	}

@@ -656,6 +656,25 @@ describe('the result after a lesson', () => {
 		expect(document.querySelector('.lesson-nav')?.closest('[inert]')).not.toBeNull();
 	});
 
+	test('the server build does not show the static share panel', async () => {
+		vi.stubGlobal(
+			'fetch',
+			vi.fn(async () => ({
+				ok: true,
+				json: async () => ({ progress: { completed: true, score: 100 } })
+			}))
+		);
+		const screen = render(
+			LessonRunner as never,
+			{ lessons: clickOnly, progress: {}, startIndex: 0, moduleId: 'module-1' } as never
+		);
+		await screen.getByRole('button', { name: 'CLICK' }).click();
+		await expect.element(screen.getByRole('dialog', { name: /ολοκληρώθηκε/ })).toBeInTheDocument();
+		await expect
+			.element(screen.getByRole('button', { name: "Στείλ' το σε κάποιον" }))
+			.not.toBeInTheDocument();
+	});
+
 	test('a save that cannot reach the server says so, in Greek, and can be retried', async () => {
 		let online = false;
 		const fetchMock = vi.fn(async () => {

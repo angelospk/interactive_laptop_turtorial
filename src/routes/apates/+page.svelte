@@ -8,17 +8,21 @@
 	import { Card, CardContent, CardHeader, CardTitle } from '$lib/components/ui/card';
 	import { ShieldAlert, Mail, MessageSquare, MessageCircle, Phone } from 'lucide-svelte';
 	import { localize } from '$lib/i18n/ui';
+	import ShareChallenge from '$lib/components/ShareChallenge.svelte';
 
 	let { data } = $props();
 
 	// null = δείξε τη λίστα· αλλιώς ο δείκτης του τρέχοντος exercise
 	let selected = $state<number | null>(null);
 	let lastScore = $state<number | null>(null);
+	// Το exercise που μόλις τελείωσε· μένει και μετά το handleBack που σβήνει το selected.
+	let finishedIndex = $state<number | null>(null);
 
 	const exercises = $derived(data.exercises);
 
 	function start(i: number) {
 		lastScore = null;
+		finishedIndex = null;
 		selected = i;
 	}
 
@@ -26,6 +30,7 @@
 	// reading, and the list then remembers the score.
 	function handleComplete(score: number) {
 		lastScore = score;
+		finishedIndex = selected;
 	}
 
 	// Back on the list, the keyboard lands on the exercise they came from rather
@@ -99,17 +104,27 @@
 		</p>
 
 		{#if lastScore !== null}
-			<div
-				class="mb-6 rounded-lg border border-green-300 bg-green-50 px-4 py-3 text-green-800"
-				role="status"
-			>
-				{localize(
-					'Μπράβο! Ολοκληρώσατε με σκορ ',
-					'Well done! You completed it with a score of '
-				)}<strong>{lastScore}%</strong>{localize(
-					'. Δοκιμάστε ξανά ή κάντε την άλλη άσκηση.',
-					'. Try again or do the other exercise.'
-				)}
+			<div class="mb-6 rounded-lg border border-green-300 bg-green-50 px-4 py-3 text-green-800">
+				<p role="status">
+					{localize(
+						'Μπράβο! Ολοκληρώσατε με σκορ ',
+						'Well done! You completed it with a score of '
+					)}<strong>{lastScore}%</strong>{localize(
+						'. Δοκιμάστε ξανά ή κάντε την άλλη άσκηση.',
+						'. Try again or do the other exercise.'
+					)}
+				</p>
+				{#if finishedIndex !== null && exercises[finishedIndex]}
+					{@const finished = exercises[finishedIndex]}
+					<div class="mt-4 border-t border-green-300 pt-4">
+						<ShareChallenge
+							lessonId={finished.id}
+							lessonTitle={titleFor(finished)}
+							score={lastScore}
+							durationSec={0}
+						/>
+					</div>
+				{/if}
 			</div>
 		{/if}
 

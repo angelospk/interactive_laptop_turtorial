@@ -2,7 +2,10 @@
 	import { onMount } from 'svelte';
 	import type { Lesson } from '$lib/db/schema';
 	import LessonTemplate from '../LessonTemplate.svelte';
+	import LessonWizard from '../LessonWizard.svelte';
 	import Mole from './Mole.svelte';
+	import { Button } from '$lib/components/ui/button';
+	import type { WizardStep } from '$lib/wizard/types';
 	import * as m from '$lib/paraglide/messages.js';
 	import { toast } from 'svelte-sonner';
 	import { coerceVariant, CLICK_THEMES, type ClickTheme } from '$lib/lessons/gameConfig';
@@ -124,6 +127,13 @@
 	let targetX = $state(50);
 	let targetY = $state(50);
 
+	const wizardSteps: WizardStep[] = [
+		{ id: 'first', target: 'click-target', action: 'press', task: { type: 'target-hit' } }
+	];
+	let area = $state<HTMLElement>();
+	let wizard = $state<ReturnType<typeof LessonWizard>>();
+	let wizardOpen = $state(false);
+
 	// Get error message for wrong click type
 	// Every deferred callback is tracked so leaving the lesson cancels it. An
 	// uncancelled one fires from a destroyed component into the runner, which
@@ -198,6 +208,7 @@
 
 	function handleTargetClick() {
 		if (isComplete) return;
+		wizard?.report({ type: 'target-hit' });
 
 		// Play sound effect (optional, placeholder for now)
 		// new Audio('/pop.mp3').play().catch(() => {});
@@ -249,17 +260,24 @@
 				<p class="text-center text-xl leading-7 font-semibold text-foreground">
 					{config.instructions || localize('Κάντε κλικ στους στόχους.', 'Click the targets.')}
 				</p>
-				<div class="hud text-base text-muted-foreground tabular-nums">
+				<div class="hud flex-wrap items-center text-base text-muted-foreground tabular-nums">
 					<div>
 						{m.progress?.() || localize('Πρόοδος', 'Progress')}: {successfulClicks}/{targetCount}
 					</div>
 					<div>{m.score?.() || localize('Σκορ', 'Score')}: {score}</div>
+					{#if theme !== 'mixed'}
+						<Button variant="outline" class="min-h-12" onclick={() => (wizardOpen = true)}>
+							{localize('Δείξτε μου πώς', 'Show me how')}
+						</Button>
+					{/if}
 				</div>
 				<div
+					bind:this={area}
 					class="game-area relative flex-1 overflow-hidden rounded-[10px] border border-hairline {currentTheme.areaClass ??
 						''}"
 				>
 					<button
+						data-wizard-target="click-target"
 						class="target absolute flex items-center justify-center transition-transform duration-100 active:scale-95 {currentTheme.targetClass}"
 						style="left: {targetX}%; top: {targetY}%; {currentTheme.targetStyle ||
 							''} width: {currentTheme.size || '80px'}; height: {currentTheme.size || '80px'};"
@@ -300,6 +318,15 @@
 							{currentTheme.content}
 						{/if}
 					</button>
+					{#if theme !== 'mixed'}
+						<LessonWizard
+							bind:this={wizard}
+							bind:open={wizardOpen}
+							container={area}
+							steps={wizardSteps}
+							lessonId={lesson.id}
+						/>
+					{/if}
 				</div>
 			</div>
 		{/if}
