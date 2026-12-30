@@ -2,11 +2,13 @@
 	import { onDestroy } from 'svelte';
 	import type { Lesson } from '$lib/db/schema';
 	import LessonTemplate from '../LessonTemplate.svelte';
+	import LessonWizard from '../LessonWizard.svelte';
 	import { Input } from '$lib/components/ui/input';
 	import { Button } from '$lib/components/ui/button';
 	import { CheckCircle, Copy, Scissors, Clipboard } from 'lucide-svelte';
 	import { toast } from 'svelte-sonner';
 	import * as m from '$lib/paraglide/messages.js';
+	import type { WizardStep } from '$lib/wizard/types';
 	import { page } from '$app/state';
 	import { formatShortcut, type LearnerDevice } from '$lib/lessons/shortcuts';
 	import { localize } from '$lib/i18n/ui';
@@ -40,8 +42,38 @@
 	let sourceValue = $state(config.sampleText || config.sourceText || defaultSample);
 	let targetValue = $state('');
 	let completed = $state(false);
+	let area = $state<HTMLElement>();
+	let wizard = $state<ReturnType<typeof LessonWizard>>();
+	let wizardOpen = $state(false);
 
 	const isCopy = $derived(config.action === 'copy-paste');
+	const wizardSteps = $derived.by((): WizardStep[] => [
+		{
+			id: 'copy',
+			target: 'copy-source',
+			action: 'press',
+			text: isCopy
+				? localize(
+						`Επιλέξτε το κείμενο και πατήστε ${mod}+C για αντιγραφή.`,
+						`Select the text and press ${mod}+C to copy.`
+					)
+				: localize(
+						`Επιλέξτε το κείμενο και πατήστε ${mod}+X για αποκοπή.`,
+						`Select the text and press ${mod}+X to cut.`
+					),
+			task: { type: 'copied' }
+		},
+		{
+			id: 'paste',
+			target: 'paste-target',
+			action: 'type',
+			text: localize(
+				`Πατήστε στο δεύτερο πεδίο και πατήστε ${mod}+V για επικόλληση.`,
+				`Click the second field and press ${mod}+V to paste.`
+			),
+			task: { type: 'pasted' }
+		}
+	]);
 	const isCorrect = $derived(
 		isCopy
 			? targetValue === sourceValue
@@ -81,7 +113,7 @@
 </script>
 
 <LessonTemplate {lesson} {onBack}>
-	<div class="copy-paste-lesson mx-auto max-w-2xl">
+	<div class="copy-paste-lesson relative mx-auto max-w-2xl" bind:this={area}>
 		<div class="instruction-card mb-8 rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
 			<h3 class="mb-2 flex items-center gap-2 text-lg font-medium text-slate-900">
 				{#if isCopy}
@@ -111,6 +143,11 @@
 					)}<span class="font-bold">{mod}+V</span>{localize(' για επικόλληση.', ' to paste.')}
 				{/if}
 			</p>
+			<div class="mt-4 flex justify-end">
+				<Button variant="outline" class="min-h-12" onclick={() => (wizardOpen = true)}>
+					{localize('Δείξτε μου πώς', 'Show me how')}
+				</Button>
+			</div>
 		</div>
 
 		<div class="space-y-6">
@@ -122,6 +159,9 @@
 					id="copy-source"
 					type="text"
 					value={sourceValue}
+					data-wizard-target="copy-source"
+					oncopy={() => wizard?.report({ type: 'copied' })}
+					oncut={() => wizard?.report({ type: 'copied' })}
 					oninput={(e) => (sourceValue = e.currentTarget.value)}
 					readonly={isCopy}
 					class="h-14 bg-slate-50 p-4 font-mono text-xl"
@@ -146,6 +186,8 @@
 					id="copy-target"
 					type="text"
 					bind:value={targetValue}
+					data-wizard-target="paste-target"
+					onpaste={() => wizard?.report({ type: 'pasted' })}
 					onkeydown={(e) => {
 						if (e.key === 'Enter') checkAnswer();
 					}}
@@ -165,6 +207,13 @@
 				{/if}
 			</Button>
 		</div>
+		<LessonWizard
+			bind:this={wizard}
+			bind:open={wizardOpen}
+			container={area}
+			steps={wizardSteps}
+			lessonId={lesson.id}
+		/>
 	</div>
 </LessonTemplate>
 

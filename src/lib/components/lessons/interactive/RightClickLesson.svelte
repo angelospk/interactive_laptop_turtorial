@@ -2,6 +2,9 @@
 	import { onMount } from 'svelte';
 	import type { Lesson } from '$lib/db/schema';
 	import LessonTemplate from '../LessonTemplate.svelte';
+	import LessonWizard from '../LessonWizard.svelte';
+	import { Button } from '$lib/components/ui/button';
+	import type { WizardStep } from '$lib/wizard/types';
 	import * as m from '$lib/paraglide/messages.js';
 	import { fly } from 'svelte/transition';
 	import { coerceVariant, RIGHT_CLICK_THEMES, type RightClickTheme } from '$lib/lessons/gameConfig';
@@ -48,6 +51,19 @@
 	// lesson — being slow is not failing.
 
 	let targets = $state<{ id: number; x: number; y: number; revealed: boolean }[]>([]);
+	let firstUnrevealedId = $derived(targets.find((t) => !t.revealed)?.id ?? null);
+
+	const wizardSteps: WizardStep[] = [
+		{
+			id: 'first',
+			target: 'rclick-target',
+			action: 'rightPress',
+			task: { type: 'right-click-hit' }
+		}
+	];
+	let area = $state<HTMLElement>();
+	let wizard = $state<ReturnType<typeof LessonWizard>>();
+	let wizardOpen = $state(false);
 
 	// Every deferred callback is tracked so leaving the lesson cancels it. An
 	// uncancelled one fires from a destroyed component into the runner, which
@@ -92,6 +108,7 @@
 		if (target && !target.revealed) {
 			target.revealed = true;
 			successCount++;
+			wizard?.report({ type: 'right-click-hit' });
 			// Same 0-100 scale the learner sees in the HUD and at the end.
 			score = Math.round((successCount / targetCount) * 100);
 
@@ -141,7 +158,7 @@
 						)}
 				</p>
 				<div
-					class="hud mx-4 mt-4 flex justify-between rounded-lg bg-white/80 p-4 shadow-sm backdrop-blur"
+					class="hud mx-4 mt-4 flex flex-wrap items-center justify-between gap-3 rounded-lg bg-white/80 p-4 shadow-sm backdrop-blur"
 				>
 					<div class="font-bold text-slate-700">
 						{m.progress?.() || localize('Πρόοδος', 'Progress')}: {successCount}/{targetCount}
@@ -149,11 +166,15 @@
 					<div class="font-bold text-green-600">
 						{m.score?.() || localize('Σκορ', 'Score')}: {score}
 					</div>
+					<Button variant="outline" class="min-h-12" onclick={() => (wizardOpen = true)}>
+						{localize('Δείξτε μου πώς', 'Show me how')}
+					</Button>
 				</div>
 				<!-- simulated surface / mouse-skill drill: the mouse gesture is the lesson -->
 				<!-- svelte-ignore a11y_no_static_element_interactions -->
 				<div
 					class="game-area relative m-4 flex-1 overflow-hidden rounded-lg border-2 border-slate-200/50"
+					bind:this={area}
 					oncontextmenu={(e) => e.preventDefault()}
 				>
 					{#each targets as target (target.id)}
@@ -162,6 +183,9 @@
 						<div
 							class="absolute flex cursor-pointer flex-col items-center gap-2 transition-transform select-none hover:scale-110"
 							style="left: {target.x}%; top: {target.y}%;"
+							data-wizard-target={!target.revealed && target.id === firstUnrevealedId
+								? 'rclick-target'
+								: undefined}
 							oncontextmenu={(e) => handleRightClick(e, target.id)}
 						>
 							{#if target.revealed}
@@ -178,6 +202,13 @@
 							{/if}
 						</div>
 					{/each}
+					<LessonWizard
+						bind:this={wizard}
+						bind:open={wizardOpen}
+						container={area}
+						steps={wizardSteps}
+						lessonId={lesson.id}
+					/>
 				</div>
 			</div>
 		{/if}

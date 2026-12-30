@@ -21,12 +21,17 @@
 
 	// First-time device confirmation: logged-in user (server) or local-first visitor
 	// (static site) who hasn't picked a track yet.
-	// Shared links (/challenge, /playground, a lesson) should open straight away;
-	// the static dialog waits until the visitor reaches the home page.
+	// Shared/direct pages (/apates, /challenge, /playground, trust pages, a lesson)
+	// should open straight away without a blocking onboarding dialog; the static
+	// dialog waits until the visitor reaches the home page.
 	const hideOnboardingOnRoute = $derived(
 		IS_STATIC_SITE &&
-			(page.route.id === '/challenge' ||
+			(page.route.id === '/apates' ||
+				page.route.id === '/challenge' ||
 				page.route.id === '/playground' ||
+				page.route.id === '/about' ||
+				page.route.id === '/privacy' ||
+				page.route.id === '/terms' ||
 				page.route.id === '/modules/[id]/[lesson]')
 	);
 	const needsDeviceOnboarding = $derived(

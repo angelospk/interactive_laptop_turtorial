@@ -36,3 +36,52 @@ test('the score is reported the moment the drill is finished, once', async () =>
 	await new Promise((resolve) => setTimeout(resolve, 1600));
 	expect(onComplete).toHaveBeenCalledOnce();
 });
+
+// «Δείξτε μου πώς» looks at the message first, then at the answers, and stays on
+// screen without covering either.
+test('the helper shows the message, then the answers', async () => {
+	const screen = render(ScamSpotterLesson, { lesson, onComplete: vi.fn(), onBack: vi.fn() });
+	await screen.getByRole('button', { name: 'Δείξτε μου πώς' }).click();
+	const spotlight = screen.getByTestId('guide-spotlight');
+	await expect.element(spotlight).toHaveAttribute('data-target', 'scam-message');
+
+	await screen.getByRole('button', { name: 'Το είδα' }).click();
+	await expect.element(spotlight).toHaveAttribute('data-target', 'scam-verdict');
+
+	// Closed half-way and opened again, it starts from the message.
+	await screen.getByTestId('wizard-close').click();
+	await screen.getByRole('button', { name: 'Δείξτε μου πώς' }).click();
+	await screen.getByRole('button', { name: 'Το είδα' }).click();
+
+	await screen.getByRole('button', { name: /Απάτη$/ }).click();
+	await expect.element(screen.getByText('Σημάδια που το προδίδουν:')).toBeVisible();
+});
+
+test('a link inside the text is shown once, in place', async () => {
+	const link = 'elta-gr.info/telos';
+	const withLink = {
+		id: 'scam-2',
+		config: {
+			cards: [
+				{
+					channel: 'sms',
+					from: '+30 698 0000000 (άγνωστος)',
+					body: `Πληρώστε εδώ: ${link} σήμερα`,
+					link,
+					isScam: true,
+					redFlags: ['Άγνωστος σύνδεσμος'],
+					explanation: 'Απάτη.'
+				}
+			]
+		}
+	} as never;
+	const screen = render(ScamSpotterLesson, {
+		lesson: withLink,
+		onComplete: vi.fn(),
+		onBack: vi.fn()
+	});
+	const text = screen.getByTestId('device-sms').element().textContent ?? '';
+	expect(text.split(link)).toHaveLength(2);
+	expect(text).toContain(`Πληρώστε εδώ: ${link} σήμερα`);
+	expect(text).toContain('άγνωστος');
+});

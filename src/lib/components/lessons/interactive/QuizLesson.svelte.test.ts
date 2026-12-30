@@ -57,4 +57,25 @@ describe('QuizLesson', () => {
 		await new Promise((resolve) => setTimeout(resolve, 2000));
 		expect(onComplete).not.toHaveBeenCalled();
 	});
+
+	// The helper frames the first row but must not hint that it is the right one.
+	it('shows how, without giving the answer away', async () => {
+		const screen = render(QuizLesson, { lesson, onComplete: vi.fn(), onBack: vi.fn() } as never);
+		await screen.getByRole('button', { name: 'Δείξτε μου πώς' }).click();
+		await expect
+			.element(screen.getByTestId('guide-spotlight'))
+			.toHaveAttribute('data-target', 'quiz-option');
+		await expect
+			.element(screen.getByTestId('wizard-bubble'))
+			.toHaveTextContent('Διαβάστε όλες τις απαντήσεις');
+	});
+
+	it('a wrong answer is explained calmly and can be tried again', async () => {
+		const screen = render(QuizLesson, { lesson, onComplete: vi.fn(), onBack: vi.fn() } as never);
+		await screen.getByText('Ανοιχτό λουκέτο').click();
+		await screen.getByRole('button', { name: 'Υποβολή' }).click();
+		await expect.element(screen.getByText(/Δεν είναι αυτή/)).toBeVisible();
+		await screen.getByRole('button', { name: 'Δοκίμασε ξανά' }).click();
+		await expect.element(screen.getByRole('radio', { name: 'Ανοιχτό λουκέτο' })).not.toBeChecked();
+	});
 });

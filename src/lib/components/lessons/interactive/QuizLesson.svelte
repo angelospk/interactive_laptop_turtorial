@@ -1,13 +1,13 @@
 <script lang="ts">
 	import { Button } from '$lib/components/ui/button';
-	import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '$lib/components/ui/card';
-	import { RadioGroup, RadioGroupItem } from '$lib/components/ui/radio-group';
-	import { Label } from '$lib/components/ui/label';
-	import { CheckCircle2, XCircle, HelpCircle } from 'lucide-svelte';
-	import { toast } from 'svelte-sonner';
+	import { RadioGroup } from 'bits-ui';
+	import { tick } from 'svelte';
+	import { CircleCheck, CircleX } from 'lucide-svelte';
 	import type { Lesson } from '$lib/db/schema';
 	import * as m from '$lib/paraglide/messages.js';
 	import { localize } from '$lib/i18n/ui';
+	import type { WizardStep } from '$lib/wizard/types';
+	import LessonWizard from '../LessonWizard.svelte';
 
 	let { lesson, onComplete, onBack } = $props<{
 		lesson: Lesson;
@@ -43,6 +43,34 @@
 		return messages[key]?.() || key;
 	}
 
+	// Greek capitals for the rows, as on a printed quiz: Α, Β, Γ, Δ.
+	const letters = localize('ΑΒΓΔΕΖΗΘ', 'ABCDEFGH');
+
+	const wizardSteps: WizardStep[] = [
+		{
+			id: 'answer',
+			target: 'quiz-option',
+			action: 'press',
+			// Its own words: the shared «Πατήστε εδώ» would point at one answer as the right one.
+			text: localize(
+				'Διαβάστε όλες τις απαντήσεις. Μετά πατήστε αυτή που σας φαίνεται σωστή.',
+				'Read all the answers. Then press the one you think is right.'
+			),
+			task: { type: 'answer-picked' }
+		}
+	];
+	let area = $state<HTMLElement>();
+	// Picking an answer closes the helper instead of finishing it: its «Πολύ ωραία!»
+	// would sound like "correct" before the answer is submitted.
+	let wizardOpen = $state(false);
+
+	// Each step replaces the control that was just pressed; focus goes to what
+	// came in its place, so the keyboard and a screen reader follow.
+	let questionEl = $state<HTMLElement | null>(null);
+	let feedbackEl = $state<HTMLElement | null>(null);
+	let doneEl = $state<HTMLElement | null>(null);
+	const focusAfterUpdate = (el: () => HTMLElement | null) => tick().then(() => el()?.focus());
+
 	function handleSubmit() {
 		if (!selectedOption) return;
 
@@ -50,12 +78,8 @@
 		submitted = true;
 		isCorrect = !!option?.correct;
 
-		if (isCorrect) {
-			toast.success(t('very_good') || 'Correct!');
-			score++;
-		} else {
-			toast.error(t('wrong_answer') || 'Incorrect');
-		}
+		if (isCorrect) score++;
+		focusAfterUpdate(() => feedbackEl);
 	}
 
 	function handleNext() {
@@ -64,6 +88,7 @@
 			selectedOption = '';
 			submitted = false;
 			isCorrect = false;
+			focusAfterUpdate(() => questionEl);
 		} else {
 			finishQuiz();
 		}
@@ -76,6 +101,7 @@
 
 	function finishQuiz() {
 		quizComplete = true;
+		focusAfterUpdate(() => doneEl);
 		const finalScore = Math.round((score / questions.length) * 100);
 		finishTimer = setTimeout(() => {
 			onComplete(finalScore);
@@ -86,100 +112,238 @@
 		submitted = false;
 		selectedOption = '';
 		isCorrect = false;
+		focusAfterUpdate(() => questionEl);
 	}
 </script>
 
-<div class="flex min-h-[600px] w-full items-center justify-center bg-slate-50 p-4">
-	<Card class="w-full max-w-2xl shadow-lg">
-		<CardHeader class="rounded-t-lg bg-blue-600 text-white">
-			<CardTitle class="flex items-center gap-2 text-2xl">
-				<HelpCircle class="h-6 w-6" />
-				{t('quiz_title') || 'Quiz'}
-				{#if questions.length > 1}
-					<span class="ml-auto text-sm opacity-80">
-						{currentQuestionIndex + 1} / {questions.length}
-					</span>
-				{/if}
-			</CardTitle>
-		</CardHeader>
-		<CardContent class="space-y-8 p-8">
-			{#if !quizComplete}
-				<div class="text-xl font-medium text-slate-800">
-					{t(currentQuestion.text || currentQuestion.question || '')}
-				</div>
+<div class="flex min-h-full w-full justify-center bg-desk p-2 sm:p-4">
+	<div
+		class="flex w-full max-w-2xl flex-col self-start rounded-[14px] border border-hairline bg-card text-foreground"
+	>
+		<header
+			class="flex min-h-18 flex-wrap items-center gap-x-4 gap-y-2 border-b border-hairline px-4 py-3 sm:px-6"
+		>
+			<p class="text-lg font-semibold text-brand">{t('quiz_title')}</p>
+			{#if questions.length > 1 && !quizComplete}
+				<p class="text-base text-muted-foreground tabular-nums">
+					{localize('Ερώτηση', 'Question')}
+					{currentQuestionIndex + 1}
+					{localize('από', 'of')}
+					{questions.length}
+				</p>
+			{/if}
+			{#if !quizComplete && !submitted}
+				<Button
+					variant="outline"
+					class="ml-auto min-h-12 text-base"
+					onclick={() => (wizardOpen = true)}
+				>
+					{localize('Δείξτε μου πώς', 'Show me how')}
+				</Button>
+			{/if}
+		</header>
 
-				<RadioGroup bind:value={selectedOption} class="space-y-4" disabled={submitted}>
-					{#each currentQuestion.options as option (option.id)}
-						<div
-							class="flex items-center space-x-2 rounded-lg border p-4 transition-colors hover:bg-slate-50
-                            {submitted && option.id === selectedOption
+		<div bind:this={area} class="relative space-y-6 px-4 py-6 sm:px-6">
+			{#if !quizComplete}
+				<h2
+					bind:this={questionEl}
+					tabindex="-1"
+					id="quiz-question"
+					class="text-2xl leading-snug font-semibold focus-visible:outline-none"
+				>
+					{t(currentQuestion.text || currentQuestion.question || '')}
+				</h2>
+
+				<RadioGroup.Root
+					bind:value={selectedOption}
+					onValueChange={() => (wizardOpen = false)}
+					disabled={submitted}
+					aria-labelledby="quiz-question"
+					class="grid gap-3"
+				>
+					{#each currentQuestion.options as option, i (option.id)}
+						{@const verdict =
+							submitted && option.id === selectedOption
 								? option.correct
-									? 'border-green-500 bg-green-50'
-									: 'border-red-500 bg-red-50'
-								: ''}
-                            {selectedOption === option.id
-								? 'border-blue-500 ring-1 ring-blue-500'
-								: 'border-slate-200'}
-                        "
+									? 'correct'
+									: 'wrong'
+								: undefined}
+						<!-- While the helper is open, the first row leaves room under it for the
+						     bubble, which would otherwise hide the other answers. -->
+						<RadioGroup.Item
+							value={option.id}
+							data-verdict={verdict}
+							data-wizard-target={i === 0 ? 'quiz-option' : undefined}
+							class="key quiz-option {i === 0 && wizardOpen ? 'mb-52' : ''}"
 						>
-							<RadioGroupItem value={option.id} id={option.id} />
-							<Label for={option.id} class="flex-1 cursor-pointer text-lg font-normal">
-								{t(option.text)}
-							</Label>
-							{#if submitted && option.id === selectedOption}
-								{#if option.correct}
-									<CheckCircle2 class="h-6 w-6 text-green-600" />
-								{:else}
-									<XCircle class="h-6 w-6 text-red-600" />
-								{/if}
+							<span class="quiz-letter" aria-hidden="true">{letters[i] ?? i + 1}</span>
+							<span class="min-w-0 flex-1 [overflow-wrap:anywhere]">{t(option.text)}</span>
+							{#if verdict === 'correct'}
+								<CircleCheck class="size-7 shrink-0" aria-hidden="true" />
+							{:else if verdict === 'wrong'}
+								<CircleX class="size-7 shrink-0" aria-hidden="true" />
+							{:else}
+								<span class="quiz-dot" aria-hidden="true"></span>
 							{/if}
-						</div>
+						</RadioGroup.Item>
 					{/each}
-				</RadioGroup>
+				</RadioGroup.Root>
 
 				{#if submitted}
 					<div
-						class="rounded-lg p-4 {isCorrect
-							? 'bg-green-100 text-green-800'
-							: 'bg-red-100 text-red-800'} animate-in fade-in slide-in-from-top-2"
+						bind:this={feedbackEl}
+						tabindex="-1"
+						class="flex items-start gap-3 rounded-[14px] border-2 p-4 text-lg leading-relaxed focus-visible:outline-none {isCorrect
+							? 'border-green-700 bg-green-50 text-green-950'
+							: 'border-amber-700 bg-amber-50 text-amber-950'}"
 					>
-						<p class="mb-1 font-bold">
-							{isCorrect ? t('correct_answer') || 'Correct!' : t('wrong_answer') || 'Incorrect'}
-						</p>
-						{#if currentQuestion.explanation}
-							<p>{t(currentQuestion.explanation || '')}</p>
+						{#if isCorrect}
+							<CircleCheck class="mt-0.5 size-6 shrink-0" aria-hidden="true" />
+						{:else}
+							<CircleX class="mt-0.5 size-6 shrink-0" aria-hidden="true" />
 						{/if}
+						<div class="min-w-0">
+							<p class="font-semibold">
+								{isCorrect
+									? t('correct_answer')
+									: localize(
+											'Δεν είναι αυτή. Δοκιμάστε ξανά, με την ησυχία σας.',
+											'Not this one. Try again, in your own time.'
+										)}
+							</p>
+							{#if currentQuestion.explanation}
+								<p class="mt-1">{t(currentQuestion.explanation)}</p>
+							{/if}
+						</div>
 					</div>
 				{/if}
 			{:else}
-				<div class="text-center">
-					<h2 class="mb-4 text-2xl font-bold text-slate-800">Quiz Completed!</h2>
-					<p class="text-xl">Score: {score} / {questions.length}</p>
+				<div class="py-8 text-center">
+					<CircleCheck class="mx-auto mb-4 size-14 text-success" aria-hidden="true" />
+					<h2
+						bind:this={doneEl}
+						tabindex="-1"
+						class="mb-2 text-2xl font-semibold focus-visible:outline-none"
+					>
+						{localize('Το κουίζ ολοκληρώθηκε', 'Quiz completed')}
+					</h2>
+					<p class="text-xl">
+						{localize('Σωστές απαντήσεις:', 'Correct answers:')}
+						{score} / {questions.length}
+					</p>
 				</div>
 			{/if}
-		</CardContent>
-		<CardFooter class="flex justify-between rounded-b-lg border-t bg-slate-50 p-6">
-			<Button variant="ghost" onclick={onBack}>
-				{t('back') || 'Back'}
-			</Button>
+			<LessonWizard
+				bind:open={wizardOpen}
+				container={area}
+				steps={wizardSteps}
+				lessonId={lesson.id}
+			/>
+		</div>
+
+		<footer class="flex items-center justify-between gap-3 border-t border-hairline p-4 sm:px-6">
+			<Button variant="ghost" class="min-h-12 text-lg" onclick={onBack}>{t('back')}</Button>
 
 			{#if !quizComplete}
 				{#if !submitted}
-					<Button size="lg" onclick={handleSubmit} disabled={!selectedOption}>
-						{t('submit_answer') || 'Submit Answer'}
-					</Button>
+					<button
+						type="button"
+						class="key key-primary min-h-14 px-8 text-lg font-semibold"
+						onclick={handleSubmit}
+						disabled={!selectedOption}
+					>
+						{t('submit_answer')}
+					</button>
 				{:else if isCorrect}
-					<Button size="lg" onclick={handleNext}>
+					<button
+						type="button"
+						class="key key-primary min-h-14 px-8 text-lg font-semibold"
+						onclick={handleNext}
+					>
 						{currentQuestionIndex < questions.length - 1
 							? localize('Επόμενη ερώτηση', 'Next question')
 							: localize('Τέλος', 'Finish')}
-					</Button>
+					</button>
 				{:else}
-					<Button size="lg" variant="secondary" onclick={handleRetry}>
-						{t('try_again') || 'Try Again'}
-					</Button>
+					<button
+						type="button"
+						class="key key-primary min-h-14 px-8 text-lg font-semibold"
+						onclick={handleRetry}
+					>
+						{t('try_again')}
+					</button>
 				{/if}
 			{/if}
-		</CardFooter>
-	</Card>
+		</footer>
+	</div>
 </div>
+
+<style>
+	/* The rows are rendered by bits-ui, hence :global. `.key` in layout.css gives
+	   the face and the press; the states below only recolour it. */
+	:global(button.key.quiz-option) {
+		display: flex;
+		width: 100%;
+		min-height: 4rem;
+		align-items: center;
+		gap: 0.875rem;
+		padding: 0.625rem 1rem 0.75rem 0.75rem;
+		border-width: 2px;
+		text-align: start;
+		font-size: 1.125rem;
+		line-height: 1.4;
+		cursor: pointer;
+	}
+	:global(button.key.quiz-option:disabled) {
+		--key-face: var(--card);
+		color: var(--foreground);
+		cursor: default;
+	}
+	:global(button.key.quiz-option[data-state='checked']) {
+		--key-face: oklch(0.965 0.02 259);
+		--key-border: var(--brand);
+	}
+	:global(button.key.quiz-option[data-verdict='correct']) {
+		--key-face: oklch(0.96 0.035 155);
+		--key-border: var(--success);
+		color: oklch(0.32 0.08 155);
+	}
+	:global(button.key.quiz-option[data-verdict='wrong']) {
+		--key-face: oklch(0.97 0.03 75);
+		--key-border: oklch(0.5 0.12 60);
+		color: oklch(0.36 0.08 60);
+	}
+
+	.quiz-letter {
+		display: grid;
+		place-items: center;
+		flex: none;
+		inline-size: 2.5rem;
+		block-size: 2.5rem;
+		border-radius: 0.5rem;
+		background: var(--desk);
+		font-size: 1.25rem;
+		font-weight: 600;
+	}
+	:global(.quiz-option[data-state='checked'] > .quiz-letter) {
+		background: var(--brand);
+		color: var(--brand-foreground);
+	}
+	:global(.quiz-option[data-verdict='correct'] > .quiz-letter) {
+		background: var(--success);
+	}
+	:global(.quiz-option[data-verdict='wrong'] > .quiz-letter) {
+		background: oklch(0.5 0.12 60);
+	}
+
+	.quiz-dot {
+		flex: none;
+		inline-size: 1.5rem;
+		block-size: 1.5rem;
+		border: 2px solid var(--muted-foreground);
+		border-radius: 999px;
+	}
+	:global(.quiz-option[data-state='checked'] > .quiz-dot) {
+		border: 7px solid var(--brand);
+	}
+</style>

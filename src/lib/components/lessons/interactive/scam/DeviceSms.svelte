@@ -1,102 +1,79 @@
 <script lang="ts">
 	/**
-	 * DeviceSms — presentational-only SMS chrome for the scam-spotter exercise.
-	 *
-	 * Renders the SAME phishing SMS the way it actually appears on the two phone
-	 * families the seniors use: Android (Google Messages) vs iPhone (iOS Messages).
-	 * The point is recognition: a scam looks slightly different per device, but the
-	 * red flags (sender, link, urgency) are the same. This component knows nothing
-	 * about scoring or goals — ScamSpotterLesson opts in via `card.deviceVariant`.
-	 *
-	 * Deliberately NOT wired into ScamSpotterLesson here (parallel-agent protocol):
-	 * the integrator adds the small `{:else if}` branch described in the manifest.
+	 * An SMS the way it appears on the two phone families the learners use:
+	 * Android (Google Messages) and iPhone (iOS Messages). A scam looks slightly
+	 * different on each, but its red flags (sender, link, urgency) are the same.
+	 * Presentational only: ScamSpotterLesson owns the answer and the score.
 	 */
-	import { MessageSquare } from 'lucide-svelte';
+	import { ChevronLeft, EllipsisVertical } from 'lucide-svelte';
 	import { localize } from '$lib/i18n/ui';
+	import MessageText from './MessageText.svelte';
+	import PhoneStatusBar from './PhoneStatusBar.svelte';
+	import ReplyBar from './ReplyBar.svelte';
+	import SenderAvatar from './SenderAvatar.svelte';
 
 	let {
 		deviceVariant = 'android',
 		from,
+		note,
 		body,
 		link,
-		time = '9:41'
+		time = '10:42'
 	}: {
-		/** Which phone chrome to mimic. */
+		/** Which phone to mimic. */
 		deviceVariant?: 'android' | 'ios';
-		/** Sender name / shortcode shown in the SMS header. */
+		/** Sender name or number shown in the header. */
 		from: string;
-		/** Message text. */
+		/** What the phone adds about the sender, e.g. «άγνωστος». */
+		note?: string;
 		body: string;
-		/** Optional link surfaced inside the bubble (mono, blue). */
 		link?: string;
-		/** Received-time label shown under the bubble. */
+		/** Clock on the phone, and the time the message came in. */
 		time?: string;
 	} = $props();
 
 	const isIos = $derived(deviceVariant === 'ios');
-	// Android shows a round monogram avatar; take the first visible glyph.
-	const monogram = $derived((from?.trim()?.[0] ?? '?').toUpperCase());
 </script>
 
-<div
-	data-testid="device-sms"
-	data-variant={deviceVariant}
-	class="overflow-hidden {isIos ? 'bg-white' : 'bg-slate-50'}"
->
+<div data-testid="device-sms" data-variant={deviceVariant} class="bg-white text-slate-900">
+	<PhoneStatusBar {time} class={isIos ? 'bg-[#f6f6f6]' : ''} />
 	{#if isIos}
-		<!-- iOS Messages: centred contact header, grey received bubble on the left. -->
-		<div class="border-b border-slate-200 bg-slate-100/80 px-4 py-2 text-center">
-			<div
-				class="mx-auto mb-1 flex h-9 w-9 items-center justify-center rounded-full bg-slate-300 text-sm font-semibold text-slate-700"
-				aria-hidden="true"
-			>
-				{monogram}
-			</div>
-			<p class="text-sm font-semibold text-slate-900">
+		<div
+			class="relative border-b border-slate-300 bg-[#f6f6f6] px-12 pt-1 pb-2 text-center leading-snug"
+		>
+			<ChevronLeft class="absolute top-4 left-2 size-7 text-[#007aff]" aria-hidden="true" />
+			<SenderAvatar name={from} class="mx-auto mb-1 size-11 bg-[#8e8e93] text-xl text-white" />
+			<p class="sender-detail text-base font-semibold break-words">
 				<span class="sr-only">{localize('Αποστολέας: ', 'Sender: ')}</span>{from}
 			</p>
-			<p class="text-[11px] text-slate-500">{localize('Μήνυμα SMS', 'SMS message')}</p>
-		</div>
-		<div class="space-y-1 p-4">
-			<div class="max-w-[85%] rounded-2xl rounded-tl-md bg-[#e9e9eb] px-3.5 py-2.5 text-slate-900">
-				<p class="leading-relaxed whitespace-pre-line">{body}</p>
-				{#if link}
-					<p class="mt-1 font-mono text-sm break-all text-blue-600 underline">
-						<span class="sr-only">{localize('Σύνδεσμος: ', 'Link: ')}</span>{link}
-					</p>
-				{/if}
-			</div>
-			<p class="pl-1 text-[11px] text-slate-400">{time}</p>
+			{#if note}<p class="text-base text-slate-600">{note}</p>{/if}
 		</div>
 	{:else}
-		<!-- Android (Google Messages): left-aligned header with monogram avatar,
-		     squarer light bubble on the left. -->
-		<div class="flex items-center gap-3 border-b border-slate-200 bg-white px-4 py-3">
-			<div
-				class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-blue-100 text-sm font-semibold text-blue-700"
-				aria-hidden="true"
-			>
-				{monogram}
-			</div>
-			<div class="min-w-0 flex-1">
-				<p class="truncate font-semibold text-slate-900">
+		<div class="flex items-center gap-3 border-b border-slate-200 px-2 py-2">
+			<ChevronLeft class="size-6 shrink-0 text-slate-700" aria-hidden="true" />
+			<SenderAvatar name={from} class="size-10 bg-[#c2e7ff] text-lg text-[#004a77]" />
+			<div class="min-w-0 flex-1 leading-snug">
+				<p class="sender-detail text-lg font-medium break-words">
 					<span class="sr-only">{localize('Αποστολέας: ', 'Sender: ')}</span>{from}
 				</p>
-				<p class="flex items-center gap-1 text-xs text-slate-500">
-					<MessageSquare class="h-3 w-3" aria-hidden="true" /> SMS
-				</p>
+				{#if note}<p class="text-base text-slate-600">{note}</p>{/if}
 			</div>
-		</div>
-		<div class="space-y-1 p-4">
-			<div class="max-w-[85%] rounded-2xl rounded-tl-sm bg-slate-200 px-3.5 py-2.5 text-slate-900">
-				<p class="leading-relaxed whitespace-pre-line">{body}</p>
-				{#if link}
-					<p class="mt-1 font-mono text-sm break-all text-blue-700 underline">
-						<span class="sr-only">{localize('Σύνδεσμος: ', 'Link: ')}</span>{link}
-					</p>
-				{/if}
-			</div>
-			<p class="pl-1 text-[11px] text-slate-400">{time}</p>
+			<EllipsisVertical class="size-5 shrink-0 text-slate-700" aria-hidden="true" />
 		</div>
 	{/if}
+
+	<div class="px-3 pt-3 pb-5">
+		<p class="mb-3 text-center text-base text-slate-600">
+			{isIos ? localize('Μήνυμα SMS', 'Text Message') : 'SMS'} · {localize('Σήμερα', 'Today')}
+			{time}
+		</p>
+		<div
+			class="w-fit max-w-[88%] px-4 py-2.5 {isIos
+				? 'rounded-[20px] rounded-bl-md bg-[#e9e9eb]'
+				: 'rounded-[22px] rounded-tl-md bg-[#e9eef6]'}"
+		>
+			<MessageText {body} {link} />
+		</div>
+	</div>
+	<ReplyBar />
 </div>

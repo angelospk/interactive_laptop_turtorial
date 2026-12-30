@@ -2,6 +2,9 @@
 	import type { Lesson } from '$lib/db/schema';
 	import { onDestroy } from 'svelte';
 	import LessonTemplate from '../LessonTemplate.svelte';
+	import LessonWizard from '../LessonWizard.svelte';
+	import { Button } from '$lib/components/ui/button';
+	import type { WizardStep } from '$lib/wizard/types';
 	import MobileFrame from '$lib/components/mobile/MobileFrame.svelte';
 	import MobileHomeScreen from '$lib/components/mobile/MobileHomeScreen.svelte';
 	import { localize } from '$lib/i18n/ui';
@@ -56,6 +59,25 @@
 	let done = $state(false);
 	let feedback = $state(''); // announced via aria-live
 
+	const wizardSteps: WizardStep[] = [
+		{ id: 'first', target: 'tap-target', action: 'press', task: { type: 'tap-hit' } }
+	];
+	let area = $state<HTMLElement>();
+	let wizard = $state<ReturnType<typeof LessonWizard>>();
+	let wizardOpen = $state(false);
+
+	// MobileHomeScreen marks app buttons with data-guide; tag the primary target
+	// with the wizard attribute while it is on screen so the spotlight can find it.
+	$effect(() => {
+		if (!area || done) return;
+		const targetButton = area.querySelector<HTMLElement>(
+			`[data-guide="app-${config.targetAppId}"]`
+		);
+		if (!targetButton) return;
+		targetButton.setAttribute('data-wizard-target', 'tap-target');
+		return () => targetButton.removeAttribute('data-wizard-target');
+	});
+
 	// The success delay must not fire after the lesson is left/unmounted, or it
 	// would call onComplete on a stale lesson (codex/coderabbit).
 	let completeTimer: ReturnType<typeof setTimeout> | undefined;
@@ -71,6 +93,7 @@
 		if (done) return;
 
 		if (app.id === config.targetAppId) {
+			wizard?.report({ type: 'tap-hit' });
 			done = true;
 			feedback =
 				config.successMessage ?? localize('Μπράβο! Το βρήκες.', 'Well done! You found it.');
@@ -91,8 +114,13 @@
 </script>
 
 <LessonTemplate {lesson} {onBack}>
-	<div class="flex w-full flex-col items-center gap-4 py-4">
+	<div class="relative flex w-full flex-col items-center gap-4 py-4" bind:this={area}>
 		<p class="max-w-md text-center text-lg font-semibold text-foreground">{config.prompt}</p>
+		{#if !done}
+			<Button variant="outline" class="min-h-12" onclick={() => (wizardOpen = true)}>
+				{localize('Δείξτε μου πώς', 'Show me how')}
+			</Button>
+		{/if}
 
 		<MobileFrame {variant} class="my-2">
 			<MobileHomeScreen
@@ -121,6 +149,16 @@
 
 		{#if showHint && !done && config.hint}
 			<p class="text-center text-sm text-muted-foreground">{config.hint}</p>
+		{/if}
+
+		{#if !done}
+			<LessonWizard
+				bind:this={wizard}
+				bind:open={wizardOpen}
+				container={area}
+				steps={wizardSteps}
+				lessonId={lesson.id}
+			/>
 		{/if}
 	</div>
 </LessonTemplate>

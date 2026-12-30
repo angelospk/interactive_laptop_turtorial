@@ -1,6 +1,8 @@
 <script lang="ts">
 	import type { Lesson } from '$lib/db/schema';
 	import LessonTemplate from '../LessonTemplate.svelte';
+	import LessonWizard from '../LessonWizard.svelte';
+	import { Button } from '$lib/components/ui/button';
 	import { toast } from 'svelte-sonner';
 	import * as m from '$lib/paraglide/messages.js';
 	import { onMount } from 'svelte';
@@ -8,6 +10,7 @@
 	import { page } from '$app/state';
 	import { matchesStep, shortcutSteps } from '$lib/lessons/shortcuts';
 	import { localize } from '$lib/i18n/ui';
+	import type { WizardStep } from '$lib/wizard/types';
 
 	interface Props {
 		lesson: Lesson;
@@ -38,6 +41,22 @@
 	let lastPressed = $state('');
 	let completedSteps = $state<boolean[]>([]);
 	let completionTimer: number | null = null;
+	let area = $state<HTMLElement>();
+	let wizard = $state<ReturnType<typeof LessonWizard>>();
+	let wizardOpen = $state(false);
+
+	const wizardSteps: WizardStep[] = [
+		{
+			id: 'key',
+			target: 'kb-action-area',
+			action: 'type',
+			text: localize(
+				'Πατήστε το πλήκτρο που φαίνεται εδώ στο πληκτρολόγιό σας.',
+				'Press the key shown here on your keyboard.'
+			),
+			task: { type: 'key-action' }
+		}
+	];
 
 	// Steps follow the chosen device, so they are derived, not pushed once into
 	// state: the labels would otherwise be frozen at whatever the first render
@@ -72,6 +91,8 @@
 
 	function handleKeydown(e: KeyboardEvent) {
 		if (completed || !currentTarget) return;
+
+		wizard?.report({ type: 'key-action' });
 
 		// Normalize keys
 		// eslint-disable-next-line svelte/prefer-svelte-reactivity -- local scratch value inside a handler, never read reactively
@@ -134,9 +155,10 @@
 <svelte:window onkeydown={handleKeydown} />
 
 <LessonTemplate {lesson} {onBack}>
-	<div class="keyboard-lesson mx-auto max-w-3xl">
+	<div class="keyboard-lesson relative mx-auto max-w-3xl" bind:this={area}>
 		<div
 			class="instruction-card mb-8 rounded-xl border border-slate-200 bg-white p-6 text-center shadow-sm"
+			data-wizard-target="kb-action-area"
 		>
 			<h3 class="mb-4 text-xl font-medium text-slate-900">
 				{m.lesson_instructions ? m.lesson_instructions() : 'Instructions'}
@@ -187,6 +209,12 @@
 			{/if}
 		</div>
 
+		<div class="mb-6 flex justify-end">
+			<Button variant="outline" class="min-h-12" onclick={() => (wizardOpen = true)}>
+				{localize('Δείξτε μου πώς', 'Show me how')}
+			</Button>
+		</div>
+
 		<div class="progress-steps grid grid-cols-1 gap-4 md:grid-cols-2">
 			{#each steps as step, i (i)}
 				<div
@@ -210,6 +238,13 @@
 				</div>
 			{/each}
 		</div>
+		<LessonWizard
+			bind:this={wizard}
+			bind:open={wizardOpen}
+			container={area}
+			steps={wizardSteps}
+			lessonId={lesson.id}
+		/>
 	</div>
 </LessonTemplate>
 

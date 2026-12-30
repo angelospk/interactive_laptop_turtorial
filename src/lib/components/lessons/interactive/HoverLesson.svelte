@@ -2,6 +2,9 @@
 	import { onMount } from 'svelte';
 	import type { Lesson } from '$lib/db/schema';
 	import LessonTemplate from '../LessonTemplate.svelte';
+	import LessonWizard from '../LessonWizard.svelte';
+	import { Button } from '$lib/components/ui/button';
+	import type { WizardStep } from '$lib/wizard/types';
 	import * as m from '$lib/paraglide/messages.js';
 	import {
 		parseHoverConfig,
@@ -46,8 +49,26 @@
 	// ── shape-path state ────────────────────────────────────────────────────
 	const path = pathFor(config);
 	let run = $state(createPathRun(path));
-	let playArea = $state<HTMLElement | null>(null);
+	let area = $state<HTMLElement>();
 	let pointer = $state<Point | null>(null);
+
+	const wizardSteps: WizardStep[] = [
+		{ id: 'first', target: 'hover-target', action: 'hover', task: { type: 'hover-hit' } }
+	];
+	let wizard = $state<ReturnType<typeof LessonWizard>>();
+	let wizardOpen = $state(false);
+	let wizardReported = false;
+
+	function openWizard() {
+		wizardReported = false;
+		wizardOpen = true;
+	}
+
+	function reportHoverHit() {
+		if (!wizardOpen || wizardReported) return;
+		wizardReported = true;
+		wizard?.report({ type: 'hover-hit' });
+	}
 
 	const pathD = path.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x} ${p.y}`).join(' ');
 
@@ -71,14 +92,15 @@
 	}
 
 	function handlePathMove(event: PointerEvent) {
-		if (isComplete || !playArea) return;
-		const box = playArea.getBoundingClientRect();
+		if (isComplete || !area) return;
+		const box = area.getBoundingClientRect();
 		if (box.width === 0 || box.height === 0) return;
 		const at: Point = {
 			x: ((event.clientX - box.left) / box.width) * 100,
 			y: ((event.clientY - box.top) / box.height) * 100
 		};
 		pointer = at;
+		reportHoverHit();
 		run = advancePathRun(run, path, at, config.tolerance);
 		if (run.complete) endGame();
 	}
@@ -115,6 +137,7 @@
 
 		isHovering = true;
 		successfulHovers++;
+		reportHoverHit();
 
 		// Accuracy only, on the same 0-100 scale the learner sees.
 		score = Math.min(100, Math.round(score + 100 / targetCount));
@@ -216,12 +239,16 @@
 						</span>
 						<span class="stat-value">{theme === 'shape-path' ? run.slips : score}</span>
 					</div>
+					<Button variant="outline" class="min-h-12" onclick={openWizard}>
+						{localize('Δείξτε μου πώς', 'Show me how')}
+					</Button>
 				</div>
 
 				{#if theme === 'shape-path'}
 					<div
 						class="game-area"
-						bind:this={playArea}
+						bind:this={area}
+						data-wizard-target="hover-target"
 						onpointermove={handlePathMove}
 						aria-label={THEME_LABELS['shape-path']}
 					>
@@ -244,13 +271,21 @@
 								{localize('Επιστρέψτε στη γραμμή', 'Return to the line')}
 							</div>
 						{/if}
+						<LessonWizard
+							bind:this={wizard}
+							bind:open={wizardOpen}
+							container={area}
+							steps={wizardSteps}
+							lessonId={lesson.id}
+						/>
 					</div>
 				{:else}
-					<div class="game-area">
+					<div class="game-area" bind:this={area}>
 						<!-- Target -->
 						<div
 							class="target"
 							class:hovering={isHovering}
+							data-wizard-target="hover-target"
 							style="left: {targetX}%; top: {targetY}%;"
 							onmouseenter={handleTargetHover}
 							onmouseleave={handleTargetLeave}
@@ -268,6 +303,13 @@
 								<div class="string"></div>
 							</div>
 						</div>
+						<LessonWizard
+							bind:this={wizard}
+							bind:open={wizardOpen}
+							container={area}
+							steps={wizardSteps}
+							lessonId={lesson.id}
+						/>
 					</div>
 				{/if}
 			</div>
@@ -349,6 +391,9 @@
 	.hud {
 		display: flex;
 		justify-content: space-around;
+		align-items: center;
+		flex-wrap: wrap;
+		gap: 1rem;
 		padding: 1rem;
 		background: rgba(255, 255, 255, 0.95);
 		border-radius: 8px;

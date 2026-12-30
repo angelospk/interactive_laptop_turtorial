@@ -1,11 +1,14 @@
 <script lang="ts">
 	import type { Lesson } from '$lib/db/schema';
 	import LessonTemplate from '../LessonTemplate.svelte';
+	import LessonWizard from '../LessonWizard.svelte';
 	import { Input } from '$lib/components/ui/input';
+	import { Button } from '$lib/components/ui/button';
 	import { CheckCircle, XCircle, MousePointerClick, CornerDownLeft } from '@lucide/svelte';
 	import { toast } from 'svelte-sonner';
 	import * as m from '$lib/paraglide/messages.js';
 	import { localize } from '$lib/i18n/ui';
+	import type { WizardStep } from '$lib/wizard/types';
 
 	interface Props {
 		lesson: Lesson;
@@ -104,6 +107,14 @@
 
 	let inputEl = $state<HTMLInputElement | null>(null);
 	let focused = $state(false);
+	let area = $state<HTMLElement>();
+	let wizard = $state<ReturnType<typeof LessonWizard>>();
+	let wizardOpen = $state(false);
+	let typedReported = $state(false);
+
+	const wizardSteps: WizardStep[] = [
+		{ id: 'type', target: 'typing-input', action: 'type', task: { type: 'typed' } }
+	];
 
 	// The learner sees where they are: click into the box, type, press Enter.
 	const step = $derived(!focused ? 'click' : isCorrect ? 'enter' : 'type');
@@ -122,6 +133,23 @@
 		inputEl?.focus();
 	}
 
+	function openWizard() {
+		typedReported = false;
+		wizardOpen = true;
+	}
+
+	function handleInput(event: Event) {
+		const value = (event.currentTarget as HTMLInputElement).value;
+		if (value.length === 0) {
+			typedReported = false;
+			return;
+		}
+		if (!typedReported) {
+			typedReported = true;
+			wizard?.report({ type: 'typed' });
+		}
+	}
+
 	function checkAnswer() {
 		if (isCorrect) {
 			// Correctness is the whole success criterion. Speed is not a skill
@@ -136,12 +164,19 @@
 </script>
 
 <LessonTemplate {lesson} {onBack}>
-	<div class="typing-lesson mx-auto max-w-2xl">
+	<div class="typing-lesson relative mx-auto max-w-2xl" bind:this={area}>
 		<div class="instruction-card mb-8 rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
-			<h3 class="mb-2 text-lg font-medium text-slate-900">
-				{m.lesson_instructions ? m.lesson_instructions() : 'Instructions'}
-			</h3>
-			<p class="text-lg text-slate-600">{challenge.instruction}</p>
+			<div class="flex flex-wrap items-start justify-between gap-4">
+				<div>
+					<h3 class="mb-2 text-lg font-medium text-slate-900">
+						{m.lesson_instructions ? m.lesson_instructions() : 'Instructions'}
+					</h3>
+					<p class="text-lg text-slate-600">{challenge.instruction}</p>
+				</div>
+				<Button variant="outline" class="min-h-12" onclick={openWizard}>
+					{localize('Δείξτε μου πώς', 'Show me how')}
+				</Button>
+			</div>
 		</div>
 
 		<div
@@ -205,6 +240,8 @@
 					type="text"
 					bind:ref={inputEl}
 					bind:value={inputValue}
+					data-wizard-target="typing-input"
+					oninput={handleInput}
 					onfocus={() => (focused = true)}
 					onblur={() => (focused = false)}
 					onkeydown={(e) => {
@@ -247,6 +284,13 @@
 		</div>
 
 		<!-- Button removed as requested for auto-completion -->
+		<LessonWizard
+			bind:this={wizard}
+			bind:open={wizardOpen}
+			container={area}
+			steps={wizardSteps}
+			lessonId={lesson.id}
+		/>
 	</div>
 </LessonTemplate>
 

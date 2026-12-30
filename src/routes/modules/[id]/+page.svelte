@@ -11,7 +11,8 @@
 	import type { UserLessonProgress } from '$lib/types';
 	import { Button } from '$lib/components/ui/button';
 	import LessonCard from '$lib/components/ui/lesson/LessonCard.svelte';
-	import { ArrowLeft, ArrowRight, Check, Info } from '@lucide/svelte';
+	import SiteTour, { type SiteTourStep } from '$lib/components/SiteTour.svelte';
+	import { ArrowLeft, ArrowRight, Check, HelpCircle, Info } from '@lucide/svelte';
 	import * as m from '$lib/paraglide/messages.js';
 	import { isLessonLocked } from '$lib/utils/progress';
 	import { reveal } from '$lib/actions/reveal';
@@ -21,6 +22,39 @@
 	import { buildLessonSections, pickModuleNextLesson } from '$lib/config/moduleOrganization';
 
 	let { data } = $props();
+
+	let siteTourOpen = $state(false);
+	let tourContainer = $state<HTMLElement>();
+
+	const moduleTourSteps: readonly SiteTourStep[] = $derived([
+		{
+			id: 'back',
+			target: 'module-back',
+			title: localize('Πίσω στα μαθήματα', 'Back to lessons'),
+			text: localize(
+				'Με αυτό το κουμπί γυρίζεις στην αρχική σελίδα, όπου βρίσκονται όλα τα μαθήματα.',
+				'This button takes you back to the home page, where all the lessons are.'
+			)
+		},
+		{
+			id: 'next',
+			target: 'module-next',
+			title: localize('Το επόμενο βήμα', 'Your next step'),
+			text: localize(
+				'Εδώ σου προτείνουμε ποιο μάθημα ταιριάζει να κάνεις τώρα. Πάτησέ το και θα ανοίξει αμέσως.',
+				'Here is the lesson we suggest you do next. Tap it and it opens straight away.'
+			)
+		},
+		{
+			id: 'lessons',
+			target: 'module-lessons',
+			title: localize('Όλα τα μαθήματα του θέματος', 'All lessons in this topic'),
+			text: localize(
+				'Πιο κάτω βλέπεις όλα τα μαθήματα αυτής της ενότητας. Μπορείς να πατήσεις όποιο θέλεις, με όποια σειρά σε βολεύει.',
+				'Below you can see every lesson in this topic. Tap any of them, in whatever order suits you.'
+			)
+		}
+	]);
 
 	const messages = m as unknown as Record<string, (() => string) | undefined>;
 	let heading = $derived(
@@ -69,7 +103,7 @@
 	<title>{moduleTitle} — {m.app_title()}</title>
 </svelte:head>
 
-<main class="min-h-[100dvh] bg-desk">
+<main bind:this={tourContainer} class="relative min-h-[100dvh] bg-desk">
 	<div class="mx-auto max-w-6xl px-4 py-4 sm:px-6 md:py-6">
 		<header data-reveal use:reveal>
 			<div class="flex flex-wrap items-center justify-between gap-3">
@@ -77,11 +111,21 @@
 					variant="ghost"
 					href={resolve('/')}
 					class="-ms-3 h-11 gap-2 rounded-[10px] px-3 text-base hover:bg-foreground/5 has-[>svg]:px-3"
+					data-wizard-target="module-back"
 				>
 					<ArrowLeft class="size-5 text-muted-foreground" strokeWidth={1.75} />
 					{m.back_to_modules()}
 				</Button>
 				<div class="flex flex-wrap items-center gap-3">
+					<Button
+						variant="ghost"
+						onclick={() => (siteTourOpen = true)}
+						class="min-h-12 justify-start gap-2 rounded-[10px] text-base hover:bg-foreground/5 has-[>svg]:px-3"
+						data-testid="open-site-tour"
+					>
+						<HelpCircle class="size-5 text-muted-foreground" strokeWidth={1.75} />
+						{localize('Πώς λειτουργεί η σελίδα', 'How this page works')}
+					</Button>
 					<TextSizeToggle />
 					<LanguageToggle />
 				</div>
@@ -139,6 +183,7 @@
 				<section
 					class="mt-8 flex flex-wrap items-center justify-between gap-4 rounded-[14px] border border-brand/30 bg-brand/[0.05] px-5 py-4"
 					aria-labelledby="module-next-step"
+					data-wizard-target="module-next"
 				>
 					<div class="min-w-0">
 						<p id="module-next-step" class="text-base font-medium text-brand">
@@ -172,7 +217,7 @@
 		{/if}
 
 		{#snippet lessonItem(lesson: ModuleLesson, index: number)}
-			<li>
+			<li data-wizard-target={index === 0 && !nextLesson ? 'module-next' : undefined}>
 				<LessonCard
 					{lesson}
 					progress={progress[lesson.id]}
@@ -189,7 +234,10 @@
 		{#if moduleLessons.length > 0}
 			{#if sections}
 				<!-- Long module: lessons grouped into labelled sub-sections -->
-				<div class="mt-8 divide-y divide-hairline border-t border-hairline">
+				<div
+					class="mt-8 divide-y divide-hairline border-t border-hairline"
+					data-wizard-target="module-lessons"
+				>
 					{#each sections as section (section.id ?? section.title)}
 						{#if section.id === 'theory' || section.title === 'Θεωρία'}
 							<!-- Theory stays available but folded, so the page leads with doing. -->
@@ -229,7 +277,7 @@
 					{/each}
 				</div>
 			{:else}
-				<ul class="mt-8 {listClass}">
+				<ul class="mt-8 {listClass}" data-wizard-target="module-lessons">
 					{#each moduleLessons as lesson, i (lesson.id)}
 						{@render lessonItem(lesson, i)}
 					{/each}
@@ -244,4 +292,5 @@
 			</div>
 		{/if}
 	</div>
+	<SiteTour container={tourContainer} steps={moduleTourSteps} bind:open={siteTourOpen} />
 </main>

@@ -13,6 +13,7 @@
 		ArrowRight,
 		Check,
 		HeartHandshake,
+		HelpCircle,
 		ShieldAlert,
 		UserRound
 	} from '@lucide/svelte';
@@ -30,6 +31,7 @@
 	import DeviceOnboarding from '$lib/components/DeviceOnboarding.svelte';
 	import ResumeCard from '$lib/components/ResumeCard.svelte';
 	import StarterCard from '$lib/components/StarterCard.svelte';
+	import SiteTour, { type SiteTourStep } from '$lib/components/SiteTour.svelte';
 	import LevelUpBanner from '$lib/components/LevelUpBanner.svelte';
 	import SkillLevelDialog from '$lib/components/SkillLevelDialog.svelte';
 	import { skillLevelLabel } from '$lib/components/SkillLevelPicker.svelte';
@@ -107,6 +109,56 @@
 	);
 
 	let changeDeviceOpen = $state(false);
+	let siteTourOpen = $state(false);
+	let tourContainer = $state<HTMLElement>();
+
+	const homeTourSteps: readonly SiteTourStep[] = $derived([
+		{
+			id: 'text-size',
+			target: 'home-text-size',
+			title: localize('Μεγαλύτερα γράμματα', 'Bigger text'),
+			text: localize(
+				'Αν δυσκολεύεσαι να διαβάσεις, πάτησε εδώ για να μεγαλώσεις ή να μικρύνεις τα γράμματα. Η ρύθμιση ισχύει για όλη τη σελίδα.',
+				'If reading feels hard, tap here to make the letters bigger or smaller. It changes the text across the whole page.'
+			)
+		},
+		{
+			id: 'main-cta',
+			target: 'home-main-cta',
+			title: localize('Το επόμενο βήμα σου', 'Your next step'),
+			text: localize(
+				'Εδώ θα βρεις το μάθημα που σου προτείνουμε να ξεκινήσεις ή να συνεχίσεις. Πάτησέ το και θα πας κατευθείαν.',
+				'Here is the lesson we suggest you start or continue next. Tap it to go straight there.'
+			)
+		},
+		{
+			id: 'level-row',
+			target: 'home-level-row',
+			title: localize('Το επίπεδό σου', 'Your level'),
+			text: localize(
+				'Διάλεξε πόσο εξοικειωμένος είσαι με τον υπολογιστή. Έτσι η σελίδα δείχνει πρώτα ό,τι σου χρειάζεται και κρύβει τα υπόλοιπα.',
+				'Choose how familiar you are with the computer. The page then shows what you need first and folds the rest away.'
+			)
+		},
+		{
+			id: 'synergos',
+			target: 'home-synergos',
+			title: localize('Για τον βοηθό σου', 'For your helper'),
+			text: localize(
+				'Αν έχεις κάποιον που σε βοηθάει με τον υπολογιστή, εδώ υπάρχει μια σελίδα ειδικά γι’ αυτόν, με απλές συμβουλές.',
+				'If someone helps you with the computer, this page has simple tips made just for them.'
+			)
+		},
+		{
+			id: 'modules',
+			target: 'home-modules',
+			title: localize('Τα μαθήματα ανά θέμα', 'Lessons by topic'),
+			text: localize(
+				'Τα μαθήματα είναι χωρισμένα σε θέματα. Όσα δεν χρειάζεσαι τώρα είναι διπλωμένα, αλλά μπορείς να τα ανοίξεις όποτε θέλεις πατώντας πάνω τους.',
+				'Lessons are grouped by topic. Ones you do not need now are folded, and you can open them whenever you like.'
+			)
+		}
+	]);
 
 	// Wiping every completed lesson cannot be undone, so it is never one click.
 	let resetConfirmOpen = $state(false);
@@ -167,7 +219,7 @@
 	);
 </script>
 
-<main class="min-h-[100dvh] bg-desk">
+<main bind:this={tourContainer} class="relative min-h-[100dvh] bg-desk">
 	<div class="mx-auto max-w-6xl px-4 py-4 sm:px-6 md:py-6">
 		<!-- Header -->
 		<header
@@ -184,11 +236,21 @@
 						{localize('Βιβλιοθήκη', 'Library')}
 					</Button>
 				{/if}
+				<Button
+					variant="ghost"
+					onclick={() => (siteTourOpen = true)}
+					class="min-h-12 justify-start gap-2 rounded-[10px] text-base hover:bg-foreground/5 has-[>svg]:px-1 sm:has-[>svg]:px-3"
+					data-testid="open-site-tour"
+				>
+					<HelpCircle class="size-5 text-muted-foreground" strokeWidth={1.75} />
+					{localize('Πώς λειτουργεί η σελίδα', 'How this page works')}
+				</Button>
 				{#if data.user || IS_STATIC_SITE}
 					<Button
 						variant="ghost"
 						href={resolve('/synergos')}
 						class="h-11 justify-start gap-2 rounded-[10px] text-base hover:bg-foreground/5 has-[>svg]:px-1 sm:has-[>svg]:px-3"
+						data-wizard-target="home-synergos"
 					>
 						<HeartHandshake class="size-5 text-muted-foreground" strokeWidth={1.75} />
 						{localize('Για τον βοηθό μου', 'For my helper')}
@@ -196,7 +258,9 @@
 				{/if}
 			</div>
 			<div class="contents lg:flex lg:items-center lg:gap-3">
-				<div class="col-span-full grid sm:block"><TextSizeToggle /></div>
+				<div class="col-span-full grid sm:block" data-wizard-target="home-text-size">
+					<TextSizeToggle />
+				</div>
 				<LanguageToggle />
 				{#if data.user}
 					<LogoutButton />
@@ -371,7 +435,7 @@
 		{/snippet}
 
 		<div class={pendingHydration ? 'invisible' : ''}>
-			<div data-reveal use:reveal>
+			<div data-wizard-target="home-main-cta" data-reveal use:reveal>
 				{#if IS_STATIC_SITE && skillLevel === 'new' && starterLesson}
 					<StarterCard
 						lesson={starterLesson}
@@ -397,7 +461,10 @@
 			{/if}
 
 			{#if IS_STATIC_SITE}
-				<div class="mt-4 flex flex-wrap items-center justify-between gap-3">
+				<div
+					class="mt-4 flex flex-wrap items-center justify-between gap-3"
+					data-wizard-target="home-level-row"
+				>
 					<p class="text-base text-muted-foreground">
 						{#if localProgress.skill}
 							{localize('Επίπεδο: ', 'Level: ')}
@@ -440,7 +507,7 @@
 				{/if}
 			{/if}
 
-			<div class="mt-4 divide-y divide-hairline">
+			<div class="mt-4 divide-y divide-hairline" data-wizard-target="home-modules">
 				{#if IS_STATIC_SITE && skillLevel === 'new'}
 					<section class={sectionClass}>
 						<details class="rounded-[14px] border border-hairline bg-card">
@@ -555,6 +622,7 @@
 			{/if}
 		</div>
 	</div>
+	<SiteTour container={tourContainer} steps={homeTourSteps} bind:open={siteTourOpen} />
 </main>
 
 <AlertDialog.Root bind:open={resetConfirmOpen}>
