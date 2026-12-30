@@ -2,6 +2,7 @@
 	import { page } from '$app/stores';
 	import { browser } from '$app/environment';
 	import { resolve } from '$lib/i18n/paths';
+	import { localize } from '$lib/i18n/ui';
 	import { localProgress } from '$lib/localProgress.svelte';
 	import { IS_STATIC_SITE } from '$lib/runtimeConfig';
 	import LanguageToggle from '$lib/components/LanguageToggle.svelte';
@@ -198,7 +199,7 @@
 										class="flex min-h-14 cursor-pointer items-center justify-between gap-4 px-5 py-4 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-brand"
 									>
 										<span class="text-xl leading-7 font-semibold text-foreground"
-											>{section.title}</span
+											>{localize(section.title, section.titleEn ?? section.title)}</span
 										>
 										<span class="text-base text-muted-foreground tabular-nums">
 											{m.lessons_count({ count: String(section.items.length) })}
@@ -215,7 +216,9 @@
 							<section
 								class="grid grid-cols-1 gap-5 py-8 lg:grid-cols-[13rem_minmax(0,1fr)] lg:gap-10"
 							>
-								<h2 class="text-xl leading-7 font-semibold text-foreground">{section.title}</h2>
+								<h2 class="text-xl leading-7 font-semibold text-foreground">
+									{localize(section.title, section.titleEn ?? section.title)}
+								</h2>
 								<ul class={listClass}>
 									{#each section.items as { lesson, index } (lesson.id)}
 										{@render lessonItem(lesson, index)}

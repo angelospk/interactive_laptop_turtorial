@@ -10,6 +10,8 @@
 // track, a lesson that was disabled since — can be argued with in a test
 // instead of by clicking through a seeded database.
 
+import { localize } from '$lib/i18n/ui';
+
 /** The little of a lesson this needs. Matches the columns the home page loads. */
 export type ResumeLesson = {
 	id: string;
@@ -128,12 +130,20 @@ export function pickResumePoint(
  */
 export function describeGap(days: number | null): string | null {
 	if (days === null) return null;
-	if (days <= 0) return 'σήμερα';
-	if (days === 1) return 'χθες';
-	if (days < 7) return `πριν από ${days} μέρες`;
-	if (days < 14) return 'πριν από μία εβδομάδα';
-	if (days < 31) return `πριν από ${Math.round(days / 7)} εβδομάδες`;
-	if (days < 60) return 'πριν από έναν μήνα';
-	if (days < 365) return `πριν από ${Math.round(days / 30)} μήνες`;
-	return 'πριν από πολύ καιρό';
+	if (days <= 0) return localize('σήμερα', 'today');
+	if (days === 1) return localize('χθες', 'yesterday');
+	if (days < 7) return localize(`πριν από ${days} μέρες`, `${days} days ago`);
+	if (days < 14) return localize('πριν από μία εβδομάδα', 'a week ago');
+	if (days < 31)
+		return localize(
+			`πριν από ${Math.round(days / 7)} εβδομάδες`,
+			`${Math.round(days / 7)} weeks ago`
+		);
+	if (days < 60) return localize('πριν από έναν μήνα', 'a month ago');
+	if (days < 365)
+		return localize(
+			`πριν από ${Math.round(days / 30)} μήνες`,
+			`${Math.round(days / 30)} months ago`
+		);
+	return localize('πριν από πολύ καιρό', 'a long time ago');
 }

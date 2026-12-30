@@ -265,6 +265,8 @@ export function groupModulesByCategory<M extends { id: string }>(
  */
 export interface PositionalSection {
 	title: string;
+	/** English title for the English edition; falls back to `title`. */
+	titleEn?: string;
 	/** Number of lessons (in order) that belong to this section. */
 	count: number;
 }
@@ -279,6 +281,8 @@ export interface PositionalSection {
 export interface IdSection {
 	id: string;
 	title: string;
+	/** English title for the English edition; falls back to `title`. */
+	titleEn?: string;
 	/** Immutable lesson ids, in display order. */
 	lessonIds: string[];
 	completionRole?: 'base';
@@ -305,10 +309,11 @@ export const moduleSections: Record<string, LessonSection[]> = {
 	// the wrong group. Display order follows the teaching order (guide → core
 	// practice → theory → extras); navigation numbering still follows orderIndex.
 	module1: [
-		{ id: 'guide', title: 'Οδηγός', lessonIds: ['module1-guide'] },
+		{ id: 'guide', title: 'Οδηγός', titleEn: 'Guide', lessonIds: ['module1-guide'] },
 		{
 			id: 'base',
 			title: 'Βασική εξάσκηση',
+			titleEn: 'Core practice',
 			completionRole: 'base',
 			lessonIds: [
 				'module1-lesson1',
@@ -321,6 +326,7 @@ export const moduleSections: Record<string, LessonSection[]> = {
 		{
 			id: 'extra',
 			title: 'Επιπλέον εξάσκηση (προαιρετική)',
+			titleEn: 'Extra practice (optional)',
 			lessonIds: [
 				'module1-lesson6',
 				'module1-lesson7',
@@ -329,13 +335,14 @@ export const moduleSections: Record<string, LessonSection[]> = {
 				'module1-lesson10'
 			]
 		},
-		{ id: 'theory', title: 'Θεωρία', lessonIds: ['read-esm001-c1-s3-module1'] }
+		{ id: 'theory', title: 'Θεωρία', titleEn: 'Theory', lessonIds: ['read-esm001-c1-s3-module1'] }
 	],
 	module2: [
-		{ id: 'guide', title: 'Οδηγός', lessonIds: ['module2-guide'] },
+		{ id: 'guide', title: 'Οδηγός', titleEn: 'Guide', lessonIds: ['module2-guide'] },
 		{
 			id: 'base',
 			title: 'Βασική πληκτρολόγηση',
+			titleEn: 'Core typing',
 			completionRole: 'base',
 			lessonIds: [
 				'module2-lesson1',
@@ -352,14 +359,16 @@ export const moduleSections: Record<string, LessonSection[]> = {
 		{
 			id: 'more',
 			title: 'Συντομεύσεις & πιο προχωρημένα',
+			titleEn: 'Shortcuts & more advanced',
 			lessonIds: ['module2-lesson8', 'module2-lesson9', 'module2-lesson10', 'module2-lesson11']
 		}
 	],
 	module3: [
-		{ id: 'guide', title: 'Οδηγός', lessonIds: ['module3-guide'] },
+		{ id: 'guide', title: 'Οδηγός', titleEn: 'Guide', lessonIds: ['module3-guide'] },
 		{
 			id: 'base',
 			title: 'Άνοιγμα & χειρισμός παραθύρων',
+			titleEn: 'Opening & managing windows',
 			completionRole: 'base',
 			lessonIds: [
 				'module3-lesson1',
@@ -373,15 +382,17 @@ export const moduleSections: Record<string, LessonSection[]> = {
 		{
 			id: 'more',
 			title: 'Γρήγορες ρυθμίσεις & Προβολή Εργασιών',
+			titleEn: 'Quick settings & Task View',
 			lessonIds: ['module3-lesson6', 'module3-lesson8']
 		},
-		{ id: 'theory', title: 'Θεωρία', lessonIds: ['read-esm001-c1-s3-module3'] }
+		{ id: 'theory', title: 'Θεωρία', titleEn: 'Theory', lessonIds: ['read-esm001-c1-s3-module3'] }
 	],
 	module4: [
-		{ id: 'guide', title: 'Οδηγός', lessonIds: ['module4-guide'] },
+		{ id: 'guide', title: 'Οδηγός', titleEn: 'Guide', lessonIds: ['module4-guide'] },
 		{
 			id: 'base',
 			title: 'Αρχεία & Φάκελοι',
+			titleEn: 'Files & Folders',
 			completionRole: 'base',
 			lessonIds: [
 				'module4-lesson1',
@@ -395,14 +406,16 @@ export const moduleSections: Record<string, LessonSection[]> = {
 		{
 			id: 'more',
 			title: 'Προχωρημένα: μετακίνηση & σύρσιμο',
+			titleEn: 'Advanced: moving & dragging',
 			lessonIds: ['module4-lesson5', 'module4-lesson8']
 		}
 	],
 	module5: [
-		{ id: 'guide', title: 'Οδηγός', lessonIds: ['module5-guide'] },
+		{ id: 'guide', title: 'Οδηγός', titleEn: 'Guide', lessonIds: ['module5-guide'] },
 		{
 			id: 'base',
 			title: 'Βασική περιήγηση',
+			titleEn: 'Core browsing',
 			completionRole: 'base',
 			lessonIds: [
 				'module5-lesson1',
@@ -416,6 +429,7 @@ export const moduleSections: Record<string, LessonSection[]> = {
 		{
 			id: 'more',
 			title: 'Καρτέλες, αγαπημένα & λήψεις',
+			titleEn: 'Tabs, favorites & downloads',
 			lessonIds: [
 				'module5-lesson4',
 				'module5-lesson5',
@@ -428,6 +442,7 @@ export const moduleSections: Record<string, LessonSection[]> = {
 		{
 			id: 'theory',
 			title: 'Θεωρία',
+			titleEn: 'Theory',
 			lessonIds: [
 				'read-esm002-c1-s2-module5',
 				'read-esm002-c1-s3-module5',
@@ -437,10 +452,11 @@ export const moduleSections: Record<string, LessonSection[]> = {
 		}
 	],
 	module6: [
-		{ id: 'guide', title: 'Οδηγός', lessonIds: ['module6-guide'] },
+		{ id: 'guide', title: 'Οδηγός', titleEn: 'Guide', lessonIds: ['module6-guide'] },
 		{
 			id: 'base',
 			title: 'Διαβάζω, απαντώ & επισυνάπτω',
+			titleEn: 'Reading, replying & attaching',
 			completionRole: 'base',
 			lessonIds: [
 				'module6-lesson1',
@@ -453,21 +469,24 @@ export const moduleSections: Record<string, LessonSection[]> = {
 		{
 			id: 'more',
 			title: 'Προώθηση & διαγραφή',
+			titleEn: 'Forwarding & deleting',
 			lessonIds: ['module6-lesson4', 'module6-lesson5']
 		},
-		{ id: 'theory', title: 'Θεωρία', lessonIds: ['read-eapsi001-c1-s3-module6'] }
+		{ id: 'theory', title: 'Θεωρία', titleEn: 'Theory', lessonIds: ['read-eapsi001-c1-s3-module6'] }
 	],
 	word: [
-		{ id: 'guide', title: 'Οδηγός', lessonIds: ['word-guide'] },
+		{ id: 'guide', title: 'Οδηγός', titleEn: 'Guide', lessonIds: ['word-guide'] },
 		{
 			id: 'base',
 			title: 'Γράφω & αποθηκεύω',
+			titleEn: 'Writing & saving',
 			completionRole: 'base',
 			lessonIds: ['word-lesson1', 'word-lesson2', 'word-lesson3', 'word-lesson10']
 		},
 		{
 			id: 'formatting',
 			title: 'Μορφοποίηση κειμένου',
+			titleEn: 'Text formatting',
 			lessonIds: [
 				'word-lesson4',
 				'word-lesson5',
@@ -480,14 +499,16 @@ export const moduleSections: Record<string, LessonSection[]> = {
 		{
 			id: 'theory',
 			title: 'Θεωρία',
+			titleEn: 'Theory',
 			lessonIds: ['read-eapsi001-c3-s6-word', 'read-esm004-c1-s2-word']
 		}
 	],
 	module7: [
-		{ id: 'guide', title: 'Οδηγός', lessonIds: ['module7-guide'] },
+		{ id: 'guide', title: 'Οδηγός', titleEn: 'Guide', lessonIds: ['module7-guide'] },
 		{
 			id: 'base',
 			title: 'Λίστα εξόδων & σύνολο',
+			titleEn: 'Expense list & total',
 			completionRole: 'base',
 			lessonIds: [
 				'module7-lesson1',
@@ -501,15 +522,17 @@ export const moduleSections: Record<string, LessonSection[]> = {
 		{
 			id: 'calculations',
 			title: 'Μορφοποίηση & ακόμα υπολογισμοί',
+			titleEn: 'Formatting & more calculations',
 			lessonIds: ['module7-lesson6', 'module7-lesson8', 'module7-lesson9', 'module7-lesson10']
 		},
-		{ id: 'theory', title: 'Θεωρία', lessonIds: ['read-esm004-c1-s3-module7'] }
+		{ id: 'theory', title: 'Θεωρία', titleEn: 'Theory', lessonIds: ['read-esm004-c1-s3-module7'] }
 	],
 	module8: [
-		{ id: 'guide', title: 'Οδηγός', lessonIds: ['module8-guide'] },
+		{ id: 'guide', title: 'Οδηγός', titleEn: 'Guide', lessonIds: ['module8-guide'] },
 		{
 			id: 'base',
 			title: 'Κανόνες ασφαλείας',
+			titleEn: 'Safety rules',
 			completionRole: 'base',
 			lessonIds: [
 				'module8-lesson1',
@@ -523,6 +546,7 @@ export const moduleSections: Record<string, LessonSection[]> = {
 		{
 			id: 'protection',
 			title: 'Συναλλαγές & προστασία λογαριασμού',
+			titleEn: 'Transactions & account protection',
 			lessonIds: [
 				'module8-lesson4',
 				'module8-lesson6',
@@ -536,6 +560,7 @@ export const moduleSections: Record<string, LessonSection[]> = {
 		{
 			id: 'theory',
 			title: 'Θεωρία',
+			titleEn: 'Theory',
 			lessonIds: [
 				'read-esm002-c4-s2-module8',
 				'read-esm002-c4-s3-module8',
@@ -550,10 +575,11 @@ export const moduleSections: Record<string, LessonSection[]> = {
 	// 9: readability & Wi-Fi first — the settings a beginner needs — then apps
 	// and optional extras. Theory stays folded.
 	module9: [
-		{ id: 'guide', title: 'Οδηγός', lessonIds: ['module9-guide'] },
+		{ id: 'guide', title: 'Οδηγός', titleEn: 'Guide', lessonIds: ['module9-guide'] },
 		{
 			id: 'base',
 			title: 'Ρυθμίζω τον υπολογιστή για μένα',
+			titleEn: 'Setting up my computer',
 			completionRole: 'base',
 			lessonIds: [
 				'module9-lesson2',
@@ -567,6 +593,7 @@ export const moduleSections: Record<string, LessonSection[]> = {
 		{
 			id: 'apps',
 			title: 'Εφαρμογές & συνδέσεις',
+			titleEn: 'Apps & connections',
 			lessonIds: [
 				'module9-lesson1',
 				'module9-lesson3',
@@ -577,10 +604,11 @@ export const moduleSections: Record<string, LessonSection[]> = {
 				'module9-lesson11'
 			]
 		},
-		{ id: 'more', title: 'Ακόμα ένα πρόβλημα', lessonIds: ['module9-lesson12'] },
+		{ id: 'more', title: 'Ακόμα ένα πρόβλημα', titleEn: 'One more problem', lessonIds: ['module9-lesson12'] },
 		{
 			id: 'theory',
 			title: 'Θεωρία',
+			titleEn: 'Theory',
 			lessonIds: [
 				'read-esm001-c1-s4-module9',
 				'read-esm006-c1-s2-module9',
@@ -593,10 +621,11 @@ export const moduleSections: Record<string, LessonSection[]> = {
 		}
 	],
 	module10: [
-		{ id: 'guide', title: 'Οδηγός', lessonIds: ['module10-guide'] },
+		{ id: 'guide', title: 'Οδηγός', titleEn: 'Guide', lessonIds: ['module10-guide'] },
 		{
 			id: 'base',
 			title: 'Πρώτα σενάρια απάτης',
+			titleEn: 'First scam scenarios',
 			completionRole: 'base',
 			lessonIds: [
 				'module10-lesson1',
@@ -609,6 +638,7 @@ export const moduleSections: Record<string, LessonSection[]> = {
 		{
 			id: 'practice',
 			title: 'Κι άλλα σενάρια & κουίζ',
+			titleEn: 'More scenarios & quiz',
 			lessonIds: [
 				'module10-lesson3',
 				'module10-lesson4',
@@ -623,14 +653,16 @@ export const moduleSections: Record<string, LessonSection[]> = {
 		{
 			id: 'theory',
 			title: 'Θεωρία',
+			titleEn: 'Theory',
 			lessonIds: ['read-esm004-c3-s5-module10', 'read-esm005-c1-s3-module10']
 		}
 	],
 	module11: [
-		{ id: 'guide', title: 'Οδηγός', lessonIds: ['module11-guide'] },
+		{ id: 'guide', title: 'Οδηγός', titleEn: 'Guide', lessonIds: ['module11-guide'] },
 		{
 			id: 'base',
 			title: 'Βιντεοκλήση βήμα-βήμα',
+			titleEn: 'Video call step by step',
 			completionRole: 'base',
 			lessonIds: [
 				'module11-lesson1',
@@ -644,11 +676,13 @@ export const moduleSections: Record<string, LessonSection[]> = {
 		{
 			id: 'more',
 			title: 'Σύσκεψη από πρόσκληση',
+			titleEn: 'Joining a meeting from an invitation',
 			lessonIds: ['module11-lesson7']
 		},
 		{
 			id: 'theory',
 			title: 'Θεωρία',
+			titleEn: 'Theory',
 			lessonIds: [
 				'read-eapsi001-c1-s4-module11',
 				'read-eapsi001-c1-s5-module11',
@@ -659,16 +693,18 @@ export const moduleSections: Record<string, LessonSection[]> = {
 		}
 	],
 	module12: [
-		{ id: 'guide', title: 'Οδηγός', lessonIds: ['module12-guide'] },
+		{ id: 'guide', title: 'Οδηγός', titleEn: 'Guide', lessonIds: ['module12-guide'] },
 		{
 			id: 'base',
 			title: 'Βρες υπηρεσία',
+			titleEn: 'Find a service',
 			completionRole: 'base',
 			lessonIds: ['module12-lesson1']
 		},
 		{
 			id: 'theory',
 			title: 'Θεωρία',
+			titleEn: 'Theory',
 			lessonIds: [
 				'read-esm002-c3-s2-module12',
 				'read-esm002-c3-s3-module12',
@@ -677,28 +713,31 @@ export const moduleSections: Record<string, LessonSection[]> = {
 		}
 	],
 	module13: [
-		{ id: 'guide', title: 'Οδηγός', lessonIds: ['module13-guide'] },
+		{ id: 'guide', title: 'Οδηγός', titleEn: 'Guide', lessonIds: ['module13-guide'] },
 		{
 			id: 'base',
 			title: 'Ρωτώ έναν βοηθό AI',
+			titleEn: 'Asking an AI assistant',
 			completionRole: 'base',
 			lessonIds: ['module13-lesson1', 'module13-lesson2', 'module13-lesson3']
 		},
 		{
 			id: 'more',
 			title: 'Όρια & σύγκριση',
+			titleEn: 'Limits & comparison',
 			lessonIds: ['module13-lesson4', 'module13-lesson5']
 		},
-		{ id: 'theory', title: 'Θεωρία', lessonIds: ['read-esm002-c2-s3-module13'] }
+		{ id: 'theory', title: 'Θεωρία', titleEn: 'Theory', lessonIds: ['read-esm002-c2-s3-module13'] }
 	],
 	// Mobile tracks: id-based sections (grow across waves). «Βασικά» is the base
 	// path — its 7 lesson ids are the immutable original track (7/7 = «βασική
 	// διαδρομή ολοκληρωμένη»). Later waves append lessons to the other sections.
 	android: [
-		{ id: 'guide', title: 'Οδηγός', lessonIds: ['android-guide'] },
+		{ id: 'guide', title: 'Οδηγός', titleEn: 'Guide', lessonIds: ['android-guide'] },
 		{
 			id: 'basics',
 			title: 'Βασικά — πρώτα βήματα',
+			titleEn: 'Basics — first steps',
 			completionRole: 'base',
 			lessonIds: [
 				'android-open-viber',
@@ -713,6 +752,7 @@ export const moduleSections: Record<string, LessonSection[]> = {
 		{
 			id: 'daily',
 			title: 'Καθημερινή χρήση',
+			titleEn: 'Everyday use',
 			lessonIds: [
 				'android-videocall-viber',
 				'android-screenshot',
@@ -723,29 +763,34 @@ export const moduleSections: Record<string, LessonSection[]> = {
 		{
 			id: 'settings-help',
 			title: 'Ρυθμίσεις & βοήθεια',
+			titleEn: 'Settings & help',
 			lessonIds: ['android-night-mode', 'android-find-device', 'android-update-app']
 		},
 		{
 			id: 'advanced-ai',
 			title: 'Πιο προχωρημένα & AI',
+			titleEn: 'More advanced & AI',
 			lessonIds: ['android-assistant-alarm', 'android-assistant-reminder', 'android-assistant-ask']
 		},
 		{
 			id: 'smart-safety',
 			title: 'Έξυπνα & ασφάλεια',
+			titleEn: 'Smart & safety',
 			lessonIds: ['android-scam-sms', 'android-two-factor']
 		},
 		{
 			id: 'more-daily',
 			title: 'Περισσότερα για κάθε μέρα',
+			titleEn: 'More for every day',
 			lessonIds: ['android-viber-group', 'android-install-app', 'android-quick-torch']
 		}
 	],
 	iphone: [
-		{ id: 'guide', title: 'Οδηγός', lessonIds: ['iphone-guide'] },
+		{ id: 'guide', title: 'Οδηγός', titleEn: 'Guide', lessonIds: ['iphone-guide'] },
 		{
 			id: 'basics',
 			title: 'Βασικά — πρώτα βήματα',
+			titleEn: 'Basics — first steps',
 			completionRole: 'base',
 			lessonIds: [
 				'iphone-open-facetime',
@@ -760,6 +805,7 @@ export const moduleSections: Record<string, LessonSection[]> = {
 		{
 			id: 'daily',
 			title: 'Καθημερινή χρήση',
+			titleEn: 'Everyday use',
 			lessonIds: [
 				'iphone-videocall-viber',
 				'iphone-screenshot',
@@ -770,62 +816,72 @@ export const moduleSections: Record<string, LessonSection[]> = {
 		{
 			id: 'settings-help',
 			title: 'Ρυθμίσεις & βοήθεια',
+			titleEn: 'Settings & help',
 			lessonIds: ['iphone-night-mode', 'iphone-find-device', 'iphone-update-app']
 		},
 		{
 			id: 'advanced-ai',
 			title: 'Πιο προχωρημένα & AI',
+			titleEn: 'More advanced & AI',
 			lessonIds: ['iphone-assistant-alarm', 'iphone-assistant-reminder', 'iphone-assistant-ask']
 		},
 		{
 			id: 'smart-safety',
 			title: 'Έξυπνα & ασφάλεια',
+			titleEn: 'Smart & safety',
 			lessonIds: ['iphone-scam-sms', 'iphone-two-factor']
 		},
 		{
 			id: 'more-daily',
 			title: 'Περισσότερα για κάθε μέρα',
+			titleEn: 'More for every day',
 			lessonIds: ['iphone-viber-group', 'iphone-install-app', 'iphone-quick-torch']
 		}
 	],
 	// Mac track (CURRICULUM_PLAN §5). «Τα βασικά του Mac» is the base path — its
 	// four lessons (γνωριμία + άνοιγμα + κλείσιμο ≠ τερματισμός) are the core.
 	mac: [
-		{ id: 'guide', title: 'Οδηγός', lessonIds: ['mac-guide'] },
+		{ id: 'guide', title: 'Οδηγός', titleEn: 'Guide', lessonIds: ['mac-guide'] },
 		{
 			id: 'basics',
 			title: 'Τα βασικά του Mac',
+			titleEn: 'Mac basics',
 			completionRole: 'base',
 			lessonIds: ['mac-intro', 'mac-open-dock', 'mac-close-window', 'mac-quit']
 		},
 		{
 			id: 'finder-spotlight',
 			title: 'Finder & Spotlight',
+			titleEn: 'Finder & Spotlight',
 			lessonIds: ['mac-finder', 'mac-spotlight']
 		},
 		{
 			id: 'settings-shortcuts',
 			title: 'Ρυθμίσεις & συντομεύσεις',
+			titleEn: 'Settings & shortcuts',
 			lessonIds: ['mac-text-size', 'mac-copy-paste', 'mac-pointer-size']
 		}
 	],
 	// gov.gr track (Φάση 3). Base = σύνδεση + εύρεση + λήψη βεβαίωσης.
 	gov: [
-		{ id: 'guide', title: 'Οδηγός', lessonIds: ['gov-guide'] },
+		{ id: 'guide', title: 'Οδηγός', titleEn: 'Guide', lessonIds: ['gov-guide'] },
 		{
 			id: 'get-certificate',
 			title: 'Βρες τη βεβαίωσή σου',
+			titleEn: 'Find your certificate',
 			completionRole: 'base',
 			lessonIds: ['gov-login', 'gov-find-family-cert', 'gov-download-cert']
 		},
 		{
 			id: 'more',
 			title: 'Περισσότερα',
+			titleEn: 'More',
 			lessonIds: ['gov-find-birth-cert', 'gov-authorize']
 		},
 		{
 			id: 'everyday-services',
 			title: 'Καθημερινές υπηρεσίες',
+			titleEn: 'Everyday services',
 			lessonIds: [
 				'gov-find-unemployment-card',
 				'gov-download-unemployment-card',
@@ -835,31 +891,35 @@ export const moduleSections: Record<string, LessonSection[]> = {
 	],
 	// Health services track (Φάση 3).
 	health: [
-		{ id: 'guide', title: 'Οδηγός', lessonIds: ['health-guide'] },
+		{ id: 'guide', title: 'Οδηγός', titleEn: 'Guide', lessonIds: ['health-guide'] },
 		{
 			id: 'eprescription',
 			title: 'Άυλη συνταγογράφηση',
+			titleEn: 'e-Prescription',
 			completionRole: 'base',
 			lessonIds: ['health-lesson1', 'health-lesson2', 'health-lesson3']
 		},
 		{
 			id: 'myhealth-appointments',
 			title: 'MyHealth & ραντεβού',
+			titleEn: 'MyHealth & appointments',
 			lessonIds: ['health-lesson4', 'health-lesson5', 'health-lesson6']
 		}
 	],
 	// e-banking track (Φάση 3).
 	bank: [
-		{ id: 'guide', title: 'Οδηγός', lessonIds: ['bank-guide'] },
+		{ id: 'guide', title: 'Οδηγός', titleEn: 'Guide', lessonIds: ['bank-guide'] },
 		{
 			id: 'core',
 			title: 'Ασφαλής τραπεζική',
+			titleEn: 'Safe banking',
 			completionRole: 'base',
 			lessonIds: ['bank-padlock-quiz', 'bank-open-secure', 'bank-secure-login', 'bank-transfer']
 		},
 		{
 			id: 'protection',
 			title: 'Προστασία από απάτες',
+			titleEn: 'Scam protection',
 			lessonIds: ['bank-fake-sms-quiz']
 		}
 	]
@@ -868,6 +928,8 @@ export const moduleSections: Record<string, LessonSection[]> = {
 export interface BuiltSection<L extends { id: string } = Lesson> {
 	id?: string;
 	title: string;
+	/** English title for the English edition; falls back to `title`. */
+	titleEn?: string;
 	/** Lessons in this section, each carrying its original index in the full list. */
 	items: { lesson: L; index: number }[];
 }
@@ -908,7 +970,8 @@ function buildPositionalSections<L extends { id: string }>(
 		const isLast = i === spec.length - 1;
 		const end = isLast ? lessons.length : Math.min(cursor + section.count, lessons.length);
 		const items = lessons.slice(cursor, end).map((lesson, j) => ({ lesson, index: cursor + j }));
-		if (items.length) sections.push({ title: section.title, items });
+		if (items.length)
+			sections.push({ title: section.title, titleEn: section.titleEn, items });
 		cursor = end;
 	});
 	return sections;
@@ -931,7 +994,13 @@ function buildIdSections<L extends { id: string }>(
 				return { lesson: lessons[index], index };
 			})
 			.filter((x): x is { lesson: L; index: number } => x !== null);
-		if (items.length) sections.push({ id: section.id, title: section.title, items });
+		if (items.length)
+			sections.push({
+				id: section.id,
+				title: section.title,
+				titleEn: section.titleEn,
+				items
+			});
 	}
 
 	// Any seeded/live lesson not named by a section still shows up (never hidden).
@@ -939,7 +1008,12 @@ function buildIdSections<L extends { id: string }>(
 		.map((lesson, index) => ({ lesson, index }))
 		.filter(({ lesson }) => !placed.has(lesson.id));
 	if (leftovers.length)
-		sections.push({ id: 'leftovers', title: 'Επιπλέον μαθήματα', items: leftovers });
+		sections.push({
+			id: 'leftovers',
+			title: 'Επιπλέον μαθήματα',
+			titleEn: 'More lessons',
+			items: leftovers
+		});
 
 	return sections;
 }

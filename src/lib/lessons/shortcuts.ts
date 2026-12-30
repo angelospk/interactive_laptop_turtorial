@@ -11,6 +11,8 @@
  * talk about the Control key itself.
  */
 
+import { localize } from '$lib/i18n/ui';
+
 export type LearnerDevice = 'windows' | 'mac' | 'android' | 'iphone' | null | undefined;
 
 /** Semantic key: a role ('primary', 'alt', …) or a literal key name ('C', 'F5'). */
@@ -72,7 +74,9 @@ export function formatShortcut(keys: ShortcutKey[], device: LearnerDevice): stri
 
 	const pc = render('windows');
 	const mac = render('mac');
-	return pc === mac ? pc : `${pc} (σε Mac: ${mac})`;
+	return pc === mac
+		? pc
+		: localize(`${pc} (σε Mac: ${mac})`, `${pc} (on Mac: ${mac})`);
 }
 
 /** Does this keypress satisfy the shortcut on this device? */
@@ -126,23 +130,29 @@ export const SHORTCUT_ACTIONS: Record<
 	string,
 	{ keys: ShortcutKey[]; mac?: ShortcutKey[]; description: string }
 > = {
-	copy: { keys: ['primary', 'C'], description: 'Αντιγραφή (Copy)' },
-	paste: { keys: ['primary', 'V'], description: 'Επικόλληση (Paste)' },
-	cut: { keys: ['primary', 'X'], description: 'Αποκοπή (Cut)' },
-	undo: { keys: ['primary', 'Z'], description: 'Αναίρεση (Undo)' },
+	copy: { keys: ['primary', 'C'], description: localize('Αντιγραφή (Copy)', 'Copy') },
+	paste: { keys: ['primary', 'V'], description: localize('Επικόλληση (Paste)', 'Paste') },
+	cut: { keys: ['primary', 'X'], description: localize('Αποκοπή (Cut)', 'Cut') },
+	undo: { keys: ['primary', 'Z'], description: localize('Αναίρεση (Undo)', 'Undo') },
 	redo: {
 		keys: ['primary', 'Y'],
 		mac: ['primary', 'shift', 'Z'],
-		description: 'Επανάληψη (Redo)'
+		description: localize('Επανάληψη (Redo)', 'Redo')
 	},
 	'language-switch': {
 		keys: ['alt', 'shift'],
 		mac: ['control', 'Space'],
-		description: 'Αλλαγή γλώσσας πληκτρολογίου'
+		description: localize('Αλλαγή γλώσσας πληκτρολογίου', 'Switch keyboard language')
 	},
-	'zoom-in': { keys: ['primary', '+'], description: 'Μεγέθυνση σελίδας' },
-	'zoom-out': { keys: ['primary', '-'], description: 'Σμίκρυνση σελίδας' },
-	find: { keys: ['primary', 'F'], description: 'Αναζήτηση στη σελίδα' }
+	'zoom-in': {
+		keys: ['primary', '+'],
+		description: localize('Μεγέθυνση σελίδας', 'Zoom in on page')
+	},
+	'zoom-out': {
+		keys: ['primary', '-'],
+		description: localize('Σμίκρυνση σελίδας', 'Zoom out of page')
+	},
+	find: { keys: ['primary', 'F'], description: localize('Αναζήτηση στη σελίδα', 'Find on page') }
 };
 
 export type ShortcutStep = {
@@ -168,7 +178,7 @@ export function shortcutSteps(actions: string[], device: LearnerDevice): Shortcu
 					keys: entry.keys,
 					macKeys: entry.mac,
 					description: entry.description,
-					label: `${pc} (σε Mac: ${mac})`
+					label: localize(`${pc} (σε Mac: ${mac})`, `${pc} (on Mac: ${mac})`)
 				};
 			}
 			const keys = isMac(device) && entry.mac ? entry.mac : entry.keys;
