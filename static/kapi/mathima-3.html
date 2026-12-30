@@ -84,11 +84,14 @@ ol.steps li::before{counter-increment:s;content:counter(s);position:absolute;lef
 }
 
 :root{--accent:#a81b28}
+.lang{position:fixed;top:10px;right:214px;z-index:5;font-size:13px;font-weight:700;color:var(--accent);text-decoration:none;
+  background:#fff;border:1px solid var(--line);border-radius:8px;padding:.3em .7em}
 </style>
 </head>
 <body>
 <div class="hint">← → ή σάρωση για αλλαγή · Ctrl+P για εκτύπωση</div>
 <a class="home" href="index.html" title="Όλα τα μαθήματα">☰ Μαθήματα</a>
+<a class="lang" href="en/mathima-3.html" title="English" aria-label="English">English</a>
 <div class="counter"><span id="cur">1</span> / 10</div>
 <div class="deck">
 <section class="slide active">

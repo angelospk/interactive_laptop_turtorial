@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Lesson 3 — Safety & Scams</title>
+<style>
+:root{
+  --bg:#f4f1ea; --ink:#1d2433; --muted:#5a6478; --card:#fff; --line:#e2ddd2;
+  --accent:#2f6f6b; --accent-soft:#e7f0ef; --warn:#a81b28;
+  --shadow:0 10px 30px rgba(20,28,46,.10); --radius:18px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased;line-height:1.45;overflow:hidden}
+.deck{height:100vh;width:100vw;position:relative}
+.slide{position:absolute;inset:0;display:none;padding:clamp(18px,3vw,52px) clamp(18px,4vw,76px) 92px;overflow-y:auto;animation:fade .35s ease}
+.slide.active{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.head{display:flex;align-items:center;gap:clamp(14px,1.6vw,24px);border-bottom:4px solid var(--accent);
+  padding-bottom:clamp(10px,1.3vw,18px);margin-bottom:clamp(14px,1.7vw,24px)}
+.badge{flex:none;width:clamp(54px,5vw,84px);height:clamp(54px,5vw,84px);border-radius:20px;background:var(--accent);
+  color:#fff;display:grid;place-items:center;font-weight:800;font-size:clamp(24px,2.5vw,40px);box-shadow:var(--shadow)}
+.head h1{font-size:clamp(24px,2.9vw,46px);letter-spacing:-.5px;line-height:1.1}
+.head .kicker{color:var(--accent);font-weight:700;font-size:clamp(13px,1.25vw,19px);text-transform:uppercase;letter-spacing:1px}
+.grid{display:grid;grid-template-columns:var(--cols,1.4fr 1fr);gap:clamp(14px,1.6vw,26px);align-items:start}
+@media (max-width:880px){.grid{grid-template-columns:1fr!important}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:clamp(16px,1.6vw,26px);box-shadow:var(--shadow)}
+.card + .card{margin-top:clamp(12px,1.4vw,20px)}
+.card h2{font-size:clamp(18px,1.7vw,27px);margin-bottom:.55em;display:flex;align-items:center;gap:.5em}
+.card h2 .ic{font-size:1.15em}
+.big{font-size:clamp(16px,1.5vw,24px)}
+ul.tips{list-style:none;display:grid;gap:clamp(9px,.9vw,15px)}
+ul.tips li{position:relative;padding-left:1.9em;font-size:clamp(16px,1.45vw,23px)}
+ul.tips li::before{content:"✓";position:absolute;left:0;top:.02em;color:var(--accent);font-weight:900;font-size:1.05em}
+ul.tips.plain li::before{content:"•";font-size:1.3em;top:-.05em}
+ul.tips li b{color:var(--ink)}
+ol.steps{list-style:none;counter-reset:s;display:grid;gap:clamp(9px,.9vw,14px)}
+ol.steps li{position:relative;padding-left:2.4em;font-size:clamp(16px,1.45vw,23px);min-height:1.6em}
+ol.steps li::before{counter-increment:s;content:counter(s);position:absolute;left:0;top:0;width:1.7em;height:1.7em;
+  border-radius:50%;background:var(--accent);color:#fff;font-weight:800;display:grid;place-items:center;font-size:.8em}
+.muted{color:var(--muted)}
+.rule{background:var(--accent-soft);border:2px solid var(--accent);border-radius:14px;
+  padding:clamp(12px,1.2vw,18px) clamp(14px,1.4vw,22px);font-size:clamp(16px,1.5vw,24px);font-weight:700;color:var(--accent);
+  margin-bottom:clamp(14px,1.6vw,22px);display:flex;gap:.6em;align-items:flex-start}
+.rule.warn{background:#fbecee;border-color:var(--warn);color:var(--warn)}
+.etym{display:grid;gap:clamp(8px,.8vw,13px)}
+.etym .row{font-size:clamp(15px,1.35vw,21px)}
+.etym .row b{color:var(--accent)}
+.check{background:#fff7e8;border-color:#f0dcab}
+.check h2{color:#9a6b00}
+.check .qs{list-style:none;display:grid;gap:clamp(8px,.8vw,13px)}
+.check .qs li{font-size:clamp(15px,1.35vw,22px);padding-left:1.6em;position:relative}
+.check .qs li::before{content:"?";position:absolute;left:0;font-weight:900;color:#c98a00}
+.scam{background:#fbecee;border-color:#e7b9c0}
+.scam .msg{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:clamp(14px,1.25vw,20px);background:#fff;
+  border:1px dashed #d99;border-radius:10px;padding:.7em .9em;margin:.2em 0 .7em;color:#7a1420;white-space:pre-wrap}
+.tag{display:inline-block;font-size:.78em;font-weight:800;text-transform:uppercase;letter-spacing:.5px;
+  padding:.18em .6em;border-radius:999px;margin-bottom:.4em}
+.tag.bad{background:var(--warn);color:#fff}.tag.ok{background:#2f6f6b;color:#fff}
+.refs{margin-top:clamp(14px,1.6vw,24px);background:#eef1f6;border:1px dashed #b9c2d4;border-radius:14px;
+  padding:clamp(12px,1.2vw,18px) clamp(14px,1.4vw,22px);font-size:clamp(13px,1.15vw,18px)}
+.refs .lbl{font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;font-size:.82em;margin-bottom:.4em;display:block}
+.refs code{font-family:"SF Mono",ui-monospace,Menlo,Consolas,monospace;background:#fff;border:1px solid #d6dce8;border-radius:6px;padding:.08em .45em}
+.refs .ref{display:inline-block;margin:.18em .55em .18em 0}
+.refs .ref b{color:var(--ink)}
+.hint{position:fixed;top:12px;left:16px;font-size:13px;color:var(--muted);z-index:5}
+.counter{position:fixed;top:12px;right:16px;font-size:14px;font-weight:700;color:var(--accent);z-index:5}
+.home{position:fixed;top:10px;right:96px;z-index:5;font-size:13px;font-weight:700;color:var(--accent);text-decoration:none;
+  background:#fff;border:1px solid var(--line);border-radius:8px;padding:.3em .7em}
+.nav{position:fixed;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:center;gap:14px;
+  padding:12px;background:linear-gradient(transparent,rgba(244,241,234,.92) 40%);z-index:5}
+.nav button{font-size:16px;font-weight:700;border:1px solid var(--line);background:#fff;color:var(--ink);
+  border-radius:10px;padding:.55em 1.1em;cursor:pointer;box-shadow:var(--shadow)}
+.nav button:disabled{opacity:.4;cursor:default}
+.dots{display:flex;gap:7px;flex-wrap:wrap;max-width:60vw;justify-content:center}
+.dot{width:11px;height:11px;border-radius:50%;border:none;background:#cdd3df;cursor:pointer}
+.dot.active{background:var(--accent);transform:scale(1.25)}
+@media print{
+  body{overflow:visible}.hint,.counter,.home,.nav{display:none}
+  .deck{height:auto}.slide{position:static;display:block!important;page-break-after:always;min-height:96vh}
+  .slide:last-child{page-break-after:auto}
+}
+
+:root{--accent:#a81b28}
+.lang{position:fixed;top:10px;right:214px;z-index:5;font-size:13px;font-weight:700;color:var(--accent);text-decoration:none;
+  background:#fff;border:1px solid var(--line);border-radius:8px;padding:.3em .7em}
+</style>
+</head>
+<body>
+<div class="hint">← → or swipe to change · Ctrl+P to print</div>
+<a class="home" href="index.html" title="All lessons">☰ Lessons</a>
+<a class="lang" href="../mathima-3.html" title="Greek" aria-label="Greek">Ελληνικά</a>
+<div class="counter"><span id="cur">1</span> / 10</div>
+<div class="deck">
+<section class="slide active">
+  <div class="head"><div class="badge">1</div><div><div class="kicker">Lesson 3 · Safety &amp; Scams</div><h1>How not to get scammed</h1></div></div>
+  <div class="rule warn">🛡️ The golden rule: Banks, AADE (tax authority), DEH (power company) <b>NEVER</b> ask for your password, PIN or OTP by message or phone.</div><div class="grid" style="--cols:1.4fr 1fr"><div class="card " ><h2><span class="ic">🎯</span> Why this lesson</h2><p class="big">Scammers don't “break into” the computer — they try to <b>trick you</b>. If you know the signs, they won't get through.</p></div><div class="card " ><h2><span class="ic">💬</span> Vocabulary</h2><div class="etym"><div class="row"><b>Phishing:</b> from “fishing” — they throw you a “bait”.</div><div class="row"><b>OTP:</b> One-Time Password = a <b>single-use</b> code.</div><div class="row"><b>Password:</b> a secret word / code.</div></div></div></div>
+</section>
+<section class="slide">
+  <div class="head"><div class="badge">2</div><div><div class="kicker">Lesson 3 · The signs</div><h1>Four red flags</h1></div></div>
+  <div class="grid" style="--cols:1.4fr 1fr"><div class="card " ><h2><span class="ic">🚩</span> When to be suspicious</h2><ul class="tips"><li><b>Urgency &amp; fear:</b> “within 48 hours”, “it will be cut off today”, “your account is blocked”.</li><li>A <b>link</b> asking for passwords or a “small payment” (e.g. €0.79 for a parcel).</li><li><b>Strange address:</b> e.g. <i>aade-epistrofi.gr</i> instead of <i>gov.gr</i>.</li><li><b>Too good to be true:</b> gifts, lotteries, “guaranteed winnings”.</li></ul></div><div class="card check" ><h2><span class="ic">❓</span> Check questions</h2><ul class="qs"><li>Have you ever received a suspicious message? What did you do?</li><li>Do you click links from SMS/Viber?</li><li>Do you know what OTP is?</li></ul></div></div>
+</section>
+<section class="slide">
+  <div class="head"><div class="badge">3</div><div><div class="kicker">Lesson 3 · Example</div><h1>“DEH” SMS — bill</h1></div></div>
+  <div class="grid" style="--cols:1.4fr 1fr"><div class="card scam" ><h2><span class="ic">🚩</span> A message that scares you</h2><span class="tag bad">Scam</span><div class="msg">DEH: Your bill is overdue. Your electricity will be cut off today. Pay now: deh-pay.gr/ofeili</div><p class="big"><b>Why:</b> It scares you with “today” and sends you to a <b>strange address</b> (deh-pay.gr). DEH does not cut off power with a single SMS.</p></div><div class="card " ><h2><span class="ic">✅</span> What I do right</h2><p class="big">I don't tap the link. I go <b>on my own</b> to the official DEH app/page or call the official number.</p></div><div class="card " ><h2><span class="ic">🎯</span> Goal</h2><p class="big">Fear and hurry are the “bait”. I stop and think.</p></div></div>
+</section>
+<section class="slide">
+  <div class="head"><div class="badge">4</div><div><div class="kicker">Lesson 3 · Example</div><h1>“AADE” SMS — tax refund</h1></div></div>
+  <div class="grid" style="--cols:1.4fr 1fr"><div class="card scam" ><h2><span class="ic">🚩</span> A “gift” bait</h2><span class="tag bad">Scam</span><div class="msg">AADE: You are entitled to a tax refund of €384. Fill in your details here: aade-epistrofi.gr</div><p class="big"><b>Why:</b> It promises you money so you give <b>card details/passwords</b>. AADE only communicates through <b>gov.gr</b>.</p></div><div class="card " ><h2><span class="ic">✅</span> What I do right</h2><p class="big">Doubtful? I go <b>on my own</b> by typing <i>gov.gr</i> — <b>not</b> from the link in the message.</p></div><div class="refs"><span class="lbl">See / practise in the app</span><span class="ref"><b>SMS scams:</b> <code>/modules/module10/scam-spotter-sms</code></span></div></div>
+</section>
+<section class="slide">
+  <div class="head"><div class="badge">5</div><div><div class="kicker">Lesson 3 · Example</div><h1>“Hi mum, I changed my number”</h1></div></div>
+  <div class="grid" style="--cols:1.4fr 1fr"><div class="card scam" ><h2><span class="ic">🚩</span> The “child” scam (Viber/SMS)</h2><span class="tag bad">Scam</span><div class="msg">Hi mum/dad, my phone broke, this is my new number. Can you pay a bill for me? 🙏</div><p class="big"><b>Why:</b> From an <b>unknown number</b>, it asks for <b>money</b> and avoids a call. Even if it looks like a known contact, their phone may have been hacked.</p></div><div class="card " ><h2><span class="ic">📞</span> The rule</h2><p class="big">Call the <b>real</b>, old number of your child <b>first</b> and confirm. One call settles the question.</p></div><div class="card check" ><h2><span class="ic">❓</span> Check questions</h2><ul class="qs"><li>Would you know to call to confirm?</li><li>Have you received such a message?</li></ul></div></div>
+</section>
+<section class="slide">
+  <div class="head"><div class="badge">6</div><div><div class="kicker">Lesson 3 · Example</div><h1>“You won!” — too good to be true</h1></div></div>
+  <div class="grid" style="--cols:1.4fr 1fr"><div class="card scam" ><h2><span class="ic">🚩</span> Lottery / gift voucher</h2><span class="tag bad">Scam</span><div class="msg">Congratulations! You won a €500 gift voucher. To collect it, pay €2 shipping with your card here ➜</div><p class="big"><b>Why:</b> If you have to <b>pay to “win”</b>, it's a scam. No legitimate prize asks for your card details.</p></div><div class="card " ><h2><span class="ic">🧠</span> The key thought</h2><p class="big">“If it sounds too good to be true, <b>it's a scam</b>.” I never give card details to “collect” a gift.</p></div><div class="refs"><span class="lbl">See / practise in the app</span><span class="ref"><b>Email scams:</b> <code>/modules/module10/scam-spotter-email</code></span></div></div>
+</section>
+<section class="slide">
+  <div class="head"><div class="badge">7</div><div><div class="kicker">Lesson 3 · The right habit</div><h1>I always go on my own</h1></div></div>
+  <div class="rule ">🔒 Before I enter a password, I look for the <b>padlock 🔒</b> and that the address starts with <b>https</b>.</div><div class="grid" style="--cols:1.4fr 1fr"><div class="card " ><h2><span class="ic">✅</span> The safe routine</h2><ul class="tips"><li>I don't tap links from messages.</li><li>I type the address <b>myself</b> (e.g. <i>gov.gr</i>) or open the <b>official app</b>.</li><li>I check the <b>padlock 🔒</b> in the address bar.</li><li>I never tell any password / OTP over the phone.</li></ul></div><div class="card " ><h2><span class="ic">📖</span> Etymology</h2><div class="etym"><div class="row"><b>https / 🔒:</b> the “s” = secure (encrypted connection).</div><div class="row"><b>2FA:</b> two-step verification — a password + a second “key”.</div></div></div></div>
+</section>
+<section class="slide">
+  <div class="head"><div class="badge">8</div><div><div class="kicker">Lesson 3 · Passwords</div><h1>Strong passwords &amp; two-step protection</h1></div></div>
+  <div class="grid" style="--cols:1.4fr 1fr"><div class="card " ><h2><span class="ic">🔑</span> A good password</h2><ul class="tips"><li><b>8+ characters</b>, with numbers and symbols (e.g. <i>Kalimera!7</i>).</li><li><b>Different</b> for bank, email, gov.gr.</li><li>I don't write it on a sticky note on the screen.</li><li><b>2FA (two-step verification):</b> yes — it gives extra safety.</li></ul></div><div class="card " ><h2><span class="ic">🎯</span> Goal</h2><p class="big">A strong password + care with messages = peace of mind.</p></div><div class="refs"><span class="lbl">See / practise in the app</span><span class="ref"><b>e-Banking &amp; passwords:</b> <code>/modules/module8</code></span></div></div>
+</section>
+<section class="slide">
+  <div class="head"><div class="badge">9</div><div><div class="kicker">Lesson 3 · Practice</div><h1>We play “Scam or Not?”</h1></div></div>
+  <div class="rule ">🎮 28 realistic scenarios (email, SMS, Viber, phone). We learn the signs by playing.</div><div class="grid" style="--cols:1.4fr 1fr"><div class="card " ><h2><span class="ic">🕵️</span> How to play</h2><ul class="tips plain"><li>We see the messages one by one.</li><li>We decide: <b>scam</b> or <b>legitimate?</b></li><li>The app explains the “why” in each case.</li></ul></div><div class="card check" ><h2><span class="ic">❓</span> Check questions</h2><ul class="qs"><li>Could you tell a fake SMS?</li><li>What would you do if you are not sure?</li><li>Who would you ask for a second opinion?</li></ul></div></div><div class="refs"><span class="lbl">See / practise in the app</span><span class="ref"><b>Practice (public, no login):</b> <code>/apates</code></span><span class="ref"><b>Library — Cybersecurity:</b> <code>/library/esm005/esm005-c1-s2</code></span></div>
+</section>
+<section class="slide">
+  <div class="head"><div class="badge">10</div><div><div class="kicker">Lesson 3 · Recap</div><h1>What we take from today</h1></div></div>
+  <div class="grid" style="--cols:1.4fr 1fr"><div class="card " ><h2><span class="ic">✅</span> The 3 golden rules</h2><ul class="tips"><li><b>Stop</b> the rush — no serious organisation pressures you “now”.</li><li><b>Don't tap</b> links — go in yourself.</li><li><b>Never</b> give a password / OTP by message or phone.</li></ul></div><div class="card " ><h2><span class="ic">🎯</span> Goal</h2><p class="big">The best protection is calm: one breath before you tap anything.</p></div></div>
+</section>
+</div>
+<nav class="nav">
+  <button id="prev">← Previous</button>
+  <div class="dots" id="dots"></div>
+  <button id="next">Next →</button>
+</nav>
+<script>
+const slides=[...document.querySelectorAll('.slide')];
+const dotsWrap=document.getElementById('dots'),cur=document.getElementById('cur');
+const prevBtn=document.getElementById('prev'),nextBtn=document.getElementById('next');
+let i=0;
+slides.forEach((_,n)=>{const d=document.createElement('button');d.className='dot'+(n===0?' active':'');
+  d.setAttribute('aria-label','Slide '+(n+1));d.addEventListener('click',()=>go(n));dotsWrap.appendChild(d)});
+const dots=[...dotsWrap.children];
+function go(n){i=Math.max(0,Math.min(slides.length-1,n));
+  slides.forEach((s,k)=>s.classList.toggle('active',k===i));
+  dots.forEach((d,k)=>d.classList.toggle('active',k===i));
+  cur.textContent=i+1;prevBtn.disabled=i===0;nextBtn.disabled=i===slides.length-1;slides[i].scrollTop=0}
+prevBtn.addEventListener('click',()=>go(i-1));nextBtn.addEventListener('click',()=>go(i+1));
+document.addEventListener('keydown',e=>{
+  const t=e.target;
+  if(t instanceof HTMLElement && (t.isContentEditable || ['INPUT','TEXTAREA','SELECT','BUTTON','A'].includes(t.tagName))) return;
+  if(e.key==='ArrowRight'||e.key==='PageDown'||e.key===' '){go(i+1);e.preventDefault()}
+  if(e.key==='ArrowLeft'||e.key==='PageUp'){go(i-1);e.preventDefault()}
+  if(e.key==='Home')go(0);if(e.key==='End')go(slides.length-1)});
+let x0=null,y0=null;
+document.addEventListener('touchstart',e=>{x0=e.touches[0].clientX;y0=e.touches[0].clientY},{passive:true});
+document.addEventListener('touchend',e=>{if(x0===null)return;
+  const dx=e.changedTouches[0].clientX-x0,dy=e.changedTouches[0].clientY-y0;
+  if(Math.abs(dx)>50 && Math.abs(dx)>Math.abs(dy)*1.5)go(i+(dx<0?1:-1));
+  x0=null;y0=null},{passive:true});
+go(0);
+</script>
+</body>
+</html>
