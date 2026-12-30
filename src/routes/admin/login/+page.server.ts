@@ -1,7 +1,7 @@
 import { fail, redirect } from '@sveltejs/kit';
 import { dev } from '$app/environment';
 import type { Actions, PageServerLoad } from './$types';
-import { ADMIN_PASSWORD } from '$env/static/private';
+import { env } from '$env/dynamic/private';
 import { signAdminCookie, passwordMatches } from '$lib/server/session';
 import { getSessionSecret } from '$lib/server/sessionSecret';
 import { registerLoginAttempt, clearLoginAttempts } from '$lib/server/loginThrottle';
@@ -20,7 +20,8 @@ export const actions: Actions = {
 		const data = await request.formData();
 		const password = data.get('password');
 
-		if (!ADMIN_PASSWORD) {
+		const adminPassword = env.ADMIN_PASSWORD;
+		if (!adminPassword) {
 			console.error('ADMIN_PASSWORD is not set in environment variables');
 			return fail(500, { error: 'Server configuration error' });
 		}
@@ -32,7 +33,7 @@ export const actions: Actions = {
 			return fail(429, { error: 'Too many attempts. Try again in 15 minutes.' });
 		}
 
-		if (!passwordMatches(password, ADMIN_PASSWORD)) {
+		if (!passwordMatches(password, adminPassword)) {
 			return fail(401, { error: 'Invalid password' });
 		}
 

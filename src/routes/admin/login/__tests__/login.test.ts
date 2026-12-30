@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 
-vi.mock('$env/static/private', () => ({ ADMIN_PASSWORD: 'correct-horse' }));
+vi.mock('$env/dynamic/private', () => ({ env: { ADMIN_PASSWORD: 'correct-horse' } }));
 vi.mock('$app/environment', () => ({ dev: true }));
 vi.mock('$lib/server/sessionSecret', () => ({ getSessionSecret: () => 'test-secret-0123456789' }));
 
