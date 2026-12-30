@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { allLessons } from '$lib/db/seeds';
+import { IS_ENGLISH_EDITION } from '$lib/runtimeConfig';
 import { hasGreek, valueAt, type LessonOverlay } from './lessonOverlay';
 import { englishMarkdown, englishMdPath, greekManifest, titleShards } from './theory';
 
@@ -7,7 +8,7 @@ import { englishMarkdown, englishMdPath, greekManifest, titleShards } from './th
  * Checks the English files in the repo. A mistake here would not break the
  * site: it would quietly hide a section or leave Greek text in a lesson.
  */
-describe('English content files', () => {
+describe.runIf(IS_ENGLISH_EDITION)('English content files', () => {
 	it('gives every titled section a text, under its own course and chapter', () => {
 		const problems: string[] = [];
 		for (const [file, shard] of Object.entries(titleShards)) {

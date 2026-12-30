@@ -9,6 +9,9 @@ import type { Plugin } from 'vite';
 // default URL patterns know nothing of a deployment base path, so spell it out.
 // Keep the strategy in step with the `check` script in package.json.
 const base = process.env.BUILD_TARGET === 'static' ? (process.env.BASE_PATH ?? '') : '';
+// Greek-first: the English edition is frozen and off in static builds unless
+// explicitly enabled with EN_EDITION=1.
+const englishEdition = process.env.EN_EDITION === '1';
 const urlPatterns = [
 	{
 		pattern: `${base}/:path(.*)?`,
@@ -38,6 +41,8 @@ export default defineConfig({
 	define: {
 		// `bun run build:static` sets BUILD_TARGET=static; Vercel/Cloudflare builds stay dynamic.
 		__STATIC_SITE__: JSON.stringify(process.env.BUILD_TARGET === 'static'),
+		// English static routes/assets are only included when EN_EDITION=1.
+		__EN_EDITION__: JSON.stringify(englishEdition),
 		// Optional external API origin for the static build (auth/progress sync, phase 2).
 		__API_BASE__: JSON.stringify(process.env.PUBLIC_API_BASE_URL ?? '')
 	},

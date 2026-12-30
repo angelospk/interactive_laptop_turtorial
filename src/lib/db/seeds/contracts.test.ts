@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest';
+import { IS_ENGLISH_EDITION } from '$lib/runtimeConfig';
 import { allLessons } from './index';
 import { allModules } from './modules';
 import { fillShortcutText } from '$lib/lessons/shortcuts';
@@ -26,6 +27,7 @@ import theoryManifest from '../../../../content/manifest.json';
 import type { Manifest } from '$lib/content/manifest';
 
 const locales = { el, en } as const;
+const shippedLocales = IS_ENGLISH_EDITION ? locales : ({ el } as const);
 
 /**
  * Data-evolution contracts (codex plan review, docs/CURRICULUM_PLAN.md §6):
@@ -311,9 +313,10 @@ describe('module organization config', () => {
 	});
 });
 
-// Every seeded key must resolve in EVERY shipped locale — not just Greek. A key
-// present in el but absent in en (issue dyc) shows raw identifiers in the EN UI.
-describe.each(Object.entries(locales))('i18n contract (%s)', (localeName, messages) => {
+// Every seeded key must resolve in every shipped locale. English is frozen and
+// only verified when EN_EDITION=1, so Greek-first content additions do not need
+// English keys.
+describe.each(Object.entries(shippedLocales))('i18n contract (%s)', (localeName, messages) => {
 	it('resolves every module titleKey/descriptionKey', () => {
 		for (const m of allModules) {
 			for (const k of [m.titleKey, m.descriptionKey].filter((x): x is string => Boolean(x))) {
@@ -337,7 +340,7 @@ describe.each(Object.entries(locales))('i18n contract (%s)', (localeName, messag
 
 // Locales must stay in lockstep: no key may exist in one shipped locale but not
 // another (both directions), so neither UI ever falls back to a raw key.
-describe('i18n locale parity (el ↔ en)', () => {
+describe.runIf(IS_ENGLISH_EDITION)('i18n locale parity (el ↔ en)', () => {
 	const keysOf = (m: Record<string, unknown>) =>
 		new Set(Object.keys(m).filter((k) => k !== '$schema'));
 	const elKeys = keysOf(el);

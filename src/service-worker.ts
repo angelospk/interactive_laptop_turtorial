@@ -15,6 +15,7 @@
 //  - Old caches keyed by a previous `version` are cleaned up on activate.
 
 import { base, build, files, version } from '$service-worker';
+import { IS_ENGLISH_EDITION } from '$lib/runtimeConfig';
 
 const sw = self as unknown as ServiceWorkerGlobalScope;
 
@@ -39,6 +40,7 @@ const PRECACHE = [...build, ...PRECACHE_FILES];
 // tolerantly, so a failure here can never break the whole install.
 const OFFLINE_URL = `${base}/offline`;
 const OFFLINE_EN_URL = `${base}/en/offline`;
+const OFFLINE_URLS = IS_ENGLISH_EDITION ? [OFFLINE_URL, OFFLINE_EN_URL] : [OFFLINE_URL];
 
 async function precacheOffline(cache: Cache, url: string): Promise<void> {
 	try {
@@ -68,7 +70,9 @@ function isApiOrAuth(url: URL): boolean {
 		base && (pathname === base || pathname.startsWith(`${base}/`))
 			? pathname.slice(base.length) || '/'
 			: pathname;
-	const routePath = localizedPath.replace(/^\/en(?=\/|$)/, '') || '/';
+	const routePath = IS_ENGLISH_EDITION
+		? localizedPath.replace(/^\/en(?=\/|$)/, '') || '/'
+		: localizedPath;
 	const inRoute = (prefix: string) => routePath === prefix || routePath.startsWith(`${prefix}/`);
 	return (
 		inRoute('/api') || inRoute('/login') || inRoute('/admin') || routePath.endsWith('/__data.json')
@@ -82,10 +86,7 @@ sw.addEventListener('install', (event) => {
 			await cache.addAll(PRECACHE);
 			// Best-effort: don't let an offline-page fetch failure abort the install,
 			// and never cache a redirect (e.g. to /login) under /offline.
-			await Promise.all([
-				precacheOffline(cache, OFFLINE_URL),
-				precacheOffline(cache, OFFLINE_EN_URL)
-			]);
+			await Promise.all(OFFLINE_URLS.map((url) => precacheOffline(cache, url)));
 			await sw.skipWaiting();
 		})()
 	);
@@ -168,7 +169,9 @@ async function navigationHandler(request: Request): Promise<Response> {
 				? url.pathname.slice(base.length) || '/'
 				: url.pathname;
 		const preferred =
-			localized === '/en' || localized.startsWith('/en/') ? OFFLINE_EN_URL : OFFLINE_URL;
+			IS_ENGLISH_EDITION && (localized === '/en' || localized.startsWith('/en/'))
+				? OFFLINE_EN_URL
+				: OFFLINE_URL;
 		const offline = (await caches.match(preferred)) ?? (await caches.match(OFFLINE_URL));
 		if (offline) return offline;
 		return new Response('You are offline / Είστε εκτός σύνδεσης.', {

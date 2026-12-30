@@ -31,7 +31,7 @@ jobs:
       - name: Lint
         run: bun run lint
       - name: Build and verify static site
-        run: bun run test:static-ids && bun run build:static
+        run: bun run test:static-ids && bun run build:static && bun run check:greek-static
       - name: Install Playwright Chromium
         run: bunx playwright install chromium --with-deps
       - name: Unit tests

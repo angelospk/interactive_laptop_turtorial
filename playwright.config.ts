@@ -7,6 +7,7 @@ import { defineConfig } from '@playwright/test';
 // instead of building+previewing. Useful where the prod build can't run locally.
 const externalBase = process.env.E2E_BASE_URL;
 const port = Number(process.env.E2E_PORT ?? 4173);
+const staticSite = process.env.E2E_STATIC === '1';
 
 export default defineConfig({
 	testDir: 'e2e',
@@ -14,14 +15,17 @@ export default defineConfig({
 	webServer: externalBase
 		? undefined
 		: {
-				command: 'bun run build && bun run preview',
+				command: staticSite ? 'node scripts/serve-static.mjs' : 'bun run build && bun run preview',
 				port,
 				// The preview is a production build, which refuses to sign sessions
 				// without a secret. A throwaway one lets e2e run on any machine.
 				env: {
 					SESSION_SECRET: process.env.SESSION_SECRET ?? 'e2e-only-session-secret-not-for-prod',
 					TURSO_DATABASE_URL: '',
-					TURSO_AUTH_TOKEN: ''
+					TURSO_AUTH_TOKEN: '',
+					EN_EDITION: process.env.EN_EDITION ?? '',
+					PORT: String(port),
+					BASE_PATH: process.env.BASE_PATH ?? ''
 				}
 			}
 });

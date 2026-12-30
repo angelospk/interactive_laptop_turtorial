@@ -14,6 +14,7 @@ import { allLessons, allModules } from '$lib/db/seeds';
 import type { Locale } from '$lib/paraglide/runtime';
 import type { Lesson, Module } from '$lib/db/schema';
 import { nextModuleIdForDevice, type ModuleDevice } from '$lib/config/moduleOrganization';
+import { HAS_ENGLISH_CONTENT } from '$lib/runtimeConfig';
 import { applyOverlay, hasGreek, type LessonOverlay } from './lessonOverlay';
 import { englishReading, greekManifest } from './theory';
 
@@ -43,15 +44,18 @@ function toModule(mod: SeedModule): Module {
 	} as Module;
 }
 
-const lessonOverlays: Record<string, LessonOverlay> = import.meta.glob('./lessons/en/*.json', {
-	eager: true,
-	import: 'default'
-});
+const lessonOverlays: Record<string, LessonOverlay> = HAS_ENGLISH_CONTENT
+	? import.meta.glob('./lessons/en/*.json', {
+			eager: true,
+			import: 'default'
+		})
+	: {};
 
 /** The lesson in English, or null when it is not translated. */
 export function toEnglishLesson<
 	T extends { lessonType: string; titleKey: string; config?: unknown }
 >(lesson: T, overlay: LessonOverlay | undefined): T | null {
+	if (!HAS_ENGLISH_CONTENT) return null;
 	if (lesson.lessonType === 'reading') {
 		const config = lesson.config as { mdPath: string };
 		const reading = englishReading(config.mdPath);
@@ -71,6 +75,7 @@ let englishLessons: SeedLesson[] | undefined;
 
 function seedLessons(locale: Locale): readonly SeedLesson[] {
 	if (locale !== 'en') return allLessons;
+	if (!HAS_ENGLISH_CONTENT) return [];
 	return (englishLessons ??= allLessons.flatMap(
 		(lesson) => toEnglishLesson(lesson, lessonOverlays[`./lessons/en/${lesson.id}.json`]) ?? []
 	));

@@ -1,5 +1,11 @@
 # Απόφαση: Δίγλωσσο static site (ελληνικά + αγγλικά)
 
+> **Superseded (2026-12-30) από το [`greek-first.md`](greek-first.md).** Η
+> αγγλική έκδοση ολοκληρώθηκε και αρχειοθετήθηκε στο tag
+> `en-edition-2026-12-30`· το default static build είναι πλέον μόνο ελληνικά
+> και τα αγγλικά επανέρχονται με `EN_EDITION=1`. Το παρακάτω κείμενο μένει ως
+> ιστορικό.
+
 _2026-12-30. Αντικαθιστά το `greek-only-interactive-content.md`. Αφορμή: το
 interactive laptop tutorial γίνεται static site στο GitHub Pages, με δικό του
 subdomain (`laptop.haroldpoi.dev`)._

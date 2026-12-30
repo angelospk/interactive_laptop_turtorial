@@ -2,10 +2,10 @@
 
 _2026-07-22. Αφορά το issue C3. Ελήφθη με best-practice + codex review._
 
-> **Superseded (2026-12-30)** από το
-> [`bilingual-content.md`](bilingual-content.md): το site γίνεται δίγλωσσο
-> (ελληνικά στη ρίζα, αγγλικά στο `/en/`) και το lesson/θεωρία/UI περιεχόμενο
-> μεταφράζεται με locale overlays.
+> **Superseded (2026-12-30)** από το [`greek-first.md`](greek-first.md). Ενδιάμεσα
+> υπήρξε δίγλωσση έκδοση ([`bilingual-content.md`](bilingual-content.md)), που
+> αρχειοθετήθηκε στο tag `en-edition-2026-12-30`· τώρα το default site είναι
+> ξανά ελληνικά πρώτα, με τα αγγλικά παγωμένα πίσω από `EN_EDITION=1`.
 
 ## Το όριο (τι μεταφράζεται και τι όχι)
 

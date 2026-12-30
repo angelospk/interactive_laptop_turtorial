@@ -26,6 +26,11 @@ The learning app has **one repo and two builds**:
   build for the GitHub Pages project URL instead.
 - `PUBLIC_API_BASE_URL` (compile-time, optional) points auth/progress calls to an
   external API origin. Empty = same-origin server build or local-only static build.
+- **Greek-only by default:** the static build skips English prerender entries,
+  removes `static-site/en/`, `static-site/kapi/en/` and
+  `static-site/content/en/` after Vite finishes, and omits English lesson
+  overlays from the client bundle. `bun run check:greek-static` verifies this
+  before deploy. Set `EN_EDITION=1` to build the archived English edition.
 
 ## Content IDs and history
 
@@ -53,11 +58,39 @@ has a DNS-only CNAME record `laptop → angelospk.github.io` in the
   relevant (the app was experimental), so progress lives only in `localStorage`;
   sign-in/cloud sync is not part of the static build. The server build keeps
   its existing API/admin routes for compatibility.
-- The bilingual (Greek root, English `/en/...`) edition, translation overlays
-  and untranslated-content fallback are described in
-  `docs/decisions/bilingual-content.md`.
+- Greek is the active language. English is frozen in place behind the
+  `EN_EDITION=1` build flag — see `docs/decisions/greek-first.md` (which
+  supersedes `docs/decisions/bilingual-content.md`).
 
-## Bilingual static edition
+## Greek-first edition (default)
+
+- **Only Greek ships:** `static-site/` has no `en/`, `kapi/en/` or
+  `content/en/`, no links to them, and no English lesson overlay chunk
+  (`redFlags[1]` marker). The language toggle renders nothing.
+- **Offline fallback:** the service worker precaches only `/offline`; English
+  offline fallback is skipped while the flag is off.
+- **KAPI offline decks:** only the Greek `static/kapi/` decks are shipped and
+  they no longer link to `static/kapi/en/` (the English decks remain archived in
+  the repo).
+- **Frozen English sources:** `content/en/**`,
+  `src/lib/content/lessons/en/*.json`, `messages/en.json`,
+  `static/kapi/en/` and existing `localize(el, en)` calls are kept unchanged.
+  New Greek copy can call `localize('...')` with the English argument omitted.
+- **New Greek content:** only `messages/el.json` and Greek seeds/markdown are
+  required; English parity tests are skipped unless `EN_EDITION=1`.
+- **Verification before deploy:** `bun run check`, `bun run test:static-ids`,
+  `bun run test:unit -- --run`, `bun run lint`, `bun run build:static` and
+  `bun run check:greek-static`. `bun run test:english` is the manual English
+  check (unit tests with `EN_EDITION=1`, `e2e/english.test.ts`, the English
+  static build and `bun run check:static-locales`).
+
+## Re-enabling the English edition
+
+`EN_EDITION=1 bun run build:static` prerenders `/en/**`, keeps `kapi/en` and
+`content/en`, shows the language toggle and precaches `/en/offline`. The
+English edition was archived with `git tag en-edition-2026-12-30`.
+
+## English edition (archived, `EN_EDITION=1`)
 
 - **Greek root / English `/en/...`**: every content page has a prerendered twin
   (91 theory sections, 20 modules, 256 lessons, plus `/en/`, `/en/library`,
@@ -67,14 +100,13 @@ has a DNS-only CNAME record `laptop → angelospk.github.io` in the
   overlays; the other 84 lessons have no Greek in their config),
   `messages/{el,en}.json` (UI catalog) and inline `localize(el, en)` calls for
   simulator/app copy. Greek source files stay unchanged.
-- **Offline fallbacks:** the service worker precaches `/offline` and
-  `/en/offline` and picks the edition matching the navigation URL.
-- **KAPI offline decks:** `static/kapi/index.html` and
-  `static/kapi/en/index.html` (summary: `static/kapi/en/slides.html`) both work
-  from `file://`; the Greek decks link to their English counterparts.
+- **Offline fallbacks:** with the flag on, the service worker precaches
+  `/offline` and `/en/offline` and picks the edition matching the navigation URL.
+- **KAPI offline decks:** `static/kapi/en/index.html` and
+  `static/kapi/index.html` are both available again (the Greek links to English
+  stay removed; navigate via `/kapi/en/` while the flag is on).
 - **Verification before deploy:** `bun run check`, `bun run test:static-ids`,
   `bun run test:unit -- --run`, `bun run lint`, `bun run build:static` and
-  `bun run check:static-locales` (checks `<html lang>`, language switch links,
-  English theory/lesson copy and that untranslated notices are absent or shown
-  correctly). The current static build produces 758 HTML pages (385 Greek /
-  373 English).
+  `bun run test:english` (checks `<html lang>`, language switch links, English
+  theory/lesson copy and that untranslated notices are absent or shown
+  correctly).

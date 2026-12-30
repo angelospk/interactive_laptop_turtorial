@@ -4,6 +4,7 @@
  * untranslated section left out.
  */
 import type { Locale } from '$lib/paraglide/runtime';
+import { HAS_ENGLISH_CONTENT } from '$lib/runtimeConfig';
 import type { Manifest, Subsection } from './manifest';
 import manifestJson from '../../../content/manifest.json';
 
@@ -16,16 +17,17 @@ export interface TitleShard {
 
 export const greekManifest = manifestJson as Manifest;
 
-export const titleShards: Record<string, TitleShard> = import.meta.glob(
-	'/content/en/titles/*.json',
-	{ eager: true, import: 'default' }
-);
+export const titleShards: Record<string, TitleShard> = HAS_ENGLISH_CONTENT
+	? import.meta.glob('/content/en/titles/*.json', { eager: true, import: 'default' })
+	: {};
 
 /** Content-relative paths (`en/md/...`) of the English markdown that exists. */
 export const englishMarkdown: ReadonlySet<string> = new Set(
-	Object.keys(import.meta.glob('/content/en/md/**/*.md')).map((path) =>
-		path.replace('/content/', '')
-	)
+	HAS_ENGLISH_CONTENT
+		? Object.keys(import.meta.glob('/content/en/md/**/*.md')).map((path) =>
+				path.replace('/content/', '')
+			)
+		: []
 );
 
 export const englishMdPath = (greekMdPath: string) => `en/${greekMdPath}`;
@@ -58,14 +60,14 @@ export function buildEnglishManifest(
 	return { courses: courses.filter((course) => course.chapters.length > 0) };
 }
 
-const englishManifest = buildEnglishManifest(
-	greekManifest,
-	Object.values(titleShards),
-	englishMarkdown
-);
+const emptyManifest: Manifest = { courses: [] };
+const englishManifest: Manifest = HAS_ENGLISH_CONTENT
+	? buildEnglishManifest(greekManifest, Object.values(titleShards), englishMarkdown)
+	: emptyManifest;
 
 export function manifestFor(locale: Locale): Manifest {
-	return locale === 'en' ? englishManifest : greekManifest;
+	if (locale !== 'en') return greekManifest;
+	return HAS_ENGLISH_CONTENT ? englishManifest : emptyManifest;
 }
 
 const sectionsOf = (manifest: Manifest) =>
@@ -82,6 +84,7 @@ const greekMdPaths = new Set(sectionsOf(greekManifest).map((sub) => sub.mdPath))
 export function englishReading(
 	greekMdPath: string
 ): { mdPath: string; title: string | null } | null {
+	if (!HAS_ENGLISH_CONTENT) return null;
 	const mdPath = englishMdPath(greekMdPath);
 	const section: Subsection | undefined = englishSections.get(mdPath);
 	if (section) return { mdPath, title: section.title };

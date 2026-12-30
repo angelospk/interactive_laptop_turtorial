@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { render } from 'vitest-browser-svelte';
+import { IS_ENGLISH_EDITION } from '$lib/runtimeConfig';
 
 const current = vi.hoisted(() => ({ locale: 'el', page: { route: { id: '/' }, params: {} } }));
 vi.mock('$app/state', () => ({
@@ -27,7 +28,7 @@ function links(locale: 'el' | 'en', id: string, params: Record<string, string>) 
 	};
 }
 
-describe('LanguageToggle', () => {
+describe.runIf(IS_ENGLISH_EDITION)('LanguageToggle', () => {
 	it('names both languages, marks the current one and links to the same page', async () => {
 		const { greek, english } = links('el', '/library/[course]/[sub]', {
 			course: 'esm001',
@@ -44,5 +45,13 @@ describe('LanguageToggle', () => {
 		await expect.element(greek).toHaveAttribute('href', '/modules/module1');
 		// The locale belongs to the document: a client-side visit would mix languages.
 		await expect.element(greek).toHaveAttribute('data-sveltekit-reload');
+	});
+});
+
+describe.runIf(!IS_ENGLISH_EDITION)('LanguageToggle (Greek-first)', () => {
+	it('renders no language links while the English edition is off', () => {
+		Object.assign(current, { locale: 'el', page: { route: { id: '/' }, params: {} } });
+		const screen = render(LanguageToggle);
+		expect(screen.container.querySelector('a')).toBeNull();
 	});
 });

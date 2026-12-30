@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { IS_ENGLISH_EDITION } from '$lib/runtimeConfig';
 import {
 	enabledLessonEntries,
 	enabledModuleEntries,
@@ -47,7 +48,7 @@ describe('static catalog from seeds', () => {
 	});
 });
 
-describe('English catalogue', () => {
+describe.runIf(IS_ENGLISH_EDITION)('English catalogue', () => {
 	const lesson = (lessonType: string, config: unknown) => ({
 		id: 'x',
 		lessonType,
