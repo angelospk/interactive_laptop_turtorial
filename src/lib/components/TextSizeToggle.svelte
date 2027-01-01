@@ -4,6 +4,7 @@
 	import * as m from '$lib/paraglide/messages.js';
 
 	// Read after mount: the server cannot know, and app.html has already applied it.
+	let { compact = false }: { compact?: boolean } = $props();
 	let large = $state(false);
 	onMount(() => {
 		large = isLargeText();
@@ -19,10 +20,12 @@
 	type="button"
 	onclick={toggle}
 	aria-pressed={large}
+	aria-label={m.text_larger()}
+	title={m.text_larger()}
 	class="key text-size-key inline-flex min-h-12 items-center justify-center gap-2 px-4 text-base font-medium"
 >
 	<span aria-hidden="true" class="font-semibold">A<span class="text-xl">A</span></span>
-	{m.text_larger()}
+	{#if !compact}{m.text_larger()}{/if}
 </button>
 
 <style>

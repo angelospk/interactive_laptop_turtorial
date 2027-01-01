@@ -37,7 +37,14 @@ describe.runIf(IS_ENGLISH_EDITION)('English content files', () => {
 			if (!lesson) problems.push(`${file}: no lesson has this ID`);
 			else
 				for (const [path, text] of Object.entries(overlay)) {
-					if (typeof valueAt(lesson.config, path) !== 'string')
+					const source = valueAt(lesson.config, path);
+					if (
+						/^apps\[\d+\]\.label$/.test(path) &&
+						(source === 'Siri' || source === 'Google Assistant') &&
+						text !== source
+					)
+						problems.push(`${file}: keep the assistant name "${source}" in both languages`);
+					if (typeof source !== 'string')
 						problems.push(`${file}: "${path}" is not a text in the lesson`);
 					if (!text || hasGreek(text)) problems.push(`${file}: "${path}" is not in English`);
 				}

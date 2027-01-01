@@ -1,14 +1,22 @@
 <script lang="ts">
 	import { onDestroy } from 'svelte';
 	import { Button } from '$lib/components/ui/button';
-	import { Check, Download, AlertCircle } from 'lucide-svelte';
-	import { toast } from 'svelte-sonner';
+	import { Check, HardDrive, ShieldCheck } from 'lucide-svelte';
+	import AppIcon from '$lib/components/desktop/AppIcon.svelte';
+	import { getPracticeFeedback } from '$lib/lessons/practiceFeedback';
 	import { localize } from '$lib/i18n/ui';
 
-	let { config = {}, onAction } = $props<{
-		config?: { appName?: string };
+	let {
+		active = true,
+		config = {},
+		onAction
+	} = $props<{
+		active?: boolean;
+		config?: { goal?: string; appName?: string };
 		onAction: (action: string, data?: Record<string, unknown>) => void;
 	}>();
+	const feedback = getPracticeFeedback();
+	const goal = $derived(active ? config.goal : undefined);
 
 	let step = $state(1);
 	let progress = $state(0);
@@ -18,11 +26,9 @@
 
 	function nextStep() {
 		if (step === 1 && !eulaAccepted) {
-			toast.error(
-				localize('Πρέπει να αποδεχτείτε τους όρους χρήσης.', 'You must accept the terms of use.')
-			);
 			return;
 		}
+		if (goal === 'install-app') feedback.progress();
 		step++;
 		if (step === 3) {
 			startInstall();
@@ -44,141 +50,250 @@
 					installInterval = null;
 				}
 				step = 4;
-				toast.success(localize('Η εγκατάσταση ολοκληρώθηκε!', 'Installation complete!'));
 				onAction('install-complete', { appName });
 			}
 		}, 100);
 	}
 
+	let closed = $state<'finished' | 'cancelled' | null>(null);
+
 	function finish() {
+		closed = 'finished';
 		onAction('finish');
 	}
+
+	function cancel() {
+		closed = 'cancelled';
+		onAction('cancel');
+	}
+
+	function restart() {
+		closed = null;
+		step = 1;
+		progress = 0;
+		eulaAccepted = false;
+	}
+
+	let folder = $state(`C:\\Program Files\\${appName}`);
+	let editingFolder = $state(false);
+
+	const STEPS = [
+		localize('Όροι Χρήσης', 'Terms of Use'),
+		localize('Επιλογή Τοποθεσίας', 'Choose Location'),
+		localize('Εγκατάσταση', 'Installation'),
+		localize('Τέλος', 'Finish')
+	];
+	const button = 'h-11 px-5 text-base';
+	const primary = [button, 'bg-[#0067c0] text-white hover:bg-[#00559e]'];
 </script>
 
-<div class="flex h-full flex-col bg-slate-50 p-6">
-	<div class="mx-auto w-full max-w-md rounded-lg border bg-white p-6 shadow-lg">
-		<!-- Header -->
-		<div class="mb-6 flex items-center gap-4 border-b pb-4">
-			<div class="flex h-12 w-12 items-center justify-center rounded-lg bg-blue-100 text-blue-600">
-				<Download class="h-6 w-6" />
-			</div>
-			<div>
-				<h2 class="text-lg font-bold">
-					{localize(`Εγκατάσταση ${appName}`, `Install ${appName}`)}
-				</h2>
-				<p class="text-sm text-slate-500">
-					{localize('Οδηγός εγκατάστασης', 'Installation wizard')}
+<div class="@container flex h-full flex-col bg-white text-base text-slate-900">
+	<header
+		class="flex shrink-0 items-center gap-3 border-b border-slate-300 bg-[#f3f3f3] px-4 py-3 @xl:px-6"
+	>
+		<AppIcon id="installer" class="h-12 w-12 shrink-0" />
+		<div class="min-w-0">
+			<h2 class="text-lg font-semibold [overflow-wrap:anywhere]">
+				{localize(`Εγκατάσταση ${appName}`, `Install ${appName}`)}
+			</h2>
+			{#if !closed}
+				<p class="text-slate-700">
+					{localize(
+						`Βήμα ${step} από ${STEPS.length}: ${STEPS[step - 1]}`,
+						`Step ${step} of ${STEPS.length}: ${STEPS[step - 1]}`
+					)}
 				</p>
-			</div>
+			{/if}
 		</div>
+	</header>
 
-		<!-- Content -->
-		<div class="mb-6 min-h-[200px]">
-			{#if step === 1}
-				<h3 class="mb-4 font-semibold">
-					{localize('Βήμα 1: Όροι Χρήσης', 'Step 1: Terms of Use')}
-				</h3>
-				<div
-					class="mb-4 h-32 overflow-y-auto rounded border bg-slate-50 p-2 text-xs text-slate-600"
-				>
-					<p>
-						Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor
-						incididunt ut labore et dolore magna aliqua.
+	<div class="min-h-0 flex-1 overflow-y-auto px-4 py-5 @xl:px-6">
+		<div class="max-w-xl">
+			{#if closed}
+				<div role="status">
+					<p class="text-lg font-semibold">
+						{closed === 'finished'
+							? localize(`Το ${appName} είναι έτοιμο.`, `${appName} is ready.`)
+							: localize('Η εγκατάσταση ακυρώθηκε.', 'The installation was cancelled.')}
 					</p>
 					<p class="mt-2">
-						{localize(
-							'1. Αποδέχεστε να χρησιμοποιείτε το λογισμικό νόμιμα.',
-							'1. You agree to use the software legally.'
-						)}
+						{closed === 'finished'
+							? localize(
+									'Μπορείτε να κλείσετε αυτό το παράθυρο με το Χ.',
+									'You can close this window with the X.'
+								)
+							: localize(
+									'Δεν άλλαξε τίποτα στον υπολογιστή σας.',
+									'Nothing changed on your computer.'
+								)}
 					</p>
-					<p>
-						{localize(
-							'2. Δεν φέρουμε ευθύνη για τυχόν απώλεια δεδομένων.',
-							'2. We are not liable for any data loss.'
-						)}
-					</p>
-					<p>{localize('3. Η άδεια χρήσης είναι προσωπική.', '3. The license is personal.')}</p>
 				</div>
-				<label class="flex cursor-pointer items-center gap-2">
-					<input type="checkbox" bind:checked={eulaAccepted} class="rounded border-slate-300" />
-					<span class="text-sm"
-						>{localize('Αποδέχομαι τους όρους χρήσης', 'I accept the terms of use')}</span
-					>
+			{:else if step === 1}
+				<!-- Focusable so the terms can be scrolled from the keyboard. -->
+				<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
+				<div
+					class="mb-3 h-44 overflow-y-auto rounded-md border border-slate-400 p-4 focus-visible:ring-2 focus-visible:ring-[#0067c0] focus-visible:outline-none"
+					role="region"
+					aria-label={localize('Όροι Χρήσης', 'Terms of Use')}
+					tabindex="0"
+				>
+					<ol class="list-decimal space-y-2 pl-5">
+						<li>
+							{localize(
+								'Αποδέχεστε να χρησιμοποιείτε το λογισμικό νόμιμα.',
+								'You agree to use the software legally.'
+							)}
+						</li>
+						<li>
+							{localize(
+								'Δεν φέρουμε ευθύνη για τυχόν απώλεια δεδομένων.',
+								'We are not liable for any data loss.'
+							)}
+						</li>
+						<li>{localize('Η άδεια χρήσης είναι προσωπική.', 'The license is personal.')}</li>
+						<li>
+							{localize(
+								'Μπορείτε να απεγκαταστήσετε το πρόγραμμα όποτε θέλετε, από τις Ρυθμίσεις.',
+								'You can uninstall the program at any time, from Settings.'
+							)}
+						</li>
+					</ol>
+				</div>
+				<label class="flex min-h-12 cursor-pointer items-center gap-3">
+					<input
+						type="checkbox"
+						data-coach={goal === 'install-app' && !eulaAccepted
+							? localize(
+									'Διαβάστε τους όρους και τσεκάρετε το κουτάκι.',
+									'Read the terms and tick the box.'
+								)
+							: undefined}
+						bind:checked={eulaAccepted}
+						class="h-6 w-6 shrink-0 rounded border-slate-500 text-[#0067c0] focus-visible:ring-2 focus-visible:ring-[#0067c0]"
+					/>
+					{localize('Αποδέχομαι τους όρους χρήσης', 'I accept the terms of use')}
 				</label>
-			{:else if step === 2}
-				<h3 class="mb-4 font-semibold">
-					{localize('Βήμα 2: Επιλογή Τοποθεσίας', 'Step 2: Choose Location')}
-				</h3>
-				<div class="mb-4">
-					<label for="installer-path" class="mb-2 block text-sm text-slate-600"
-						>{localize('Φάκελος εγκατάστασης:', 'Installation folder:')}</label
-					>
-					<div class="flex gap-2">
-						<input
-							id="installer-path"
-							type="text"
-							value="C:\Program Files\{appName}"
-							readonly
-							class="w-full rounded border bg-slate-100 p-2 text-sm text-slate-500"
-						/>
-						<Button variant="outline" size="sm">{localize('Αλλαγή...', 'Change...')}</Button>
-					</div>
-				</div>
-				<div class="flex items-start gap-2 rounded bg-yellow-50 p-3 text-xs text-yellow-700">
-					<AlertCircle class="mt-0.5 h-4 w-4 shrink-0" />
-					<p>
+				{#if !eulaAccepted}
+					<p class="text-sm text-slate-700">
 						{localize(
-							'Βεβαιωθείτε ότι έχετε αρκετό χώρο στον δίσκο (Απαιτείται: 150MB)',
-							'Make sure you have enough disk space (Required: 150MB)'
+							'Τσεκάρετε το τετράγωνο για να ανάψει το «Επόμενο».',
+							'Tick the box to turn on "Next".'
 						)}
 					</p>
+				{/if}
+			{:else if step === 2}
+				<label for="installer-path" class="mb-2 block"
+					>{localize('Φάκελος εγκατάστασης:', 'Installation folder:')}</label
+				>
+				<div class="flex flex-wrap gap-2">
+					<input
+						id="installer-path"
+						type="text"
+						bind:value={folder}
+						readonly={!editingFolder}
+						class="h-11 min-w-48 flex-1 rounded-md border border-slate-400 px-3 text-base read-only:bg-slate-100 focus-visible:ring-2 focus-visible:ring-[#0067c0]"
+					/>
+					<Button variant="outline" class={button} onclick={() => (editingFolder = !editingFolder)}
+						>{editingFolder
+							? localize('Εντάξει', 'OK')
+							: localize('Αλλαγή...', 'Change...')}</Button
+					>
 				</div>
+				<p class="mt-4 flex items-start gap-3">
+					<HardDrive class="mt-0.5 h-5 w-5 shrink-0 text-slate-600" />
+					{localize(
+						'Χρειάζεται 150 MB. Ο δίσκος σας έχει αρκετό χώρο.',
+						'It needs 150 MB. Your disk has enough space.'
+					)}
+				</p>
+				<p class="mt-2 flex items-start gap-3">
+					<ShieldCheck class="mt-0.5 h-5 w-5 shrink-0 text-slate-600" />
+					{localize(
+						'Αν δεν είστε σίγουροι, αφήστε τον φάκελο όπως είναι.',
+						'If you are not sure, leave the folder as it is.'
+					)}
+				</p>
 			{:else if step === 3}
-				<h3 class="mb-4 font-semibold">
-					{localize('Εγκατάσταση σε εξέλιξη...', 'Installation in progress...')}
-				</h3>
-				<div class="mb-2 flex justify-between text-sm text-slate-600">
+				<div class="mb-2 flex justify-between">
 					<span>{localize('Αντιγραφή αρχείων...', 'Copying files...')}</span>
 					<span>{progress}%</span>
 				</div>
-				<div class="h-4 w-full overflow-hidden rounded-full bg-slate-100">
+				<div
+					class="h-4 w-full overflow-hidden rounded-full bg-slate-200"
+					role="progressbar"
+					aria-label={localize('Πρόοδος εγκατάστασης', 'Installation progress')}
+					aria-valuenow={progress}
+					aria-valuemin="0"
+					aria-valuemax="100"
+				>
 					<div
-						class="h-full bg-blue-600 transition-all duration-200"
+						class="h-full bg-[#0067c0] transition-all duration-200"
 						style="width: {progress}%"
 					></div>
 				</div>
-			{:else if step === 4}
-				<div class="flex flex-col items-center justify-center py-4 text-center">
-					<div
-						class="mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-green-100 text-green-600"
+			{:else}
+				<div class="flex items-start gap-4" role="status">
+					<span
+						class="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-green-700 text-white"
 					>
-						<Check class="h-8 w-8" />
+						<Check class="h-7 w-7" />
+					</span>
+					<div>
+						<h3 class="text-xl font-semibold">
+							{localize('Η εγκατάσταση ολοκληρώθηκε', 'Installation complete')}
+						</h3>
+						<p class="mt-1">
+							{localize(
+								`Το ${appName} εγκαταστάθηκε στον υπολογιστή σας.`,
+								`${appName} was installed on your computer.`
+							)}
+						</p>
 					</div>
-					<h3 class="text-xl font-bold text-green-700">{localize('Επιτυχία!', 'Success!')}</h3>
-					<p class="text-slate-600">
-						{localize(
-							`Το ${appName} εγκαταστάθηκε με επιτυχία στον υπολογιστή σας.`,
-							`${appName} was installed successfully on your computer.`
-						)}
-					</p>
 				</div>
 			{/if}
 		</div>
-
-		<!-- Footer -->
-		<div class="flex justify-end gap-2 border-t pt-4">
-			{#if step < 3}
-				<Button variant="ghost" onclick={() => onAction('cancel')}
-					>{localize('Άκυρο', 'Cancel')}</Button
-				>
-				<Button onclick={nextStep} disabled={step === 1 && !eulaAccepted}
-					>{localize('Επόμενο', 'Next')}</Button
-				>
-			{:else if step === 3}
-				<Button disabled>{localize('Εγκατάσταση...', 'Installing...')}</Button>
-			{:else}
-				<Button onclick={finish}>{localize('Τέλος', 'Finish')}</Button>
-			{/if}
-		</div>
 	</div>
+
+	<footer
+		class="flex shrink-0 flex-wrap justify-end gap-2 border-t border-slate-300 bg-[#f3f3f3] px-4 py-3 @xl:px-6"
+	>
+		{#if closed === 'cancelled'}
+			<Button
+				class={primary}
+				data-coach={goal === 'install-app'
+					? localize('Πατήστε «Ξανά από την αρχή».', 'Press Start again.')
+					: undefined}
+				onclick={restart}>{localize('Ξανά από την αρχή', 'Start again')}</Button
+			>
+		{:else if closed}
+			<!-- Finished: only the window's X is left. -->
+		{:else if step < 3}
+			{#if step === 2}
+				<Button variant="outline" class={button} onclick={() => (step = 1)}
+					>{localize('Προηγούμενο', 'Back')}</Button
+				>
+			{/if}
+			<Button
+				class={primary}
+				data-coach={goal === 'install-app' && (step !== 1 || eulaAccepted)
+					? localize('Πατήστε «Επόμενο».', 'Press Next.')
+					: undefined}
+				onclick={nextStep}
+				disabled={step === 1 && !eulaAccepted}>{localize('Επόμενο', 'Next')}</Button
+			>
+			<Button variant="outline" class={button} onclick={cancel}
+				>{localize('Άκυρο', 'Cancel')}</Button
+			>
+		{:else if step === 3}
+			<Button class={button} disabled>{localize('Εγκατάσταση...', 'Installing...')}</Button>
+		{:else}
+			<Button
+				class={primary}
+				data-coach={goal === 'install-app'
+					? localize('Πατήστε «Τέλος».', 'Press Finish.')
+					: undefined}
+				onclick={finish}>{localize('Τέλος', 'Finish')}</Button
+			>
+		{/if}
+	</footer>
 </div>

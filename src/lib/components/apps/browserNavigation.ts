@@ -1,3 +1,4 @@
+import { practiceHost } from '$lib/lessons/practiceSite';
 export type BrowserPageType =
 	| 'home'
 	| 'search'
@@ -12,7 +13,10 @@ export type BrowserPageType =
 import { localize } from '$lib/i18n/ui';
 import { BROWSER_PAGES } from './browserPages';
 
-export const isAiSite = (url: string) => /chatgpt|openai|gemini|copilot/.test(url);
+export const isAiSite = (url: string) =>
+	['chatgpt.com', 'chat.openai.com', 'gemini.google.com', 'copilot.microsoft.com'].includes(
+		practiceHost(url) ?? ''
+	);
 
 /** Derive the simulated page shown for a browser address. */
 export function classifyBrowserUrl(url: string): {
@@ -32,6 +36,7 @@ export function classifyBrowserUrl(url: string): {
 	let title = url;
 	let isSecure = true;
 
+	const host = practiceHost(url);
 	if (isAiSite(url)) {
 		type = 'ai';
 		title = 'AI Assistant';
@@ -41,10 +46,10 @@ export function classifyBrowserUrl(url: string): {
 	} else if (url.includes('weather') || url.includes('kairos')) {
 		type = 'weather';
 		title = localize('Καιρός', 'Weather');
-	} else if (url.includes('gov')) {
+	} else if (host === 'gov.gr' || url === 'gov') {
 		type = 'gov';
 		title = 'Gov.gr';
-	} else if (url.includes('bank')) {
+	} else if (host === 'mybank.gr' || host === 'piraeusbank.gr' || url === 'bank') {
 		type = 'banking';
 		title = 'e-Banking';
 	} else if (url === 'history') {
@@ -58,7 +63,12 @@ export function classifyBrowserUrl(url: string): {
 		title = localize('Ρυθμίσεις Browser', 'Browser Settings');
 	}
 
-	if (url.includes('unsecure') || url.includes('game') || url.includes('win')) {
+	if (
+		url.startsWith('http://') ||
+		url.includes('unsecure') ||
+		url.includes('game') ||
+		url.includes('win')
+	) {
 		isSecure = false;
 	}
 

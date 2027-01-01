@@ -1,7 +1,7 @@
 {
-	"prompt": "Download your certificate to your computer.",
+	"prompt": "Find the download button on the sample certificate.",
 	"certificate.title": "Family status certificate",
 	"certificate.authority": "Municipality of Athens",
-	"successMessage": "Well done! The certificate was saved to your computer.",
-	"hint": "Click the big blue “Download document” button to download the file."
+	"successMessage": "You found Download. This exercise does not issue documents.",
+	"hint": "The Download button is below the document preview."
 }

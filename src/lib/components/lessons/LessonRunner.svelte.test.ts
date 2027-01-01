@@ -938,33 +938,35 @@ describe('the bar over the lesson', () => {
 			mockLessons[1]
 		];
 
-		test('is asked "Κόλλησες;" with help, a way out, and how to find the bar', async () => {
-			const onExit = vi.fn();
-			const screen = mount({ lessons: stuckLessons, onExit });
+		test('a pause offers optional steps without opening the menu or taking focus', async () => {
+			const screen = mount({ lessons: stuckLessons });
 			press(stage());
 			await expect.element(next(screen)).not.toBeInTheDocument();
-
-			const banner = screen.getByRole('status').filter({ hasText: 'Κόλλησες;' });
+			const banner = screen.getByTestId('help-offer');
 			await expect.element(banner).toBeVisible();
-			await expect.element(next(screen)).toBeVisible();
-			await expect.element(banner.getByText(/πάνω μέρος της οθόνης/)).toBeVisible();
-
-			await banner.getByRole('button', { name: 'Βοήθεια' }).click();
-			await expect
-				.element(screen.getByText('Περάστε το ποντίκι πάνω από τα μπαλόνια').last())
-				.toBeVisible();
-
-			await banner.getByRole('button', { name: 'Έξοδος' }).click();
-			expect(onExit).toHaveBeenCalledOnce();
+			await expect.element(next(screen)).not.toBeInTheDocument();
+			await banner.getByRole('button', { name: 'Δείξτε μου πώς' }).click();
+			await expect.element(screen.getByTestId('wizard-bubble')).toBeVisible();
+			await expect.element(banner).not.toBeInTheDocument();
 		});
 
-		test('can say "Συνεχίζω" and carry on', async () => {
+		test('a dismissal lasts for this step', async () => {
 			const screen = mount({ lessons: stuckLessons });
-			const banner = screen.getByRole('status').filter({ hasText: 'Κόλλησες;' });
+			const banner = screen.getByTestId('help-offer');
 			await expect.element(banner).toBeVisible();
-			await banner.getByRole('button', { name: 'Συνεχίζω' }).click();
+			await banner.getByRole('button', { name: 'Όχι τώρα' }).click();
+			await new Promise((resolve) => setTimeout(resolve, 550));
 			await expect.element(banner).not.toBeInTheDocument();
-			await expect.element(menu(screen)).toBeVisible();
+		});
+
+		test('a fresh interaction restarts the quiet interval', async () => {
+			const screen = mount({ lessons: stuckLessons });
+			const banner = screen.getByTestId('help-offer');
+			await new Promise((resolve) => setTimeout(resolve, 260));
+			press(stage());
+			await new Promise((resolve) => setTimeout(resolve, 230));
+			await expect.element(banner).not.toBeInTheDocument();
+			await expect.element(banner).toBeVisible();
 		});
 
 		test('is not asked after finishing, even when the save failed', async () => {
@@ -986,14 +988,14 @@ describe('the bar over the lesson', () => {
 			await screen.getByRole('button', { name: 'CLICK' }).click();
 			await expect.element(screen.getByRole('alert')).toBeInTheDocument();
 			await new Promise((resolve) => setTimeout(resolve, 3500));
-			await expect.element(screen.getByText('Κόλλησες;')).not.toBeInTheDocument();
+			await expect.element(screen.getByTestId('help-offer')).not.toBeInTheDocument();
 		});
 
 		test('is not asked before the lesson time is up', async () => {
 			const screen = mount();
 			press(stage());
 			await new Promise((resolve) => setTimeout(resolve, 800));
-			await expect.element(screen.getByText('Κόλλησες;')).not.toBeInTheDocument();
+			await expect.element(screen.getByTestId('help-offer')).not.toBeInTheDocument();
 		});
 	});
 });

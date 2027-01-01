@@ -1,9 +1,8 @@
 <script lang="ts">
+	import type { MobileSimConfig } from '$lib/lessons/mobileSim';
 	import ChevronLeft from '@lucide/svelte/icons/chevron-left';
-	import ChevronRight from '@lucide/svelte/icons/chevron-right';
 	import Wifi from '@lucide/svelte/icons/wifi';
 	import Type from '@lucide/svelte/icons/type';
-	import Check from '@lucide/svelte/icons/check';
 	import Moon from '@lucide/svelte/icons/moon';
 	import MapPin from '@lucide/svelte/icons/map-pin';
 	import Bluetooth from '@lucide/svelte/icons/bluetooth';
@@ -13,32 +12,53 @@
 	import Search from '@lucide/svelte/icons/search';
 	import Lock from '@lucide/svelte/icons/lock';
 	import CircleUser from '@lucide/svelte/icons/circle-user';
+	import CircleCheck from '@lucide/svelte/icons/circle-check';
 	import Smartphone from '@lucide/svelte/icons/smartphone';
+	import Plane from '@lucide/svelte/icons/plane';
+	import Signal from '@lucide/svelte/icons/signal';
+	import Accessibility from '@lucide/svelte/icons/accessibility';
+	import Battery from '@lucide/svelte/icons/battery-medium';
+	import HardDrive from '@lucide/svelte/icons/hard-drive';
+	import Siren from '@lucide/svelte/icons/siren';
+	import Cog from '@lucide/svelte/icons/cog';
+	import LayoutGrid from '@lucide/svelte/icons/layout-grid';
+	import X from '@lucide/svelte/icons/x';
+	import { tick } from 'svelte';
 	import { cn } from '$lib/utils';
 	import { localize } from '$lib/i18n/ui';
-	import { PhoneState, type PhoneFontSize } from '../phoneState.svelte';
+	import { PhoneState } from '../phoneState.svelte';
+	import '../phoneText.css';
 	import type { MobileVariant } from '$lib/lessons/mobileSim';
+	import SettingsPage from './settings/SettingsPage.svelte';
+	import SettingsRow from './settings/SettingsRow.svelte';
+	import SettingsSwitch from './settings/SettingsSwitch.svelte';
+	import { CARD, FOCUS, NOTE, pageTitle, type SettingsPageId } from './settings/kit';
 
 	/**
-	 * Settings mini-app: font size + Wi-Fi + night light + find-device (the
-	 * highest-value senior settings per the curricula research), plus the
-	 * everyday rows a real Settings app has (Bluetooth, sound, display,
-	 * notifications…) so the list looks like the phone in the learner's pocket.
-	 * Android: a search bar and a flat list with coloured icons. iPhone: grouped
-	 * inset lists under the account card. Samsung: tall centred title and white
-	 * cards. Xiaomi: large light title, «Σχετικά με το τηλέφωνο» first. Semantic events (unchanged):
+	 * Settings mini-app: the menus of a real phone, grouped and worded per device.
+	 * This file is the first screen, the search and the way in and back; the pages
+	 * live in `settings/SettingsPage.svelte`.
+	 * iPhone: grouped inset lists under the account card, airplane mode on the first
+	 * screen. Samsung: tall centred title, white cards, «Εύκολη λειτουργία». Xiaomi:
+	 * large light title, «Σχετικά με το τηλέφωνο» first, «Απλή λειτουργία».
+	 *
+	 * The four settings lessons ask for (Wi-Fi, text size, night mode, find device)
+	 * stay on the first screen of every phone. Semantic events (unchanged):
 	 *   mobile-font-size-set   { size: 'small'|'medium'|'large' }
 	 *   mobile-wifi-connected  { ssid }
 	 *   mobile-night-mode-set  { on }
 	 *   mobile-find-device-set { on }
-	 * Values live in the host-owned phone state so they survive leaving the app.
+	 * Everything else changes only the host-owned phone state, so it survives
+	 * leaving the app and never counts as a lesson move.
 	 */
 	let {
+		coach,
 		onEvent,
 		wifiNetworks = [],
 		variant = 'android',
 		phone = new PhoneState()
 	}: {
+		coach?: MobileSimConfig;
 		onEvent: (action: string, data?: Record<string, unknown>) => void;
 		wifiNetworks?: string[];
 		variant?: MobileVariant;
@@ -48,543 +68,476 @@
 	const isIos = $derived(variant === 'ios');
 	const isSamsung = $derived(variant === 'samsung');
 	const isXiaomi = $derived(variant === 'xiaomi');
-	const androidAccent = $derived(
-		isSamsung ? 'bg-[#2f6bf0]' : isXiaomi ? 'bg-[#3482ff]' : 'bg-[#0b57d0]'
+
+	// The way here, so «back» climbs one level at a time and returns to the same spot.
+	let trail = $state<{ id: SettingsPageId; from: number }[]>([]);
+	const wantedPage = $derived(
+		coach?.goal === 'mobile-change-font-size'
+			? 'font'
+			: coach?.goal === 'mobile-connect-wifi'
+				? 'wifi'
+				: coach?.goal === 'mobile-night-mode'
+					? 'night'
+					: coach?.goal === 'mobile-find-device'
+						? 'find'
+						: undefined
 	);
 
-	type SettingsPage =
-		| 'root'
-		| 'font'
-		| 'wifi'
-		| 'night'
-		| 'find'
-		| 'bluetooth'
-		| 'sound'
-		| 'display'
-		| 'other';
-	let page = $state<SettingsPage>('root');
-	let otherTitle = $state('');
+	const page = $derived(trail.at(-1)?.id ?? null);
+	const rootTitle = localize('Ρυθμίσεις', 'Settings');
+	const title = $derived(page ? pageTitle(page, variant) : rootTitle);
+	const parentTitle = $derived(
+		trail.length > 1 ? pageTitle(trail[trail.length - 2].id, variant) : ''
+	);
+	let feedback = $state('');
+	let scroller: HTMLElement | undefined = $state();
+	let heading: HTMLElement | undefined = $state();
 
-	const SIZES: { id: PhoneFontSize; label: string; sample: string }[] = [
-		{ id: 'small', label: localize('Μικρά', 'Small'), sample: 'text-sm' },
-		{ id: 'medium', label: localize('Μεσαία', 'Medium'), sample: 'text-base' },
-		{ id: 'large', label: localize('Μεγάλα', 'Large'), sample: 'text-xl' }
-	];
-
-	const TITLES: Record<SettingsPage, string> = {
-		root: localize('Ρυθμίσεις', 'Settings'),
-		font: localize('Μέγεθος γραμμάτων', 'Text size'),
-		wifi: 'Wi-Fi',
-		night: localize('Νυχτερινή λειτουργία', 'Night mode'),
-		find: localize('Εύρεση συσκευής', 'Find device'),
-		bluetooth: 'Bluetooth',
-		sound: localize('Ήχος και δόνηση', 'Sound & vibration'),
-		display: localize('Οθόνη', 'Display'),
-		other: ''
-	};
-	const title = $derived(page === 'other' ? otherTitle : TITLES[page]);
-
-	function setSize(size: PhoneFontSize) {
-		phone.fontSize = size;
-		onEvent('mobile-font-size-set', { size });
+	async function go(id: SettingsPageId) {
+		trail.push({ id, from: scroller?.scrollTop ?? 0 });
+		feedback = '';
+		await tick();
+		if (scroller) scroller.scrollTop = 0;
+		heading?.focus({ preventScroll: true });
 	}
 
-	function connect(ssid: string) {
-		phone.connect(ssid);
-		onEvent('mobile-wifi-connected', { ssid });
+	async function back() {
+		const left = trail.pop();
+		feedback = '';
+		await tick();
+		if (!left || !scroller) return;
+		scroller.scrollTop = left.from;
+		scroller
+			.querySelector<HTMLElement>(`[data-settings-row="${left.id}"]`)
+			?.focus({ preventScroll: true });
 	}
 
-	function toggleNight() {
-		phone.nightMode = !phone.nightMode;
-		onEvent('mobile-night-mode-set', { on: phone.nightMode });
-	}
-
-	function toggleFind() {
-		phone.findDevice = !phone.findDevice;
-		onEvent('mobile-find-device-set', { on: phone.findDevice });
-	}
-
-	function openOther(label: string) {
-		otherTitle = label;
-		page = 'other';
-	}
-
-	// Rows in the order a real phone lists them; `live` rows open a working page.
-	const ROWS = $derived([
+	type Row = { id: SettingsPageId; icon: typeof Wifi; tint: string; value: string };
+	const onOff = (on: boolean) => (on ? localize('Ενεργό', 'On') : localize('Κλειστό', 'Off'));
+	const ROWS = $derived<Row[]>([
 		{
 			id: 'wifi',
-			label: 'Wi-Fi',
 			icon: Wifi,
-			tint: 'bg-blue-500',
+			tint: 'bg-blue-600',
 			value: phone.wifiOn
 				? (phone.connectedSsid ?? localize('Χωρίς σύνδεση', 'Not connected'))
-				: localize('Κλειστό', 'Off'),
-			go: () => (page = 'wifi')
+				: localize('Κλειστό', 'Off')
 		},
 		{
 			id: 'bluetooth',
-			label: 'Bluetooth',
 			icon: Bluetooth,
-			tint: 'bg-blue-600',
-			value: phone.bluetoothOn ? localize('Ενεργό', 'On') : localize('Κλειστό', 'Off'),
-			go: () => (page = 'bluetooth')
+			tint: 'bg-blue-700',
+			value: onOff(phone.bluetoothOn)
 		},
 		{
-			id: 'sound',
-			label: localize('Ήχος και δόνηση', 'Sound & vibration'),
-			icon: Volume2,
-			tint: 'bg-rose-500',
-			value: `${phone.volume}%`,
-			go: () => (page = 'sound')
-		},
-		{
-			id: 'display',
-			label: localize('Οθόνη', 'Display'),
-			icon: Sun,
-			tint: 'bg-sky-500',
-			value: `${phone.brightness}%`,
-			go: () => (page = 'display')
+			id: 'network',
+			icon: Signal,
+			tint: 'bg-green-700',
+			value: isIos
+				? ''
+				: phone.airplaneMode
+					? localize('Λειτουργία πτήσης', 'Airplane mode')
+					: localize('Δεδομένα, πτήση', 'Data, airplane')
 		},
 		{
 			id: 'font',
-			label: localize('Μέγεθος γραμμάτων', 'Text size'),
 			icon: Type,
-			tint: 'bg-indigo-500',
-			value: SIZES.find((s) => s.id === phone.fontSize)?.label ?? '',
-			go: () => (page = 'font')
+			tint: 'bg-indigo-600',
+			value: {
+				small: localize('Μικρά', 'Small'),
+				medium: localize('Μεσαία', 'Medium'),
+				large: localize('Μεγάλα', 'Large')
+			}[phone.fontSize]
 		},
 		{
 			id: 'night',
-			label: localize('Νυχτερινή λειτουργία', 'Night mode'),
 			icon: Moon,
-			tint: 'bg-violet-600',
-			value: phone.nightMode ? localize('Ανοιχτή', 'On') : localize('Κλειστή', 'Off'),
-			go: () => (page = 'night')
+			tint: 'bg-violet-700',
+			value: phone.nightMode ? localize('Ανοιχτή', 'On') : localize('Κλειστή', 'Off')
 		},
+		{ id: 'display', icon: Sun, tint: 'bg-sky-700', value: `${phone.brightness}%` },
 		{
-			id: 'find',
-			label: localize('Εύρεση συσκευής', 'Find device'),
-			icon: MapPin,
-			tint: 'bg-emerald-600',
-			value: phone.findDevice ? localize('Ενεργή', 'On') : localize('Ανενεργή', 'Off'),
-			go: () => (page = 'find')
+			id: 'sound',
+			icon: Volume2,
+			tint: 'bg-rose-600',
+			value: {
+				sound: localize('Κουδουνίζει', 'Ring'),
+				vibrate: localize('Μόνο δόνηση', 'Vibrate only'),
+				silent: localize('Σίγαση', 'Silent')
+			}[phone.ringMode]
 		},
 		{
 			id: 'notifications',
-			label: localize('Ειδοποιήσεις', 'Notifications'),
 			icon: Bell,
-			tint: 'bg-red-500',
-			value: '',
-			go: () => openOther(localize('Ειδοποιήσεις', 'Notifications'))
+			tint: 'bg-red-600',
+			value: phone.doNotDisturb ? localize('Μην ενοχλείτε', 'Do Not Disturb') : ''
 		},
 		{
-			id: 'security',
-			label: localize('Ασφάλεια και απόρρητο', 'Security & privacy'),
-			icon: Lock,
-			tint: 'bg-slate-600',
-			value: '',
-			go: () => openOther(localize('Ασφάλεια και απόρρητο', 'Security & privacy'))
-		}
+			id: 'find',
+			icon: MapPin,
+			tint: 'bg-emerald-700',
+			value: phone.findDevice ? localize('Ενεργή', 'On') : localize('Ανενεργή', 'Off')
+		},
+		{ id: 'security', icon: Lock, tint: 'bg-slate-600', value: '' },
+		{ id: 'emergency', icon: Siren, tint: 'bg-red-700', value: '' },
+		{ id: 'accessibility', icon: Accessibility, tint: 'bg-blue-600', value: '' },
+		{
+			id: 'easy',
+			icon: LayoutGrid,
+			tint: 'bg-teal-700',
+			value: phone.easyMode ? localize('Ενεργή', 'On') : localize('Κλειστή', 'Off')
+		},
+		{ id: 'battery', icon: Battery, tint: 'bg-green-700', value: `${phone.batteryPercent}%` },
+		{ id: 'storage', icon: HardDrive, tint: 'bg-slate-600', value: '' },
+		{ id: 'account', icon: CircleUser, tint: 'bg-amber-700', value: '' },
+		{ id: 'general', icon: Cog, tint: 'bg-slate-600', value: '' }
 	]);
+
+	// Each phone groups its settings its own way.
+	const GROUPS: Record<MobileVariant, SettingsPageId[][]> = {
+		ios: [
+			['wifi', 'bluetooth', 'network'],
+			['display', 'font', 'night'],
+			['notifications', 'sound', 'find'],
+			['general', 'accessibility', 'battery', 'storage'],
+			['emergency', 'security']
+		],
+		samsung: [
+			['wifi', 'bluetooth', 'network'],
+			['sound', 'notifications'],
+			['display', 'font', 'night', 'easy'],
+			['find', 'security', 'emergency'],
+			['battery', 'storage'],
+			['accessibility', 'general']
+		],
+		xiaomi: [
+			['wifi', 'bluetooth', 'network'],
+			['display', 'font', 'night', 'sound', 'notifications'],
+			['find', 'security', 'emergency'],
+			['battery', 'storage'],
+			['accessibility', 'easy', 'account', 'general']
+		],
+		android: [
+			['wifi', 'bluetooth', 'network'],
+			['font', 'night', 'display', 'sound', 'notifications'],
+			['find', 'security', 'emergency'],
+			['battery', 'storage'],
+			['accessibility', 'general']
+		]
+	};
+	const topCard = $derived<{ id: SettingsPageId; sub: string }>(
+		isXiaomi
+			? { id: 'about', sub: localize('Μοντέλο, χώρος, έκδοση', 'Model, storage, version') }
+			: { id: 'account', sub: localize('Αντίγραφα και συγχρονισμός', 'Backup & sync') }
+	);
 
 	let query = $state('');
 	const fold = (t: string) => t.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
-	const visibleRows = $derived(
-		query.trim() ? ROWS.filter((r) => fold(r.label).includes(fold(query.trim()))) : ROWS
-	);
-
-	// Each phone groups its settings differently; a search shows one flat list.
-	const GROUPS: Record<MobileVariant, string[][]> = {
-		ios: [
-			['wifi', 'bluetooth'],
-			['display', 'font', 'night'],
-			['notifications', 'sound', 'security', 'find']
-		],
-		samsung: [
-			['wifi', 'bluetooth'],
-			['sound', 'notifications'],
-			['display', 'font', 'night'],
-			['security', 'find']
-		],
-		xiaomi: [
-			['wifi', 'bluetooth'],
-			['display', 'font', 'night', 'sound', 'notifications'],
-			['security', 'find']
-		],
-		android: [
-			[
-				'wifi',
-				'bluetooth',
-				'sound',
-				'display',
-				'font',
-				'night',
-				'find',
-				'notifications',
-				'security'
-			]
-		]
-	};
-	const groups = $derived(
-		query.trim()
-			? [visibleRows]
-			: GROUPS[variant].map((ids) => ids.flatMap((id) => ROWS.filter((r) => r.id === id)))
-	);
-	const topCard = $derived(
-		isXiaomi
-			? {
-					label: localize('Σχετικά με το τηλέφωνο', 'About phone'),
-					sub: localize('Μοντέλο, χώρος, έκδοση', 'Model, storage, version')
-				}
-			: {
-					label: isIos
-						? localize('Λογαριασμός Apple', 'Apple Account')
-						: isSamsung
-							? localize('Λογαριασμός Samsung', 'Samsung Account')
-							: localize('Λογαριασμός Google', 'Google Account'),
-					sub: localize('Αντίγραφα και συγχρονισμός', 'Backup & sync')
-				}
-	);
-
-	// The chosen letter size is visible here too, not only in the sample.
-	const labelSize = $derived(
-		phone.fontSize === 'large' ? 'text-xl' : phone.fontSize === 'small' ? 'text-sm' : 'text-base'
-	);
-	const pageBg = $derived(isIos ? 'bg-[#f2f2f7]' : isXiaomi ? 'bg-[#f5f5f7]' : 'bg-[#f4f5f9]');
-	/** The white card every group and sub-page sits on. */
-	const card = $derived(
-		cn(
-			'overflow-hidden bg-white',
-			isIos
-				? 'mx-4 rounded-[14px]'
-				: isSamsung
-					? 'mx-3 rounded-[26px]'
-					: isXiaomi
-						? 'mx-3 rounded-[18px]'
-						: 'mx-3 rounded-[22px]'
-		)
-	);
-	const rowClass =
-		'flex min-h-[54px] w-full items-center gap-3 px-4 py-2.5 text-left transition focus-visible:ring-4 focus-visible:ring-blue-400 focus-visible:outline-none focus-visible:ring-inset active:bg-slate-100';
-	const switchClass = (on: boolean) =>
-		cn(
-			'relative h-8 w-14 shrink-0 rounded-full transition focus-visible:ring-4 focus-visible:ring-blue-400 focus-visible:outline-none',
-			on ? (isIos ? 'bg-[#34c759]' : androidAccent) : 'bg-slate-300'
-		);
-	const knob = (on: boolean) =>
-		cn(
-			'absolute top-1 h-6 w-6 rounded-full bg-white shadow transition-all',
-			on ? 'left-7' : 'left-1'
-		);
+	/** What people look for that has no line of its own on the first screen. */
+	const INSIDE = $derived<{ label: string; id: SettingsPageId }[]>([
+		{ label: localize('Φωτεινότητα', 'Brightness'), id: 'display' },
+		{ label: localize('Αυτόματη περιστροφή', 'Auto-rotate'), id: 'display' },
+		{ label: pageTitle('sleep', variant), id: 'sleep' },
+		{ label: localize('Ένταση ήχου', 'Volume'), id: 'sound' },
+		{ label: pageTitle('ringtone', variant), id: 'ringtone' },
+		{ label: localize('Δεδομένα κινητής', 'Mobile data'), id: 'network' },
+		{ label: localize('Μην ενοχλείτε', 'Do Not Disturb'), id: 'notifications' },
+		{ label: localize('Έντονα γράμματα', 'Bold text'), id: 'accessibility' },
+		{ label: localize('Έντονη αντίθεση', 'High contrast'), id: 'accessibility' },
+		{ label: localize('Κλείδωμα οθόνης', 'Screen lock'), id: 'security' },
+		{ label: pageTitle('location', variant), id: 'location' },
+		{ label: pageTitle('update', variant), id: 'update' },
+		{ label: pageTitle('about', variant), id: 'about' },
+		{ label: pageTitle('reset', variant), id: 'reset' }
+	]);
+	const rowIds = $derived(new Set([topCard.id, ...GROUPS[variant].flat()]));
+	const found = $derived.by(() => {
+		const q = fold(query.trim());
+		if (!q) return [];
+		return [
+			...[...rowIds].map((id) => ({ label: pageTitle(id, variant), id, inside: '' })),
+			...INSIDE.filter((i) => !(rowIds.has(i.id) && pageTitle(i.id, variant) === i.label)).map(
+				(i) => ({ ...i, inside: pageTitle(i.id, variant) })
+			)
+		].filter((r) => fold(r.label).includes(q));
+	});
 </script>
-
-{#snippet searchField()}
-	<label
-		class={cn(
-			'my-2 flex h-11 shrink-0 items-center gap-2 px-4',
-			isIos ? 'mx-4 rounded-xl bg-[#e3e3e8]' : 'mx-3 rounded-full bg-[#e6e9f1]'
-		)}
-	>
-		<Search class="h-4 w-4 text-slate-600" aria-hidden="true" />
-		<input
-			type="search"
-			bind:value={query}
-			placeholder={localize('Αναζήτηση ρυθμίσεων', 'Search settings')}
-			aria-label={localize('Αναζήτηση ρυθμίσεων', 'Search settings')}
-			class="min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-slate-600"
-		/>
-	</label>
-{/snippet}
 
 <div
 	data-testid="mobile-settings-app"
 	data-variant={variant}
-	class={cn('flex h-full flex-col pt-[var(--sat)] pb-[var(--sab)]', pageBg)}
+	data-dark={phone.darkMode || undefined}
+	data-bold={phone.boldText || undefined}
+	data-chrome={phone.darkMode ? 'light' : undefined}
+	style:--phone-text={phone.textScale}
+	class="settings flex h-full flex-col bg-[var(--s-bg)] pt-[var(--sat)] pb-[var(--sab)]"
 >
-	{#if page === 'root'}
-		<div class="min-h-0 flex-1 space-y-3 overflow-y-auto pb-3">
-			<h2
-				class={cn(
-					'text-slate-900',
-					isIos
-						? 'px-4 pt-3 text-[32px] leading-tight font-bold'
-						: isSamsung
-							? 'pt-9 pb-7 text-center text-[30px] font-medium'
-							: isXiaomi
-								? 'px-5 pt-6 text-[32px] leading-tight font-light'
-								: 'px-4 pt-5 text-[28px] leading-tight'
-				)}
-			>
-				{localize('Ρυθμίσεις', 'Settings')}
-			</h2>
-			{@render searchField()}
-			{#if !query.trim()}
-				<button
-					type="button"
-					onclick={() => openOther(topCard.label)}
-					class={cn(rowClass, card, 'min-h-[72px] w-auto self-stretch')}
-					style="width: calc(100% - {isIos ? '2rem' : '1.5rem'})"
-				>
-					{#if isXiaomi}
-						<Smartphone class="h-9 w-9 text-[#3482ff]" strokeWidth={1.4} aria-hidden="true" />
-					{:else}
-						<CircleUser class="h-12 w-12 text-slate-400" strokeWidth={1.2} aria-hidden="true" />
-					{/if}
-					<span class="flex-1">
-						<span class="block text-[17px] font-semibold text-slate-900">{topCard.label}</span>
-						<span class="block text-[13px] text-slate-600">{topCard.sub}</span>
-					</span>
-					<ChevronRight class="h-5 w-5 text-slate-400" aria-hidden="true" />
-				</button>
-			{/if}
-			{#each groups as rows, g (g)}
-				<ul class={card}>
-					{#each rows as r (r.id)}
-						<li class="border-t border-slate-200/80 first:border-t-0">
-							<button type="button" onclick={r.go} class={rowClass}>
-								<span
-									class={cn(
-										'flex h-8 w-8 shrink-0 items-center justify-center text-white',
-										r.tint,
-										isIos ? 'rounded-[8px]' : isXiaomi ? 'rounded-[10px]' : 'rounded-full'
-									)}
-								>
-									<r.icon class="h-[18px] w-[18px]" aria-hidden="true" />
-								</span>
-								<span class={cn('min-w-0 flex-1 leading-tight text-slate-900', labelSize)}
-									>{r.label}</span
-								>
-								{#if r.value}<span class="max-w-[42%] shrink-0 truncate text-[14px] text-slate-600"
-										>{r.value}</span
-									>{/if}
-								{#if !isSamsung}
-									<ChevronRight class="h-5 w-5 shrink-0 text-slate-400" aria-hidden="true" />
-								{/if}
-							</button>
-						</li>
-					{:else}
-						<li class="px-4 py-6 text-center text-base text-slate-600">
-							{localize(
-								`Καμία ρύθμιση για «${query.trim()}».`,
-								`No settings for “${query.trim()}”.`
-							)}
-						</li>
-					{/each}
-				</ul>
-			{/each}
-		</div>
-	{:else}
-		<header class="flex min-h-12 shrink-0 items-center px-1 text-slate-900">
+	{#if page}
+		<header class="flex min-h-12 shrink-0 items-center px-1 text-[var(--s-ink)]">
 			<button
 				type="button"
-				onclick={() => (page = 'root')}
-				aria-label={localize('Πίσω στις Ρυθμίσεις', 'Back to Settings')}
+				data-coach={wantedPage && page !== wantedPage
+					? localize('Γυρίστε στις Ρυθμίσεις.', 'Go back to Settings.')
+					: undefined}
+				onclick={back}
+				aria-label={parentTitle
+					? `${localize('Πίσω', 'Back to')}: ${parentTitle}`
+					: localize('Πίσω στις Ρυθμίσεις', 'Back to Settings')}
 				data-phone-back
 				class={cn(
-					'flex h-11 min-w-11 items-center justify-center rounded-full focus-visible:ring-4 focus-visible:ring-blue-400 focus-visible:outline-none active:bg-black/5',
-					isIos && 'text-[#007aff]'
+					'flex h-12 min-w-12 shrink-0 items-center justify-center rounded-full active:bg-[var(--s-soft)]',
+					FOCUS,
+					isIos && 'pr-3 text-[17px] text-[var(--s-link)]'
 				)}
 			>
-				<ChevronLeft class="h-6 w-6" aria-hidden="true" />
+				<ChevronLeft class="h-7 w-7" aria-hidden="true" />
+				{#if isIos}{localize('Πίσω', 'Back')}{/if}
 			</button>
 			<h2
+				bind:this={heading}
+				tabindex="-1"
+				data-settings-title
 				class={cn(
-					'min-w-0 flex-1',
-					isIos ? 'pr-11 text-center text-[17px] font-semibold' : 'text-[20px] font-medium'
+					'min-w-0 flex-1 py-1 leading-tight outline-none',
+					isIos
+						? 'pr-16 text-center text-[17px] leading-tight font-semibold'
+						: 'text-[20px] leading-tight font-medium'
 				)}
 			>
 				{title}
 			</h2>
 		</header>
-		<div class="min-h-0 flex-1 overflow-y-auto pb-3">{@render subPage()}</div>
 	{/if}
+	<div bind:this={scroller} class="min-h-0 flex-1 overflow-y-auto pb-4">
+		{#if page}
+			<div data-settings-page={page} class="space-y-3 pt-2">
+				<SettingsPage
+					coach={page === wantedPage ? coach : undefined}
+					{page}
+					{variant}
+					{phone}
+					{wifiNetworks}
+					{onEvent}
+					{go}
+					say={(text) => (feedback = text)}
+				/>
+			</div>
+		{:else}
+			<div class="space-y-3">
+				<h2
+					data-settings-title
+					class={cn(
+						'text-[var(--s-ink)]',
+						isIos
+							? 'px-4 pt-3 text-[32px] leading-tight font-bold'
+							: isSamsung
+								? 'pt-7 pb-4 text-center text-[30px] font-medium'
+								: isXiaomi
+									? 'px-5 pt-6 text-[32px] leading-tight font-light'
+									: 'px-4 pt-5 text-[28px] leading-tight'
+					)}
+				>
+					{rootTitle}
+				</h2>
+				{@render searchField()}
+				{#if query.trim()}
+					{@render results()}
+				{:else}
+					{@render menu()}
+				{/if}
+			</div>
+		{/if}
+	</div>
+	<!-- Stays until the next change, so there is time to read it. -->
+	<div role="status" aria-live="polite" data-settings-feedback class="shrink-0">
+		{#if feedback}
+			<p
+				class="phone-text mx-3 mb-2 flex items-start gap-2 rounded-2xl bg-[#14532d] px-3 py-2.5 leading-snug text-white [--phone-text-size:15px]"
+			>
+				<CircleCheck class="mt-px h-5 w-5 shrink-0" aria-hidden="true" />
+				{feedback}
+			</p>
+		{/if}
+	</div>
 </div>
 
-{#snippet subPage()}
-	{#if page === 'font'}
-		<div class={cn(card, 'mt-2 space-y-2 p-4')}>
-			<p
-				class={cn(
-					'rounded-lg bg-slate-100 p-3 text-slate-700',
-					SIZES.find((s) => s.id === phone.fontSize)?.sample
-				)}
-			>
-				{localize('Έτσι θα φαίνονται τα γράμματα.', 'This is how the text will look.')}
-			</p>
-			{#each SIZES as size (size.id)}
-				<button
-					type="button"
-					onclick={() => setSize(size.id)}
-					aria-pressed={phone.fontSize === size.id}
-					class={cn(
-						'flex min-h-[52px] w-full items-center justify-between rounded-xl border px-4 py-3 text-left transition focus-visible:ring-4 focus-visible:ring-blue-400 focus-visible:outline-none',
-						phone.fontSize === size.id
-							? 'border-blue-600 bg-blue-50 text-blue-800'
-							: 'border-slate-200 bg-white text-slate-900'
-					)}
-				>
-					<span class={cn('font-medium', size.sample)}>{size.label}</span>
-					{#if phone.fontSize === size.id}<Check
-							class="h-5 w-5 text-blue-700"
-							aria-hidden="true"
-						/>{/if}
-				</button>
-			{/each}
-		</div>
-	{:else if page === 'wifi'}
-		<div class="mt-2 space-y-3">
-			<div class={cn(card, 'flex items-center justify-between px-4 py-3')}>
-				<span class="text-base font-medium text-slate-900">Wi-Fi</span>
-				<button
-					type="button"
-					role="switch"
-					aria-checked={phone.wifiOn}
-					aria-label={localize('Wi-Fi ενεργό', 'Wi-Fi on')}
-					onclick={() => phone.setWifi(!phone.wifiOn)}
-					class={switchClass(phone.wifiOn)}><span class={knob(phone.wifiOn)}></span></button
-				>
-			</div>
-			{#if phone.wifiOn}
-				<p class="px-7 pt-1 text-[14px] font-medium text-slate-600">
-					{localize('Διαθέσιμα δίκτυα', 'Available networks')}
-				</p>
-				<ul class={cn(card, 'divide-y divide-slate-200')}>
-					{#each wifiNetworks as ssid (ssid)}
-						<li>
-							<button
-								type="button"
-								onclick={() => connect(ssid)}
-								aria-label={`${localize('Σύνδεση στο δίκτυο', 'Connect to')} ${ssid}`}
-								class="flex min-h-[52px] w-full items-center gap-3 px-4 py-3 text-left transition focus-visible:ring-4 focus-visible:ring-blue-400 focus-visible:outline-none active:bg-slate-50"
-							>
-								{#if phone.connectedSsid === ssid}<Check
-										class="h-5 w-5 text-[#0a84ff]"
-										aria-hidden="true"
-									/>{:else}<span class="w-5"></span>{/if}
-								<span class="flex-1 text-base font-medium text-slate-900">{ssid}</span>
-								<Lock class="h-4 w-4 text-slate-400" aria-hidden="true" />
-								<Wifi class="h-5 w-5 text-slate-500" aria-hidden="true" />
-								{#if phone.connectedSsid === ssid}
-									<span class="sr-only">{localize('Συνδέθηκε', 'Connected')}</span>
-								{/if}
-							</button>
-						</li>
-					{/each}
-				</ul>
-				{#if phone.connectedSsid}
-					<p class="px-7 text-[15px] text-emerald-800" role="status">
-						{localize(
-							`Συνδέθηκε στο «${phone.connectedSsid}».`,
-							`Connected to “${phone.connectedSsid}”.`
-						)}
-					</p>
-				{/if}
-			{:else}
-				<p class="px-7 text-[15px] text-slate-600">
-					{localize(
-						'Το Wi-Fi είναι κλειστό. Άνοιξε τον διακόπτη για να δεις τα δίκτυα.',
-						'Wi-Fi is off. Turn on the switch to see the networks.'
-					)}
-				</p>
-			{/if}
-		</div>
-	{:else if page === 'night'}
-		{@render togglePage(
-			localize('Νυχτερινή λειτουργία', 'Night mode'),
-			localize(
-				'Ζεσταίνει τα χρώματα το βράδυ για να ξεκουράζονται τα μάτια σου.',
-				'Warms the colours at night so your eyes can rest.'
-			),
-			phone.nightMode,
-			toggleNight
+{#snippet searchField()}
+	<label
+		class={cn(
+			'mx-[var(--s-gap)] flex h-12 items-center gap-2 bg-[var(--s-soft)] pl-4 text-[var(--s-muted)] focus-within:ring-2 focus-within:ring-[var(--s-accent)]',
+			isIos ? 'rounded-xl' : 'rounded-full'
 		)}
-	{:else if page === 'find'}
-		{@render togglePage(
-			localize('Εύρεση συσκευής', 'Find device'),
-			localize(
-				'Αν χαθεί το κινητό, μπορείς να το βρεις από άλλη συσκευή. Καλό είναι να είναι ενεργή.',
-				'If you lose your phone, you can find it from another device. It is best to keep it on.'
-			),
-			phone.findDevice,
-			toggleFind
-		)}
-	{:else if page === 'bluetooth'}
-		{@render togglePage(
-			'Bluetooth',
-			localize(
-				'Συνδέει ασύρματα ακουστικά, ηχεία και το αυτοκίνητο. Δεν χρειάζεται σε αυτό το μάθημα.',
-				'Connects wireless headphones, speakers and your car. Not needed in this lesson.'
-			),
-			phone.bluetoothOn,
-			() => (phone.bluetoothOn = !phone.bluetoothOn)
-		)}
-	{:else if page === 'sound'}
-		{@render sliderPage(
-			localize('Ένταση ήχου', 'Volume'),
-			phone.volume,
-			(v) => (phone.volume = v),
-			0
-		)}
-	{:else if page === 'display'}
-		{@render sliderPage(
-			localize('Φωτεινότητα', 'Brightness'),
-			phone.brightness,
-			(v) => (phone.brightness = v),
-			10
-		)}
-	{:else}
-		<div class={cn(card, 'mt-2 p-4 text-slate-600')}>
-			<p class="text-base font-medium text-slate-900">{otherTitle}</p>
-			<p class="mt-1 text-sm">
-				{localize(
-					'Αυτή η ρύθμιση υπάρχει σε κάθε κινητό, αλλά δεν χρειάζεται σε αυτό το μάθημα.',
-					'This setting exists on every phone, but it is not needed in this lesson.'
-				)}
-			</p>
-		</div>
-	{/if}
-{/snippet}
-
-{#snippet togglePage(label: string, desc: string, on: boolean, toggle: () => void)}
-	<div class={cn(card, 'mt-2 space-y-3 p-4')}>
-		<div class="flex items-center justify-between gap-3">
-			<span class="text-base font-medium text-slate-900">{label}</span>
+	>
+		<Search class="h-5 w-5 shrink-0" aria-hidden="true" />
+		<input
+			type="search"
+			bind:value={query}
+			placeholder={localize('Αναζήτηση ρυθμίσεων', 'Search settings')}
+			aria-label={localize('Αναζήτηση ρυθμίσεων', 'Search settings')}
+			class="h-full min-w-0 flex-1 bg-transparent text-base text-[var(--s-ink)] outline-none placeholder:text-[var(--s-muted)] [&::-webkit-search-cancel-button]:hidden"
+		/>
+		{#if query}
 			<button
 				type="button"
-				role="switch"
-				aria-checked={on}
-				aria-label={label}
-				onclick={toggle}
-				class={switchClass(on)}
+				data-coach={wantedPage && !found.some((r) => r.id === wantedPage)
+					? localize('Καθαρίστε την αναζήτηση.', 'Clear the search.')
+					: undefined}
+				onclick={() => (query = '')}
+				aria-label={localize('Σβήσιμο αναζήτησης', 'Clear search')}
+				class={cn('flex h-12 w-12 shrink-0 items-center justify-center rounded-full', FOCUS)}
+				><X class="h-5 w-5" aria-hidden="true" /></button
 			>
-				<span class={knob(on)}></span>
-			</button>
-		</div>
-		<p class="text-[15px] text-slate-600">{desc}</p>
-	</div>
+		{/if}
+	</label>
 {/snippet}
 
-{#snippet sliderPage(label: string, value: number, set: (v: number) => void, min: number)}
-	<div class={cn(card, 'mt-2 space-y-3 p-4')}>
-		<label class="block">
-			<span class="flex items-center justify-between text-base font-medium text-slate-900"
-				><span>{label}</span><span class="text-slate-500 tabular-nums">{value}%</span></span
-			>
-			<input
-				type="range"
-				{min}
-				max="100"
-				{value}
-				oninput={(e) => set(Number(e.currentTarget.value))}
-				aria-label={label}
-				class="mt-3 h-2 w-full cursor-pointer appearance-none rounded-full bg-slate-200 accent-[#007aff]"
-			/>
-		</label>
-		<p class="text-[15px] text-slate-600">
-			{localize(
-				'Σύρε τη μπάρα δεξιά ή αριστερά. Η αλλαγή φαίνεται αμέσως.',
-				'Slide the bar right or left. The change is shown immediately.'
-			)}
-		</p>
-	</div>
+{#snippet results()}
+	<ul class={CARD}>
+		{#each found as r (r.label)}
+			<li>
+				<SettingsRow
+					id={r.id}
+					label={r.label}
+					value={r.inside && r.inside !== r.label
+						? `${localize('Στη σελίδα', 'On page')}: ${r.inside}`
+						: ''}
+					{variant}
+					coachHint={r.id === wantedPage
+						? localize(`Ανοίξτε «${r.label}».`, `Open ${r.label}.`)
+						: undefined}
+					onclick={() => go(r.id)}
+				/>
+			</li>
+		{:else}
+			<li class={cn(NOTE, 'px-4 py-6 text-center')}>
+				{localize(
+					`Καμία ρύθμιση για «${query.trim()}». Δοκίμασε λιγότερα γράμματα.`,
+					`No settings for “${query.trim()}”. Try fewer letters.`
+				)}
+			</li>
+		{/each}
+	</ul>
 {/snippet}
+
+{#snippet menu()}
+	<div class={CARD}>
+		<button
+			type="button"
+			onclick={() => go(topCard.id)}
+			data-settings-row={topCard.id}
+			data-guide={`phone-settings-${topCard.id}`}
+			class={cn(
+				'flex min-h-[72px] w-full items-center gap-3 px-4 py-2.5 text-left active:bg-[var(--s-soft)]',
+				FOCUS
+			)}
+		>
+			{#if isXiaomi}
+				<Smartphone
+					class="h-9 w-9 shrink-0 text-[var(--s-link)]"
+					strokeWidth={1.4}
+					aria-hidden="true"
+				/>
+			{:else}
+				<CircleUser
+					class="h-12 w-12 shrink-0 text-[var(--s-muted)]"
+					strokeWidth={1.2}
+					aria-hidden="true"
+				/>
+			{/if}
+			<span class="min-w-0 flex-1">
+				<span
+					class="phone-text block leading-tight font-semibold text-[var(--s-ink)] [--phone-text-size:17px]"
+					>{pageTitle(topCard.id, variant)}</span
+				>
+				<span class={cn(NOTE, 'block')}>{topCard.sub}</span>
+			</span>
+		</button>
+	</div>
+	{#each GROUPS[variant] as ids, g (g)}
+		<div class={CARD}>
+			{#if isIos && g === 0}
+				<SettingsSwitch
+					label={localize('Λειτουργία πτήσης', 'Airplane mode')}
+					on={phone.airplaneMode}
+					onflip={(v) => {
+						phone.setAirplane(v);
+						feedback = v
+							? localize(
+									'Λειτουργία πτήσης: χωρίς κλήσεις, Wi-Fi και Bluetooth.',
+									'Airplane mode: no calls, Wi-Fi or Bluetooth.'
+								)
+							: localize(
+									'Οι κλήσεις δουλεύουν ξανά. Άνοιξε το Wi-Fi αν το θέλεις.',
+									'Calls work again. Turn Wi-Fi on if you want it.'
+								);
+					}}
+				>
+					{#snippet lead()}
+						<span
+							class="flex h-8 w-8 shrink-0 items-center justify-center rounded-[8px] bg-orange-600 text-white"
+							><Plane class="h-[18px] w-[18px]" aria-hidden="true" /></span
+						>
+					{/snippet}
+				</SettingsSwitch>
+			{/if}
+			{#each ids as id (id)}
+				{@const row = ROWS.find((r) => r.id === id)!}
+				<SettingsRow
+					{id}
+					label={pageTitle(id, variant)}
+					value={row.value}
+					icon={row.icon}
+					tint={row.tint}
+					{variant}
+					coachHint={id === wantedPage
+						? localize(`Ανοίξτε «${pageTitle(id, variant)}».`, `Open ${pageTitle(id, variant)}.`)
+						: undefined}
+					onclick={() => go(id)}
+				/>
+			{/each}
+		</div>
+	{/each}
+{/snippet}
+
+<style>
+	.settings {
+		--s-bg: #f4f5f9;
+		--s-card: #fff;
+		--s-ink: #0f172a;
+		--s-muted: #475569;
+		--s-line: #e2e5eb;
+		--s-soft: #e4e7ef;
+		--s-accent: #0b57d0;
+		--s-link: #0062cc;
+		--s-on: var(--s-accent);
+		--s-off: #8b93a1;
+		--s-gap: 0.75rem;
+		--s-radius: 22px;
+	}
+	.settings[data-variant='ios'] {
+		--s-bg: #f2f2f7;
+		--s-accent: #0062cc;
+		--s-on: #248a3d;
+		--s-gap: 1rem;
+		--s-radius: 14px;
+	}
+	.settings[data-variant='samsung'] {
+		--s-accent: #2560d8;
+		--s-radius: 26px;
+	}
+	.settings[data-variant='xiaomi'] {
+		--s-bg: #f5f5f7;
+		--s-accent: #1f66d6;
+		--s-radius: 18px;
+	}
+	.settings[data-dark] {
+		--s-bg: #000;
+		--s-card: #1c1d20;
+		--s-ink: #f5f6f8;
+		--s-muted: #b9bfca;
+		--s-line: #35373d;
+		--s-soft: #303238;
+		--s-link: #7ab4ff;
+		--s-off: #6b7280;
+	}
+</style>

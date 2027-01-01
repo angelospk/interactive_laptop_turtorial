@@ -82,7 +82,7 @@ export const bankLessons: NewLesson[] = [
 			targetUrl: 'mybank.gr',
 			initialApps: ['browser'],
 			instructions:
-				'1. Πληκτρολογήστε «mybank.gr» στη γραμμή διεύθυνσης (πάνω μέρος).\n2. Πατήστε Enter.\n3. Κοιτάξτε αριστερά από τη διεύθυνση: πρέπει να δείτε το πράσινο λουκετάκι 🔒.\n\n💡 Το λουκετάκι σημαίνει κρυπτογραφημένη σύνδεση, αλλά ελέγξτε και ότι η διεύθυνση είναι η σωστή (mybank.gr). Μόνο το λουκετάκι δεν αρκεί.'
+				'Στην άσκηση γράψτε mybank.gr και πατήστε Enter. Ελέγχετε πάντα τη διεύθυνση, ακόμη κι αν βλέπετε λουκέτο.'
 		},
 		enabled: true,
 		requiredLessonId: 'bank-padlock-quiz'
@@ -104,7 +104,7 @@ export const bankLessons: NewLesson[] = [
 			targetUrl: 'mybank.gr',
 			initialApps: ['browser'],
 			instructions:
-				'1. Πληκτρολογήστε «mybank.gr» και πατήστε Enter.\n2. Συμπληρώστε:\n   • Όνομα χρήστη: οτιδήποτε (π.χ. giannis)\n   • Κωδικός: MyBank2024!  (παράδειγμα μόνο για την προσομοίωση — φτιάξτε τον δικό σας)\n3. Πατήστε «Login».\n\n💡 Ισχυρός κωδικός = 8+ χαρακτήρες με αριθμούς και σύμβολα (!@#).\nΜη δίνετε ποτέ τον κωδικό σας σε τηλέφωνο, email ή SMS.'
+				'Ανοίξτε το mybank.gr στην άσκηση. Επιλέξτε «Συμπλήρωση παραδείγματος» και «Σύνδεση». Χρησιμοποιήστε μόνο τα δοκιμαστικά στοιχεία.'
 		},
 		enabled: true,
 		requiredLessonId: 'bank-open-secure'
@@ -125,7 +125,7 @@ export const bankLessons: NewLesson[] = [
 			targetUrl: 'mybank.gr',
 			initialApps: ['browser'],
 			instructions:
-				'1. Αφού συνδεθείτε στο «mybank.gr», βρείτε τη «Μεταφορά χρημάτων».\n2. Συμπληρώστε τον δικαιούχο:\n   • Όνομα: Μαρία Παπαδοπούλου\n   • IBAN: GR1234567890\n   • Ποσό: 50\n3. Πατήστε το κουμπί της μεταφοράς.\n\n💡 Ελέγχετε πάντα το όνομα και τον αριθμό λογαριασμού (IBAN) πριν στείλετε χρήματα.'
+				'Στο mybank.gr της άσκησης συνδεθείτε με τα δοκιμαστικά στοιχεία. Ελέγξτε τη μεταφορά 50 € στη Μαρία Παπαδοπούλου με δοκιμαστικό IBAN GR1234567890 πριν την επιβεβαίωση.'
 		},
 		enabled: true,
 		requiredLessonId: 'bank-secure-login'
@@ -160,5 +160,51 @@ export const bankLessons: NewLesson[] = [
 		},
 		enabled: true,
 		requiredLessonId: 'bank-transfer'
+	},
+	{
+		id: 'bank-iris-recipient',
+		moduleId: 'bank',
+		lessonKey: 'bank-iris-recipient',
+		titleKey: 'bank_iris_recipient_title',
+		descriptionKey: 'bank_iris_recipient_desc',
+		difficulty: 'beginner',
+		orderIndex: 6,
+		lessonType: 'quiz',
+		config: {
+			questions: [
+				{
+					question:
+						'Θέλετε να στείλετε 20 € στην αδελφή σας με IRIS. Επιλέγετε το κινητό της, αλλά βλέπετε άλλο όνομα. Τι κάνετε;',
+					options: [
+						{ id: 'a', text: 'Στέλνω τα χρήματα αφού επέλεξα την επαφή της.', correct: false },
+						{ id: 'b', text: 'Σταματώ και ελέγχω τον αριθμό μαζί της.', correct: true }
+					],
+					explanation:
+						'Μην εγκρίνετε την πληρωμή. Επικοινωνήστε μαζί της με τρόπο που ήδη εμπιστεύεστε. Ελέγξτε ξανά το όνομα και το ποσό.'
+				},
+				{
+					question:
+						'Σε μεταφορά με αριθμό λογαριασμού (IBAN), η τράπεζα γράφει «Το όνομα δεν ταιριάζει». Τι ελέγχετε;',
+					options: [
+						{ id: 'a', text: 'Το όνομα και όλο το IBAN με τον παραλήπτη.', correct: true },
+						{ id: 'b', text: 'Μόνο τα τελευταία ψηφία του IBAN.', correct: false }
+					],
+					explanation:
+						'Σταματήστε τη μεταφορά. Καλέστε τον παραλήπτη σε γνωστό αριθμό και συγκρίνετε το όνομα και ολόκληρο το IBAN.'
+				},
+				{
+					question:
+						'Κάποιος σας τηλεφωνεί και ζητά τον κωδικό μίας χρήσης (OTP) για να σας επιστρέψει χρήματα. Τι κάνετε;',
+					options: [
+						{ id: 'a', text: 'Του διαβάζω τον κωδικό όσο ισχύει.', correct: false },
+						{ id: 'b', text: 'Κλείνω χωρίς να δώσω τον κωδικό.', correct: true }
+					],
+					explanation:
+						'Μη δίνετε σε κανέναν τραπεζικό κωδικό ή PIN. Αν τον δώσατε ήδη, καλέστε αμέσως την τράπεζα στον αριθμό της κάρτας σας.'
+				}
+			]
+		},
+		enabled: true,
+		requiredLessonId: null
 	}
 ];

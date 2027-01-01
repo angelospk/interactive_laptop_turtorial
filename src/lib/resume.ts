@@ -23,6 +23,7 @@ export type ResumeLesson = {
 
 /** The little of a progress row this needs. */
 export type ResumeProgress = {
+	inProgress?: boolean;
 	completed?: boolean;
 	completedAt?: Date | string | number | null;
 	lastAttemptAt?: Date | string | number | null;
@@ -106,7 +107,15 @@ export function pickResumePoint(
 	// Finish the module they were in, then the next one meant for their device,
 	// and only then anything else: a Windows learner is not sent to Android.
 	const unfinished = ordered.filter((l) => !progress[l.id]?.completed);
+	const interrupted =
+		last &&
+		progress[last.id]?.inProgress &&
+		!progress[last.id]?.completed &&
+		isRelevant(last.moduleId)
+			? last
+			: null;
 	const next =
+		interrupted ??
 		unfinished.find((l) => last && l.moduleId === last.moduleId && isRelevant(l.moduleId)) ??
 		unfinished.find((l) => isRelevant(l.moduleId)) ??
 		unfinished[0] ??

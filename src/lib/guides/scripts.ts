@@ -1,7 +1,6 @@
 import { parseScript, type Clip } from './script';
 
-// The scripts are documents first (Harold pastes them into ElevenLabs), so they
-// live in docs/ and are bundled from there.
+// Narration, recording sheets and captions share the same source documents.
 const files = import.meta.glob('/docs/guides/*.script.md', {
 	query: '?raw',
 	import: 'default',

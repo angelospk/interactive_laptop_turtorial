@@ -23,11 +23,9 @@ test('a new learner sees the starter card and closed folds, and reload keeps the
 	await dialog.getByRole('button', { name: /Υπολογιστής Windows/ }).click();
 	await expect(dialog).toContainText('Πόσο εξοικειωμένος νιώθεις;');
 	await expect(
-		dialog.getByText(
-			'Για να σου δείξουμε όσα χρειάζεσαι και τίποτα παραπάνω. Το αλλάζεις όποτε θέλεις.'
-		)
+		dialog.getByText('Διάλεξε πώς θέλεις να ξεκινήσεις. Μπορείς να αλλάξεις επίπεδο αργότερα.')
 	).toBeVisible();
-	await dialog.getByRole('button', { name: /^Δεν έχω ιδέα/ }).click();
+	await dialog.getByRole('button', { name: /^Ξεκινώ τώρα/ }).click();
 	await expect(dialog).toBeHidden();
 
 	await expect(page.getByTestId('starter-continue')).toBeVisible();
@@ -87,7 +85,9 @@ test('«Πίσω» returns to the device question without saving', async ({ page
 	const dialog = page.getByRole('dialog');
 	await dialog.getByRole('button', { name: /Υπολογιστής Windows/ }).click();
 	await expect(dialog).toContainText('Πόσο εξοικειωμένος νιώθεις;');
+	await expect(dialog).toContainText('Υπολογιστής Windows');
 	await dialog.getByRole('button', { name: 'Πίσω' }).click();
+	await expect(dialog.getByRole('button', { name: /Υπολογιστής Windows/ })).toBeFocused();
 	await expect(dialog).toContainText('Τι θέλεις να μάθεις');
 	const storage = await page.evaluate(
 		(keys) => {

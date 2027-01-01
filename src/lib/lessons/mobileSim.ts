@@ -55,6 +55,8 @@ export interface MobileSimConfig {
 	targetNumber?: string;
 	targetContactId?: string;
 	targetConversationId?: string;
+	/** Only in the practice photo exercise. */
+	targetPhotoId?: 'sea';
 	/** 'small' | 'medium' | 'large' for the font-size goal. */
 	targetSize?: string;
 	targetSsid?: string;
@@ -257,6 +259,11 @@ export function parseMobileSimConfig(raw: unknown): MobileSimConfig {
 			throw new Error(`targetConversationId "${c.targetConversationId}" is not in conversations`);
 		}
 	}
+	if (
+		c.targetPhotoId !== undefined &&
+		(c.goal !== 'mobile-send-chat' || c.targetPhotoId !== 'sea' || !c.targetConversationId)
+	)
+		throw new Error('Photo practice needs the sample sea photo and a target Viber chat');
 	if (c.goal === 'mobile-connect-wifi') {
 		if (!c.wifiNetworks?.length) throw new Error('mobile-connect-wifi needs wifiNetworks');
 		if (c.targetSsid && !c.wifiNetworks.includes(c.targetSsid)) {

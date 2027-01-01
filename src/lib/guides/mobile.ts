@@ -16,18 +16,23 @@ function mobileGuide(variant: MobileVariant): GuideDefinition {
 		sim: 'phone',
 		simConfig: mobileGuideConfig(variant),
 		steps: [
-			{ id: 'home', target: 'phone-screen', lessonIds: [] },
+			{
+				id: 'home',
+				target: 'phone-screen',
+				lessonIds: [],
+				discussionOnly: ids(variant === 'ios' ? 'open-facetime' : 'open-viber', 'call-number')
+			},
 			{
 				id: 'open',
 				target: 'app-phone',
-				lessonIds: ids(variant === 'ios' ? 'open-facetime' : 'open-viber'),
+				lessonIds: [],
 				task: { type: 'mobile-app-opened', where: { appId: 'phone' } }
 			},
 			{
 				id: 'call',
 				target: 'phone-screen',
-				lessonIds: ids('call-number', 'call-contact'),
-				task: { type: 'mobile-call-placed' }
+				lessonIds: ids('call-contact'),
+				task: { type: 'mobile-call-placed', where: { contactId: 'eleni' } }
 			},
 			{
 				id: 'home-button',
@@ -38,44 +43,78 @@ function mobileGuide(variant: MobileVariant): GuideDefinition {
 			{
 				id: 'message',
 				target: 'app-messages',
-				lessonIds: ids('send-sms', 'send-viber', 'viber-group'),
-				task: { type: 'mobile-message-sent' }
+				lessonIds: ids('send-sms'),
+				task: { type: 'mobile-message-sent', where: { channel: 'sms', conversationId: 'eleni' } }
 			},
-			{ id: 'videocall', target: 'phone-home', lessonIds: ids('videocall-viber') },
+			{
+				id: 'viber',
+				target: 'phone-screen',
+				lessonIds: ids('send-viber'),
+				task: { type: 'mobile-message-sent', where: { channel: 'viber', conversationId: 'eleni' } }
+			},
+			{
+				id: 'photo',
+				target: 'phone-screen',
+				lessonIds: ids('viber-photo'),
+				task: {
+					type: 'mobile-photo-sent',
+					where: { channel: 'viber', conversationId: 'family', photoId: 'sea' }
+				}
+			},
+			{
+				id: 'videocall',
+				target: 'phone-home',
+				lessonIds: [],
+				discussionOnly: ids('videocall-viber', 'viber-group')
+			},
 			{
 				id: 'font-size',
 				target: 'phone-home',
 				lessonIds: ids('font-size'),
-				task: { type: 'mobile-font-size-set' }
+				task: { type: 'mobile-font-size-set', where: { size: 'large' } }
 			},
 			{
 				id: 'wifi',
 				target: 'phone-screen',
 				lessonIds: ids('connect-wifi'),
-				task: { type: 'mobile-wifi-connected' }
+				task: { type: 'mobile-wifi-connected', where: { ssid: 'SPITI-WIFI' } }
 			},
 			{
 				id: 'quick',
 				target: 'phone-statusbar',
-				lessonIds: ids('quick-torch', 'night-mode'),
-				task: { type: 'mobile-quick-toggle' }
+				lessonIds: ids('quick-torch'),
+				task: { type: 'mobile-quick-toggle', where: { tile: 'torch', on: true } }
 			},
-			{ id: 'screenshot', target: 'phone-screen', lessonIds: ids('screenshot') },
-			{ id: 'camera', target: 'phone-home', lessonIds: ids('scan-qr') },
+			{
+				id: 'screenshot',
+				target: 'phone-screen',
+				lessonIds: [],
+				discussionOnly: ids('screenshot')
+			},
+			{ id: 'camera', target: 'phone-home', lessonIds: [], discussionOnly: ids('scan-qr') },
 			{
 				id: 'apps',
 				target: 'phone-home',
-				lessonIds: ids('update-app', 'install-app', 'force-close')
+				lessonIds: [],
+				discussionOnly: ids('update-app', 'install-app', 'force-close', 'night-mode')
+			},
+			{
+				id: 'mail-reply',
+				target: 'phone-screen',
+				lessonIds: [],
+				discussionOnly: ids('mail-reply')
 			},
 			{
 				id: 'assistant',
 				target: 'phone-home',
-				lessonIds: ids('assistant-alarm', 'assistant-reminder', 'assistant-ask')
+				lessonIds: [],
+				discussionOnly: ids('assistant-alarm', 'assistant-reminder', 'assistant-ask')
 			},
 			{
 				id: 'safety',
 				target: 'phone-screen',
-				lessonIds: ids('scam-sms', 'two-factor', 'find-device')
+				lessonIds: [],
+				discussionOnly: ids('scam-sms', 'two-factor', 'find-device')
 			}
 		]
 	};

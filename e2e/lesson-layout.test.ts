@@ -159,9 +159,13 @@ test.describe('the simulation takes the screen', () => {
 test.describe('the lesson bar on a phone', () => {
 	test.use({ viewport: { width: 390, height: 780 }, hasTouch: true, isMobile: true });
 
-	test('the Menu button opens the bar with a tap', async ({ page }) => {
+	test('a learner with a mouse can choose full practice and tap the lesson menu', async ({
+		page
+	}) => {
 		await login(page, `full_${Date.now()}_d`);
-		await openLesson(page, 'module1', 'hover-balloons');
+		await page.goto('/modules/module1/hover-balloons');
+		await page.getByRole('button', { name: /Άνοιγμα άσκησης/ }).tap();
+		await page.locator('.lesson-content').waitFor();
 		await page.locator('.lesson-card').tap({ position: { x: 10, y: 10 } });
 		const menu = page.getByRole('button', { name: /Μενού μαθήματος/ });
 		await expect(menu).toBeVisible();

@@ -76,7 +76,7 @@ export const module11Lessons: NewLesson[] = [
 			goal: 'start-videocall',
 			initialApps: ['viber'],
 			instructions:
-				'Ξεκινήστε βιντεοκλήση: Επιλέξτε μια επαφή και πατήστε το εικονίδιο βιντεοκλήσης (📹).'
+				'Η συνομιλία με την Ελένη είναι ανοιχτή. Πατήστε την κάμερα δίπλα στο όνομά της για να ξεκινήσει η βιντεοκλήση.'
 		},
 		enabled: true,
 		requiredLessonId: 'module11-lesson2'
@@ -96,7 +96,7 @@ export const module11Lessons: NewLesson[] = [
 			goal: 'mute-call',
 			initialApps: ['viber'],
 			instructions:
-				'Σίγαση μικροφώνου: Κατά τη διάρκεια κλήσης, πατήστε το εικονίδιο μικροφώνου 🎤 για να κάνετε σίγαση.'
+				'Πατήστε την κάμερα δίπλα στο όνομα. Όταν ανοίξει η βιντεοκλήση, πατήστε το μικρόφωνο για σίγαση.'
 		},
 		enabled: true,
 		requiredLessonId: 'module11-lesson3'
@@ -116,7 +116,7 @@ export const module11Lessons: NewLesson[] = [
 			goal: 'end-call',
 			initialApps: ['viber'],
 			instructions:
-				'Τερματισμός κλήσης: Πατήστε το κόκκινο κουμπί 📵 για να τερματίσετε τη βιντεοκλήση.'
+				'Πατήστε την κάμερα δίπλα στο όνομα. Για να κλείσετε τη βιντεοκλήση, πατήστε το κόκκινο ακουστικό.'
 		},
 		enabled: true,
 		requiredLessonId: 'module11-lesson4'

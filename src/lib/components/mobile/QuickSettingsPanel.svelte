@@ -30,11 +30,13 @@
 	 * in Settings and gone from the status bar; brightness dims the screen.
 	 */
 	let {
+		coachTile,
 		variant = 'android',
 		phone = new PhoneState(),
 		onToggle,
 		onClose
 	}: {
+		coachTile?: string;
 		variant?: MobileVariant;
 		phone?: PhoneState;
 		onToggle: (tile: string, on: boolean) => void;
@@ -92,6 +94,9 @@
 		}
 	] as const;
 
+	/** The full name is wider than a tile; the spoken name stays whole. */
+	const SAVER_SHORT = localize('Εξοικ. μπαταρίας', 'Battery saver');
+
 	function toggle(id: string) {
 		const on = phone.toggleTile(id);
 		onToggle(id, id === 'rotation' ? !on : on);
@@ -109,6 +114,9 @@
 	});
 
 	let notice = $state('');
+	// The gear opens the real Settings in place of the panel; exploring there is no lesson move.
+	let showSettings = $state(false);
+	const loadSettings = () => import('./apps/MobileSettingsApp.svelte');
 	const focus = 'focus-visible:ring-4 focus-visible:ring-white/80 focus-visible:outline-none';
 </script>
 
@@ -175,7 +183,11 @@
 
 {#snippet noticeLine()}
 	{#if notice}
-		<p class="rounded-xl bg-black/50 px-3 py-2 text-[13px]" role="status" aria-live="polite">
+		<p
+			class="rounded-xl bg-black/70 px-3 py-2 text-[15px] leading-snug"
+			role="status"
+			aria-live="polite"
+		>
 			{notice}
 		</p>
 	{/if}
@@ -215,11 +227,7 @@
 	<button
 		type="button"
 		aria-label={localize('Όλες οι ρυθμίσεις', 'All settings')}
-		onclick={() =>
-			(notice = localize(
-				'Το γρανάζι ανοίγει τις πλήρεις Ρυθμίσεις — τις βρίσκεις και στην αρχική οθόνη.',
-				'The gear opens the full Settings — you can also find them on the home screen.'
-			))}
+		onclick={() => (showSettings = true)}
 		class={cn('flex h-11 w-11 items-center justify-center rounded-full active:bg-white/15', focus)}
 	>
 		<Settings class="h-5 w-5" aria-hidden="true" />
@@ -249,6 +257,9 @@
 		role="switch"
 		aria-checked={on}
 		aria-label={tile.label}
+		data-coach={coachTile === tile.id
+			? localize('Πατήστε το πλακίδιο του φακού.', 'Tap the flashlight tile.')
+			: undefined}
 		onclick={() => toggle(tile.id)}
 		class={cn(
 			'flex items-center gap-3 text-left transition active:brightness-110',
@@ -260,15 +271,17 @@
 		<span
 			class={cn(
 				'flex shrink-0 items-center justify-center rounded-full',
-				iconOn && 'h-11 w-11',
+				iconOn && 'h-10 w-10',
 				iconOn && (on ? iconOn : 'bg-white/15')
 			)}
 		>
 			<tile.icon class="h-5 w-5" aria-hidden="true" />
 		</span>
 		<span class="min-w-0">
-			<span class="line-clamp-2 text-[13px] leading-tight font-semibold">{tile.label}</span>
-			<span class="block truncate text-[12px] opacity-80">{tile.sub()}</span>
+			<span class="line-clamp-2 text-[12.5px] leading-tight font-semibold"
+				>{tile.id === 'saver' ? SAVER_SHORT : tile.label}</span
+			>
+			<span class="block truncate text-[13px] opacity-90">{tile.sub()}</span>
 		</span>
 	</button>
 {/snippet}
@@ -281,8 +294,11 @@
 		role="switch"
 		aria-checked={on}
 		aria-label={tile.label}
+		data-coach={coachTile === tile.id
+			? localize('Πατήστε το πλακίδιο του φακού.', 'Tap the flashlight tile.')
+			: undefined}
 		onclick={() => toggle(tile.id)}
-		class={cn('flex flex-col items-center gap-1.5 rounded-2xl p-1', focus)}
+		class={cn('flex min-w-0 flex-col items-center gap-1.5 rounded-2xl py-1', focus)}
 	>
 		<span
 			class={cn(
@@ -292,7 +308,9 @@
 		>
 			<tile.icon class="h-6 w-6" aria-hidden="true" />
 		</span>
-		<span class="text-center text-[11px] leading-[13px] hyphens-auto" lang="el">{tile.label}</span>
+		<span class="text-center text-[12px] leading-[14px] hyphens-auto" lang="el"
+			>{tile.id === 'saver' ? SAVER_SHORT : tile.label}</span
+		>
 	</button>
 {/snippet}
 
@@ -309,12 +327,15 @@
 		role="switch"
 		aria-checked={on}
 		aria-label={label}
+		data-coach={coachTile === id
+			? localize('Πατήστε το πλακίδιο του φακού.', 'Tap the flashlight tile.')
+			: undefined}
 		onclick={() => toggle(id)}
 		class={cn(
 			'flex items-center justify-center transition active:scale-95',
 			focus,
 			caption
-				? 'h-full gap-1.5 rounded-[26px] px-2 text-left text-[12.5px] leading-tight font-semibold'
+				? 'h-full gap-1 rounded-[26px] px-1.5 text-left text-[12px] leading-tight font-semibold'
 				: 'aspect-square rounded-full',
 			on ? onClass : 'bg-white/20'
 		)}
@@ -325,7 +346,32 @@
 	</button>
 {/snippet}
 
-{#if isIos}
+{#if showSettings}
+	<div class="absolute inset-0 z-30 bg-white">
+		{#await loadSettings() then { default: Settings }}
+			<Settings {variant} {phone} onEvent={() => {}} wifiNetworks={['SPITI-WIFI', 'CAFE-WIFI']} />
+		{:catch}
+			<div class="p-6 pt-20 text-base text-slate-900">
+				<p role="status">
+					{localize(
+						'Οι Ρυθμίσεις δεν άνοιξαν. Γύρισε πίσω και δοκίμασε ξανά.',
+						'Settings did not open. Go back and try again.'
+					)}
+				</p>
+				<button
+					type="button"
+					data-phone-back
+					data-coach={coachTile
+						? localize('Επιστρέψτε στις γρήγορες ρυθμίσεις.', 'Return to quick settings.')
+						: undefined}
+					onclick={() => (showSettings = false)}
+					class="mt-4 min-h-12 rounded-full bg-slate-200 px-6 font-semibold"
+					>{localize('Πίσω', 'Back')}</button
+				>
+			</div>
+		{/await}
+	</div>
+{:else if isIos}
 	<!-- iOS Control Center: translucent modules on the blurred wallpaper -->
 	<div
 		data-testid="quick-settings"
@@ -417,7 +463,7 @@
 				Leaf,
 				phone.batterySaver,
 				'bg-[#ffcc00] text-slate-900',
-				localize('Εξοικονόμηση μπαταρίας', 'Battery saver')
+				SAVER_SHORT
 			)}
 		</div>
 		{@render noticeLine()}
@@ -454,13 +500,13 @@
 				{#each [wifi, bluetooth] as tile (tile.id)}
 					{@render namedTile(
 						tile,
-						'min-h-[68px] gap-2 rounded-[24px] px-2.5',
+						'min-h-[68px] gap-2 rounded-[24px] px-2',
 						'bg-white/12',
 						'bg-[#4b86ff]'
 					)}
 				{/each}
 			</div>
-			<div class="grid grid-cols-4 gap-1 rounded-[24px] bg-white/12 px-1.5 py-3">
+			<div class="grid grid-cols-4 rounded-[24px] bg-white/12 px-0.5 py-3">
 				{#each smallTiles as tile (tile.id)}{@render roundTile(tile, 'bg-[#4b86ff]')}{/each}
 			</div>
 			{@render wideSlider('bg-[#c9d6ff]')}
@@ -496,7 +542,7 @@
 					)}
 				</div>
 			</div>
-			<div class="grid grid-cols-4 gap-1 pt-1">
+			<div class="grid grid-cols-4 pt-1">
 				{#each smallTiles as tile (tile.id)}{@render roundTile(tile, 'bg-[#3482ff]')}{/each}
 			</div>
 			{@render noticeLine()}
@@ -507,7 +553,7 @@
 				{#each TILES as tile (tile.id)}
 					{@render namedTile(
 						tile,
-						'min-h-[64px] gap-2.5 rounded-[28px] px-3',
+						'min-h-[64px] gap-2 rounded-[28px] px-2.5',
 						'bg-[#a8c7fa] text-[#062e6f]'
 					)}
 				{/each}

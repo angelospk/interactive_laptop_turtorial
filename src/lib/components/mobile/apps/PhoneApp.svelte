@@ -1,4 +1,5 @@
 <script lang="ts">
+	import type { MobileSimConfig } from '$lib/lessons/mobileSim';
 	import Phone from '@lucide/svelte/icons/phone';
 	import Delete from '@lucide/svelte/icons/delete';
 	import Clock from '@lucide/svelte/icons/clock';
@@ -31,10 +32,12 @@
 	 * — the full gesture a learner performs for real.
 	 */
 	let {
+		coach,
 		onEvent,
 		contacts = [],
 		variant = 'android'
 	}: {
+		coach?: MobileSimConfig;
 		onEvent: (action: string, data?: Record<string, unknown>) => void;
 		contacts?: MobileSimContact[];
 		variant?: MobileVariant;
@@ -88,6 +91,13 @@
 	}
 
 	/** Pretty-print a dialled number «210 123 4567» without touching the raw value. */
+	const digits = $derived(
+		coach?.goal === 'mobile-dial-number' ? coach.targetNumber?.replace(/\D/g, '') : undefined
+	);
+	const wantedTab = $derived(
+		coach?.goal === 'mobile-call-contact' ? 'contacts' : digits ? 'keypad' : undefined
+	);
+
 	const shown = $derived(number.replace(/(\d{3})(?=\d)/g, '$1 ').trim());
 
 	function call() {
@@ -145,11 +155,14 @@
 		{#each tabs as t (t.id)}
 			<button
 				type="button"
+				data-coach={!inCall && tab !== wantedTab && t.id === wantedTab
+					? localize(`Πατήστε «${t.label}».`, `Tap ${t.label}.`)
+					: undefined}
 				onclick={() => (tab = t.id)}
 				aria-pressed={tab === t.id}
 				class={cn(
-					'flex min-h-[50px] flex-col items-center justify-center gap-0.5 text-[11px] font-medium transition focus-visible:ring-4 focus-visible:ring-blue-400 focus-visible:outline-none focus-visible:ring-inset',
-					tab === t.id ? tabInk : 'text-slate-500'
+					'flex min-h-[50px] flex-col items-center justify-center gap-0.5 text-[12px] font-medium transition focus-visible:ring-4 focus-visible:ring-blue-400 focus-visible:outline-none focus-visible:ring-inset',
+					tab === t.id ? tabInk : 'text-slate-600'
 				)}
 			>
 				{#if isSamsung || isXiaomi}
@@ -217,8 +230,15 @@
 			)}
 		>
 			<div class="flex flex-col items-center gap-2 text-center">
-				<p class="text-[15px] text-white/80" role="status" aria-live="polite">
-					{localize('Καλεί…', 'Calling…')}
+				<p class="min-h-11 text-base leading-snug text-white/90" role="status" aria-live="polite">
+					{muted
+						? localize('Σίγαση: ο άλλος δεν σε ακούει.', 'Muted: the other person cannot hear you.')
+						: speaker
+							? localize(
+									'Ηχείο: ακούς χωρίς να κρατάς το κινητό στο αυτί.',
+									'Speaker: you can hear without holding the phone to your ear.'
+								)
+							: localize('Καλεί…', 'Calling…')}
 				</p>
 				<p class="text-[28px] leading-tight font-semibold">{inCall.name}</p>
 				<p class="text-base text-white/75 tabular-nums">{inCall.number}</p>
@@ -231,7 +251,7 @@
 							type="button"
 							onclick={c.flip}
 							aria-pressed={c.on}
-							class="flex flex-col items-center gap-1.5 rounded-xl text-[13px] focus-visible:ring-4 focus-visible:ring-blue-400 focus-visible:outline-none"
+							class="flex flex-col items-center gap-1.5 rounded-xl text-[15px] focus-visible:ring-4 focus-visible:ring-blue-400 focus-visible:outline-none"
 						>
 							<span
 								class={cn(
@@ -247,6 +267,7 @@
 				</div>
 				<button
 					type="button"
+					data-coach={coach ? localize('Τερματίστε την κλήση.', 'End the call.') : undefined}
 					onclick={hangUp}
 					aria-label={localize('Τερματισμός κλήσης', 'End call')}
 					class="flex h-[70px] w-[70px] items-center justify-center rounded-full bg-[#e5342b] shadow-lg focus-visible:ring-4 focus-visible:ring-blue-400 focus-visible:outline-none active:brightness-90"
@@ -295,7 +316,7 @@
 								)}
 							>
 								{@render avatar(c.name, 'h-16 w-16 text-2xl')}
-								<span class="text-center text-[15px] font-medium text-slate-900">{c.name}</span>
+								<span class="phone-text text-center font-medium text-slate-900">{c.name}</span>
 							</button>
 						{/each}
 					</div>
@@ -330,6 +351,9 @@
 				{#each keys as [key, letters] (key)}
 					<button
 						type="button"
+						data-coach={digits?.startsWith(number) && digits[number.length] === key
+							? localize('Πατήστε το επόμενο ψηφίο.', 'Tap the next digit.')
+							: undefined}
 						onclick={() => press(key)}
 						aria-label={/\d/.test(key)
 							? `${localize('Ψηφίο', 'Digit')} ${key}`
@@ -363,6 +387,9 @@
 				<span></span>
 				<button
 					type="button"
+					data-coach={digits && digits === number
+						? localize('Πατήστε το πράσινο ακουστικό.', 'Tap the green phone.')
+						: undefined}
 					onclick={call}
 					aria-label={localize('Κλήση', 'Call')}
 					class={cn(
@@ -375,6 +402,9 @@
 				</button>
 				<button
 					type="button"
+					data-coach={digits && !digits.startsWith(number)
+						? localize('Σβήστε το τελευταίο ψηφίο.', 'Delete the last digit.')
+						: undefined}
 					onclick={erase}
 					aria-label={localize('Διαγραφή ψηφίου', 'Delete digit')}
 					class={cn(
@@ -411,12 +441,17 @@
 			<div class="flex min-w-0 items-center gap-3">
 				{@render avatar(contact.name, 'h-11 w-11 text-lg')}
 				<div class="min-w-0">
-					<p class="text-base leading-tight font-semibold text-slate-900">{contact.name}</p>
-					<p class="text-sm text-slate-600 tabular-nums">{contact.number}</p>
+					<p class="phone-text leading-tight font-semibold text-slate-900">{contact.name}</p>
+					<p class="phone-text text-slate-600 tabular-nums [--phone-text-size:15px]">
+						{contact.number}
+					</p>
 				</div>
 			</div>
 			<button
 				type="button"
+				data-coach={coach?.targetContactId === contact.id
+					? localize('Καλέστε αυτή την επαφή.', 'Call this contact.')
+					: undefined}
 				onclick={() => callContact(contact)}
 				aria-label={`${localize('Κλήση', 'Call')} ${contact.name}`}
 				class={cn(
@@ -440,13 +475,13 @@
 			<div class="min-w-0 flex-1">
 				<p
 					class={cn(
-						'text-base leading-tight font-medium',
+						'phone-text leading-tight font-medium',
 						r.missed ? 'text-red-600' : 'text-slate-900'
 					)}
 				>
 					{r.name}
 				</p>
-				<p class="text-[13px] text-slate-600">
+				<p class="phone-text text-slate-600 [--phone-text-size:15px]">
 					{r.missed ? localize('Αναπάντητη · ', 'Missed · ') : ''}{r.when}
 				</p>
 			</div>

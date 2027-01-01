@@ -13,6 +13,7 @@
 	import NotesMacApp from '$lib/components/mac/apps/NotesMacApp.svelte';
 	import MailMacApp from '$lib/components/mac/apps/MailMacApp.svelte';
 	import CalculatorMacApp from '$lib/components/mac/apps/CalculatorMacApp.svelte';
+	import { getPracticeFeedback } from '$lib/lessons/practiceFeedback';
 	import { checkGoalMatch } from '$lib/lessons/goalHandlers';
 	import { parseMacSimConfig, type MacSimApp, type MacSimFolder } from '$lib/lessons/macSim';
 	import { MacState } from '$lib/components/mac/macState.svelte';
@@ -34,11 +35,13 @@
 		onBack: () => void;
 		/** Inside a guide: report every event, never score or complete. */
 		embedded?: boolean;
+		guideTarget?: string | null;
 		onEvent?: (action: string, data: Record<string, unknown>) => void;
 	}
 
-	let { lesson, onComplete, onBack, embedded = false, onEvent }: Props = $props();
+	let { lesson, onComplete, onBack, embedded = false, guideTarget, onEvent }: Props = $props();
 
+	const practice = getPracticeFeedback();
 	const config = parseMacSimConfig(lesson.config);
 	const goalConfig = config as unknown as Record<string, unknown>;
 	const targetApp = config.apps.find((a) => a.id === config.targetAppId) ?? null;
@@ -86,6 +89,15 @@
 	let zoomed = $state<Record<string, boolean>>({});
 	let showSpotlight = $state(false);
 
+	// A guide can visit Close or Quit without the previous practice step.
+	// Prepare just the sample window and keep simulated launches ungraded.
+	$effect(() => {
+		if (!embedded || (guideTarget !== 'mac-close' && guideTarget !== 'mac-app-menu')) return;
+		running.safari = true;
+		windowState.safari = guideTarget === 'mac-close' ? 'open' : 'closed';
+		activeAppId = 'safari';
+	});
+
 	let wrongTaps = $state(0);
 	let showHint = $state(false);
 	let done = $state(false);
@@ -109,11 +121,20 @@
 	);
 	const canQuit = $derived(Boolean(activeAppId) && !menuApp?.alwaysRunning);
 
+	const coaching = $derived(!embedded && !done);
+	const coach = $derived(coaching && !showSpotlight);
+	const atTarget = $derived(frontAppId === targetApp?.id);
+	const spotlightGoal = config.goal === 'mac-spotlight-search';
+	// A launch from the wrong source leaves the target in front. Minimize it first:
+	// another click on the frontmost app would be a focus no-op.
+	const relaunch = $derived(atTarget && (spotlightGoal || config.goal === 'mac-open-from-dock'));
+
 	function scoreFor(wrong: number): number {
 		return wrong === 0 ? 100 : 80;
 	}
 
 	function succeed() {
+		practice.progress();
 		done = true;
 		feedback = config.successMessage ?? localize('Μπράβο! Τα κατάφερες.', 'Well done! You did it.');
 		clearTimeout(completeTimer);
@@ -121,6 +142,7 @@
 	}
 
 	function miss(message: string) {
+		if (!embedded) practice.miss();
 		wrongTaps += 1;
 		feedback = message;
 		if (wrongTaps >= 2) showHint = true;
@@ -157,6 +179,8 @@
 						`Not that one. Look for "${targetApp?.label ?? ''}".`
 					)
 				);
+			} else if (atTarget && !relaunch) {
+				practice.progress();
 			}
 		} else if (action === 'mac-window-closed') {
 			// The teachable miss for the quit lesson: closing ≠ quitting.
@@ -308,22 +332,31 @@
 
 {#snippet desktop(desktopClass: string)}
 	<MacDesktop
+		{coaching}
 		class={desktopClass}
 		brightness={machine.brightness}
 		dark={machine.appearance === 'dark'}
 	>
 		<MacMenuBar
+			coachQuit={coach && atTarget && config.goal === 'mac-quit-app'}
+			coachSpotlight={coach && spotlightGoal && !atTarget}
+			coaching={coach}
 			activeLabel={appLabel(activeAppId ?? finderApp?.id ?? null)}
 			{canQuit}
 			{machine}
 			onQuit={quitActive}
-			onSpotlight={() => (showSpotlight = true)}
+			onSpotlight={() => {
+				if (coach && spotlightGoal && !atTarget) practice.progress();
+				showSpotlight = true;
+			}}
 			onOpenSettings={settingsApp ? openSettingsFromMenu : undefined}
 			disabled={done}
 		/>
 
 		{#if frontApp}
 			<MacWindow
+				coachClose={coach && atTarget && config.goal === 'mac-close-window'}
+				coachMinimize={coach && relaunch}
 				title={frontApp.label}
 				sidebarClass={SIDEBAR[frontApp.id === 'mail' ? 'mail' : (frontApp.kind ?? '')]}
 				compact={frontApp.id === 'calculator'}
@@ -334,12 +367,20 @@
 			>
 				{#if frontApp.kind === 'finder'}
 					<FinderMacApp
+						coachFolder={coach && atTarget ? config.targetFolderId : undefined}
 						folders={config.folders ?? USUAL_FOLDERS}
 						{machine}
 						onEvent={config.folders ? dispatch : () => {}}
 					/>
 				{:else if frontApp.kind === 'settings'}
-					<MacSettingsApp onEvent={dispatch} {machine} />
+					<MacSettingsApp
+						coachSetting={coach && atTarget && config.goal === 'mac-increase-size'
+							? (config.targetSetting ?? 'text')
+							: undefined}
+						coachSize={config.targetSize}
+						onEvent={dispatch}
+						{machine}
+					/>
 				{:else if frontApp.kind === 'browser'}
 					<SafariMacApp onEvent={dispatch} {machine} />
 				{:else if frontApp.kind === 'notes'}
@@ -370,6 +411,7 @@
 			dockAppIds={config.dockAppIds}
 			{runningAppIds}
 			{minimizedAppIds}
+			coachApp={coach && !atTarget && !spotlightGoal ? targetApp?.id : undefined}
 			highlightAppId={highlightDockAppId}
 			disabled={done}
 			onOpen={(id) => openApp(id, 'dock')}
@@ -378,6 +420,8 @@
 		{#if showSpotlight}
 			<MacSpotlight
 				apps={config.apps}
+				{coaching}
+				coachApp={spotlightGoal && !atTarget ? targetApp : null}
 				seed={config.spotlightQuery ?? ''}
 				onLaunch={launchFromSpotlight}
 				onClose={() => (showSpotlight = false)}

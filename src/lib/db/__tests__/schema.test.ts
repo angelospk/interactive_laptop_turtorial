@@ -249,7 +249,9 @@ describe('Database Schema - Seed Data', () => {
 			'mobile-sim',
 			'mac-simulation',
 			'gov-simulation',
-			'health-simulation'
+			'health-simulation',
+			'ai-practice',
+			'mail-practice'
 		]);
 
 		allLessons.forEach((lesson) => {

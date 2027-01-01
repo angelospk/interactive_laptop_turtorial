@@ -157,6 +157,7 @@
 
 	.box {
 		flex: 1;
+		min-width: 0;
 		min-height: 3.75rem;
 		padding: 0 1rem;
 		border: 2px solid #94a3b8;

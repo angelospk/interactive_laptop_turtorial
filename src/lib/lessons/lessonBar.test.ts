@@ -16,7 +16,7 @@ describe('the lesson bar', () => {
 	});
 
 	test('starting the exercise puts it away', () => {
-		for (const reason of ['arrival', 'peek', 'pinned', 'stuck'] as const) {
+		for (const reason of ['arrival', 'peek', 'pinned'] as const) {
 			expect(barReducer({ open: true, reason }, 'stage-interact')).toEqual(closed);
 		}
 	});
@@ -31,8 +31,6 @@ describe('the lesson bar', () => {
 		const pinned: BarState = { open: true, reason: 'pinned' };
 		expect(barReducer(pinned, 'peek')).toBe(pinned);
 		expect(barReducer(pinned, 'leave')).toBe(pinned);
-		const stuck: BarState = { open: true, reason: 'stuck' };
-		expect(barReducer(stuck, 'leave')).toBe(stuck);
 	});
 
 	test('the Menu button toggles it', () => {
@@ -41,21 +39,13 @@ describe('the lesson bar', () => {
 		expect(barReducer(opened, 'toggle')).toEqual(closed);
 	});
 
-	test('being stuck opens it whatever it was doing', () => {
-		expect(barReducer(closed, 'stuck')).toEqual({ open: true, reason: 'stuck' });
-		expect(barReducer({ open: true, reason: 'peek' }, 'stuck')).toEqual({
-			open: true,
-			reason: 'stuck'
-		});
-	});
-
 	test('dismiss always closes', () => {
-		expect(barReducer({ open: true, reason: 'stuck' }, 'dismiss')).toEqual(closed);
+		expect(barReducer({ open: true, reason: 'pinned' }, 'dismiss')).toEqual(closed);
 		expect(barReducer(closed, 'dismiss')).toBe(closed);
 	});
 });
 
-describe('how long before "Κόλλησες;"', () => {
+describe('how long before offering help', () => {
 	const lesson = (over: Record<string, unknown> = {}) => ({
 		lessonType: 'desktop-simulation',
 		difficulty: 'beginner',

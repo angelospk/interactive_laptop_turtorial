@@ -1,118 +1,194 @@
 <script lang="ts">
 	import ChevronLeft from '@lucide/svelte/icons/chevron-left';
+	import ChevronRight from '@lucide/svelte/icons/chevron-right';
 	import { cn } from '$lib/utils';
 	import { localize } from '$lib/i18n/ui';
 	import type { MobileVariant } from '$lib/lessons/mobileSim';
 
-	/**
-	 * Photo gallery to look around in: a grid of drawn pictures, tap one to see it
-	 * full screen. No lesson needs it, so it emits no events.
-	 */
+	import { practicePhotos, type PracticePhoto } from '../practicePhotos';
+	import SendHorizontal from '@lucide/svelte/icons/send-horizontal';
+	import { tick } from 'svelte';
+
 	let {
 		variant = 'android',
-		title = localize('Φωτογραφίες', 'Photos')
-	}: { variant?: MobileVariant; title?: string } = $props();
+		title = localize('Φωτογραφίες', 'Photos'),
+		share
+	}: {
+		variant?: MobileVariant;
+		title?: string;
+		share?: {
+			recipient: string;
+			target?: string;
+			returnToChat: boolean;
+			cancel: () => void;
+			send: (photo: PracticePhoto) => void;
+		};
+	} = $props();
 
 	const isIos = $derived(variant === 'ios');
-
-	// sky top, sky bottom, sun, back hill, front
-	const PHOTOS = [
-		{
-			name: localize('Θάλασσα το απόγευμα', 'Sea in the afternoon'),
-			c: ['#f7b267', '#f4845f', '#fff3d6', '#2a6f97', '#184e77']
-		},
-		{
-			name: localize('Βουνό', 'Mountain'),
-			c: ['#bde0fe', '#e8f3ff', '#ffffff', '#6b8f71', '#355e3b']
-		},
-		{
-			name: localize('Ελαιώνας', 'Olive grove'),
-			c: ['#cfe8ff', '#fdf6e3', '#ffe08a', '#9aa86a', '#5f6f3a']
-		},
-		{
-			name: localize('Νυχτερινός ουρανός', 'Night sky'),
-			c: ['#10162f', '#2b3467', '#f5f3ce', '#1c2447', '#0a0e20']
-		},
-		{
-			name: localize('Χωράφι με παπαρούνες', 'Poppy field'),
-			c: ['#a2d2ff', '#dff1ff', '#ffd166', '#d1495b', '#6a994e']
-		},
-		{
-			name: localize('Νησί', 'Island'),
-			c: ['#8ecae6', '#e0f4fb', '#ffffff', '#c9ada7', '#219ebc']
-		},
-		{ name: localize('Χιόνι', 'Snow'), c: ['#dbe7f3', '#f4f8fb', '#ffffff', '#b8c7d9', '#ffffff'] },
-		{
-			name: localize('Αμμουδιά', 'Sandy beach'),
-			c: ['#48bfe3', '#c8f0fa', '#fff7d6', '#0096c7', '#f0d9a8']
-		},
-		{
-			name: localize('Φθινόπωρο', 'Autumn'),
-			c: ['#ffe8cc', '#ffd8a8', '#ffffff', '#d9822b', '#8c3f1a']
-		}
-	];
+	const PHOTOS = practicePhotos();
+	let titleEl = $state<HTMLHeadingElement>();
+	const thumbnails: HTMLButtonElement[] = [];
+	async function show(index: number | null) {
+		const previous = openIndex;
+		openIndex = index;
+		await tick();
+		if (index !== null) titleEl?.focus();
+		else if (previous !== null) thumbnails[previous]?.focus();
+	}
 	let openIndex: number | null = $state(null);
 	const open = $derived(openIndex === null ? null : PHOTOS[openIndex]);
+	const wrong = $derived(!!share?.target && !!open && share.target !== open.id);
 </script>
-
-{#snippet picture(i: number, fit: string)}
-	{@const c = PHOTOS[i].c}
-	<svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice" class={fit} aria-hidden="true">
-		<rect width="100" height="55" fill={c[0]} />
-		<rect y="28" width="100" height="40" fill={c[1]} />
-		<circle cx={24 + ((i * 17) % 56)} cy="26" r="8" fill={c[2]} />
-		<path
-			d={`M0 66 ${20 + i * 3} ${38 + (i % 3) * 6} ${58 + i} 62 82 46 100 58V100H0z`}
-			fill={c[3]}
-		/>
-		<path d={`M0 ${78 - (i % 4) * 3}Q50 ${60 + (i % 3) * 8} 100 80V100H0z`} fill={c[4]} />
-	</svg>
-{/snippet}
 
 <div
 	data-testid="photos-app"
 	data-variant={variant}
 	data-chrome={open ? 'light' : undefined}
 	class={cn(
-		'flex h-full flex-col pt-[var(--sat)] pb-[var(--sab)]',
-		open ? 'bg-black text-white' : 'bg-white text-slate-900'
+		'flex h-full min-h-0 flex-col',
+		!share && 'pt-[var(--sat)] pb-[var(--sab)]',
+		open && !share ? 'bg-black text-white' : 'bg-white text-slate-900'
 	)}
 >
-	{#if open && openIndex !== null}
+	{#if share}
+		<header class="flex shrink-0 items-center gap-1 border-b border-slate-200 px-2">
+			<button
+				type="button"
+				class="min-h-12 shrink-0 px-1 text-base font-semibold text-[#573ab9]"
+				onclick={share.cancel}
+				data-phone-back
+				data-coach={share.returnToChat
+					? localize(
+							'Ακυρώστε και επιστρέψτε στη συνομιλία.',
+							'Cancel and return to the conversation.'
+						)
+					: undefined}
+			>
+				{localize('Ακύρωση', 'Cancel')}
+			</button>
+			<h2
+				tabindex="-1"
+				bind:this={titleEl}
+				class="min-w-0 flex-1 p-1 text-center text-base leading-tight font-semibold"
+			>
+				{localize('Προς', 'To')} · {share.recipient}
+			</h2>
+		</header>
+	{/if}
+	{#if open && openIndex !== null && share}
+		<div
+			class="flex min-h-0 flex-1 flex-col items-center overflow-y-auto bg-slate-100 p-2 text-center"
+		>
+			<img src={open.src} alt={open.name} class="min-h-16 w-full flex-1 object-contain" />
+			<p class="shrink-0 pt-2 text-base leading-tight" role="status">
+				{wrong
+					? localize(
+							'Επιλέξατε άλλη εικόνα. Βρείτε τη θάλασσα με το ιστιοφόρο.',
+							'Choose the sea with a sailboat instead.'
+						)
+					: localize(
+							'Ελέγξτε την εικόνα και το όνομα της συνομιλίας.',
+							'Check the picture and the chat name.'
+						)}
+			</p>
+		</div>
+		<footer class="grid shrink-0 grid-cols-2 gap-1 p-2">
+			<button
+				type="button"
+				class="min-h-12 rounded-lg border border-[#6854da] px-1 text-base leading-tight font-medium text-[#573ab9]"
+				onclick={() => show(null)}
+				data-coach={wrong && !share.returnToChat
+					? localize('Πατήστε «Άλλη φωτογραφία».', 'Choose another photo.')
+					: undefined}
+			>
+				{localize('Άλλη φωτογραφία', 'Another photo')}
+			</button>
+			<button
+				type="button"
+				disabled={wrong}
+				aria-label={localize('Αποστολή φωτογραφίας', 'Send photo')}
+				class="flex min-h-12 items-center justify-center gap-1 rounded-lg bg-[#6042bc] px-1 text-base font-semibold text-white disabled:bg-slate-500"
+				data-coach={!wrong && share.target && !share.returnToChat
+					? localize('Ελέγξτε την ομάδα και πατήστε «Αποστολή».', 'Check the group and tap Send.')
+					: undefined}
+				onclick={() => share?.send(open!)}
+			>
+				{localize('Αποστολή', 'Send')}<SendHorizontal size={18} aria-hidden="true" />
+			</button>
+		</footer>
+	{:else if open && openIndex !== null}
 		<header class="flex shrink-0 items-center px-2">
 			<button
 				type="button"
 				data-phone-back
-				onclick={() => (openIndex = null)}
+				onclick={() => show(null)}
 				aria-label={localize('Πίσω στις φωτογραφίες', 'Back to photos')}
 				class="flex h-11 w-11 items-center justify-center rounded-full focus-visible:ring-4 focus-visible:ring-blue-400 focus-visible:outline-none active:bg-white/15"
 			>
 				<ChevronLeft class="h-6 w-6" aria-hidden="true" />
 			</button>
-			<p class="flex-1 pr-11 text-center text-[15px] font-medium">{open.name}</p>
+			<p class="flex-1 pr-11 text-center text-base font-medium">{open.name}</p>
 		</header>
 		<div class="flex min-h-0 flex-1 items-center">
-			{@render picture(openIndex, 'aspect-[3/4] w-full')}
+			<img src={open.src} alt={open.name} class="max-h-full w-full object-contain" />
+		</div>
+		<!-- Plain buttons for what a sideways swipe does on a real phone. -->
+		<div class="flex shrink-0 items-center justify-between gap-2 px-3 py-2">
+			{#each [{ by: -1, label: localize('Προηγούμενη', 'Previous') }, { by: 1, label: localize('Επόμενη', 'Next') }] as move (move.by)}
+				<button
+					type="button"
+					onclick={() => (openIndex = (openIndex ?? 0) + move.by)}
+					disabled={!PHOTOS[openIndex + move.by]}
+					class="flex min-h-12 items-center gap-1 rounded-full bg-white/20 px-4 text-base font-medium focus-visible:ring-4 focus-visible:ring-blue-400 focus-visible:outline-none active:bg-white/30 disabled:opacity-40"
+				>
+					{#if move.by < 0}<ChevronLeft class="h-5 w-5" aria-hidden="true" />{/if}
+					{move.label}
+					{#if move.by > 0}<ChevronRight class="h-5 w-5" aria-hidden="true" />{/if}
+				</button>
+			{/each}
 		</div>
 	{:else}
-		<h2
-			class={cn(
-				'shrink-0 px-4 pt-3 pb-3',
-				isIos ? 'text-[32px] leading-tight font-bold' : 'text-2xl font-medium'
-			)}
-		>
-			{title}
-		</h2>
+		{#if share}
+			<p class="shrink-0 px-3 py-2 text-base leading-tight text-slate-700">
+				{localize(
+					'Φωτογραφίες εξάσκησης. Οι δικές σας μένουν ιδιωτικές.',
+					'Practice photos. Your own photos stay private.'
+				)}
+			</p>
+		{:else}
+			<h2
+				class={cn(
+					'shrink-0 px-4 pt-3 pb-3',
+					isIos ? 'text-[32px] leading-tight font-bold' : 'text-2xl font-medium'
+				)}
+			>
+				{title}
+			</h2>
+		{/if}
 		<ul class="grid min-h-0 flex-1 grid-cols-3 content-start gap-0.5 overflow-y-auto">
 			{#each PHOTOS as photo, i (photo.name)}
 				<li>
 					<button
 						type="button"
-						onclick={() => (openIndex = i)}
+						bind:this={thumbnails[i]}
+						onclick={() => show(i)}
+						data-coach={share?.target === photo.id && !share.returnToChat
+							? localize(
+									'Διαλέξτε τη θάλασσα με το ιστιοφόρο.',
+									'Choose the sea with the sailboat.'
+								)
+							: undefined}
 						aria-label={photo.name}
 						class="block w-full focus-visible:ring-4 focus-visible:ring-blue-400 focus-visible:outline-none focus-visible:ring-inset active:opacity-70"
 					>
-						{@render picture(i, 'aspect-square w-full')}
+						<img
+							src={photo.src}
+							alt=""
+							width="384"
+							height="384"
+							class="aspect-square w-full object-cover"
+						/>
 					</button>
 				</li>
 			{/each}

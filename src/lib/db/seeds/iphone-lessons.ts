@@ -1,5 +1,5 @@
 import type { NewLesson } from '../schema';
-import { buildMobileTrackLessons } from './mobile-track';
+import { buildMobileTrackLessons, mobileMailLesson, mobilePhotoLesson } from './mobile-track';
 
 /**
  * iPhone track (ROADMAP Φάση 2) — vertical slice, mirrors the Android one but
@@ -59,7 +59,9 @@ export const iphoneLessons: NewLesson[] = [
 	},
 
 	// Lessons 2..7 — goal-driven mobile-sim lessons από τον κοινό builder (B4).
-	...buildMobileTrackLessons('ios')
+	...buildMobileTrackLessons('ios'),
+	mobileMailLesson('ios'),
+	mobilePhotoLesson('ios')
 ];
 
 // Fail fast at import time if a target app is missing from its own list.

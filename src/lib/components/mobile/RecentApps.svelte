@@ -19,6 +19,7 @@
 	 * shows them two per row, as its phones do.
 	 */
 	let {
+		coaching,
 		apps,
 		recentAppIds,
 		frozenAppId = null,
@@ -27,6 +28,7 @@
 		onDismiss,
 		onClose
 	}: {
+		coaching?: boolean;
 		apps: MobileSimApp[];
 		recentAppIds: string[];
 		/** App shown as «Δεν ανταποκρίνεται» (the one to close). */
@@ -90,6 +92,9 @@
 		<h2 class="text-base font-semibold">{localize('Πρόσφατες εφαρμογές', 'Recent apps')}</h2>
 		<button
 			type="button"
+			data-coach={coaching && !frozenAppId
+				? localize('Κλείστε τις πρόσφατες εφαρμογές.', 'Close recent apps.')
+				: undefined}
 			onclick={onClose}
 			aria-label={localize('Κλείσιμο πρόσφατων', 'Close recents')}
 			data-phone-back
@@ -172,6 +177,9 @@
 					</button>
 					<button
 						type="button"
+						data-coach={coaching && app.id === frozenAppId
+							? localize('Κλείστε την εφαρμογή που κόλλησε.', 'Close the frozen app.')
+							: undefined}
 						onclick={() => dismiss(app.id)}
 						aria-label={`${localize('Κλείσιμο', 'Close')} ${app.label}`}
 						class="flex min-h-11 w-full items-center justify-center gap-1.5 rounded-full bg-white/20 text-[15px] font-medium transition focus-visible:ring-4 focus-visible:ring-blue-400 focus-visible:outline-none active:bg-white/30"
@@ -182,7 +190,7 @@
 				</div>
 			{/each}
 		</div>
-		<p class="shrink-0 px-6 pt-2 text-center text-[13px] text-white/80">
+		<p class="shrink-0 px-6 pt-2 text-center text-[15px] leading-snug text-white/90">
 			{localize(
 				'Σύρε μια κάρτα προς τα πάνω ή πάτησε «Κλείσιμο».',
 				'Swipe a card up or tap “Close”.'

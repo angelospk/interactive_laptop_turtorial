@@ -1,5 +1,13 @@
 <script lang="ts">
-	import { Lock, Check, ArrowRight, BookOpen, Compass, MousePointerClick } from '@lucide/svelte';
+	import {
+		Lock,
+		Check,
+		ArrowRight,
+		Monitor,
+		BookOpen,
+		Compass,
+		MousePointerClick
+	} from '@lucide/svelte';
 	import type { Lesson } from '$lib/db/schema';
 	import type { UserLessonProgress } from '$lib/types';
 	import * as m from '$lib/paraglide/messages.js';
@@ -11,7 +19,8 @@
 		isLocked,
 		onclick,
 		href,
-		recommended = false
+		recommended = false,
+		preview = false
 	} = $props<{
 		lesson: Omit<Lesson, 'config'>;
 		progress: UserLessonProgress | undefined;
@@ -21,6 +30,7 @@
 		href?: string;
 		/** Highlight the lesson the module page suggests as the learner's next step. */
 		recommended?: boolean;
+		preview?: boolean;
 	}>();
 
 	// Helper to get message safely
@@ -50,7 +60,9 @@
 			? 'key-done'
 			: ''}"
 	>
-		{#if lesson.lessonType === 'guide'}
+		{#if preview}
+			<Monitor class="size-5" aria-hidden="true" />
+		{:else if lesson.lessonType === 'guide'}
 			<Compass class="size-5" strokeWidth={1.75} aria-hidden="true" />
 		{:else if lesson.lessonType === 'reading'}
 			<BookOpen class="size-5" strokeWidth={1.75} aria-hidden="true" />
@@ -64,8 +76,16 @@
 		{#if recommended && !progress?.completed}
 			<span class="mt-1 inline-flex text-sm font-medium text-brand">{m.badge_recommended()}</span>
 		{/if}
-		<span class="mt-0.5 line-clamp-2 text-base leading-6 text-muted-foreground">
-			{getMessage(lesson.descriptionKey)}
+		<span
+			class="mt-0.5 block text-base leading-6 text-muted-foreground"
+			class:line-clamp-2={!preview}
+		>
+			{preview
+				? localize(
+						'Παράδειγμα εδώ · Εξάσκηση σε υπολογιστή',
+						'Preview here · Practise on a computer'
+					)
+				: getMessage(lesson.descriptionKey)}
 		</span>
 		<span class="mt-1 flex flex-wrap gap-x-2 text-sm text-muted-foreground">
 			{#if kind}

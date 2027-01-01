@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
 	applyCompletion,
+	applyPracticeStart,
 	applyGuideAnswerMap,
 	applyRestart,
 	countCleanLessons,
@@ -14,6 +15,23 @@ import {
 const now = '2026-12-30T10:00:00.000Z';
 
 describe('local-first progress', () => {
+	it('remembers an interrupted exercise without logging inputs or counting attempts', () => {
+		const started = applyPracticeStart({}, 'email', now);
+		expect(started.email).toEqual({ completed: false, lastAttemptAt: now, inProgress: true });
+		const guided = applyPracticeStart(started, 'email', now, true);
+		expect(guided.email.requestedHelp).toBe(true);
+		const solved = applyCompletion(guided, 'email', 100, now);
+		expect(solved.email.attempts).toBe(1);
+		expect(solved.email.inProgress).toBeUndefined();
+		expect(solved.email.requestedHelp).toBeUndefined();
+		expect(applyPracticeStart(solved, 'email', now, true)).toBe(solved);
+		expect(applyPracticeStart(solved, 'a-guide', now)).toBe(solved);
+		expect(applyPracticeStart(solved, 'read-a', now)).toBe(solved);
+		expect(
+			applyGuideAnswerMap(guided, { email: 'known' }, now).email.requestedHelp
+		).toBeUndefined();
+	});
+
 	it('computes stars, accumulates durationMs, and increments attempts on completion', () => {
 		let map = applyCompletion({}, 'lesson-a', 40, now, 12000);
 		expect(map['lesson-a']).toMatchObject({

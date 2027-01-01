@@ -121,7 +121,7 @@
 		{localize('Φόρτωση προσομοίωσης…', 'Loading simulation…')}
 	</div>
 {:else if sim === 'browser'}
-	<LoadedComponent {config} onAction={report} />
+	<LoadedComponent {config} guideTarget={target} onAction={report} />
 {:else if sim === 'desktop'}
 	<LoadedComponent
 		lesson={asLesson('desktop-simulation')}
@@ -143,6 +143,7 @@
 	<LoadedComponent
 		lesson={asLesson('mac-simulation')}
 		embedded
+		guideTarget={target}
 		onEvent={report}
 		onComplete={noop}
 		onBack={noop}

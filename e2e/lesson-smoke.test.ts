@@ -20,6 +20,9 @@ const oneOfEachType: [type: string, lesson: string][] = [
 	['reading', 'module3/read-esm001-c1-s3'],
 	['mobile-tap', 'android/open-viber'],
 	['mobile-sim', 'android/call-number'],
+	['ai-practice', 'module13/chatgpt-email'],
+	['mail-practice', 'android/mail-reply'],
+	['guide', 'module5/guide'],
 	['mac-simulation', 'mac/open-dock'],
 	['gov-simulation', 'gov/gov-login'],
 	['health-simulation', 'health/read-sms-code']

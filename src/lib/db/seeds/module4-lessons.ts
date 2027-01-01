@@ -53,6 +53,8 @@ export const module4Lessons: NewLesson[] = [
 		lessonType: 'desktop-simulation',
 		config: {
 			goal: 'create-folder',
+			instructions:
+				'Πατήστε «Νέος Φάκελος». Γράψτε ένα όνομα, όπως «Εκδρομή», και πατήστε «Δημιουργία».',
 			initialApps: ['explorer']
 		},
 		enabled: true,
@@ -72,6 +74,7 @@ export const module4Lessons: NewLesson[] = [
 		lessonType: 'desktop-simulation',
 		config: {
 			goal: 'select-file',
+			instructions: 'Πατήστε μία φορά ένα αρχείο ή έναν φάκελο για να το επιλέξετε.',
 			initialApps: ['explorer']
 		},
 		enabled: true,
@@ -89,7 +92,9 @@ export const module4Lessons: NewLesson[] = [
 		orderIndex: 4,
 		lessonType: 'desktop-simulation',
 		config: {
-			goal: 'paste-copy', // Changed goal to paste-copy to match app event
+			goal: 'paste-copy',
+			targetFileId: 'doc1',
+			targetFolderId: 'work-folder',
 			initialApps: ['explorer'],
 			instructions:
 				'1. Κάντε δεξί κλικ στο "Έγγραφο.txt" και επιλέξτε "Αντιγραφή".\n2. Ανοίξτε τον φάκελο "Εργασία".\n3. Κάντε δεξί κλικ στον κενό χώρο και επιλέξτε "Επικόλληση".',
@@ -115,6 +120,8 @@ export const module4Lessons: NewLesson[] = [
 		lessonType: 'desktop-simulation',
 		config: {
 			goal: 'paste-cut-file',
+			targetFileId: 'note1',
+			targetFolderId: 'work-folder',
 			initialApps: ['explorer'],
 			instructions:
 				'1. Κάντε δεξί κλικ στο αρχείο "Σημείωση.txt".\n2. Επιλέξτε "Αποκοπή" από το μενού.\n3. Ανοίξτε τον φάκελο "Εργασία" (διπλό κλικ).\n4. Κάντε δεξί κλικ στον κενό χώρο.\n5. Επιλέξτε "Επικόλληση".',
@@ -139,6 +146,8 @@ export const module4Lessons: NewLesson[] = [
 		lessonType: 'desktop-simulation',
 		config: {
 			goal: 'rename-file',
+			targetFileId: '3',
+			newName: 'Ψώνια Σαββάτου.txt',
 			initialApps: ['explorer'],
 			instructions:
 				'Αλλάξτε το όνομα του αρχείου «Λίστα Ψώνια.txt» σε «Ψώνια Σαββάτου.txt».\n1. Κάντε δεξί κλικ στο αρχείο «Λίστα Ψώνια.txt».\n2. Επιλέξτε «Μετονομασία» από το μενού.\n3. Γράψτε το νέο όνομα: Ψώνια Σαββάτου.txt\n4. Πατήστε Enter για να το κρατήσετε.'
@@ -159,6 +168,7 @@ export const module4Lessons: NewLesson[] = [
 		lessonType: 'desktop-simulation',
 		config: {
 			goal: 'delete-file',
+			instructions: 'Επιλέξτε ένα δοκιμαστικό αρχείο. Πατήστε τον κάδο για να το διαγράψετε.',
 			initialApps: ['explorer']
 		},
 		enabled: true,
@@ -177,6 +187,8 @@ export const module4Lessons: NewLesson[] = [
 		lessonType: 'desktop-simulation',
 		config: {
 			goal: 'drag-drop-file',
+			targetFileId: 'photo1',
+			targetFolderId: 'photos-folder',
 			initialApps: ['explorer'],
 			instructions:
 				'1. Κρατήστε πατημένο το αριστερό κλικ πάνω στο "Φωτογραφία.jpg".\n2. Σύρετέ το (χωρίς να αφήσετε το κλικ) πάνω από τον φάκελο "Φωτογραφίες".\n3. Αφήστε το κουμπί του ποντικιού για να μετακινηθεί το αρχείο.',

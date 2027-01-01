@@ -23,6 +23,8 @@ describe('GovLesson renders a real seeded gov-simulation lesson', () => {
 		const lesson = firstOfType(govLessons, 'gov-simulation');
 		const screen = render(GovLesson, { lesson, onComplete: vi.fn(), onBack: vi.fn() });
 		const prompt = (lesson.config as { prompt: string }).prompt;
+		expect(prompt).toContain('δοκιμαστικά στοιχεία');
+		expect(prompt).not.toContain('κωδικούς TaxisNet σας');
 		await expect.element(screen.getByText(prompt)).toBeInTheDocument();
 	});
 });

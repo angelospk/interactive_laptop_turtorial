@@ -7,7 +7,7 @@ export type InsightLesson = {
 	titleKey: string;
 	lessonType: string;
 };
-export type StuckReason = 'unfinished' | 'low-score' | 'guide-unknown';
+export type StuckReason = 'requested-help' | 'unfinished' | 'low-score' | 'guide-unknown';
 export type StuckLesson = { lesson: InsightLesson; reason: StuckReason; attempts: number };
 export type HelperInsights = {
 	completed: number;
@@ -22,10 +22,16 @@ export type HelperInsights = {
 };
 
 export const LOW_SCORE = 70;
-const RANK: Record<StuckReason, number> = { unfinished: 0, 'low-score': 1, 'guide-unknown': 2 };
+const RANK: Record<StuckReason, number> = {
+	'requested-help': 0,
+	unfinished: 0,
+	'low-score': 1,
+	'guide-unknown': 2
+};
 
 function stuckReason(e: LocalProgressEntry): StuckReason | null {
 	const attempts = e.attempts ?? 0;
+	if (!e.completed && e.inProgress && e.requestedHelp) return 'requested-help';
 	if (!e.completed && attempts >= 1) return 'unfinished';
 	if (e.completed && e.source !== 'guide' && typeof e.score === 'number') {
 		// Under 50 the lesson itself says "not completed successfully": once is enough.

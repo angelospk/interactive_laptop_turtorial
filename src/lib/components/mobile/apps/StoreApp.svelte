@@ -1,4 +1,5 @@
 <script lang="ts">
+	import type { MobileSimConfig } from '$lib/lessons/mobileSim';
 	import Check from '@lucide/svelte/icons/check';
 	import ShieldCheck from '@lucide/svelte/icons/shield-check';
 	import Search from '@lucide/svelte/icons/search';
@@ -28,11 +29,13 @@
 	}
 
 	let {
+		coach,
 		onEvent,
 		items = [],
 		storeName = 'Play Store',
 		variant = 'android'
 	}: {
+		coach?: MobileSimConfig;
 		onEvent: (action: string, data?: Record<string, unknown>) => void;
 		items?: StoreAppItem[];
 		storeName?: string;
@@ -72,6 +75,9 @@
 			: items.filter((app) => app.installed !== false || installedNow.includes(app.id))
 	);
 
+	const wanted = $derived(
+		items.find((app) => app.id === (coach?.targetInstallId ?? coach?.targetUpdateId))
+	);
 	function install(id: string) {
 		if (installedNow.includes(id) || busy.includes(id)) return;
 		busy = [...busy, id];
@@ -117,7 +123,7 @@
 				role="img"><CircleUser class="h-8 w-8" strokeWidth={1.5} aria-hidden="true" /></span
 			>
 		</div>
-		<p class="mt-1 flex items-center gap-1 text-[13px] text-emerald-800">
+		<p class="mt-1 flex items-center gap-1 text-[14px] text-emerald-800">
 			<ShieldCheck class="h-3.5 w-3.5" aria-hidden="true" />
 			{localize('Επίσημο κατάστημα εφαρμογών', 'Official app store')}
 		</p>
@@ -129,6 +135,10 @@
 		>
 			<Search class="h-4 w-4 text-slate-500" aria-hidden="true" />
 			<input
+				data-coach={wanted && !visible.includes(wanted)
+					? localize(`Γράψτε «${wanted.label}».`, `Type “${wanted.label}”.`)
+					: undefined}
+				data-coach-action="type"
 				bind:value={query}
 				aria-label={localize('Αναζήτηση εφαρμογών', 'Search apps')}
 				placeholder={isIos
@@ -160,11 +170,11 @@
 					)}
 				/>
 				<span class="flex min-w-0 flex-1 flex-col">
-					<span class="text-base leading-tight font-medium text-slate-900">{app.label}</span>
+					<span class="phone-text leading-tight font-medium text-slate-900">{app.label}</span>
 					{#if app.developer}
 						<span class="text-[13px] leading-tight text-slate-600">{app.developer}</span>
 					{/if}
-					<span class="text-[12px] text-slate-500"
+					<span class="text-[13px] text-slate-600"
 						>★ {RATING(app.id)} · {app.installed === false
 							? '12 MB'
 							: localize('Εγκατεστημένη', 'Installed')}</span
@@ -187,6 +197,9 @@
 				{:else if notInstalled}
 					<button
 						type="button"
+						data-coach={coach?.targetInstallId === app.id
+							? localize('Εγκαταστήστε την επίσημη εφαρμογή.', 'Install the official app.')
+							: undefined}
 						onclick={() => install(app.id)}
 						aria-label={`${localize('Εγκατάσταση', 'Install')} ${app.label}`}
 						class={cn(
@@ -209,6 +222,9 @@
 				{:else if app.hasUpdate}
 					<button
 						type="button"
+						data-coach={coach?.targetUpdateId === app.id
+							? localize('Ενημερώστε αυτή την εφαρμογή.', 'Update this app.')
+							: undefined}
 						onclick={() => update(app.id)}
 						aria-label={`${localize('Ενημέρωση', 'Update')} ${app.label}`}
 						class={cn(
@@ -232,7 +248,7 @@
 				{/if}
 			</li>
 		{:else}
-			<li class="px-4 py-6 text-center text-sm text-slate-500">
+			<li class="px-4 py-6 text-center text-base text-slate-600">
 				{localize(
 					`Δεν βρέθηκε εφαρμογή για «${query.trim()}».`,
 					`No app found for “${query.trim()}”.`
@@ -242,7 +258,7 @@
 	</ul>
 	{#if notice}
 		<p
-			class="shrink-0 bg-slate-900/85 px-3 py-1.5 text-center text-xs text-white"
+			class="shrink-0 bg-slate-900 px-4 py-2 text-center text-[15px] leading-snug text-white"
 			role="status"
 			aria-live="polite"
 		>

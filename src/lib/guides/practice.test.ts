@@ -26,3 +26,13 @@ test('knowing search does not remove close-tab, download or zoom from practice',
 test('known and unanswered steps do not request extra practice', () => {
 	expect(guidePracticeLessonIds(module5Guide, { search: 'known' })).toEqual([]);
 });
+
+test('discussion can request an exercise but cannot mark it done', () => {
+	const lesson = 'module13-chatgpt-email';
+	const guide = {
+		...module5Guide,
+		steps: [{ id: 'dialogue', target: 'page', lessonIds: [], discussionOnly: [lesson] }]
+	};
+	expect(guidePracticeLessonIds(guide, { dialogue: 'unknown' })).toEqual([lesson]);
+	expect(guidePracticeLessonIds(guide, { dialogue: 'known' })).toEqual([]);
+});

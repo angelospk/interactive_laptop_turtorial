@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { getPracticeFeedback } from '$lib/lessons/practiceFeedback';
+	const practiceFeedback = getPracticeFeedback();
 	import type { Lesson } from '$lib/db/schema';
 	import LessonTemplate from '../LessonTemplate.svelte';
 	import LessonWizard from '../LessonWizard.svelte';
@@ -155,8 +157,10 @@
 			// Correctness is the whole success criterion. Speed is not a skill
 			// these learners need and a slow, careful answer is never penalised.
 			toast.success(m.very_good ? m.very_good() : 'Very good!');
+			practiceFeedback.progress();
 			onComplete(100);
 		} else {
+			practiceFeedback.miss();
 			toast.error(m.try_again ? m.try_again() : 'Try again');
 			focusBox();
 		}

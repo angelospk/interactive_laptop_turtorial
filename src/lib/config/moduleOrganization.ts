@@ -652,7 +652,8 @@ export const moduleSections: Record<string, LessonSection[]> = {
 				'module10-lesson7',
 				'module10-lesson8',
 				'module10-lesson11',
-				'module10-lesson13'
+				'module10-lesson13',
+				'module10-lesson14'
 			]
 		},
 		{
@@ -732,6 +733,12 @@ export const moduleSections: Record<string, LessonSection[]> = {
 			titleEn: 'Limits & comparison',
 			lessonIds: ['module13-lesson4', 'module13-lesson5']
 		},
+		{
+			id: 'practice',
+			title: 'Δοκιμάστε το',
+			titleEn: 'Try it',
+			lessonIds: ['module13-chatgpt-email', 'module13-gemini-plan']
+		},
 		{ id: 'theory', title: 'Θεωρία', titleEn: 'Theory', lessonIds: ['read-esm002-c2-s3-module13'] }
 	],
 	// Mobile tracks: id-based sections (grow across waves). «Βασικά» is the base
@@ -762,7 +769,8 @@ export const moduleSections: Record<string, LessonSection[]> = {
 				'android-videocall-viber',
 				'android-screenshot',
 				'android-force-close',
-				'android-scan-qr'
+				'android-scan-qr',
+				'android-mail-reply'
 			]
 		},
 		{
@@ -787,7 +795,12 @@ export const moduleSections: Record<string, LessonSection[]> = {
 			id: 'more-daily',
 			title: 'Περισσότερα για κάθε μέρα',
 			titleEn: 'More for every day',
-			lessonIds: ['android-viber-group', 'android-install-app', 'android-quick-torch']
+			lessonIds: [
+				'android-viber-group',
+				'android-viber-photo',
+				'android-install-app',
+				'android-quick-torch'
+			]
 		}
 	],
 	iphone: [
@@ -815,7 +828,8 @@ export const moduleSections: Record<string, LessonSection[]> = {
 				'iphone-videocall-viber',
 				'iphone-screenshot',
 				'iphone-force-close',
-				'iphone-scan-qr'
+				'iphone-scan-qr',
+				'iphone-mail-reply'
 			]
 		},
 		{
@@ -840,7 +854,12 @@ export const moduleSections: Record<string, LessonSection[]> = {
 			id: 'more-daily',
 			title: 'Περισσότερα για κάθε μέρα',
 			titleEn: 'More for every day',
-			lessonIds: ['iphone-viber-group', 'iphone-install-app', 'iphone-quick-torch']
+			lessonIds: [
+				'iphone-viber-group',
+				'iphone-viber-photo',
+				'iphone-install-app',
+				'iphone-quick-torch'
+			]
 		}
 	],
 	// Mac track (CURRICULUM_PLAN §5). «Τα βασικά του Mac» is the base path — its
@@ -890,7 +909,9 @@ export const moduleSections: Record<string, LessonSection[]> = {
 			lessonIds: [
 				'gov-find-unemployment-card',
 				'gov-download-unemployment-card',
-				'gov-find-citizen-mailbox'
+				'gov-find-citizen-mailbox',
+				'gov-wallet-id',
+				'gov-efka-registration'
 			]
 		}
 	],
@@ -925,7 +946,7 @@ export const moduleSections: Record<string, LessonSection[]> = {
 			id: 'protection',
 			title: 'Προστασία από απάτες',
 			titleEn: 'Scam protection',
-			lessonIds: ['bank-fake-sms-quiz']
+			lessonIds: ['bank-fake-sms-quiz', 'bank-iris-recipient']
 		}
 	]
 };

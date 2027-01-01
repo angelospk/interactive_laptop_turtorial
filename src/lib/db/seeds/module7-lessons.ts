@@ -72,6 +72,7 @@ export const module7Lessons: NewLesson[] = [
 			initialApps: ['excel'],
 			initialData: {},
 			targetCell: 'B1',
+			practiceCells: { A1: 'Κατηγορία', B1: 'Ποσό (€)' },
 			targetValue: 'Ποσό (€)',
 			instructions:
 				'Κάντε κλικ στο κελί A1 και γράψτε "Κατηγορία". Πατήστε Tab, μετά γράψτε "Ποσό (€)" στο B1 και πατήστε Enter.'
@@ -93,6 +94,7 @@ export const module7Lessons: NewLesson[] = [
 			initialApps: ['excel'],
 			initialData: { A1: 'Κατηγορία', B1: 'Ποσό (€)' },
 			targetCell: 'B2',
+			practiceCells: { A2: 'Ενοίκιο', B2: '450' },
 			targetValue: '450',
 			instructions:
 				'Κάντε κλικ στο κελί A2, γράψτε "Ενοίκιο" και πατήστε Tab. Μετά γράψτε "450" στο B2 και πατήστε Enter.'
@@ -119,6 +121,16 @@ export const module7Lessons: NewLesson[] = [
 				B2: '450'
 			},
 			targetCell: 'B6',
+			practiceCells: {
+				A3: 'Ρεύμα',
+				B3: '120',
+				A4: 'Νερό',
+				B4: '45',
+				A5: 'Τηλέφωνο',
+				B5: '35',
+				A6: 'Σούπερ Μάρκετ',
+				B6: '200'
+			},
 			targetValue: '200',
 			instructions:
 				'Συμπληρώστε τα υπόλοιπα έξοδα:\nA3: Ρεύμα, B3: 120\nA4: Νερό, B4: 45\nA5: Τηλέφωνο, B5: 35\nA6: Σούπερ Μάρκετ, B6: 200'
@@ -169,6 +181,7 @@ export const module7Lessons: NewLesson[] = [
 		lessonType: 'desktop-simulation',
 		config: {
 			goal: 'enter-formula',
+			targetRange: 'B2:B6',
 			targetFormula: 'SUM',
 			targetCell: 'B7',
 			initialApps: ['excel'],
@@ -204,6 +217,7 @@ export const module7Lessons: NewLesson[] = [
 		lessonType: 'desktop-simulation',
 		config: {
 			goal: 'enter-formula',
+			targetRange: 'B2:B6',
 			targetFormula: 'AVERAGE',
 			targetCell: 'B8',
 			initialApps: ['excel'],
@@ -241,6 +255,7 @@ export const module7Lessons: NewLesson[] = [
 		lessonType: 'desktop-simulation',
 		config: {
 			goal: 'enter-formula',
+			targetRange: 'B2:B6',
 			targetFormula: 'MAX',
 			targetCell: 'B9',
 			initialApps: ['excel'],
@@ -280,6 +295,7 @@ export const module7Lessons: NewLesson[] = [
 		lessonType: 'desktop-simulation',
 		config: {
 			goal: 'enter-formula',
+			targetRange: 'B2:B6',
 			targetFormula: 'MIN',
 			targetCell: 'B10',
 			initialApps: ['excel'],

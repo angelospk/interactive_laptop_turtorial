@@ -1,5 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { createGuideAudio, readingMs } from './audio';
+import { createGuideAudio, hasGuideAudio, readingMs } from './audio';
+
+vi.mock('$app/paths', () => ({ base: '/tutorial' }));
 
 class FakeAudio {
 	static last: FakeAudio;
@@ -28,6 +30,86 @@ const make = (muted = false) =>
 describe('guide audio', () => {
 	beforeEach(() => vi.useFakeTimers());
 	afterEach(() => vi.useRealTimers());
+
+	it('never requests missing files, even for preload', () => {
+		const create = vi.fn();
+		vi.stubGlobal('Audio', create);
+		try {
+			const audio = createGuideAudio({ muted: false });
+			const end = vi.fn();
+			expect(hasGuideAudio('no.such.recording')).toBe(false);
+			audio.preload('no.such.recording');
+			audio.play('no.such.recording', 'hello', end);
+			expect(create).not.toHaveBeenCalled();
+			vi.advanceTimersByTime(2500);
+			expect(end).toHaveBeenCalledOnce();
+		} finally {
+			vi.unstubAllGlobals();
+		}
+	});
+
+	it('preloads only one clip, uses the deployment base and reuses the element', () => {
+		const createAudio = vi.fn((src: string) => new FakeAudio(src) as unknown as HTMLAudioElement);
+		const audio = createGuideAudio({ muted: false, createAudio });
+		audio.preload('a');
+		const first = FakeAudio.last;
+		audio.preload('b');
+		audio.preload('b');
+		expect(first.pause).toHaveBeenCalled();
+		expect(FakeAudio.last.play).not.toHaveBeenCalled();
+		audio.play('b', 'caption', vi.fn());
+		expect(createAudio).toHaveBeenCalledTimes(2);
+		expect(FakeAudio.last.src).toBe('/tutorial/audio/guides/b.mp3');
+		expect(FakeAudio.last.play).toHaveBeenCalledOnce();
+	});
+
+	it('a pending play promise cannot extend the caption time', () => {
+		const audio = createGuideAudio({
+			muted: false,
+			createAudio: (src) => {
+				const el = new FakeAudio(src);
+				el.play = vi.fn(() => new Promise<void>(() => {}));
+				return el as unknown as HTMLAudioElement;
+			}
+		});
+		const end = vi.fn();
+		audio.play('a', 'caption', end);
+		vi.advanceTimersByTime(2500);
+		expect(end).toHaveBeenCalledOnce();
+		expect(FakeAudio.last.pause).toHaveBeenCalledOnce();
+	});
+
+	it('a late error or mute keeps the original reading deadline', () => {
+		for (const mute of [false, true]) {
+			const audio = make();
+			const end = vi.fn();
+			audio.play('a', 'caption', end);
+			vi.advanceTimersByTime(2000);
+			if (mute) audio.setMuted(true);
+			else FakeAudio.last.onerror?.();
+			vi.advanceTimersByTime(500);
+			expect(end).toHaveBeenCalledOnce();
+		}
+	});
+
+	it('disposes of both elements and ignores late events and future calls', () => {
+		const audio = make();
+		const end = vi.fn();
+		audio.play('a', 'caption', end);
+		const first = FakeAudio.last;
+		const ended = first.onended;
+		audio.preload('b');
+		const second = FakeAudio.last;
+		audio.dispose();
+		ended?.();
+		audio.play('c', 'caption', end);
+		audio.preload('d');
+		vi.runAllTimers();
+		expect(first.pause).toHaveBeenCalled();
+		expect(second.pause).toHaveBeenCalled();
+		expect(FakeAudio.last).toBe(second);
+		expect(end).not.toHaveBeenCalled();
+	});
 
 	it('gives a caption at least 2.5s, longer captions more', () => {
 		expect(readingMs('σύντομο')).toBe(2500);
@@ -136,10 +218,10 @@ describe('guide audio that never finishes', () => {
 	beforeEach(() => vi.useFakeTimers());
 	afterEach(() => vi.useRealTimers());
 
-	it('a clip that neither ends nor fails still ends, after twice its reading time', () => {
+	it('a clip that neither ends nor fails still ends, after its playback watchdog', async () => {
 		const onEnd = vi.fn();
 		make().play('x', 'Ωραία!', onEnd);
-		vi.advanceTimersByTime(2 * 2500 + 4999);
+		await vi.advanceTimersByTimeAsync(2 * 2500 + 4999);
 		expect(onEnd).not.toHaveBeenCalled();
 		vi.advanceTimersByTime(1);
 		expect(onEnd).toHaveBeenCalledTimes(1);

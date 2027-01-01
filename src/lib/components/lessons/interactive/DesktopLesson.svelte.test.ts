@@ -3,6 +3,14 @@ import { render } from 'vitest-browser-svelte';
 import DesktopLesson from './DesktopLesson.svelte';
 import { module3Lessons } from '$lib/db/seeds/module3-lessons';
 import { module5Lessons } from '$lib/db/seeds/module5-lessons';
+import { module4Lessons } from '$lib/db/seeds/module4-lessons';
+import { module9Lessons } from '$lib/db/seeds/module9-lessons';
+import { module11Lessons } from '$lib/db/seeds/module11-lessons';
+import { module6Lessons } from '$lib/db/seeds/module6-lessons';
+import { module7Lessons } from '$lib/db/seeds/module7-lessons';
+import { module10Lessons } from '$lib/db/seeds/module10-lessons';
+import { wordLessons } from '$lib/db/seeds/module-word-lessons';
+import { nextControl } from '$lib/wizard/coach';
 import type { Lesson } from '$lib/db/schema';
 // Geometry is the point here, so the real styles have to be on the page.
 import '../../../../routes/layout.css';
@@ -247,5 +255,77 @@ describe('windows behave like Windows', () => {
 		search.element().dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
 		await vi.waitFor(() => expect(onEvent).toHaveBeenCalledWith('open-app', { appId: 'settings' }));
 		await expect.element(screen.getByTestId('start-menu')).not.toBeInTheDocument();
+	});
+});
+
+describe('Windows practice hints', () => {
+	const lessons = [
+		...module3Lessons,
+		...module4Lessons,
+		...module6Lessons,
+		...module7Lessons,
+		...module9Lessons,
+		...module10Lessons,
+		...module11Lessons,
+		...wordLessons
+	].filter(
+		(lesson) =>
+			lesson.lessonType === 'desktop-simulation' &&
+			(lesson.config as { goal?: string }).goal !== 'download-file'
+	) as Lesson[];
+
+	test.each(lessons)('$id starts with a visible, enabled hint', async (lesson) => {
+		const { container } = mountIn(1200, 800, lesson);
+		await vi.waitFor(() => expect(nextControl(container)).not.toBeNull(), 3000);
+	});
+
+	function practice(goal: string, width = 1200) {
+		const lesson = lessons.find(
+			(row) => (row.config as { goal?: string })?.goal === goal
+		) as Lesson;
+		const { container } = mountIn(width, 800, lesson);
+		return async (selector: string) => {
+			return vi.waitFor(() => {
+				const control = nextControl(container);
+				expect(control?.element.matches(selector), selector).toBe(true);
+				return control!.element;
+			}, 3000);
+		};
+	}
+
+	test('returns to the invitation and then points to the meeting on a narrow taskbar', async () => {
+		const next = practice('join-meeting', 360);
+		const invitation = await next('[data-guide="email-list"] button');
+		expect(invitation.textContent).toContain('ΚΑΠΗ');
+		invitation
+			.closest('[data-window]')!
+			.querySelector<HTMLElement>('[data-guide="window-minimize"]')!
+			.click();
+		(await next('[data-guide="taskbar-email"]')).click();
+		(await next('[data-guide="email-list"] button')).click();
+		(await next('[data-guide="taskbar-meeting"]')).click();
+		await next('input[data-coach-action="type"]');
+	});
+
+	test('right-clicking the taskbar moves the hint to Task Manager and then the frozen row', async () => {
+		const next = practice('end-task');
+		const bar = await next('[data-taskbar][data-coach-action="rightPress"]');
+		bar.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true }));
+		(await next('[role="menuitem"]')).click();
+		const row = await next('tr');
+		expect(row.textContent).toContain('Δεν αποκρίνεται');
+	});
+
+	test.each(['paste-copy', 'paste-cut-file'])('%s follows the file to its folder', async (goal) => {
+		const next = practice(goal);
+		(await next('[role="button"][data-coach-action="press"]')).click();
+		(
+			await next(
+				goal === 'paste-copy' ? '[data-guide="explorer-copy"]' : '[data-guide="explorer-cut"]'
+			)
+		).click();
+		const folder = await next('[data-coach-action="doublePress"]');
+		folder.dispatchEvent(new MouseEvent('dblclick', { bubbles: true }));
+		await next('[data-guide="explorer-paste"]');
 	});
 });

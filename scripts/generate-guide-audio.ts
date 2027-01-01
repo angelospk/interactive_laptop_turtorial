@@ -17,7 +17,7 @@ import {
 	writeFileSync
 } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
-import { guides, clipIdsFor, hintClip, COMMON_CLIPS } from '../src/lib/guides/index.js';
+import { hintIds, idleIds, playedIds } from '../src/lib/guides/recordingPlan.js';
 import { parseScript } from '../src/lib/guides/script.js';
 
 const ROOT = join(import.meta.dir, '..');
@@ -33,14 +33,7 @@ const API_BASE = 'https://api.elevenlabs.io/v1';
 
 const sha256 = (text: string) => createHash('sha256').update(text, 'utf8').digest('hex');
 
-const hintIds = new Set(
-	Object.values(guides).flatMap((guide) => guide.steps.map((step) => hintClip(guide, step)))
-);
-const idleIds = new Set<string>(COMMON_CLIPS.idle);
-const optionalIds = new Set([...hintIds, ...idleIds]);
-const playedIds = new Set(
-	[...new Set(Object.values(guides).flatMap(clipIdsFor))].filter((id) => !optionalIds.has(id))
-);
+const optionalIds = idleIds;
 
 interface ScriptClip {
 	id: string;
@@ -360,7 +353,7 @@ Flags:
   --hash                 lines of "<sha256>  <chars>  <id>" to detect changed scripts
   --out <file>           also write the output to a file
   --generate             select clips to synthesize (played clips; only missing unless --force)
-  --include-optional     with --generate: also select hint/idle clips (not played today)
+  --include-optional     with --generate: also select idle clips (not played today)
   --force                with --generate: regenerate even if a valid mp3 exists
   --dry-run              default for --generate; print the plan, spend no credits
   --execute              with --generate: perform the ElevenLabs TTS requests (needs API key)
@@ -400,7 +393,7 @@ function clipJson(clip: CatalogClip, manifestData: Manifest | null) {
 
 function flagsFor(clip: CatalogClip): string {
 	if (!clip.optional) return 'played';
-	return clip.hint ? 'optional,hint' : clip.idle ? 'optional,idle' : 'optional';
+	return clip.idle ? 'optional,idle' : 'optional';
 }
 
 function audioLabel(clip: CatalogClip): string {
@@ -418,7 +411,7 @@ function summarize(clips: CatalogClip[], manifestData: Manifest | null): string 
 			? 0
 			: played.filter((clip) => clip.audio.valid && !manifestData.clips[clip.id]).length;
 	const lines = [
-		`Scripts: ${scriptFiles.length} · clips: ${clips.length} · played: ${played.length} · optional (hint/idle): ${optional.length}`,
+		`Scripts: ${scriptFiles.length} · clips: ${clips.length} · played: ${played.length} · optional (idle): ${optional.length}`,
 		`Played with valid mp3: ${played.length - missingPlayed.length}/${played.length} · missing/invalid: ${missingPlayed.length}`,
 		`Manifest: ${manifestData ? `present (${Object.keys(manifestData.clips).length} entries)` : 'absent (out-of-date detection needs --write-manifest or --generate)'}${
 			outdated ? ` · outdated: ${outdated}` : ''

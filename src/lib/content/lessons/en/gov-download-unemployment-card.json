@@ -1,7 +1,7 @@
 {
-	"prompt": "The unemployment card is ready. Download it to your computer so you can send it.",
+	"prompt": "Find the download button on the sample unemployment card.",
 	"certificate.title": "Certificate of registration in the unemployment register (unemployment card)",
 	"certificate.authority": "DYPA",
-	"successMessage": "Well done! The card was saved as a PDF in Downloads.",
-	"hint": "Click the big blue “Download document” button."
+	"successMessage": "You found Download. No card was issued.",
+	"hint": "The Download button is below the document preview."
 }

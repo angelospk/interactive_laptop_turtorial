@@ -32,6 +32,7 @@ export const bankGuide: GuideDefinition = {
 			lessonIds: ['bank-transfer'],
 			task: { type: 'bank-transfer' }
 		},
-		{ id: 'fake-sms', target: 'page', lessonIds: ['bank-fake-sms-quiz'] }
+		{ id: 'fake-sms', target: 'page', lessonIds: ['bank-fake-sms-quiz'] },
+		{ id: 'iris-recipient', target: 'page', lessonIds: [], discussionOnly: ['bank-iris-recipient'] }
 	]
 };

@@ -1,3 +1,4 @@
+import { IS_STATIC_SITE } from '$lib/runtimeConfig';
 import type { PageLoad } from './$types';
 import {
 	enabledModuleEntries,
@@ -7,7 +8,7 @@ import {
 } from '$lib/content/catalog';
 import { getLocale } from '$lib/paraglide/runtime';
 
-export const entries = () => enabledModuleEntries();
+export const entries = () => (IS_STATIC_SITE ? enabledModuleEntries() : []);
 
 export const load: PageLoad = async ({ params, parent }) => {
 	const moduleId = params.id;

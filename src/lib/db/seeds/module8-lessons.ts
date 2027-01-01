@@ -54,7 +54,7 @@ export const module8Lessons: NewLesson[] = [
 			targetUrl: 'gov.gr',
 			initialApps: ['browser'],
 			instructions:
-				'1. Πληκτρολογήστε "gov.gr" στη γραμμή διεύθυνσης (πάνω μέρος).\n2. Πατήστε Enter.\n3. Ελέγξτε ότι εμφανίζεται το 🔒 λουκετάκι!\n\n💡 Το λουκετάκι σημαίνει ασφαλής σύνδεση.'
+				'Γράψτε gov.gr στη γραμμή διευθύνσεων και πατήστε Enter. Ελέγξτε ολόκληρη τη διεύθυνση. Το λουκέτο δείχνει ότι η σύνδεση είναι κρυπτογραφημένη. Από μόνο του δεν αποδεικνύει ποιος έφτιαξε τη σελίδα.'
 		},
 		enabled: true,
 		requiredLessonId: 'module8-lesson1'
@@ -91,11 +91,11 @@ export const module8Lessons: NewLesson[] = [
 		lessonType: 'desktop-simulation',
 		config: {
 			goal: 'handle-cookies',
-			targetChoice: 'accept',
+			targetChoice: 'reject',
 			targetUrl: 'news247.gr',
 			initialApps: ['browser'],
 			instructions:
-				'1. Πληκτρολογήστε "news247.gr" στη γραμμή διεύθυνσης.\n2. Πατήστε Enter.\n3. Θα εμφανιστεί παράθυρο για cookies.\n4. Πατήστε "Αποδοχή" για να συνεχίσετε.\n\n💡 Τα cookies αποθηκεύουν τις προτιμήσεις σας.'
+				'Ανοίξτε το news247.gr στην άσκηση. Πατήστε «Απόρριψη» για να μη δεχτείτε τα προαιρετικά cookies.'
 		},
 		enabled: true,
 		requiredLessonId: 'module8-lesson3'
@@ -135,7 +135,7 @@ export const module8Lessons: NewLesson[] = [
 			targetUrl: 'piraeusbank.gr',
 			initialApps: ['browser'],
 			instructions:
-				'1. Πληκτρολογήστε "piraeusbank.gr" στη γραμμή διεύθυνσης και πατήστε Enter.\n2. Συμπληρώστε:\n   • Όνομα χρήστη: οτιδήποτε\n   • Κωδικός: Kwdikos1!\n\n💡 Ισχυρός κωδικός = 8+ χαρακτήρες + αριθμοί + σύμβολα (!@#)\n\n3. Πατήστε "Είσοδος".'
+				'Ανοίξτε το piraeusbank.gr στην άσκηση. Πατήστε «Συμπλήρωση παραδείγματος» και «Σύνδεση». Χρησιμοποιήστε μόνο τα δοκιμαστικά στοιχεία.'
 		},
 		enabled: true,
 		requiredLessonId: 'module8-lesson5'
@@ -154,7 +154,7 @@ export const module8Lessons: NewLesson[] = [
 			targetUrl: 'gov.gr',
 			initialApps: ['browser'],
 			instructions:
-				'1. Πληκτρολογήστε "gov.gr" στη γραμμή διεύθυνσης.\n2. Επιλέξτε "Υπεύθυνη Δήλωση" από τη λίστα.\n3. Συμπληρώστε:\n   • Ονοματεπώνυμο\n   • ΑΦΜ (9 ψηφία, π.χ. 123456789)\n4. Πατήστε "Υποβολή".'
+				'Ανοίξτε το gov.gr και επιλέξτε «Υπεύθυνη Δήλωση». Γράψτε Μαρία Παπαδοπούλου και δοκιμαστικό ΑΦΜ 123456789. Πατήστε «Έκδοση».'
 		},
 		enabled: true,
 		requiredLessonId: 'module8-lesson6'

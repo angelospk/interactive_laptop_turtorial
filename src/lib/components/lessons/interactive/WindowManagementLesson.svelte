@@ -1,10 +1,9 @@
 <script lang="ts">
-	import { onDestroy } from 'svelte';
+	import { onDestroy, untrack } from 'svelte';
 	import { toast } from 'svelte-sonner';
 	import type { Lesson } from '$lib/db/schema';
 	import { Button } from '$lib/components/ui/button';
 	import { Card, CardContent, CardHeader, CardDescription } from '$lib/components/ui/card';
-	import { Slider } from '$lib/components/ui/slider';
 	import {
 		Minus,
 		Square,
@@ -25,13 +24,13 @@
 		onBack: () => void;
 	}>();
 
-	const config = lesson.config as { action?: string } | null;
+	const config = untrack(() => lesson.config) as { action?: string } | null;
 	const action = config?.action || 'open';
 
 	// Window state
 	let windowState = $state({
-		isOpen: false,
-		isMinimized: false,
+		isOpen: ['minimize', 'maximize', 'close', 'restore'].includes(action),
+		isMinimized: action === 'restore',
 		isMaximized: false,
 		x: 100,
 		y: 50
@@ -41,8 +40,8 @@
 	let settings = $state({
 		wifi: true,
 		bluetooth: false,
-		volume: [80],
-		brightness: [100]
+		volume: 80,
+		brightness: 100
 	});
 
 	let completed = $state(false);
@@ -92,12 +91,6 @@
 	function toggleQuickSettings() {
 		quickSettingsOpen = !quickSettingsOpen;
 	}
-
-	$effect(() => {
-		if (action === 'quick-settings' && !completed && settings.volume[0] === 50) {
-			completeLesson();
-		}
-	});
 
 	let completeTimer: ReturnType<typeof setTimeout> | undefined;
 	onDestroy(() => {
@@ -191,12 +184,12 @@
 					<!-- simulated surface / mouse-skill drill: the mouse gesture is the lesson -->
 					<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
 					<div
-						class="absolute flex flex-col overflow-hidden rounded-lg bg-white shadow-xl transition-all duration-100"
-						style="left: {windowState.isMaximized
+						class="absolute flex max-w-full flex-col overflow-hidden rounded-lg bg-white shadow-xl transition-all duration-100"
+						style="left: clamp(0px, {windowState.isMaximized
 							? 0
-							: windowState.x}px; top: {windowState.isMaximized
+							: windowState.x}px, max(0px, 100% - 400px)); top: clamp(0px, {windowState.isMaximized
 							? 0
-							: windowState.y}px; width: {windowState.isMaximized
+							: windowState.y}px, 50%); width: {windowState.isMaximized
 							? '100%'
 							: '400px'}; height: {windowState.isMaximized ? '100%' : '300px'};"
 						onclick={(e) => e.stopPropagation()}
@@ -205,7 +198,7 @@
 						<!-- simulated surface / mouse-skill drill: the mouse gesture is the lesson -->
 						<!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
 						<div
-							class="flex h-10 cursor-move items-center justify-between border-b bg-slate-100 px-2 select-none"
+							class="flex min-h-12 cursor-move flex-wrap items-center justify-between border-b bg-slate-100 px-2 select-none"
 							onmousedown={startDrag}
 							role="group"
 						>
@@ -217,20 +210,37 @@
 								<Button
 									variant="ghost"
 									size="icon"
-									class="h-8 w-8 hover:bg-slate-200"
+									class="h-11 w-11 hover:bg-slate-200"
 									onclick={minimize}
+									aria-label={localize('Ελαχιστοποίηση', 'Minimize')}
+									data-coach={action === 'minimize' && !completed && !quickSettingsOpen
+										? localize('Ελαχιστοποιήστε το παράθυρο.', 'Minimize the window.')
+										: undefined}
 								>
 									<Minus class="h-4 w-4" />
 								</Button>
 								<Button
 									variant="ghost"
 									size="icon"
-									class="h-8 w-8 hover:bg-slate-200"
+									class="h-11 w-11 hover:bg-slate-200"
 									onclick={toggleMaximize}
+									aria-label={localize('Μεγιστοποίηση', 'Maximize')}
+									data-coach={action === 'maximize' && !completed && !quickSettingsOpen
+										? localize('Μεγιστοποιήστε το παράθυρο.', 'Maximize the window.')
+										: undefined}
 								>
 									<Square class="h-4 w-4" />
 								</Button>
-								<Button variant="destructive" size="icon" class="h-8 w-8" onclick={closeWindow}>
+								<Button
+									variant="destructive"
+									size="icon"
+									class="h-11 w-11"
+									onclick={closeWindow}
+									aria-label={localize('Κλείσιμο', 'Close')}
+									data-coach={action === 'close' && !completed && !quickSettingsOpen
+										? localize('Κλείστε το παράθυρο.', 'Close the window.')
+										: undefined}
+								>
 									<X class="h-4 w-4" />
 								</Button>
 							</div>
@@ -250,7 +260,7 @@
 					<!-- simulated surface / mouse-skill drill: the mouse gesture is the lesson -->
 					<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
 					<div
-						class="absolute right-4 bottom-14 w-80 animate-in rounded-xl border border-slate-700 bg-slate-900/95 p-4 text-white shadow-2xl backdrop-blur duration-200 slide-in-from-bottom-5 fade-in"
+						class="absolute right-0 bottom-16 w-80 max-w-full animate-in rounded-xl border border-slate-700 bg-slate-900/95 p-4 text-white shadow-2xl backdrop-blur duration-200 slide-in-from-bottom-5 fade-in"
 						onclick={(e) => e.stopPropagation()}
 					>
 						<div class="mb-6 grid grid-cols-2 gap-4">
@@ -277,24 +287,34 @@
 						<div class="space-y-6">
 							<div class="flex items-center gap-4">
 								<Sun class="h-5 w-5 text-slate-400" />
-								<Slider
-									type="multiple"
+								<input
+									type="range"
 									bind:value={settings.brightness}
 									max={100}
 									step={1}
-									class="flex-1"
+									class="h-11 min-w-0 flex-1"
+									aria-label={localize('Φωτεινότητα', 'Brightness')}
 								/>
 							</div>
 							<div class="flex items-center gap-4">
 								<Volume2 class="h-5 w-5 text-slate-400" />
-								<Slider
-									type="multiple"
-									bind:value={settings.volume}
+								<input
+									type="range"
+									value={settings.volume}
+									oninput={(event) => {
+										settings.volume = event.currentTarget.valueAsNumber;
+										if (action === 'quick-settings' && settings.volume === 50) completeLesson();
+									}}
 									max={100}
 									step={1}
-									class="flex-1"
+									class="h-11 min-w-0 flex-1"
+									data-coach-action="drag"
+									aria-label={localize('Ένταση ήχου', 'Volume')}
+									data-coach={!completed && action === 'quick-settings' && settings.volume !== 50
+										? localize('Ρυθμίστε την ένταση στο 50%.', 'Set volume to 50%.')
+										: undefined}
 								/>
-								<span class="w-8 text-right text-sm text-slate-400">{settings.volume[0]}%</span>
+								<span class="w-8 text-right text-sm text-slate-400">{settings.volume}%</span>
 							</div>
 						</div>
 
@@ -316,14 +336,15 @@
 				<!-- simulated surface / mouse-skill drill: the mouse gesture is the lesson -->
 				<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
 				<div
-					class="absolute right-0 bottom-0 left-0 flex h-12 items-center justify-between bg-slate-900/90 px-4 backdrop-blur"
+					class="absolute right-0 bottom-0 left-0 flex min-h-12 flex-wrap items-center justify-between bg-slate-900/90 px-1 backdrop-blur"
 					onclick={(e) => e.stopPropagation()}
 				>
 					<!-- Start & Apps -->
 					<div class="flex items-center gap-2">
 						<Button
 							variant="secondary"
-							class="rounded-sm bg-blue-600 text-white hover:bg-blue-500"
+							aria-label={localize('Έναρξη', 'Start')}
+							class="size-11 rounded-sm bg-blue-600 text-white hover:bg-blue-500"
 							onclick={() => toast.info(localize('Μενού Έναρξη', 'Start Menu'))}
 						>
 							<div class="grid grid-cols-2 gap-[2px]">
@@ -338,8 +359,16 @@
 						<div class="group relative">
 							<Button
 								variant="ghost"
-								class="bg-slate-700 text-white hover:bg-slate-600"
+								class="min-h-11 bg-slate-700 px-2 text-white hover:bg-slate-600"
 								onclick={windowState.isMinimized ? restoreFromTaskbar : openWindow}
+								aria-label={windowState.isMinimized
+									? localize('Επαναφορά Σημειωματάριου', 'Restore Notepad')
+									: localize('Άνοιγμα Σημειωματάριου', 'Open Notepad')}
+								data-coach={!completed && action === 'open' && !windowState.isOpen
+									? localize('Ανοίξτε το Σημειωματάριο.', 'Open Notepad.')
+									: !completed && action === 'restore' && windowState.isMinimized
+										? localize('Επαναφέρετε το Σημειωματάριο.', 'Restore Notepad.')
+										: undefined}
 							>
 								📝 {localize('Σημειωματάριο', 'Notepad')}
 							</Button>
@@ -352,15 +381,26 @@
 					<!-- System Tray -->
 					<div class="flex h-full items-center gap-2">
 						<button
-							class="flex h-full items-center gap-2 rounded px-2 py-1 transition-colors hover:bg-slate-700"
+							class="flex h-11 items-center gap-2 rounded px-2 py-1 transition-colors hover:bg-slate-700"
+							aria-expanded={quickSettingsOpen}
 							onclick={toggleQuickSettings}
+							aria-label={localize('Γρήγορες Ρυθμίσεις', 'Quick Settings')}
+							data-coach={!completed &&
+							quickSettingsOpen &&
+							action !== 'quick-settings' &&
+							windowState.isOpen &&
+							!windowState.isMinimized
+								? localize('Κλείστε τις Γρήγορες Ρυθμίσεις.', 'Close Quick Settings.')
+								: !completed && !quickSettingsOpen && action === 'quick-settings'
+									? localize('Ανοίξτε τις Γρήγορες Ρυθμίσεις.', 'Open Quick Settings.')
+									: undefined}
 						>
 							<Wifi class="h-4 w-4 text-white" />
 							<Volume2 class="h-4 w-4 text-white" />
 							<Battery class="h-4 w-4 text-white" />
 						</button>
 						<div
-							class="flex h-full cursor-default flex-col items-end justify-center rounded px-2 text-xs text-white hover:bg-slate-700"
+							class="hidden h-full cursor-default flex-col items-end justify-center rounded px-2 text-xs text-white hover:bg-slate-700 lg:flex"
 						>
 							<span
 								>{new Date().toLocaleTimeString(localize('el-GR', 'en-GB'), {

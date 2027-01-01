@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { untrack } from 'svelte';
-	import { findTarget, type TargetAttribute } from '$lib/guides/target';
+	import { findTarget, revealGuideTarget, type TargetAttribute } from '$lib/guides/target';
 	import type { Box } from '$lib/wizard/placeBubble';
 	/**
 	 * Darkens `container` except for its `[data-guide=target]` element, which gets
@@ -55,6 +55,7 @@
 			if (el !== observedEl) {
 				if (resizeObserver && observedEl) resizeObserver.unobserve(observedEl);
 				observedEl = el;
+				if (el && currentAttribute === 'data-guide') revealGuideTarget(el, root);
 				if (resizeObserver && observedEl) resizeObserver.observe(observedEl);
 			}
 			const next = el ? relativeBox(el, root) : null;
@@ -114,11 +115,27 @@
 		const r = el.getBoundingClientRect();
 		if (r.width === 0 && r.height === 0) return null;
 		const c = root.getBoundingClientRect();
+		// A spreadsheet or document is much larger than its scrolling pane.
+		// Frame the visible part, keeping the taskbar outside the highlight.
+		let { top, left, bottom, right } = r;
+		for (let p = el.parentElement; p && p !== root; p = p.parentElement) {
+			const style = getComputedStyle(p);
+			const bounds = p.getBoundingClientRect();
+			if (style.overflowY !== 'visible') {
+				top = Math.max(top, bounds.top);
+				bottom = Math.min(bottom, bounds.bottom);
+			}
+			if (style.overflowX !== 'visible') {
+				left = Math.max(left, bounds.left);
+				right = Math.min(right, bounds.right);
+			}
+		}
+		if (bottom <= top || right <= left) return null;
 		return {
-			top: r.top - c.top - PAD,
-			left: r.left - c.left - PAD,
-			width: r.width + PAD * 2,
-			height: r.height + PAD * 2
+			top: top - c.top - PAD,
+			left: left - c.left - PAD,
+			width: right - left + PAD * 2,
+			height: bottom - top + PAD * 2
 		};
 	}
 
@@ -140,9 +157,7 @@
 		data-target={target}
 		aria-hidden="true"
 	>
-		<div
-			class="absolute inset-0 rounded-xl border-4 border-yellow-400 motion-safe:animate-pulse"
-		></div>
+		<div class="absolute inset-0 rounded-xl border-4 border-yellow-400"></div>
 	</div>
 {/if}
 

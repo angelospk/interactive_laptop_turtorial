@@ -8,7 +8,9 @@ export function guidePracticeLessonIds(
 ): string[] {
 	return [
 		...new Set(
-			guide.steps.flatMap((step) => (answers[step.id] === 'unknown' ? step.lessonIds : []))
+			guide.steps.flatMap((step) =>
+				answers[step.id] === 'unknown' ? [...step.lessonIds, ...(step.discussionOnly ?? [])] : []
+			)
 		)
 	];
 }

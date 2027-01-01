@@ -1,12 +1,24 @@
 <script lang="ts">
+	import { phoneSurface } from '$lib/lessons/phoneSurface.svelte';
 	import { onMount, tick, untrack, type Snippet } from 'svelte';
 	import { invalidate, goto } from '$app/navigation';
 	import { resolve } from '$lib/i18n/paths';
 	import { page } from '$app/state';
+	import { learnerDevice } from '$lib/lessons/learnerDevice';
 	import type { Lesson } from '$lib/db/schema';
 	import { Button } from '$lib/components/ui/button';
 	import LessonRenderer from './LessonRenderer.svelte';
-	import { practiceAfterCompletion, readPractice, savePractice } from '$lib/lessons/guidePractice';
+	import SimulationCoach from './SimulationCoach.svelte';
+	import { hasSimulationCoach } from '$lib/wizard/coach';
+	import { providePracticeFeedback } from '$lib/lessons/practiceFeedback';
+	import { CircleHelp } from '@lucide/svelte';
+	import TextSizeToggle from '$lib/components/TextSizeToggle.svelte';
+	import {
+		practiceAfterCompletion,
+		practiceSession,
+		readPractice,
+		savePractice
+	} from '$lib/lessons/guidePractice';
 	import { nextUnfinished } from '$lib/lessons/nextUnfinished';
 	import * as m from '$lib/paraglide/messages.js';
 	import {
@@ -26,7 +38,7 @@
 		type BarEvent,
 		type BarState
 	} from '$lib/lessons/lessonBar';
-	import { fillShortcutText, type LearnerDevice } from '$lib/lessons/shortcuts';
+	import { fillShortcutText } from '$lib/lessons/shortcuts';
 	import {
 		navigationPosition,
 		navigableLessonCount,
@@ -83,9 +95,9 @@
 	// startIndex only on a real navigation (`navigation` changed), or when the
 	// number itself changes. Comparing numbers alone missed a real navigation
 	// back to the arrival lesson: it re-emits the very same number.
-	let currentLessonIndex = $state(startIndex);
-	let syncedStartIndex = startIndex;
-	let syncedNavigation = navigation;
+	let currentLessonIndex = $state(untrack(() => startIndex));
+	let syncedStartIndex = untrack(() => startIndex);
+	let syncedNavigation = untrack(() => navigation);
 
 	$effect(() => {
 		const incoming = startIndex;
@@ -136,17 +148,14 @@
 	);
 	$effect(() => {
 		const key = practiceStorageKey;
-		practiceLessonIds =
-			key && typeof sessionStorage !== 'undefined' ? readPractice(sessionStorage, key) : [];
+		const storage = practiceSession();
+		practiceLessonIds = key && storage ? readPractice(storage, key) : [];
 		practiceLoadedFor = key;
 	});
 	$effect(() => {
-		if (
-			practiceStorageKey &&
-			practiceLoadedFor === practiceStorageKey &&
-			typeof sessionStorage !== 'undefined'
-		) {
-			savePractice(sessionStorage, practiceStorageKey, practiceLessonIds);
+		const storage = practiceSession();
+		if (practiceStorageKey && practiceLoadedFor === practiceStorageKey && storage) {
+			savePractice(storage, practiceStorageKey, practiceLessonIds);
 		}
 	});
 	let showResultOverlay = $derived(
@@ -273,6 +282,7 @@
 
 	async function handleRetry() {
 		retryEpoch++;
+		resetPractice();
 		restartClock();
 		finishedHere = false;
 		forgetUnsaved(currentLesson.id);
@@ -414,10 +424,21 @@
 	function handleFullscreenChange() {
 		isFullscreen = !!document.fullscreenElement;
 	}
+	let interactive = $state(false);
+	let smallScreen = $state(false);
 	// Arriving already in fullscreen fires no change event.
 	onMount(() => {
+		const narrow = window.matchMedia('(max-width: 640px), (max-height: 540px)');
+		const update = () => {
+			smallScreen = narrow.matches;
+		};
+		update();
+		narrow.addEventListener('change', update);
+		interactive = true;
+		hidden = document.hidden;
 		handleFullscreenChange();
 		restartClock();
+		return () => narrow.removeEventListener('change', update);
 	});
 
 	// The lesson takes the whole screen. Title, instruction and the way to other
@@ -430,24 +451,156 @@
 	// On arrival the bar sits above the lesson instead of over it: laid over, it
 	// hid the top of the lesson, and whatever the learner had to press there.
 	let docked = $derived(bar.open && bar.reason === 'arrival');
-	let stuck = $derived(bar.open && bar.reason === 'stuck');
-	let helpOpen = $state(false);
-	let stuckRound = $state(0);
-	// Finished on this visit: no "Κόλλησες;" after that, even once the result is
-	// gone (a failed save takes it away). Cleared by arriving and by Retry.
+	const surface = phoneSurface();
+	const simulation = $derived(hasSimulationCoach(currentLesson?.lessonType ?? ''));
+	let coachChoice = $state<boolean | null>(null);
+	let wizardOpen = $state(false);
+	let offer = $state(false);
+	let dismissed = $state(false);
+	let hidden = $state(false);
+	let activity = $state(0);
+	let started = false;
+	let asked = false;
+	let misses = 0;
+	let lastMiss = -Infinity;
+	let openWizard: (() => void) | null = null;
 	let finishedHere = $state(false);
+	const coachOpen = $derived(
+		simulation &&
+			!finishedHere &&
+			!showResultOverlay &&
+			(coachChoice ??
+				(IS_STATIC_SITE &&
+					localProgress.hydrated &&
+					(localProgress.skillLevel === 'new' ||
+						(!localProgress.skill &&
+							surface.platform &&
+							localProgress.skillLevel === 'beginner')) &&
+					!mergedProgress[currentLesson.id]?.completed))
+	);
+
+	// Give the space above the exercise to the current step. The full menu is
+	// still one press away, including when help opens for a new learner.
+	$effect(() => {
+		if (
+			(coachOpen ||
+				wizardOpen ||
+				(smallScreen && (simulation || currentLesson?.lessonType === 'guide'))) &&
+			bar.open &&
+			bar.reason === 'arrival'
+		)
+			send('dismiss');
+	});
+
+	function resetPractice() {
+		coachChoice = null;
+		wizardOpen = false;
+		offer = dismissed = started = asked = false;
+		misses = 0;
+		lastMiss = -Infinity;
+		activity++;
+	}
+
+	function startedPractice(withHelp = false) {
+		if (
+			!IS_STATIC_SITE ||
+			!currentLesson ||
+			finishedHere ||
+			!localProgress.hydrated ||
+			['guide', 'reading'].includes(currentLesson.lessonType) ||
+			(started && (!withHelp || asked))
+		)
+			return;
+		started = true;
+		asked ||= withHelp;
+		localProgress.startPractice(currentLesson.id, asked);
+	}
+
+	function activitySeen() {
+		if (document.hidden || finishedHere) return;
+		clock.touch();
+		activity++;
+	}
+
+	function madeProgress() {
+		misses = 0;
+		lastMiss = -Infinity;
+		offer = false;
+		dismissed = false;
+		activitySeen();
+	}
+
+	providePracticeFeedback({
+		register(show) {
+			openWizard = show;
+			return () => {
+				if (openWizard === show) openWizard = null;
+			};
+		},
+		guide(open, automatic) {
+			wizardOpen = open;
+			if (open && !automatic) startedPractice(true);
+			offer = false;
+			if (!open) dismissed = true;
+		},
+		progress: madeProgress,
+		miss() {
+			if (
+				document.hidden ||
+				finishedHere ||
+				dismissed ||
+				wizardOpen ||
+				coachOpen ||
+				!currentLesson ||
+				['reading', 'guide'].includes(currentLesson.lessonType)
+			)
+				return;
+			const now = performance.now();
+			// A second tap of the same double click is not a second failed attempt.
+			if (now - lastMiss < 450) return;
+			lastMiss = now;
+			if (++misses >= 2) offer = true;
+		}
+	});
+
+	function showSteps() {
+		offer = false;
+		dismissed = true;
+		startedPractice(true);
+		send('dismiss');
+		if (simulation) coachChoice = true;
+		else openWizard?.();
+	}
+
+	async function closeSteps() {
+		coachChoice = false;
+		dismissed = true;
+		await tick();
+		lessonContainer
+			?.querySelector<HTMLButtonElement>('[data-show-steps]:not([inert] *)')
+			?.focus({ preventScroll: true });
+	}
+
+	function declineHelp() {
+		offer = false;
+		dismissed = true;
+		tick().then(() =>
+			(menuButton ?? barEl?.querySelector<HTMLButtonElement>('.bar-hide'))?.focus({
+				preventScroll: true
+			})
+		);
+	}
 	let barEl = $state<HTMLElement | null>(null);
 	let stageEl = $state<HTMLElement | null>(null);
 	let menuButton = $state<HTMLButtonElement | null>(null);
 
 	function send(event: BarEvent) {
 		bar = barReducer(bar, event);
-		if (!bar.open) helpOpen = false;
 	}
 
 	function arrive() {
 		send('arrive');
-		stuckRound = 0;
+		resetPractice();
 		finishedHere = false;
 		restartClock();
 	}
@@ -464,65 +617,79 @@
 		menuButton?.focus();
 	}
 
-	function keepGoing() {
-		stuckRound++;
-		hideBar();
-	}
-
-	// "Κόλλησες;" after a while without finishing. Each "Συνεχίζω" doubles the
-	// wait: asked once is help, asked every 40 seconds is nagging.
+	// A pause only changes a quiet invitation. It never opens a menu, moves focus,
+	// speaks, records a mistake or changes the score. Ignore time in other tabs.
 	$effect(() => {
 		const lesson = currentLesson;
-		void retryEpoch;
-		const round = stuckRound;
-		if (!lesson || showResultOverlay || finishedHere) return;
+		void activity;
+		if (
+			!lesson ||
+			hidden ||
+			offer ||
+			dismissed ||
+			wizardOpen ||
+			coachOpen ||
+			showResultOverlay ||
+			finishedHere
+		)
+			return;
 		const delay = stuckDelayMs(lesson);
 		if (delay === null) return;
-		const timer = setTimeout(() => send('stuck'), delay * 2 ** round);
+		const timer = setTimeout(() => {
+			if (!document.hidden && (simulation || openWizard)) offer = true;
+		}, delay);
 		return () => clearTimeout(timer);
 	});
 
 	// Whatever the lesson says about what to do, in one place for "Βοήθεια".
-	const device = $derived((page.data?.user?.preferredDevice ?? null) as LearnerDevice);
-	let lessonTitle = $derived(currentLesson ? getMessage(currentLesson.titleKey) : '');
+	const device = $derived(learnerDevice());
+	// The seed number describes the printed course, whose order can differ from
+	// the guide + reading order shown here. Only announce one position.
+	let lessonTitle = $derived(
+		currentLesson ? getMessage(currentLesson.titleKey).replace(/^\d+\.\s+/, '') : ''
+	);
 	let lessonDescription = $derived(
 		currentLesson?.descriptionKey ? getMessage(currentLesson.descriptionKey) : ''
 	);
-	let helpLines = $derived.by(() => {
+	const instruction = $derived.by(() => {
 		const config = (currentLesson?.config ?? {}) as Record<string, unknown>;
-		const steps = Array.isArray(config.tutorialSteps) ? config.tutorialSteps : [];
-		const lines = [lessonDescription, config.prompt, config.instructions, ...steps]
-			.filter((line): line is string => typeof line === 'string' && line.trim() !== '')
-			.map((line) => fillShortcutText(line, device));
-		return lines.length ? [...new Set(lines)] : [lessonTitle];
-	});
-
-	// The tip names the gesture this learner has: a mouse to move up, or a finger.
-	let hasMouse = $state(true);
-	onMount(() => {
-		hasMouse = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+		for (const text of [config.hint, config.prompt, config.instructions, lessonDescription]) {
+			if (typeof text === 'string' && text.trim()) return fillShortcutText(text, device);
+		}
+		return lessonTitle;
 	});
 
 	// On pointerup, not pointerdown: an arrival bar sits above the lesson, so
 	// putting it away moves the lesson up — after the click, never under it.
 	function onStagePointerUp() {
-		clock.touch();
+		activitySeen();
 		send('stage-interact');
 	}
 
 	function onStageKeyDown(event: KeyboardEvent) {
-		clock.touch();
+		activitySeen();
+		if (event.key?.length === 1 || event.key === 'Enter' || event.key === 'Backspace')
+			startedPractice();
 		if (event.key !== 'Tab') send('stage-interact');
 	}
 
 	function onVisibilityChange() {
-		if (document.hidden) clock.pause();
+		hidden = document.hidden;
+		if (hidden) clock.pause();
 		else clock.touch();
 	}
 
 	// Scrolling up past the top of whatever is under the pointer means "show me".
 	function onStageWheel(event: WheelEvent) {
-		if (event.deltaY < 0 && stageEl && !canScrollUp(event.target, stageEl)) send('peek');
+		activitySeen();
+		if (
+			!coachOpen &&
+			!wizardOpen &&
+			event.deltaY < 0 &&
+			stageEl &&
+			!canScrollUp(event.target, stageEl)
+		)
+			send('peek');
 	}
 
 	// On a touch screen: a downward swipe that starts near the top of the lesson.
@@ -536,6 +703,8 @@
 				: null;
 	}
 	function onStageTouchMove(event: TouchEvent) {
+		activitySeen();
+		if (coachOpen || wizardOpen) return;
 		const y = event.touches[0]?.clientY;
 		if (swipeFrom !== null && y !== undefined && y - swipeFrom > 60) {
 			swipeFrom = null;
@@ -546,7 +715,14 @@
 	// The mouse at the very top of the screen. The page owns the viewport, so the
 	// top of the window is the top of the lesson.
 	function onWindowPointerMove(event: PointerEvent) {
-		if (event.pointerType === 'mouse' && event.clientY <= 8 && !bar.open && !showResultOverlay) {
+		if (
+			!coachOpen &&
+			!wizardOpen &&
+			event.pointerType === 'mouse' &&
+			event.clientY <= 8 &&
+			!bar.open &&
+			!showResultOverlay
+		) {
 			send('peek');
 		}
 	}
@@ -643,7 +819,43 @@
 />
 <svelte:window onpointermove={onWindowPointerMove} />
 
-<div class="lesson-runner" class:fullscreen-active={isFullscreen} bind:this={lessonContainer}>
+{#snippet guidance()}
+	{#if !finishedHere && !showResultOverlay && !coachOpen && !wizardOpen}
+		{#if offer}
+			<div class="help-offer" data-testid="help-offer">
+				<span role="status">{localize('Θέλετε μια υπόδειξη;', 'Would you like a hint?')}</span>
+				<button
+					type="button"
+					class="show-steps"
+					data-show-steps
+					disabled={!interactive}
+					onclick={showSteps}>{localize('Δείξτε μου πώς', 'Show me how')}</button
+				>
+				<button type="button" class="decline" onclick={declineHelp}
+					>{localize('Όχι τώρα', 'Not now')}</button
+				>
+			</div>
+		{:else if simulation}
+			<button
+				type="button"
+				class="show-steps"
+				data-show-steps
+				disabled={!interactive}
+				onclick={showSteps}
+			>
+				<CircleHelp class="size-5 shrink-0" aria-hidden="true" />
+				{localize('Δείξτε μου πώς', 'Show me how')}
+			</button>
+		{/if}
+	{/if}
+{/snippet}
+
+<div
+	class="lesson-runner"
+	data-ready={interactive}
+	class:fullscreen-active={isFullscreen}
+	bind:this={lessonContainer}
+>
 	<!-- Portal target for dialogs/modals in fullscreen mode -->
 	<div id="fullscreen-portal-target" class="fullscreen-portal-container"></div>
 
@@ -651,7 +863,13 @@
 	     the button that brings the bar back. A strip, not a tab floating over the
 	     lesson, because a floating tab covered the instruction centred at the top
 	     of many lessons. The open bar is laid over it. -->
-	<div class="bar-strip" class:docked inert={barOpen || showResultOverlay}>
+	<div
+		class="bar-strip"
+		class:with-guidance={simulation || offer}
+		class:showing-step={coachOpen || wizardOpen}
+		class:docked
+		inert={barOpen || showResultOverlay}
+	>
 		<span class="strip-title">
 			{getMessage('lesson_x_of_y', {
 				current: String(currentNavigationPosition),
@@ -659,26 +877,47 @@
 			})} · {lessonTitle}
 		</span>
 		{#if !barOpen}
+			{@render guidance()}
 			<button
 				bind:this={menuButton}
 				class="bar-handle"
 				aria-expanded="false"
 				aria-controls="lesson-bar"
+				aria-label={m.lesson_menu_show()}
 				onclick={openMenu}
 			>
 				<ChevronDown class="h-5 w-5" aria-hidden="true" />
-				{m.lesson_menu_show()}
+				<span class="menu-name">{m.lesson_menu_show()}</span>
+				<span class="short-name" aria-hidden="true">{localize('Μενού', 'Menu')}</span>
 			</button>
 		{/if}
 	</div>
+
+	{#if coachOpen && (!barOpen || docked)}
+		{#key currentLesson.id}
+			<SimulationCoach
+				root={stageEl}
+				fallback={instruction}
+				onclose={closeSteps}
+				focusOnOpen={coachChoice === true}
+			/>
+		{/key}
+	{/if}
 
 	<!-- Then the lesson, taking every pixel left. -->
 	<!-- Listens only to learn that the learner started; the lesson handles the input. -->
 	<!-- svelte-ignore a11y_no_static_element_interactions -->
 	<div
 		class="lesson-stage"
+		class:guided={coachOpen && !barOpen}
 		bind:this={stageEl}
 		onpointerup={onStagePointerUp}
+		onclickcapture={() => startedPractice()}
+		oninputcapture={() => {
+			activitySeen();
+			startedPractice();
+		}}
+		onscrollcapture={activitySeen}
 		onkeydown={onStageKeyDown}
 		onwheel={onStageWheel}
 		ontouchstart={onStageTouchStart}
@@ -757,7 +996,9 @@
 			>
 				{getMessage('nav_previous')}
 			</Button>
-			<div class="nav-count flex items-center gap-2">
+			<div class="nav-count flex flex-wrap items-center gap-2">
+				{#if barOpen}{@render guidance()}{/if}
+				<TextSizeToggle />
 				<span class="text-base font-medium text-muted-foreground tabular-nums">
 					{getMessage('lesson_x_of_y', {
 						current: String(currentNavigationPosition),
@@ -783,7 +1024,8 @@
 				disabled={nextNavigableIndex(lessons, currentLessonIndex) === null &&
 					!nextModuleId &&
 					!onExit}
-				class="nav-next key key-primary min-h-12 px-5 text-base"
+				variant="outline"
+				class="nav-next key min-h-12 px-5 text-base"
 			>
 				{nextNavigableIndex(lessons, currentLessonIndex) === null
 					? nextModuleId
@@ -794,44 +1036,7 @@
 		</nav>
 
 		<div class="lesson-notices">
-			{#if stuck}
-				<div
-					role="status"
-					class="flex flex-col gap-3 rounded-[14px] border border-amber-600/40 bg-amber-50 px-4 py-4 text-base text-foreground"
-				>
-					<p class="text-xl font-semibold">{m.lesson_stuck_title()}</p>
-					<p>{m.lesson_stuck_body()}</p>
-					<div class="flex flex-wrap gap-3">
-						<Button
-							onclick={() => (helpOpen = true)}
-							aria-expanded={helpOpen}
-							class="key key-primary min-h-12 px-5 text-base"
-						>
-							{m.lesson_stuck_help()}
-						</Button>
-						<Button variant="outline" onclick={handleBack} class="key min-h-12 px-5 text-base">
-							{m.lesson_stuck_exit()}
-						</Button>
-						<Button variant="ghost" onclick={keepGoing} class="min-h-12 px-5 text-base underline">
-							{m.lesson_stuck_continue()}
-						</Button>
-					</div>
-					{#if helpOpen}
-						<div class="rounded-md bg-white px-4 py-3 text-slate-900">
-							<p class="font-semibold">{m.lesson_help_title()}</p>
-							<ul class="mt-1 list-disc ps-5">
-								{#each helpLines as line (line)}
-									<li class="whitespace-pre-line">{line}</li>
-								{/each}
-							</ul>
-						</div>
-					{/if}
-					<p class="text-sm">{hasMouse ? m.lesson_bar_tip_mouse() : m.lesson_bar_tip_touch()}</p>
-				</div>
-			{/if}
-
-			<!-- One thing at a time for a learner who is already stuck. -->
-			{#if showFullscreenBanner && !stuck}
+			{#if showFullscreenBanner && !coachOpen && !offer}
 				<div
 					class="fullscreen-banner flex flex-wrap items-center justify-between gap-3 rounded-[14px] border border-hairline bg-desk px-4 py-3 text-base text-foreground"
 				>
@@ -915,6 +1120,14 @@
 						</p>
 					{/if}
 
+					{#if IS_STATIC_SITE && localProgress.storageUnavailable}
+						<p role="status" class="mt-4 rounded-lg bg-amber-50 p-3 text-base text-amber-950">
+							{localize(
+								'Η άσκηση ολοκληρώθηκε. Αυτή η συσκευή δεν μπόρεσε να αποθηκεύσει την πρόοδό σας. Αν κλείσετε ή ανανεώσετε τη σελίδα, μπορεί να χαθεί.',
+								'Exercise completed. This browser could not save your progress. Closing or reloading the page may lose it.'
+							)}
+						</p>
+					{/if}
 					<div class="mt-8 grid w-full gap-3 {isSuccess ? 'sm:grid-cols-2' : ''}">
 						<Button
 							variant="outline"
@@ -1127,6 +1340,103 @@
 		}
 	}
 
+	.bar-strip.with-guidance {
+		gap: 0.5rem;
+		justify-content: flex-end;
+		padding: 0.25rem 0.75rem;
+		flex-wrap: wrap;
+	}
+	.bar-strip.with-guidance .strip-title {
+		max-inline-size: calc(100% - 33rem);
+	}
+	.bar-strip.showing-step {
+		justify-content: flex-end;
+		padding-inline: 0.5rem;
+	}
+	.bar-strip.showing-step .strip-title {
+		display: block;
+		max-inline-size: calc(100% - 14rem);
+	}
+	.short-name {
+		display: none;
+	}
+	.show-steps,
+	.decline {
+		display: inline-flex;
+		justify-content: center;
+		align-items: center;
+		gap: 0.45rem;
+		min-height: 48px;
+		border-radius: 0.65rem;
+		padding: 0.3rem 0.85rem;
+		line-height: 1.2;
+		cursor: pointer;
+		font-weight: 600;
+	}
+	.show-steps {
+		color: var(--brand);
+		background: var(--card);
+		border: 1.5px solid var(--brand);
+	}
+	.show-steps:hover {
+		background: #e5efff;
+	}
+	.help-offer {
+		display: flex;
+		align-items: center;
+		flex-wrap: wrap;
+		gap: 0.3rem;
+	}
+	.help-offer .decline {
+		text-decoration: underline;
+		text-underline-offset: 0.2rem;
+	}
+	.bar-strip .help-offer {
+		margin-inline-end: auto;
+	}
+	.bar-strip:has(.help-offer) .strip-title {
+		display: none;
+	}
+	.bar-strip :is(.show-steps, .decline):focus-visible {
+		outline: 3px solid #ffd35a;
+		outline-offset: 2px;
+	}
+	@media (max-width: 640px) {
+		.bar-strip.with-guidance {
+			justify-content: space-between;
+			padding-inline: 0.4rem;
+			gap: 0.25rem;
+		}
+		.bar-strip.showing-step {
+			justify-content: flex-end;
+		}
+		.bar-strip.showing-step .strip-title {
+			max-inline-size: calc(100% - 7.5rem);
+			inset-inline-start: 0.55rem;
+		}
+		.showing-step .menu-name,
+		.with-guidance .menu-name {
+			display: none;
+		}
+		.showing-step .short-name,
+		.with-guidance .short-name {
+			display: inline;
+		}
+		.with-guidance .bar-handle,
+		.show-steps,
+		.decline {
+			padding-inline: 0.5rem;
+		}
+		.help-offer {
+			justify-content: space-between;
+		}
+		.help-offer span {
+			flex-basis: 100%;
+		}
+		.bar-strip .help-offer {
+			flex: 1;
+		}
+	}
 	.bar-handle {
 		border-radius: 9999px;
 		background: rgb(255 255 255 / 0.14);

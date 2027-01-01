@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { tick } from 'svelte';
+	import { tick, untrack, onMount } from 'svelte';
 	import { invalidate } from '$app/navigation';
 	import { localProgress } from '$lib/localProgress.svelte';
 	import { IS_STATIC_SITE, apiUrl } from '$lib/runtimeConfig';
@@ -8,7 +8,15 @@
 	import { Volume2, VolumeX, RotateCcw, LogOut, LifeBuoy, Hand } from '@lucide/svelte';
 	import GuideSim from '$lib/components/guides/GuideSim.svelte';
 	import GuideSpotlight from '../GuideSpotlight.svelte';
-	import { guides, simConfigFor, waitForTarget } from '$lib/guides';
+	import {
+		guides,
+		clipIdsFor,
+		introClips,
+		stepClip,
+		hintClip,
+		simConfigFor,
+		waitForTarget
+	} from '$lib/guides';
 	import { loadGuideClips } from '$lib/guides/clipLoader';
 	import type { Clip } from '$lib/guides/script';
 	import {
@@ -19,12 +27,14 @@
 		act,
 		help,
 		clipEnded,
+		nextStep,
 		summary,
 		type Answer,
 		type GuideState
 	} from '$lib/guides/machine';
 	import type { GuideEvent } from '$lib/guides';
 	import { createGuideAudio } from '$lib/guides/audio';
+	import { hasGuideAudio } from '$lib/guides/audioManifest';
 	import { guidePracticeLessonIds } from '$lib/guides/practice';
 	import { localize } from '$lib/i18n/ui';
 
@@ -37,8 +47,11 @@
 	// Lesson content is Greek by design, like the scripts it plays.
 	const MUTE_KEY = 'guide-muted';
 	// A guide lesson never changes under the component (LessonRenderer keys it by id).
-	const lessonId = lesson.id;
-	const guide = guides[(lesson.config as { guideId?: string } | null)?.guideId ?? ''];
+	const lessonId = untrack(() => lesson.id);
+	const guide = untrack(
+		() => guides[(lesson.config as { guideId?: string } | null)?.guideId ?? '']
+	);
+	const hasSound = guide && clipIdsFor(guide).some(hasGuideAudio);
 	let clips = $state.raw<Map<string, Clip> | null>(null);
 	let clipsError = $state(false);
 	let clipsAttempt = 0;
@@ -67,7 +80,7 @@
 			});
 	}
 
-	$effect(() => {
+	onMount(() => {
 		loadClips();
 		return () => {
 			clipsAttempt++;
@@ -75,7 +88,23 @@
 	});
 
 	let tour = $state.raw<GuideState | null>(guide ? createGuide(guide) : null);
-	const startMuted = typeof localStorage !== 'undefined' && localStorage.getItem(MUTE_KEY) === '1';
+	function readMuted() {
+		try {
+			return typeof localStorage !== 'undefined' && localStorage.getItem(MUTE_KEY) === '1';
+		} catch {
+			return false;
+		}
+	}
+
+	function rememberMuted(value: boolean) {
+		try {
+			localStorage.setItem(MUTE_KEY, value ? '1' : '0');
+		} catch {
+			// Storage can be blocked by privacy settings. Sound control still works.
+		}
+	}
+
+	const startMuted = readMuted();
 	let muted = $state(startMuted);
 	/** Last clip with words, so the caption does not go blank between clips. */
 	let lastClip = $state<string | null>(null);
@@ -89,16 +118,31 @@
 	// read anew, so passing `tour.guide.simConfig` would reset the demo on every step.
 	const simConfig = $derived(guide ? simConfigFor(guide, simEpoch) : {});
 
-	const audio = createGuideAudio({ muted: startMuted });
+	let unavailable = $state(false);
+	const audio = createGuideAudio({ muted: startMuted, onUnavailable: () => (unavailable = true) });
 
-	$effect(() => () => {
+	function stopNarration() {
 		saySeq++;
 		audio.stop();
+	}
+
+	function visibilityChanged() {
+		if (document.hidden) stopNarration();
+		else if (tour?.phase === 'feedback') go(clipEnded(tour));
+	}
+
+	onMount(() => () => {
+		stopNarration();
+		audio.dispose?.();
 	});
 
 	let step = $derived(tour && tour.phase !== 'start' ? tour.guide.steps[tour.stepIndex] : null);
 	let shownClip = $derived(tour?.clip ?? lastClip);
 	let caption = $derived(shownClip ? (clips?.get(shownClip)?.caption ?? '') : '');
+	let showingHint = $derived(
+		tour?.phase === 'step' && step && shownClip === hintClip(tour.guide, step)
+	);
+	let recorded = $derived(!!shownClip && hasGuideAudio(shownClip));
 	let spotlight = $derived(
 		tour && (tour.phase === 'step' || tour.phase === 'feedback') ? (step?.target ?? null) : null
 	);
@@ -110,9 +154,11 @@
 	function say(id: string, onEnd: () => void) {
 		const seq = ++saySeq;
 		lastClip = id;
+		unavailable = false;
 		const ready = clips?.get(id)?.caption;
 		if (ready !== undefined) {
 			audio.play(id, ready, onEnd);
+			if (tour) preloadUpcoming(tour);
 			return;
 		}
 		void clipsPromise.then((loaded) => {
@@ -125,7 +171,20 @@
 				return;
 			}
 			audio.play(id, caption, onEnd);
+			if (tour) preloadUpcoming(tour);
 		});
+	}
+
+	function preloadUpcoming(state: GuideState) {
+		let upcoming: string | null = null;
+		if (state.phase === 'intro') {
+			upcoming =
+				introClips(state.guide)[state.introIndex + 1] ??
+				stepClip(state.guide, state.guide.steps[0]);
+		} else if (state.phase === 'feedback') {
+			upcoming = nextStep(state).clip;
+		}
+		if (upcoming) audio.preload?.(upcoming);
 	}
 
 	/** Every transition goes through here: it plays the new clip. No idle nudges: the learner sets the pace. */
@@ -133,7 +192,9 @@
 		const prev = tour;
 		if (next === prev) return;
 		tour = next;
-		if (next.clip && next.clip !== prev?.clip) say(next.clip, () => tour && go(clipEnded(tour)));
+		if (next.clip && next.clip !== prev?.clip) {
+			say(next.clip, () => tour && go(clipEnded(tour)));
+		}
 		if (next.phase === 'step' && (prev?.phase !== 'step' || prev.stepIndex !== next.stepIndex)) {
 			ensureTarget(next.guide.steps[next.stepIndex].target);
 			catchUp();
@@ -145,7 +206,11 @@
 	// can also show up a moment late (a call's mute button), so wait first.
 	async function ensureTarget(target: string) {
 		await tick();
-		if (!stage || (await waitForTarget(stage, target, 2500))) return;
+		if (!stage) return;
+		// After scrolling down to Skip on a short screen the next control can
+		// be above the viewport. Return to the demo once, at the step change.
+		stage.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'instant' });
+		if (await waitForTarget(stage, target, 2500)) return;
 		if (step?.target === target) simEpoch++;
 	}
 
@@ -154,7 +219,8 @@
 	function toggleMute() {
 		muted = !muted;
 		audio.setMuted(muted);
-		localStorage.setItem(MUTE_KEY, muted ? '1' : '0');
+		rememberMuted(muted);
+		if (!muted && recorded) replay();
 	}
 
 	function replay() {
@@ -204,10 +270,8 @@
 
 	function askHelp() {
 		if (!tour) return;
-		const next = help(tour);
-		// Asked again: say the hint again.
-		if (next.clip === tour.clip) replay();
-		else go(next);
+		if (showingHint && step) go({ ...tour, clip: stepClip(tour.guide, step) });
+		else go(help(tour));
 	}
 
 	function record(at: GuideState, kind: Answer) {
@@ -286,15 +350,18 @@
 			}
 		}
 		finishing = false;
-		audio.stop();
+		stopNarration();
 		onComplete(100, tour ? guidePracticeLessonIds(tour.guide, tour.answers) : []);
 	}
 
 	function exit() {
-		audio.stop();
+		stopNarration();
 		onBack();
 	}
 </script>
+
+<svelte:document onvisibilitychange={visibilityChanged} />
+<svelte:window onpagehide={stopNarration} />
 
 {#if !guide || !tour}
 	<div class="p-8 text-center" role="alert">
@@ -304,35 +371,42 @@
 	</div>
 {:else}
 	{#snippet soundControls()}
-		<Button
-			variant="outline"
-			class="min-h-12 gap-2 px-4 text-base"
-			onclick={toggleMute}
-			aria-pressed={muted}
-		>
-			{#if muted}
-				<VolumeX class="h-6 w-6" /> {localize('Άνοιγμα φωνής', 'Turn sound on')}
-			{:else}
-				<Volume2 class="h-6 w-6" /> {localize('Σίγαση', 'Mute')}
+		{#if !hasSound || (shownClip && !recorded) || unavailable}
+			<span class="text-base text-muted-foreground" data-testid="guide-captions-only">
+				{localize('Μόνο κείμενο', 'Captions only')}
+			</span>
+		{/if}
+		{#if hasSound}
+			<Button
+				variant="outline"
+				class="min-h-12 gap-2 px-4 text-base"
+				onclick={toggleMute}
+				aria-pressed={muted}
+			>
+				{#if muted}
+					<VolumeX class="h-6 w-6" /> {localize('Άνοιγμα φωνής', 'Turn sound on')}
+				{:else}
+					<Volume2 class="h-6 w-6" /> {localize('Σίγαση', 'Mute')}
+				{/if}
+			</Button>
+			{#if recorded && !muted}
+				<Button variant="outline" class="min-h-12 gap-2 px-4 text-base" onclick={replay}>
+					<RotateCcw class="h-6 w-6" />
+					{localize('Ξανά', 'Replay')}
+				</Button>
 			{/if}
-		</Button>
-		<Button
-			variant="outline"
-			class="min-h-12 gap-2 px-4 text-base"
-			onclick={replay}
-			disabled={!shownClip || tour?.phase === 'start'}
-		>
-			<RotateCcw class="h-6 w-6" />
-			{localize('Ξανά', 'Replay')}
-		</Button>
+		{/if}
 	{/snippet}
 
 	<!-- Demo and card share the lesson area under the lesson bar: the demo takes what
 	     the card leaves. On a very short screen the minimums win and the page scrolls. -->
-	<div class="mx-auto flex h-full min-h-[560px] w-full max-w-6xl flex-col gap-3 p-3">
+	<div
+		class="guide mx-auto flex h-full min-h-[560px] w-full max-w-6xl min-w-0 flex-col gap-2 p-2 sm:gap-3 sm:p-3"
+	>
 		<div
 			bind:this={stage}
-			class="relative min-h-[300px] flex-1 overflow-hidden rounded-xl border-2 border-slate-300 shadow-sm"
+			class="relative min-h-[350px] flex-1 overflow-hidden rounded-xl border-2 border-slate-300 shadow-sm"
+			class:desktop-demo={guide.sim === 'desktop'}
 		>
 			<!-- isolate: the demo's own z-indexes (taskbar, windows) stay under the spotlight. -->
 			<div class="isolate h-full" inert={tour.phase === 'start'}>
@@ -343,8 +417,10 @@
 			<GuideSpotlight container={stage} target={spotlight} />
 
 			{#if tour.phase === 'start'}
-				<div class="absolute inset-0 z-40 flex items-center justify-center bg-slate-900/60 p-4">
-					<div class="max-w-lg rounded-2xl bg-white p-8 text-center shadow-2xl">
+				<div class="controls absolute inset-0 z-40 flex overflow-y-auto bg-slate-900/60 p-2 sm:p-4">
+					<div
+						class="m-auto max-w-lg min-w-0 rounded-2xl bg-white p-4 text-center shadow-2xl sm:p-8"
+					>
 						<h2 class="mb-3 text-2xl font-bold">
 							{localize('Ένας σύντομος οδηγός', 'A short guide')}
 						</h2>
@@ -355,7 +431,7 @@
 							)}
 						</p>
 						<Button
-							class="min-h-14 px-10 text-xl"
+							class="min-h-14 px-3 text-xl sm:px-10"
 							onclick={() => tour && go(begin(tour))}
 							{@attach focusOnMount}
 						>
@@ -366,10 +442,9 @@
 			{/if}
 		</div>
 
-		<!-- The card holds everything the learner needs, sound controls and the
-		     way out included, and stays on screen while the page scrolls. -->
+		<!-- Keep controls in flow so that zooming cannot cover the target. -->
 		<div
-			class="sticky bottom-2 z-40 shrink-0 rounded-2xl border-2 border-brand/30 bg-white p-4 shadow-md [@media(min-height:800px)]:p-5"
+			class="controls z-40 shrink-0 rounded-2xl border-2 border-brand/30 bg-white p-3 shadow-md sm:p-4"
 		>
 			<div class="mb-2 flex flex-wrap items-center justify-between gap-2">
 				<p class="flex flex-wrap items-center gap-2 text-sm font-semibold text-muted-foreground">
@@ -388,7 +463,7 @@
 						{/if}
 					{/if}
 				</p>
-				<div class="flex gap-2">{@render soundControls()}</div>
+				<div class="flex flex-wrap items-center gap-2">{@render soundControls()}</div>
 			</div>
 			{#if tour.phase === 'done'}
 				<!-- The answer buttons it replaces had the focus; it moves here, not to <body>. -->
@@ -425,7 +500,7 @@
 
 			<div class="mt-4 flex flex-wrap items-center gap-3">
 				{#if tour.phase === 'intro'}
-					<Button class="min-h-14 px-10 text-xl" onclick={() => tour && go(proceed(tour))}>
+					<Button class="min-h-14 px-3 text-xl sm:px-10" onclick={() => tour && go(proceed(tour))}>
 						{localize('Πάμε!', "Let's go!")}
 					</Button>
 				{:else if practical && (tour.phase === 'step' || tour.phase === 'feedback')}
@@ -436,7 +511,9 @@
 						onclick={askHelp}
 					>
 						<LifeBuoy class="h-6 w-6" aria-hidden="true" />
-						{localize('Βοήθεια', 'Help')}
+						{showingHint
+							? localize('Πίσω στην οδηγία', 'Back to instructions')
+							: localize('Βοήθεια', 'Help')}
 					</Button>
 					<Button
 						variant="ghost"
@@ -461,6 +538,17 @@
 						onclick={() => respond('unknown')}
 					>
 						{localize('Δεν το ξέρω', "I don't know it")}
+					</Button>
+					<Button
+						variant="ghost"
+						class="min-h-12 gap-2 px-4 text-lg"
+						disabled={tour.phase !== 'step'}
+						onclick={askHelp}
+					>
+						<LifeBuoy class="h-5 w-5" aria-hidden="true" />
+						{showingHint
+							? localize('Πίσω στην οδηγία', 'Back to instructions')
+							: localize('Εξηγήστε το', 'Explain this')}
 					</Button>
 				{:else if tour.phase === 'done'}
 					{#if refreshFailed}
@@ -487,7 +575,7 @@
 							</Button>
 						</div>
 					{/if}
-					<Button class="min-h-14 px-10 text-xl" onclick={finish} disabled={finishing}>
+					<Button class="min-h-14 px-3 text-xl sm:px-10" onclick={finish} disabled={finishing}>
 						{localize('Συνέχεια', 'Continue')}
 					</Button>
 				{/if}
@@ -499,3 +587,27 @@
 		</div>
 	</div>
 {/if}
+
+<style>
+	.guide {
+		overflow-wrap: anywhere;
+	}
+
+	.desktop-demo {
+		min-height: 400px;
+	}
+	@media (max-width: 700px) {
+		.desktop-demo {
+			min-height: 480px;
+		}
+		.controls :global(button) {
+			padding-inline: 0.6rem;
+		}
+	}
+
+	.controls :global(button) {
+		max-width: 100%;
+		height: auto;
+		white-space: normal;
+	}
+</style>

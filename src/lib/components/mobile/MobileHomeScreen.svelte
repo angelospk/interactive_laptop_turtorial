@@ -23,6 +23,7 @@
 	 * pill explains itself inline and the widgets are scenery.
 	 */
 	let {
+		coachApp,
 		variant = 'android',
 		apps,
 		dockAppIds = [],
@@ -31,6 +32,7 @@
 		disabled = false,
 		now = new Date()
 	}: {
+		coachApp?: string;
 		variant?: MobileVariant;
 		apps: MobileSimApp[];
 		dockAppIds?: string[];
@@ -75,6 +77,9 @@
 		onclick={() => onOpenApp(app.id)}
 		{disabled}
 		aria-label={`${localize('Άνοιγμα', 'Open')} ${app.label}`}
+		data-coach={coachApp === app.id
+			? localize(`Ανοίξτε «${app.label}».`, `Open ${app.label}.`)
+			: undefined}
 		data-guide={`app-${app.id}`}
 		class="flex flex-col items-center justify-start gap-1 rounded-2xl p-1 transition focus-visible:ring-4 focus-visible:ring-white/80 focus-visible:outline-none active:scale-95 active:brightness-75 disabled:opacity-60"
 	>
@@ -103,7 +108,7 @@
 {#snippet searchNote()}
 	{#if searchNotice}
 		<p
-			class="mx-2 rounded-xl bg-black/55 px-3 py-2 text-center text-xs text-white"
+			class="mx-2 rounded-xl bg-black/75 px-3 py-2 text-center text-[15px] leading-snug text-white"
 			role="status"
 			aria-live="polite"
 		>
@@ -122,7 +127,7 @@
 				'Google search: type or say what you are looking for. Not needed in this lesson.'
 			))}
 		aria-label={localize('Αναζήτηση Google', 'Google search')}
-		class="mx-1 flex h-12 w-[calc(100%-0.5rem)] items-center gap-3 rounded-full bg-white/95 px-4 text-sm text-slate-600 shadow-md focus-visible:ring-4 focus-visible:ring-white/80 focus-visible:outline-none"
+		class="mx-1 flex h-12 w-[calc(100%-0.5rem)] items-center gap-3 rounded-full bg-white/95 px-4 text-base text-slate-700 shadow-md focus-visible:ring-4 focus-visible:ring-white/80 focus-visible:outline-none"
 	>
 		<span class="text-lg font-bold text-[#4285f4]" aria-hidden="true">G</span>
 		<span class="flex-1 text-left">{localize('Αναζήτηση', 'Search')}</span>
@@ -132,7 +137,7 @@
 {/snippet}
 
 {#snippet grid()}
-	<div class="grid grid-cols-4 gap-x-1 gap-y-3">
+	<div data-home-grid class="grid grid-cols-4 gap-x-1 gap-y-3">
 		{#each gridApps as app (app.id)}
 			{@render appIcon(app)}
 		{/each}

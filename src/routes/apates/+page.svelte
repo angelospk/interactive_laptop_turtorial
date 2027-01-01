@@ -59,6 +59,9 @@
 		return channelIcons[channelOf(ex)] ?? Mail;
 	}
 	function titleFor(ex: (typeof exercises)[number]) {
+		if (ex.id === 'module10-lesson14') {
+			return localize('Μοιάζει με τη φωνή του εγγονιού μου', 'It sounds like my grandchild');
+		}
 		return channelTitles[channelOf(ex)] ?? localize('Απάτες', 'Scams');
 	}
 </script>
@@ -91,6 +94,43 @@
 			<ShieldAlert class="h-9 w-9 text-indigo-700" />
 			<h1 class="text-3xl font-bold">{localize('Απάτη ή Όχι;', 'Scam or Not?')}</h1>
 		</div>
+
+		<details
+			class="mb-6 rounded-lg border border-indigo-300 bg-indigo-50 px-4 text-lg text-indigo-950"
+		>
+			<summary class="min-h-12 cursor-pointer py-3 font-semibold focus-visible:outline-2">
+				{localize(
+					'Πληρώσατε ήδη ή δώσατε στοιχεία; Δείτε τι να κάνετε',
+					'Already paid or shared information? See what to do'
+				)}
+			</summary>
+			<ol class="mb-4 list-decimal space-y-3 pl-6">
+				<li>
+					{localize(
+						'Διακόψτε την επικοινωνία. Μη στείλετε άλλα χρήματα ή κωδικούς.',
+						'Stop contact. Do not send more money or codes.'
+					)}
+				</li>
+				<li>
+					{localize(
+						'Αν πληρώσατε ή δώσατε τραπεζικά στοιχεία, καλέστε αμέσως την τράπεζα στον αριθμό της κάρτας σας. Ζητήστε να ασφαλίσει τον λογαριασμό σας και ρωτήστε αν μπορεί να σταματήσει την πληρωμή.',
+						'If you paid or shared bank details, call your bank immediately using the number on your card. Ask them to secure your account and check if they can stop the payment.'
+					)}
+				</li>
+				<li>
+					{localize(
+						'Αν δώσατε κωδικό πρόσβασης, αλλάξτε τον από την επίσημη εφαρμογή. Αλλάξτε τον και όπου αλλού χρησιμοποιήσατε τον ίδιο κωδικό.',
+						'If you shared a password, change it in the official app. Change it wherever else you used it.'
+					)}
+				</li>
+				<li>
+					{localize(
+						'Κρατήστε τα μηνύματα, την ώρα της κλήσης και τυχόν αποδείξεις πληρωμής. Αναφέρετε το περιστατικό στην Αστυνομία.',
+						'Keep the messages, the time of the call and any payment receipts. Report the incident to the police.'
+					)}
+				</li>
+			</ol>
+		</details>
 
 		<p class="mb-6 text-lg leading-relaxed text-muted-foreground">
 			{localize(

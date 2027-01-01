@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { getPracticeFeedback } from '$lib/lessons/practiceFeedback';
+	const practiceFeedback = getPracticeFeedback();
 	import { onMount } from 'svelte';
 	import type { Lesson } from '$lib/db/schema';
 	import LessonTemplate from '../LessonTemplate.svelte';
@@ -42,7 +44,7 @@
 	};
 	const themes: Record<ClickTheme, ThemeStyle> = {
 		default: {
-			targetClass: 'bg-red-500 border-4 border-white rounded-full shadow-lg',
+			targetClass: 'bg-red-700 border-4 border-white rounded-full shadow-lg',
 			content: 'CLICK',
 			bgClass: 'bg-white/50',
 			type: 'click'
@@ -94,18 +96,18 @@
 			if (mixedType === 'double-click')
 				return {
 					...themes.default,
-					content: '2x CLICK',
-					targetClass: 'bg-blue-500 border-4 border-white rounded-full shadow-lg',
+					content: localize('Διπλό κλικ', '2x CLICK'),
+					targetClass: 'bg-blue-700 border-4 border-white rounded-full shadow-lg',
 					type: 'double-click'
 				};
 			if (mixedType === 'right-click')
 				return {
 					...themes.default,
-					content: 'RIGHT',
-					targetClass: 'bg-purple-500 border-4 border-white rounded-lg shadow-lg',
+					content: localize('Δεξί κλικ', 'RIGHT'),
+					targetClass: 'bg-purple-700 border-4 border-white rounded-lg shadow-lg',
 					type: 'right-click'
 				};
-			return { ...themes.default, content: 'CLICK', type: 'click' };
+			return { ...themes.default, content: localize('Κλικ', 'CLICK'), type: 'click' };
 		}
 		return themes[theme] || themes.default;
 	});
@@ -127,9 +129,19 @@
 	let targetX = $state(50);
 	let targetY = $state(50);
 
-	const wizardSteps: WizardStep[] = [
-		{ id: 'first', target: 'click-target', action: 'press', task: { type: 'target-hit' } }
-	];
+	const wizardSteps: WizardStep[] = $derived([
+		{
+			id: 'first',
+			target: 'click-target',
+			action:
+				mixedType === 'double-click'
+					? 'doublePress'
+					: mixedType === 'right-click'
+						? 'rightPress'
+						: 'press',
+			task: { type: 'target-hit' }
+		}
+	]);
 	let area = $state<HTMLElement>();
 	let wizard = $state<ReturnType<typeof LessonWizard>>();
 	let wizardOpen = $state(false);
@@ -193,6 +205,7 @@
 	function handleWrongClick() {
 		if (isComplete) return;
 		toast.error(getWrongClickMessage());
+		practiceFeedback.miss();
 		wrongClicks++; // Costs 10 points, via `score` above.
 	}
 
@@ -210,11 +223,9 @@
 		if (isComplete) return;
 		wizard?.report({ type: 'target-hit' });
 
-		// Play sound effect (optional, placeholder for now)
-		// new Audio('/pop.mp3').play().catch(() => {});
-
 		// Accuracy only, on the same 0-100 scale the learner sees: taking your time
 		// scores the same as rushing.
+		practiceFeedback.progress();
 		successfulClicks++;
 
 		if (successfulClicks >= targetCount) {
@@ -265,11 +276,9 @@
 						{m.progress?.() || localize('Πρόοδος', 'Progress')}: {successfulClicks}/{targetCount}
 					</div>
 					<div>{m.score?.() || localize('Σκορ', 'Score')}: {score}</div>
-					{#if theme !== 'mixed'}
-						<Button variant="outline" class="min-h-12" onclick={() => (wizardOpen = true)}>
-							{localize('Δείξτε μου πώς', 'Show me how')}
-						</Button>
-					{/if}
+					<Button variant="outline" class="min-h-12" onclick={() => (wizardOpen = true)}>
+						{localize('Δείξτε μου πώς', 'Show me how')}
+					</Button>
 				</div>
 				<div
 					bind:this={area}
@@ -279,7 +288,7 @@
 					<button
 						data-wizard-target="click-target"
 						class="target absolute flex items-center justify-center transition-transform duration-100 active:scale-95 {currentTheme.targetClass}"
-						style="left: {targetX}%; top: {targetY}%; {currentTheme.targetStyle ||
+						style="left: clamp(44px, {targetX}%, 100% - 44px); top: clamp(44px, {targetY}%, 100% - 44px); {currentTheme.targetStyle ||
 							''} width: {currentTheme.size || '80px'}; height: {currentTheme.size || '80px'};"
 						onclick={() => {
 							// In mixed mode, validate click type; in other modes, accept any click
@@ -318,15 +327,13 @@
 							{currentTheme.content}
 						{/if}
 					</button>
-					{#if theme !== 'mixed'}
-						<LessonWizard
-							bind:this={wizard}
-							bind:open={wizardOpen}
-							container={area}
-							steps={wizardSteps}
-							lessonId={lesson.id}
-						/>
-					{/if}
+					<LessonWizard
+						bind:this={wizard}
+						bind:open={wizardOpen}
+						container={area}
+						steps={wizardSteps}
+						lessonId={lesson.id}
+					/>
 				</div>
 			</div>
 		{/if}

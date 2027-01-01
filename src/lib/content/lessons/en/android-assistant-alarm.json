@@ -1,9 +1,7 @@
 {
-	"prompt": "Open the «Digital assistant» and ask it to set an alarm. Choose the clearest wording.",
-	"assistantGreeting": "Hi! What do you want me to do? Choose how you would say it:",
-	"assistantConfirm": "I set an alarm for 7 a.m. (educational simulation)",
-	"phrases[0].text": "Set an alarm for 7 a.m.",
-	"phrases[1].text": "Alarm",
+	"prompt": "Open Google Assistant in the exercise. Ask for an alarm at 7 a.m.",
+	"phrases[0].text": "Alarm",
+	"phrases[1].text": "Set an alarm for 7 a.m.",
 	"phrases[2].text": "I have to wake up early tomorrow",
 	"successMessage": "Well done! You gave the assistant a clear instruction.",
 	"hint": "The assistant understands better when you say WHAT and WHEN: «Set an alarm for 7».",
@@ -11,6 +9,6 @@
 	"apps[1].label": "Messages",
 	"apps[3].label": "Camera",
 	"apps[4].label": "Photos",
-	"apps[6].label": "Digital assistant",
+	"apps[6].label": "Google Assistant",
 	"apps[8].label": "Settings"
 }

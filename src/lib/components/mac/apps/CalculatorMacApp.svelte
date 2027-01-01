@@ -1,10 +1,12 @@
 <script lang="ts">
 	import { cn } from '$lib/utils';
 	import { localize } from '$lib/i18n/ui';
+	import { getMacShell, publishMacApp } from '../macShell.svelte';
 
 	/**
 	 * The Mac calculator. Works left to right like the real basic view
-	 * (2 + 3 × 4 = 20). Practice only: it emits no lesson event.
+	 * (2 + 3 × 4 = 20). The number keys work too, and Edit → Copy carries the
+	 * result to Notes. Practice only: it emits no lesson event.
 	 */
 	const KEYS = [
 		['C', '±', '%', '÷'],
@@ -85,7 +87,58 @@
 			else if (current.length < 10) display = current === '0' ? key : current + key;
 		}
 	}
+
+	const TYPED: Record<string, string> = {
+		'*': '×',
+		'/': '÷',
+		'-': '−',
+		'.': ',',
+		Enter: '=',
+		Backspace: 'C'
+	};
+	function onKeydown(e: KeyboardEvent) {
+		const target = e.target as HTMLElement;
+		// Enter on a focused button already presses that button.
+		if (target.closest('input, textarea') || (e.key === 'Enter' && target.closest('button')))
+			return;
+		if (e.metaKey || e.ctrlKey || e.altKey) return;
+		const key = TYPED[e.key] ?? e.key;
+		if (!KEYS.flat().includes(key)) return;
+		e.preventDefault();
+		press(key);
+	}
+
+	const shell = getMacShell();
+	publishMacApp({
+		get menus() {
+			return [
+				{
+					id: 'edit',
+					label: localize('Επεξεργασία', 'Edit'),
+					items: [
+						{
+							label: localize('Αντιγραφή αποτελέσματος', 'Copy Result'),
+							shortcut: '⌘C',
+							disabled: display === ERROR || !shell?.machine,
+							run: () => {
+								if (shell?.machine) shell.machine.clipboard = display;
+							}
+						},
+						{ label: NAMES.C, run: clear }
+					]
+				}
+			];
+		},
+		get help() {
+			return localize(
+				'Πάτησε τους αριθμούς, μετά το σύμβολο και στο τέλος το =. Το C σβήνει τα πάντα για να ξεκινήσεις από την αρχή.',
+				'Press the numbers, then the sign and finally =. C clears everything so you can start again.'
+			);
+		}
+	});
 </script>
+
+<svelte:window onkeydown={onKeydown} />
 
 <div class="flex min-h-full flex-col bg-[#2b2b2e] p-2 text-white" data-testid="mac-calculator">
 	<output

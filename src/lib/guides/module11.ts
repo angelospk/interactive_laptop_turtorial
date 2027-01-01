@@ -24,7 +24,7 @@ export const module11Guide: GuideDefinition = {
 			id: 'call',
 			target: 'videocall-start',
 			lessonIds: ['module11-lesson3'],
-			task: { type: 'start-videocall' }
+			task: { type: 'start-videocall', where: { intended: true } }
 		},
 		{
 			id: 'mute',

@@ -44,7 +44,7 @@
 	}));
 </script>
 
-<div class="screen" data-device={variant}>
+<div class="screen min-w-0 wrap-anywhere" data-device={variant}>
 	<div class="wallpaper">
 		<div class="window">
 			<div class="title-bar">
@@ -56,26 +56,26 @@
 					</span>
 				{/if}
 				<Icon class="h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
-				<span class="truncate">{moduleTitle}</span>
+				<span class="min-w-0 wrap-anywhere">{moduleTitle}</span>
 				{#if variant === 'windows'}
-					<span class="ms-auto flex shrink-0 items-center gap-3" aria-hidden="true">
+					<span class="ms-auto hidden shrink-0 items-center gap-3 sm:flex" aria-hidden="true">
 						<Minus class="h-3.5 w-3.5" strokeWidth={1.5} />
 						<Square class="h-3 w-3" strokeWidth={1.5} />
 						<X class="h-4 w-4" strokeWidth={1.5} />
 					</span>
 				{:else if variant === 'phone'}
-					<span class="ms-auto shrink-0 text-xs font-medium text-muted-foreground">
+					<span class="ms-auto shrink-0 text-base font-medium text-muted-foreground">
 						{platform === 'android' ? 'Android' : 'iPhone'}
 					</span>
 				{/if}
 			</div>
 			<div class="p-4 sm:p-5">
-				<p class="text-sm text-muted-foreground">{label}</p>
+				<p class="text-base text-muted-foreground">{label}</p>
 				<p class="mt-1 text-xl leading-7 font-semibold text-foreground">{title}</p>
 				{#if total}
 					<div class="mt-4">
 						<LessonSteps done={done ?? 0} {total} />
-						<p class="mt-2 text-sm text-muted-foreground tabular-nums">
+						<p class="mt-2 text-base text-muted-foreground tabular-nums">
 							{m.lessons_done_of({ done: String(done ?? 0), total: String(total) })}
 						</p>
 					</div>
@@ -110,7 +110,7 @@
 	.screen {
 		padding: 0.5rem;
 		border-radius: 1rem;
-		background: oklch(0.24 0.012 260);
+		background: var(--foreground);
 		box-shadow:
 			inset 0 1px 0 oklch(1 0 0 / 0.16),
 			0 12px 28px -8px oklch(0.25 0.02 260 / 0.28);
@@ -125,15 +125,7 @@
 		padding-block-start: 1.5rem;
 		overflow: hidden;
 		border-radius: 0.5rem;
-		background:
-			radial-gradient(
-				ellipse 55% 45% at 50% 78%,
-				rgb(132 196 255 / 0.95) 0%,
-				rgb(84 146 235 / 0.55) 35%,
-				transparent 70%
-			),
-			radial-gradient(ellipse 40% 35% at 64% 84%, rgb(173 216 255 / 0.6) 0%, transparent 65%),
-			linear-gradient(180deg, #0a2a6b 0%, #0c3f9b 45%, #0f55c4 100%);
+		background: var(--brand);
 	}
 
 	.window {
@@ -149,13 +141,14 @@
 		display: flex;
 		align-items: center;
 		gap: 0.5rem;
-		block-size: 2.25rem;
+		min-block-size: 2.25rem;
 		padding-inline: 0.75rem;
 		border-start-start-radius: 0.5rem;
 		border-start-end-radius: 0.5rem;
 		border-block-end: 1px solid var(--hairline);
 		background: var(--desk);
-		font-size: 0.875rem;
+		font-size: 1rem;
+		padding-block: 0.5rem;
 		color: var(--foreground);
 	}
 
@@ -175,8 +168,8 @@
 		align-items: center;
 		justify-content: center;
 		gap: 1rem;
-		block-size: 2.25rem;
-		background: rgb(243 246 251 / 0.94);
+		min-block-size: 2.25rem;
+		background: var(--desk);
 	}
 
 	.traffic-lights {
@@ -199,12 +192,7 @@
 		background: #28c840;
 	}
 
-	/* Mac: brighter wallpaper, a Dock instead of the taskbar. */
-	.screen[data-device='mac'] .wallpaper {
-		background:
-			radial-gradient(ellipse 55% 45% at 50% 78%, rgb(214 188 255 / 0.9) 0%, transparent 70%),
-			linear-gradient(180deg, #2c2668 0%, #4c3a9b 55%, #7a56c9 100%);
-	}
+	/* Mac Dock and window. */
 	.screen[data-device='mac'] .window {
 		border-radius: 0.75rem;
 	}
@@ -222,8 +210,7 @@
 		margin-inline: auto;
 		padding-inline: 1rem;
 		border-radius: 0.9rem;
-		background: rgb(255 255 255 / 0.32);
-		backdrop-filter: blur(6px);
+		background: var(--desk);
 	}
 
 	/* Phone: a rounded device frame, no desktop pointer or taskbar. */
@@ -236,19 +223,16 @@
 		gap: 1rem;
 		padding-block: 1rem 0.5rem;
 		border-radius: 1.5rem;
-		background:
-			radial-gradient(ellipse 75% 55% at 30% 80%, rgb(132 196 255 / 0.8) 0%, transparent 70%),
-			linear-gradient(180deg, #123a86 0%, #1f62c9 55%, #4f95ec 100%);
 	}
 	.screen[data-device='phone'] .window {
 		inline-size: min(100% - 1.5rem, 21rem);
 		border-radius: 1.1rem;
 	}
 	.screen[data-device='phone'] .title-bar {
-		block-size: 2.1rem;
+		min-block-size: 2.1rem;
 		border-start-start-radius: 1.1rem;
 		border-start-end-radius: 1.1rem;
-		background: rgb(255 255 255 / 0.86);
+		background: var(--desk);
 		border-block-end-color: transparent;
 	}
 	.home-indicator {

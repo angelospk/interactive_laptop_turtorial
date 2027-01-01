@@ -1,5 +1,14 @@
 type PracticeStorage = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>;
 
+// Even reading the storage object can throw in a browser with privacy restrictions.
+export function practiceSession(): PracticeStorage | undefined {
+	try {
+		return globalThis.sessionStorage;
+	} catch {
+		return undefined;
+	}
+}
+
 export function practiceAfterCompletion(
 	current: string[],
 	lesson: { id: string; lessonType: string },

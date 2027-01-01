@@ -8,10 +8,11 @@ Live Greek static site: [laptop.haroldpoi.dev](https://laptop.haroldpoi.dev/)
 
 ## What it includes
 
-- **Four interactive OS simulators** (`docs/SIMULATORS.md`): Windows 11 desktop (Start, taskbar, Quick Settings, windows, browser, Word/Excel drills), macOS (menu bar, Dock, Finder, Spotlight, traffic-light window controls vs. Cmd+Q), Android (plus Samsung One UI / Xiaomi skins), and iPhone (home screen, Control Center, Dynamic Island, Phone, Messages/Viber, Settings, Camera QR, App/Play Store).
-- **Guided tours and adaptive learning**: Interactive `guide` lessons with spotlight highlights, optional voice narration (`docs/guides/audio-workflow.md`), and "I know this" skip-ahead. Adaptive skill levels, helper insights (`/synergos`), stateless progress share/challenge links, and a sandbox playground.
-- **Scam & phishing drills**: 28 realistic Greek scenarios across email, SMS, Viber, and phone calls (`scam-spotter`) with per-signal explanations.
-- **Built for 65+ accessibility** (`docs/PEDAGOGY_65_PLUS.md`): Minimum 44x44px visible targets, no countdown timers or forced fullscreen, one-tap 25% global text zoom, platform-aware keyboard shortcuts (`Ctrl` vs. `Cmd`), gentle "Stuck?" prompts, and offline caching via service worker.
+- **Practice that fits the device.** A phone opens with tapping and scrolling, Viber, text size, email and suspicious messages. A computer-only lesson shows a short ungraded example and a public number to enter in the computer's lesson search. The number never transfers private progress. A narrow computer window keeps mouse and keyboard practice.
+- **Four interactive OS simulators.** Windows 11, macOS, Android and iPhone have working menus, settings, apps and feedback. SMS, Viber, email, payments, calls and government services use local examples. The assistant exercises model ChatGPT, Gemini, Google Assistant and Siri without calling an AI service or requesting microphone access. See [simulators](docs/SIMULATORS.md).
+- **Guidance and local progress.** Twenty guides include 177 steps. Short instructions and visual hints work without recordings. Learners can request or dismiss help and return to unfinished practice. See [the recording guide](docs/guides/RECORDING_GUIDE.md), [learner support](docs/audits/learner-support-research-2027-01-01.md) and the helper view at `/synergos`.
+- **Everyday safety.** Check senders, addresses, attachments, payment recipients and suspicious requests, including an apparently familiar voice. The recovery page at `/apates` explains what to do next.
+- **Designed for older learners.** Larger type, visible focus, touch alternatives, optional repetition and Ctrl/Cmd guidance follow [the pedagogical guide](docs/PEDAGOGY_65_PLUS.md). Automated checks do not replace testing with learners.
 - **Greek-first static build with archived English edition**: The default static build (`bun run build:static`) ships Greek pages only and stores progress in `localStorage` with no login required. The full English edition stays in the repo behind `EN_EDITION=1` (see `docs/decisions/greek-first.md` and `docs/STATIC_DEPLOYMENT.md`).
 - **Build-time lesson contracts**: Config parsers and `contracts.test.ts` validate all seeded lessons and theme renderers at build time.
 - **Admin panel & auth**: Username login with HMAC-signed session cookies (`SESSION_SECRET` required in production), rate-limited `/admin/login`, and per-user progress tracking when running in server mode.
@@ -42,7 +43,10 @@ bun run db:setup:local  # Push + seed local SQLite
 
 ### Tests & Checks
 
+After installing dependencies, run `bunx playwright install chromium` once. The full suite checks that Chromium starts before building the app. In a clean checkout, run `bun run db:setup:local` for the account-based tests. Keep test accounts in local SQLite.
+
 ```bash
+bun run test:browser # Check Chromium without running the suite
 bun run check        # Paraglide compile + svelte-check
 bun run lint         # Prettier + ESLint
 bun run test:unit    # Vitest unit & contract tests

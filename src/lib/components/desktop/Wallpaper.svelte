@@ -6,12 +6,26 @@
 	let { theme = 'bloom' } = $props<{ theme?: 'bloom' | 'dark' | 'sunset' }>();
 
 	const PALETTES = {
-		bloom: { sky: ['#0d56b3', '#4f9fe6', '#1b66c4'], petal: ['#d4efff', '#3f9bf5', '#0a3fae'] },
-		dark: { sky: ['#05070d', '#101a30', '#070b16'], petal: ['#7db8ff', '#1f5fd6', '#081a4f'] },
-		sunset: { sky: ['#4a2a63', '#c96f7d', '#7a3f6e'], petal: ['#ffe3bd', '#f08a6c', '#8a2f66'] }
+		bloom: {
+			sky: ['#1c5fae', '#8cc3ee', '#3a82cc'],
+			petal: ['#9fdcff', '#1f86f2', '#0537a8'],
+			edge: '#052a86'
+		},
+		dark: {
+			sky: ['#05070d', '#101a30', '#070b16'],
+			petal: ['#7db8ff', '#1f5fd6', '#081a4f'],
+			edge: '#02071a'
+		},
+		sunset: {
+			sky: ['#4a2a63', '#c96f7d', '#7a3f6e'],
+			petal: ['#ffe3bd', '#f08a6c', '#8a2f66'],
+			edge: '#5a1c4b'
+		}
 	};
 	const palette = $derived(PALETTES[theme as keyof typeof PALETTES]);
 	const uid = $props.id();
+
+	const PETAL = 'M0 40C-70-120-190-330-120-520-80-640 60-690 130-590 210-470 120-190 0 40Z';
 
 	// Back to front: long outer petals first, short bright ones on top.
 	const PETALS = [
@@ -40,8 +54,13 @@
 			<stop offset="1" stop-color={palette.petal[2]} />
 		</linearGradient>
 		<linearGradient id={`${uid}-fold`} x1="0" y1="0" x2="0" y2="1">
-			<stop offset="0" stop-color="#fff" stop-opacity=".6" />
-			<stop offset="1" stop-color="#fff" stop-opacity="0" />
+			<stop offset="0" stop-color="#fff" stop-opacity=".5" />
+			<stop offset=".75" stop-color="#fff" stop-opacity="0" />
+		</linearGradient>
+		<!-- petals sink into shadow where they meet, which gives the flower its depth -->
+		<linearGradient id={`${uid}-shade`} x1="0" y1="0" x2="0" y2="1">
+			<stop offset=".35" stop-color={palette.edge} stop-opacity="0" />
+			<stop offset="1" stop-color={palette.edge} stop-opacity=".85" />
 		</linearGradient>
 		<radialGradient id={`${uid}-glow`}>
 			<stop offset="0" stop-color={palette.petal[0]} stop-opacity=".55" />
@@ -52,14 +71,28 @@
 	<ellipse cx="800" cy="640" rx="760" ry="560" fill={`url(#${uid}-glow)`} />
 	{#each PETALS as petal, i (i)}
 		<g transform={`translate(800 900) rotate(${petal.angle}) scale(${petal.scale})`}>
+			<!-- a soft shadow on the petal behind, without an SVG filter (slow on old PCs) -->
+			{#each [26, 19, 12, 6] as width (width)}
+				<path
+					d={PETAL}
+					fill="none"
+					stroke={palette.edge}
+					stroke-width={width}
+					stroke-opacity=".045"
+				/>
+			{/each}
 			<path
-				d="M0 40C-70-120-190-330-120-520-80-640 60-690 130-590 210-470 120-190 0 40Z"
+				d={PETAL}
 				fill={`url(#${uid}-petal)`}
+				stroke={palette.edge}
+				stroke-width="1.5"
+				stroke-opacity=".3"
 			/>
 			<path
 				d="M0 40C-30-150-80-360-20-520 10-600 80-640 130-590 60-600 20-540 8-450-10-300 10-120 0 40Z"
 				fill={`url(#${uid}-fold)`}
 			/>
+			<path d={PETAL} fill={`url(#${uid}-shade)`} />
 		</g>
 	{/each}
 </svg>

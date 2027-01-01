@@ -13,7 +13,8 @@
 		"format": "prettier --write .",
 		"lint": "prettier --check . && eslint .",
 		"test:e2e": "playwright test",
-		"test": "bun run test:e2e && bun run test:unit -- --run",
+		"test:browser": "node scripts/check-test-browser.mjs",
+		"test": "bun run test:browser && bun run test:e2e && bun run test:unit --run",
 		"test:unit": "vitest",
 		"test:static-ids": "vitest run src/lib/content/stableIds.test.ts",
 		"test:english": "EN_EDITION=1 bun run test:unit --run && EN_EDITION=1 bun run build:static && EN_EDITION=1 E2E_STATIC=1 E2E_PORT=${E2E_PORT:-4174} bun run test:e2e -- e2e/english.test.ts && bun run check:static-locales",
@@ -28,6 +29,8 @@
 		"db:push:local": "TURSO_DATABASE_URL=\"\" TURSO_AUTH_TOKEN=\"\" drizzle-kit push --force",
 		"db:seed:local": "TURSO_DATABASE_URL=\"\" TURSO_AUTH_TOKEN=\"\" bun run scripts/seed-lessons.ts",
 		"db:setup:local": "bun run db:push:local && bun run db:seed:local",
+		"voice:prepare": "bun run scripts/prepare-recording.ts",
+		"voice:import": "bun run scripts/import-recordings.ts",
 		"content:audit": "bun run scripts/audit-content.ts"
 	},
 	"devDependencies": {

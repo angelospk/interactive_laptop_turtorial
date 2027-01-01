@@ -17,7 +17,6 @@
 		ShieldAlert,
 		UserRound
 	} from '@lucide/svelte';
-	import { reveal } from '$lib/actions/reveal';
 	import {
 		categoryTitle,
 		groupModulesForHome,
@@ -48,6 +47,9 @@
 	import { IS_STATIC_SITE } from '$lib/runtimeConfig';
 	import { localize } from '$lib/i18n/ui';
 	import { pickStarterLesson, splitGroupsForLevel } from '$lib/homeLevel';
+	import LessonFinder from '$lib/components/LessonFinder.svelte';
+	import PhoneStart from '$lib/components/PhoneStart.svelte';
+	import { phoneSurface } from '$lib/lessons/phoneSurface.svelte';
 
 	type HomeModule = { id: string; titleKey: string; descriptionKey: string | null };
 
@@ -56,6 +58,8 @@
 
 	// Get progress from server
 	let { data } = $props();
+	const screen = phoneSurface();
+	const phone = $derived(screen.platform);
 
 	const progress = $derived(
 		(IS_STATIC_SITE ? localProgress.progress : (data.progress ?? {})) as Record<
@@ -126,18 +130,23 @@
 			id: 'main-cta',
 			target: 'home-main-cta',
 			title: localize('Το επόμενο βήμα σου', 'Your next step'),
-			text: localize(
-				'Εδώ θα βρεις το μάθημα που σου προτείνουμε να ξεκινήσεις ή να συνεχίσεις. Πάτησέ το και θα πας κατευθείαν.',
-				'Here is the lesson we suggest you start or continue next. Tap it to go straight there.'
-			)
+			text: phone
+				? localize(
+						'Διαλέξτε μία σύντομη άσκηση για το κινητό σας. Για τα μαθήματα υπολογιστή θα δείτε πρώτα ένα παράδειγμα.',
+						'Choose a short phone exercise. Computer lessons start with a preview.'
+					)
+				: localize(
+						'Εδώ θα βρεις το μάθημα που σου προτείνουμε να ξεκινήσεις ή να συνεχίσεις. Πάτησέ το και θα πας κατευθείαν.',
+						'Here is the lesson we suggest you start or continue next. Tap it to go straight there.'
+					)
 		},
 		{
 			id: 'level-row',
 			target: 'home-level-row',
 			title: localize('Το επίπεδό σου', 'Your level'),
 			text: localize(
-				'Διαλέξτε πόσο εξοικειωμένοι είστε με τον υπολογιστή. Έτσι η σελίδα δείχνει πρώτα ό,τι σας χρειάζεται και κρύβει τα υπόλοιπα.',
-				'Choose how familiar you are with the computer. The page then shows what you need first and folds the rest away.'
+				'Διαλέξτε πόση καθοδήγηση θέλετε στις ασκήσεις. Μπορείτε να το αλλάξετε όποτε θέλετε.',
+				'Choose how much guidance you want during practice. You can change this at any time.'
 			)
 		},
 		{
@@ -214,19 +223,21 @@
 	let totalModuleCount = $derived((data.modules ?? []).length);
 	let starterLesson = $derived(
 		IS_STATIC_SITE && skillLevel === 'new'
-			? pickStarterLesson((data.lessons ?? []) as ResumeLesson[], progress, preferredDevice)
+			? resume.next && resume.last === resume.next && progress[resume.next.id]?.inProgress
+				? resume.next
+				: pickStarterLesson((data.lessons ?? []) as ResumeLesson[], progress, preferredDevice)
 			: null
 	);
 </script>
 
-<main bind:this={tourContainer} class="relative min-h-[100dvh] bg-desk">
+<main bind:this={tourContainer} class="relative min-h-[100dvh] bg-desk" class:phone-home={!!phone}>
 	<div class="mx-auto max-w-6xl px-4 py-4 sm:px-6 md:py-6">
 		<!-- Header -->
 		<header
 			class="mb-10 grid grid-cols-[repeat(auto-fit,minmax(min(100%,10.5rem),1fr))] items-center gap-2 sm:flex sm:flex-wrap lg:mb-12 lg:justify-between lg:gap-4"
 		>
 			<div class="contents lg:flex lg:items-center lg:gap-2">
-				{#if !(IS_STATIC_SITE && skillLevel === 'new')}
+				{#if !phone && !(IS_STATIC_SITE && skillLevel === 'new')}
 					<Button
 						variant="ghost"
 						href={resolve('/library')}
@@ -243,9 +254,11 @@
 					data-testid="open-site-tour"
 				>
 					<HelpCircle class="size-5 text-muted-foreground" strokeWidth={1.75} />
-					{localize('Πώς λειτουργεί η σελίδα', 'How this page works')}
+					{phone
+						? localize('Βοήθεια', 'Help')
+						: localize('Πώς λειτουργεί η σελίδα', 'How this page works')}
 				</Button>
-				{#if data.user || IS_STATIC_SITE}
+				{#if !phone && (data.user || IS_STATIC_SITE)}
 					<Button
 						variant="ghost"
 						href={resolve('/synergos')}
@@ -259,7 +272,7 @@
 			</div>
 			<div class="contents lg:flex lg:items-center lg:gap-3">
 				<div class="col-span-full grid sm:block" data-wizard-target="home-text-size">
-					<TextSizeToggle />
+					<TextSizeToggle compact={!!phone} />
 				</div>
 				<LanguageToggle />
 				{#if data.user}
@@ -267,21 +280,51 @@
 				{/if}
 			</div>
 		</header>
+		{#if IS_STATIC_SITE && localProgress.storageUnavailable}
+			<p
+				role="status"
+				class="mb-5 rounded-xl border border-amber-500 bg-amber-50 p-4 text-lg text-amber-950"
+			>
+				{localize(
+					'Μπορείτε να κάνετε εξάσκηση. Η συσκευή δεν αποθηκεύει την πρόοδό σας. Αν κλείσετε ή ανανεώσετε τη σελίδα, μπορεί να χαθεί.',
+					'You can practise here. Your progress could be lost when you close or reload this page because browser storage is unavailable.'
+				)}
+			</p>
+		{/if}
 
 		<!-- Hero -->
-		<div data-reveal use:reveal>
+		<div>
 			<section class="mb-8 flex flex-wrap items-end justify-between gap-x-8 gap-y-3">
 				<div>
-					<h1 class="text-4xl leading-[1.1] font-semibold text-foreground sm:text-5xl">
+					<h1 class="text-3xl leading-tight font-semibold text-foreground sm:text-4xl">
 						{messages.app_title()}
 					</h1>
-					<p
-						class="mt-3 text-lg text-muted-foreground sm:text-xl"
-						class:invisible={pendingHydration}
-					>
-						{messages[subtitleKey]?.() ?? messages.app_subtitle()}
-					</p>
+					{#if !phone}
+						<p
+							class="mt-3 text-lg text-muted-foreground sm:text-xl"
+							class:invisible={pendingHydration}
+						>
+							{messages[subtitleKey]?.() ?? messages.app_subtitle()}
+						</p>
+					{:else}
+						<button
+							type="button"
+							class="inline-flex min-h-12 items-center gap-2 text-base font-medium text-brand underline underline-offset-4"
+							onclick={() => (changeDeviceOpen = true)}
+						>
+							{localize('Μαθήματα για', 'Lessons for')}
+							{DEVICE_META[phone].label} · {localize('Αλλαγή', 'Change')}
+						</button>
+					{/if}
 				</div>
+				{#if deviceMeta && !phone}
+					<Button
+						variant="outline"
+						onclick={() => (changeDeviceOpen = true)}
+						class="key h-auto min-h-12 px-4 text-base whitespace-normal"
+						>{messages.change_device()}</Button
+					>
+				{/if}
 				{#if data.user}
 					<!-- On a shared computer this says whose lessons these are. -->
 					<p class="flex items-center gap-2 text-base text-foreground">
@@ -390,13 +433,6 @@
 						<h2 class="text-xl leading-7 font-semibold text-foreground">
 							{messages.for_your_device()} · {deviceMeta.label}
 						</h2>
-						<Button
-							variant="outline"
-							onclick={() => (changeDeviceOpen = true)}
-							class="key h-11 px-4 text-base lg:mt-4"
-						>
-							{messages.change_device()}
-						</Button>
 					</div>
 					{#if deviceModules.length}
 						<div class="grid grid-cols-1 gap-4 md:grid-cols-2">
@@ -435,8 +471,16 @@
 		{/snippet}
 
 		<div class={pendingHydration ? 'invisible' : ''}>
-			<div data-wizard-target="home-main-cta" data-reveal use:reveal>
-				{#if IS_STATIC_SITE && skillLevel === 'new' && starterLesson}
+			<div data-wizard-target="home-main-cta">
+				{#if phone}
+					<PhoneStart
+						lessons={data.lessons}
+						platform={phone}
+						{progress}
+						last={resume.last}
+						{lessonTitle}
+					/>
+				{:else if IS_STATIC_SITE && skillLevel === 'new' && starterLesson}
 					<StarterCard
 						lesson={starterLesson}
 						title={lessonTitle(starterLesson)}
@@ -459,6 +503,14 @@
 					<LevelUpBanner offer={levelUpOffer} onAccepted={() => (levelUpAccepted = true)} />
 				</div>
 			{/if}
+
+			<LessonFinder
+				lessons={data.lessons}
+				device={phone ?? preferredDevice}
+				onPhone={!!phone}
+				{lessonTitle}
+				deviceNames={DEVICE_META}
+			/>
 
 			{#if IS_STATIC_SITE}
 				<div
@@ -484,7 +536,7 @@
 					</Button>
 				</div>
 
-				{#if skillLevel === 'familiar'}
+				{#if !phone && skillLevel === 'familiar'}
 					<nav aria-label={localize('Γρήγοροι σύνδεσμοι', 'Quick links')} class="mt-4">
 						<ul class="flex flex-wrap items-center gap-x-4 gap-y-1">
 							<li>
@@ -507,9 +559,23 @@
 				{/if}
 			{/if}
 
+			{#if phone}
+				<nav
+					aria-label={localize('Επιλογές και βοήθεια', 'Options and help')}
+					class="mt-4 flex flex-wrap items-center gap-2"
+				>
+					<a href={resolve('/library')} class={quickLinkClass}
+						>{localize('Βιβλιοθήκη', 'Library')}</a
+					>
+					<a href={resolve('/synergos')} class={quickLinkClass} data-wizard-target="home-synergos">
+						{localize('Για τον βοηθό μου', 'For my helper')}
+					</a>
+				</nav>
+			{/if}
+
 			<div class="mt-4 divide-y divide-hairline" data-wizard-target="home-modules">
-				{#if IS_STATIC_SITE && skillLevel === 'new'}
-					<section class={sectionClass}>
+				{#if phone || (IS_STATIC_SITE && skillLevel === 'new')}
+					<section class="py-6">
 						<details class="rounded-[14px] border border-hairline bg-card">
 							<summary
 								class="flex min-h-14 cursor-pointer items-center justify-between gap-4 px-5 py-4 text-lg font-medium text-foreground focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-brand"
@@ -557,7 +623,7 @@
 					{@render groupSections(openGroups)}
 
 					{#if foldedGroups.length}
-						<section class={sectionClass}>
+						<section class="py-6">
 							<details class="rounded-[14px] border border-hairline bg-card">
 								<summary
 									class="flex min-h-14 cursor-pointer items-center justify-between gap-4 px-5 py-4 text-lg font-medium text-foreground focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-brand"
@@ -649,8 +715,28 @@
 
 <!-- Change-device modal, opened from the "Για τη συσκευή σου" chip -->
 {#if data.user || IS_STATIC_SITE}
-	<DeviceOnboarding bind:open={changeDeviceOpen} currentDevice={preferredDevice} dismissable />
+	<DeviceOnboarding
+		bind:open={changeDeviceOpen}
+		currentDevice={phone ?? preferredDevice}
+		phoneOnly={!!phone}
+		dismissable
+	/>
 {/if}
 {#if IS_STATIC_SITE}
 	<SkillLevelDialog bind:open={skillDialogOpen} />
 {/if}
+
+<style>
+	.phone-home header {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: space-between;
+		margin-bottom: 0.75rem;
+	}
+	.phone-home h1 {
+		font-size: clamp(1.45rem, 7vw, 2rem);
+	}
+	.phone-home section:has(h1) {
+		margin-bottom: 0.5rem;
+	}
+</style>

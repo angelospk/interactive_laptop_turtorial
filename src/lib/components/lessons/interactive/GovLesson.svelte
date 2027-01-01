@@ -6,6 +6,7 @@
 	import { checkGoalMatch } from '$lib/lessons/goalHandlers';
 	import { isValidGoalId, type GoalId } from '$lib/lessons/goals';
 	import { parseGovSimConfig } from '$lib/lessons/govSim';
+	import { getPracticeFeedback } from '$lib/lessons/practiceFeedback';
 	import { localize } from '$lib/i18n/ui';
 
 	/**
@@ -22,13 +23,14 @@
 
 	let { lesson, onComplete, onBack }: Props = $props();
 
-	const config = parseGovSimConfig(lesson.config);
-	const goalConfig = config as unknown as Record<string, unknown>;
+	const config = $derived(parseGovSimConfig(lesson.config));
+	const goalConfig = $derived(config as unknown as Record<string, unknown>);
 
+	const feedback = getPracticeFeedback();
 	let wrongTaps = $state(0);
 	let showHint = $state(false);
 	let done = $state(false);
-	let feedback = $state('');
+	let statusMessage = $state('');
 
 	let completeTimer: ReturnType<typeof setTimeout> | undefined;
 	onDestroy(() => clearTimeout(completeTimer));
@@ -39,16 +41,17 @@
 
 	function succeed() {
 		done = true;
-		feedback =
+		statusMessage =
 			config.successMessage ?? localize('Μπράβο! Τα καταφέρατε.', 'Well done! You did it.');
 		clearTimeout(completeTimer);
 		completeTimer = setTimeout(() => onComplete(scoreFor(wrongTaps)), 900);
 	}
 
 	function miss(message: string) {
+		feedback.miss();
 		wrongTaps += 1;
-		feedback = message;
-		if (wrongTaps >= 2) showHint = true;
+		statusMessage = message;
+		if (message && wrongTaps >= 2) showHint = true;
 	}
 
 	/** Single entry point for every event GovGrApp emits. */
@@ -65,13 +68,9 @@
 		}
 
 		// Contextual, gentle misses per screen.
-		if (action === 'gov-login' && !data.success) {
-			miss(
-				localize(
-					'Συμπληρώστε και τα δύο πεδία (Όνομα χρήστη και Κωδικός) και πατήστε «Σύνδεση».',
-					'Fill in both fields (Username and Password) and press "Sign in".'
-				)
-			);
+		if (action === 'gov-login' || action === 'gov-authorization-incomplete') {
+			// The field already shows the specific correction.
+			miss('');
 		} else if (action === 'gov-service-selected') {
 			miss(
 				localize(
@@ -79,42 +78,33 @@
 					'That is not the right service. Check the title again and choose the correct one.'
 				)
 			);
-		} else if (action === 'gov-authorize') {
-			miss(
-				localize(
-					'Σχεδόν! Ελέγξτε ότι συμπληρώσατε σωστά το Ονοματεπώνυμο και το ΑΦΜ.',
-					'Almost! Check that you filled in the full name and tax number (AFM) correctly.'
-				)
-			);
 		}
 	}
 </script>
 
 <LessonTemplate {lesson} {onBack}>
-	<!-- The portal takes the height left over, not a fixed 560px. -->
-	<div class="flex h-full min-h-0 flex-col items-center gap-4 py-2">
-		<p class="max-w-xl text-center text-lg font-semibold text-foreground">{config.prompt}</p>
+	<div class="flex flex-col items-center gap-3 py-2">
+		<p class="max-w-xl text-center text-lg font-semibold text-foreground">
+			{config.prompt}
+		</p>
 
-		<div
-			class="min-h-[30rem] w-full max-w-3xl flex-1 overflow-hidden rounded-xl border border-slate-200 shadow-sm"
-		>
-			<div class="h-full">
-				<GovGrApp {config} onEvent={dispatch} {done} />
-			</div>
+		<div class="w-full max-w-3xl overflow-hidden rounded-xl border border-slate-200 shadow-sm">
+			<GovGrApp {config} onEvent={dispatch} {done} />
 		</div>
 
 		<p
-			class="min-h-[1.75rem] max-w-xl text-center text-base font-medium"
-			class:text-emerald-600={done}
-			class:text-amber-700={!done && feedback}
+			class={[
+				'min-h-[1.75rem] max-w-xl text-center text-base font-medium',
+				done ? 'text-emerald-700' : 'text-amber-800'
+			]}
 			role="status"
 			aria-live="polite"
 		>
-			{feedback}
+			{statusMessage}
 		</p>
 
 		{#if showHint && !done && config.hint}
-			<p class="max-w-xl text-center text-sm text-muted-foreground">{config.hint}</p>
+			<p class="max-w-xl text-center text-base text-muted-foreground">{config.hint}</p>
 		{/if}
 	</div>
 </LessonTemplate>

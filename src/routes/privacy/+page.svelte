@@ -66,8 +66,8 @@
 				</h2>
 				<p class="mt-3">
 					{localize(
-						'Η πρόοδος των μαθημάτων, η επιλογή συσκευής, το επίπεδο εξοικείωσης, το προαιρετικό μικρό όνομα που πληκτρολογείτε για κοινοποίηση πρόκλησης, το μέγεθος γραμμάτων και η σίγαση του οδηγού αποθηκεύονται τοπικά στον φυλλομετρητή σας (localStorage). Εκεί μένουν και οι σελίδες που έχετε ανοίξει πρόσφατα, για να δουλεύει η λίστα «Εκτός σύνδεσης». Αυτά τα στοιχεία δεν αποστέλλονται σε εμάς. Αν επιλέξετε να μοιραστείτε έναν σύνδεσμο πρόκλησης, ο ίδιος ο σύνδεσμος περιέχει το μάθημα, το σκορ, τον χρόνο και το μικρό όνομα (αν το γράψατε).',
-						'Lesson progress, device choice, skill level, the optional first name typed for sharing a challenge, text size and guide mute setting are stored locally in your browser (localStorage). Recently opened pages are kept there too, so the offline list works. This data is not sent to us. If you choose to share a challenge link, the link itself carries the lesson, score, time and first name (if you entered one).'
+						'Η πρόοδος (ποια άσκηση άρχισε, αν ζητήσατε βοήθεια και ποιες ασκήσεις τελειώσατε), η επιλογή συσκευής, το επίπεδο εξοικείωσης, το προαιρετικό μικρό όνομα που πληκτρολογείτε για κοινοποίηση πρόκλησης, το μέγεθος γραμμάτων και η σίγαση του οδηγού αποθηκεύονται τοπικά στον φυλλομετρητή σας (localStorage). Εκεί μένουν και οι σελίδες που έχετε ανοίξει πρόσφατα, για να δουλεύει η λίστα «Εκτός σύνδεσης». Αυτά τα στοιχεία δεν αποστέλλονται σε εμάς. Αν επιλέξετε να μοιραστείτε έναν σύνδεσμο πρόκλησης, ο ίδιος ο σύνδεσμος περιέχει το μάθημα, το σκορ, τον χρόνο και το μικρό όνομα (αν το γράψατε).',
+						'Lesson progress (including the exercise you started and whether you asked for help), device choice, skill level, the optional first name typed for sharing a challenge, text size and guide mute setting are stored locally in your browser (localStorage). Recently opened pages are kept there too, so the offline list works. This data is not sent to us. If you choose to share a challenge link, the link itself carries the lesson, score, time and first name (if you entered one).'
 					)}
 				</p>
 			</section>

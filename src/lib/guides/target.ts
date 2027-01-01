@@ -12,10 +12,41 @@ export function findTarget(
 	attribute: TargetAttribute = 'data-guide'
 ): HTMLElement | null {
 	for (const el of root.querySelectorAll<HTMLElement>(`[${attribute}="${target}"]`)) {
+		if (el.closest('[inert], [hidden], [aria-hidden="true"]')) continue;
 		const r = el.getBoundingClientRect();
-		if (r.width > 0 || r.height > 0) return el;
+		if (r.width > 0 && r.height > 0 && getComputedStyle(el).visibility === 'visible') return el;
 	}
 	return null;
+}
+
+// Reveal only the new step inside the demo. scrollIntoView() on the whole
+// document can hide the caption or move the learner's page while they read.
+export function revealGuideTarget(el: HTMLElement, root: HTMLElement) {
+	for (let panel = el.parentElement; panel && panel !== root; panel = panel.parentElement) {
+		if (panel.scrollHeight <= panel.clientHeight && panel.scrollWidth <= panel.clientWidth)
+			continue;
+		const style = getComputedStyle(panel);
+		const item = el.getBoundingClientRect();
+		const viewport = panel.getBoundingClientRect();
+		const offset = (start: number, size: number, room: number) => {
+			if (start < 0 || size >= room) return start;
+			return Math.max(0, start + size - room);
+		};
+		if (['auto', 'scroll'].includes(style.overflowY)) {
+			panel.scrollTop += offset(
+				item.top - viewport.top - panel.clientTop,
+				item.height,
+				panel.clientHeight
+			);
+		}
+		if (['auto', 'scroll'].includes(style.overflowX)) {
+			panel.scrollLeft += offset(
+				item.left - viewport.left - panel.clientLeft,
+				item.width,
+				panel.clientWidth
+			);
+		}
+	}
 }
 
 /**

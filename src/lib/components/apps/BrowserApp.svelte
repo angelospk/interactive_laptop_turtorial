@@ -1,5 +1,7 @@
 <script lang="ts">
-	import { onDestroy } from 'svelte';
+	import { onDestroy, untrack } from 'svelte';
+	import { getPracticeFeedback } from '$lib/lessons/practiceFeedback';
+	import { samePracticeSite } from '$lib/lessons/practiceSite';
 	import { Button } from '$lib/components/ui/button';
 	import {
 		Globe,
@@ -21,27 +23,36 @@
 		Send,
 		Newspaper,
 		Landmark,
-		Cloud,
-		Mic,
 		MoreVertical,
-		Settings
+		Settings,
+		Bot,
+		BookOpen,
+		CircleCheck,
+		CloudRain,
+		Sun,
+		TriangleAlert
 	} from 'lucide-svelte';
 	import { toast } from 'svelte-sonner';
 	import * as m from '$lib/paraglide/messages.js';
 	import { matchesShortcut, shortcutSteps, type LearnerDevice } from '$lib/lessons/shortcuts';
-	import { classifyBrowserUrl, isAiSite } from './browserNavigation';
+	import { classifyBrowserUrl } from './browserNavigation';
 	import { getPasswordStrength } from './browserBanking';
 	import { localize } from '$lib/i18n/ui';
 
 	let {
+		guideTarget,
 		config = {},
 		onAction,
 		device = null,
 		active = true
 	} = $props<{
+		guideTarget?: string | null;
 		config?: {
 			initialTabs?: string[];
 			goal?: string;
+			targetUrl?: string;
+			targetChoice?: string;
+			targetQueryTerms?: string[];
 			targetFilename?: string;
 			/** A guide walks through every control at once: download, zoom and find all show. */
 			guideShowcase?: boolean;
@@ -53,6 +64,15 @@
 		active?: boolean;
 	}>();
 
+	/** One character in, one out, so places in the text stay the same. «ς» counts as «σ». */
+	const fold = (text: string) =>
+		text
+			.split('')
+			.map((c) => c.normalize('NFD')[0].toLowerCase().replace('ς', 'σ')[0])
+			.join('');
+
+	const feedback = getPracticeFeedback();
+	const goal = $derived(active ? config.goal : undefined);
 	type Tab = {
 		id: number;
 		title: string;
@@ -95,46 +115,37 @@
 	let searchBarInput = $state('');
 	let bookmarkedSites = $state<string[]>([]);
 
+	/** The Google query behind an address: «search?q=καιρός», or words typed in the address bar. */
+	const queryOf = (url: string) =>
+		url.startsWith('search?q=') ? url.slice('search?q='.length) : isGoogleHome(url) ? '' : url;
+	const isGoogleHome = (url: string) =>
+		['', 'home', 'search'].includes(url) || /^(https?:\/\/)?(www\.)?google\.(com|gr)\/?$/.test(url);
+	/** What the address bar shows for a page. */
+	const displayUrl = (url: string) =>
+		url === 'home' ? '' : url.startsWith('search?q=') ? `google.com/${url}` : url;
+
+	/** The simulated page for an address. A Google search is always on a secure page. */
+	function resolvePage(url: string) {
+		const page = classifyBrowserUrl(url);
+		if (page.type === 'search' && url.startsWith('search?q=')) {
+			return { ...page, title: `${queryOf(url)} - Google`, isSecure: true };
+		}
+		return page;
+	}
+
 	// Initialize from config
 	$effect(() => {
 		if (config.initialTabs && config.initialTabs.length > 0) {
 			// Map string URLs to tab objects
-			tabs = config.initialTabs.map((url: string, index: number) => {
-				let type: Tab['type'] = 'search';
-				let title = url;
-
-				// AI first: gemini.google.com is the assistant, not a Google search.
-				if (isAiSite(url)) {
-					type = 'ai';
-					title = 'AI Assistant';
-				} else if (url === 'home') {
-					type = 'home';
-					title = localize('Αρχική', 'Home');
-				} else if (url.includes('news')) {
-					type = 'news';
-					title = localize('Ειδήσεις', 'News');
-				} else if (url.includes('gov')) {
-					type = 'gov';
-					title = 'Gov.gr';
-				} else if (url.includes('bank')) {
-					type = 'banking';
-					title = 'e-Banking';
-				} else if (url.includes('search') || url.includes('google')) {
-					type = 'search';
-					title = 'Google';
-				}
-
-				return {
-					id: index + 1,
-					title,
-					url,
-					type,
-					isSecure: true,
-					stack: [url],
-					stackIndex: 0
-				};
-			});
+			tabs = config.initialTabs.map((url: string, index: number) => ({
+				id: index + 1,
+				url,
+				...resolvePage(url),
+				stack: [url],
+				stackIndex: 0
+			}));
 			activeTabId = 1;
+			showAddress(config.initialTabs[0]);
 		}
 	});
 
@@ -149,13 +160,25 @@
 	let showCookieBanner = $state(false);
 
 	// Banking State
-	let bankState = $state<'login' | 'dashboard' | 'transfer_success'>('login');
+	let bankState = $state<'login' | 'dashboard' | 'review' | 'transfer_success'>('login');
+	$effect(() => {
+		// In the lesson guide only, a skipped login can show the fictional
+		// transfer form. It must not be reported as a successful login.
+		if (guideTarget === 'bank-transfer' && untrack(() => bankState === 'login')) {
+			bankState = 'dashboard';
+		}
+	});
+	const demoUser = 'demo';
+	const demoPassword = 'Kalimera7!';
+	const demoRecipient = localize('Μαρία Παπαδοπούλου', 'Maria Papadopoulou');
+	const demoIban = 'GR1234567890';
+	let bankNotice = $state('');
 	let bankUsername = $state('');
 	let bankPassword = $state('');
 	let bankBalance = $state(1250.5);
 	let bankRecipient = $state('');
 	let bankIBAN = $state('');
-	let bankTransferAmount = $state('');
+	let bankTransferAmount = $state<number | undefined>();
 	let bankPasswordStrength = $derived(getPasswordStrength(bankPassword));
 
 	// Gov State
@@ -165,6 +188,12 @@
 	let govText = $state('');
 
 	let activeTab = $derived(tabs.find((t) => t.id === activeTabId) || tabs[0]);
+
+	/** Puts a page's address and search words in their fields. */
+	function showAddress(url: string) {
+		addressBarInput = displayUrl(url);
+		searchBarInput = classifyBrowserUrl(url).type === 'search' ? queryOf(url) : '';
+	}
 
 	function addTab() {
 		const newId = Math.max(...tabs.map((t) => t.id)) + 1;
@@ -195,12 +224,13 @@
 		const index = tabs.findIndex((t) => t.id === id);
 		tabs = tabs.filter((t) => t.id !== id);
 		if (activeTabId === id) {
-			activeTabId = tabs[Math.max(0, index - 1)].id;
+			const next = tabs[Math.max(0, index - 1)];
+			activeTabId = next.id;
+			showAddress(next.url);
+			showCookieBanner = false;
 		}
 		onAction('close-tab');
 	}
-
-	const classify = classifyBrowserUrl;
 
 	// Fake loading progress bar (purely visual)
 	let isLoading = $state(false);
@@ -242,19 +272,18 @@
 
 	function navigate(url: string) {
 		showCookieBanner = false; // Reset cookie banner
-		const { type, title, isSecure } = classify(url);
+		openPanel = null;
+		clearFind();
+		const { type, title, isSecure } = resolvePage(url);
 
 		if (type === 'news') {
-			// Show cookie banner for news site
-			scheduleUiTimer(() => {
-				if (activeTab.type === 'news') showCookieBanner = true;
-			}, 1000);
+			showCookieBanner = true;
 		} else if (type === 'banking') {
 			// Reset bank state if navigating freshly
-			if (activeTab.type !== 'banking') {
+			if (activeTab.type !== 'banking' || activeTab.url !== url) {
 				bankState = 'login';
-				bankUsername = '';
-				bankPassword = '';
+				bankUsername = bankPassword = bankRecipient = bankIBAN = bankNotice = '';
+				bankTransferAmount = undefined;
 			}
 		}
 
@@ -271,6 +300,9 @@
 			tab.stack.push(url);
 			tab.stackIndex = tab.stack.length - 1;
 		}
+		showAddress(url);
+		if (type === 'gov') govState = 'home';
+		openArticle = null;
 
 		// Add to history if it's a real page
 		if (type !== 'home' && type !== 'history') {
@@ -295,19 +327,21 @@
 
 	function applyStackUrl(tab: Tab, url: string) {
 		showCookieBanner = false;
+		openPanel = null;
+		openArticle = null;
+		clearFind();
+		showAddress(url);
 		if (url === '') {
 			tab.url = '';
 			tab.type = 'home';
 			tab.title = localize('Νέα καρτέλα', 'New tab');
 			tab.isSecure = true;
-			addressBarInput = '';
 		} else {
-			const { type, title, isSecure } = classify(url);
+			const { type, title, isSecure } = resolvePage(url);
 			tab.url = url;
 			tab.type = type;
 			tab.title = title;
 			tab.isSecure = isSecure;
-			addressBarInput = url === 'home' ? '' : url;
 		}
 		startLoading();
 	}
@@ -334,21 +368,73 @@
 		scheduleUiTimer(() => (refreshSpinning = false), 650);
 	}
 
-	// Visual-only three-dot menu
-	let showMoreMenu = $state(false);
+	/** The open box under the toolbar: page safety, menu, or one of the menu's lists. */
+	let openPanel = $state<'site' | 'menu' | 'downloads' | 'bookmarks' | null>(null);
+	const togglePanel = (panel: 'site' | 'menu') =>
+		(openPanel =
+			openPanel && openPanel !== 'site' && panel === 'menu'
+				? null
+				: openPanel === panel
+					? null
+					: panel);
+	let downloads = $state<string[]>([]);
+
+	const MENU = [
+		{ label: localize('Νέα καρτέλα', 'New tab'), icon: Plus, run: addTab },
+		{ label: localize('Ανανέωση σελίδας', 'Reload page'), icon: RefreshCw, run: handleRefresh },
+		{ label: localize('Ιστορικό', 'History'), icon: History, run: openHistory },
+		{
+			label: localize('Λήψεις', 'Downloads'),
+			icon: Download,
+			run: () => (openPanel = 'downloads')
+		},
+		{
+			label: localize('Αγαπημένα', 'Bookmarks'),
+			icon: Star,
+			run: () => (openPanel = 'bookmarks')
+		},
+		{
+			label: localize('Ρυθμίσεις', 'Settings'),
+			icon: Settings,
+			run: () => navigate('settings')
+		}
+	];
+
+	function openAddress() {
+		const typed = addressBarInput.trim();
+		if (!typed) return;
+		// Enter on the address already shown opens the same page again.
+		if (goal && config.targetUrl) {
+			if (samePracticeSite(typed, config.targetUrl)) feedback.progress();
+			else feedback.miss();
+		}
+		if (typed === displayUrl(activeTab.url)) navigate(activeTab.url);
+		// A phone keyboard starts with a capital: «Gov.gr» is the same address.
+		else navigate(/\s/.test(typed) ? typed : typed.toLowerCase());
+	}
 
 	function handleSearch() {
-		if (searchBarInput.trim()) {
-			onAction('search', { query: searchBarInput });
-			navigate('search?q=' + searchBarInput);
+		const query = searchBarInput.trim();
+		if (!query) {
+			searchHint = true;
+			return;
 		}
+		searchHint = false;
+		if (goal === 'search-query' && !queryReady) feedback.miss();
+		onAction('search', { query });
+		navigate('search?q=' + query);
 	}
+	/** The learner pressed search with nothing typed. */
+	let searchHint = $state(false);
 
 	function switchTab(id: number) {
 		activeTabId = id;
 		const tab = tabs.find((t) => t.id === id);
 		if (tab) {
-			addressBarInput = tab.url === 'home' ? '' : tab.url;
+			showAddress(tab.url);
+			openPanel = null;
+			openArticle = null;
+			clearFind();
 			// Re-evaluate cookie banner visibility based on tab type (simplified: only show on fresh nav for now)
 			showCookieBanner = false;
 		}
@@ -356,7 +442,17 @@
 	}
 
 	function bookmarkSite() {
-		if (activeTab.url && !bookmarkedSites.includes(activeTab.url)) {
+		if (!activeTab.url) {
+			toast.info(
+				localize(
+					'Ανοίξτε πρώτα μια σελίδα και μετά πατήστε το αστέρι.',
+					'Open a page first, then press the star.'
+				)
+			);
+		} else if (bookmarkedSites.includes(activeTab.url)) {
+			bookmarkedSites = bookmarkedSites.filter((url) => url !== activeTab.url);
+			toast.info(localize('Αφαιρέθηκε από τα Αγαπημένα.', 'Removed from bookmarks.'));
+		} else {
 			bookmarkedSites.push(activeTab.url);
 			toast.success(localize('Προστέθηκε στα Αγαπημένα!', 'Added to bookmarks!'));
 			onAction('bookmark', { url: activeTab.url });
@@ -370,49 +466,84 @@
 
 	// Cookie Actions
 	function acceptCookies() {
+		if (goal === 'handle-cookies' && config.targetChoice === 'reject') {
+			feedback.miss();
+			toast.info(
+				localize(
+					'Στην άσκηση κρατάμε μόνο τα αναγκαία cookies. Πατήστε Απόρριψη.',
+					'For this exercise keep only necessary cookies. Choose Reject.'
+				)
+			);
+			return;
+		}
 		showCookieBanner = false;
-		toast.success('Cookies Accepted');
+		toast.success(localize('Δεχτήκατε τα cookies.', 'You accepted the cookies.'));
 		onAction('cookie-choice', { choice: 'accept' });
 	}
 
 	function rejectCookies() {
 		showCookieBanner = false;
-		toast.success('Cookies Rejected');
+		toast.success(localize('Απορρίψατε τα cookies.', 'You rejected the cookies.'));
 		onAction('cookie-choice', { choice: 'reject' });
 	}
 
 	// Banking Actions
-	function loginBank() {
-		if (bankPasswordStrength === 'strong') {
-			bankState = 'dashboard';
-			toast.success(m.login_success ? m.login_success() : 'Login Success');
-			onAction('bank-login', { success: true, strength: 'strong' });
-		} else {
-			toast.error(m.bank_password_weak ? m.bank_password_weak() : 'Weak Password');
-			onAction('bank-login', { success: false, strength: bankPasswordStrength });
-		}
-	}
 
-	function transferMoney() {
-		if (!bankRecipient || !bankTransferAmount) {
-			toast.error('Please fill all fields');
+	function loginBank() {
+		if (bankUsername.trim() !== demoUser || bankPassword !== demoPassword) {
+			bankNotice = localize(
+				'Γράψτε μόνο τα στοιχεία της άσκησης ή πατήστε «Συμπλήρωση παραδείγματος».',
+				'Use only the practice details, or tap Fill example.'
+			);
+			if (goal) feedback.miss();
+			onAction('bank-login', { success: false, strength: bankPasswordStrength });
 			return;
 		}
-		bankState = 'transfer_success';
-		bankBalance -= parseFloat(bankTransferAmount);
-		onAction('bank-transfer', { amount: bankTransferAmount, recipient: bankRecipient });
+		bankState = 'dashboard';
+		bankPassword = bankNotice = '';
+		if (goal) feedback.progress();
+		onAction('bank-login', { success: true, strength: 'strong' });
 	}
-
+	const recipientOK = $derived(fold(bankRecipient.trim()) === fold(demoRecipient));
+	const ibanOK = $derived(bankIBAN.replace(/\s/g, '').toUpperCase() === demoIban);
+	function reviewTransfer() {
+		if (!recipientOK || !ibanOK || bankTransferAmount !== 50) {
+			bankNotice = localize(
+				'Ελέγξτε το όνομα, το δοκιμαστικό IBAN και το ποσό των 50 €. Χρησιμοποιήστε τα στοιχεία του παραδείγματος.',
+				'Check the name, practice IBAN and €50 amount against the example.'
+			);
+			if (goal) feedback.miss();
+			return;
+		}
+		bankState = 'review';
+		bankNotice = '';
+		if (goal) feedback.progress();
+	}
+	function transferMoney() {
+		if (bankState !== 'review' || bankTransferAmount !== 50 || !ibanOK || !recipientOK) return;
+		bankState = 'transfer_success';
+		bankBalance -= bankTransferAmount;
+		onAction('bank-transfer', { amount: bankTransferAmount, recipient: demoRecipient });
+	}
 	// Gov Actions
+	/** Shown under the list, or under the field that is missing. */
+	let govNotice = $state('');
+
 	function openGovForm() {
+		govNotice = '';
 		govState = 'form';
+		if (goal === 'gov-service') feedback.progress();
 	}
 
 	function submitGovForm() {
-		if (!govName || !govAFM) {
-			toast.error('Please fill all fields');
+		if (!govName.trim() || !/^\d{9}$/.test(govAFM.trim())) {
+			if (goal === 'gov-service') feedback.miss();
+			govNotice = !govName.trim()
+				? localize('Συμπληρώστε το ονοματεπώνυμο.', 'Fill in your full name.')
+				: localize('Γράψτε το δοκιμαστικό ΑΦΜ με 9 ψηφία.', 'Fill in your tax number (AFM).');
 			return;
 		}
+		govNotice = '';
 		govState = 'success';
 		onAction('gov-submit', { name: govName, afm: govAFM });
 	}
@@ -431,7 +562,9 @@
 	]);
 
 	function handleDownload() {
-		onAction('download-file', { filename: config.targetFilename || 'document.pdf' });
+		const filename = config.targetFilename || 'document.pdf';
+		if (!downloads.includes(filename)) downloads.push(filename);
+		onAction('download-file', { filename });
 		toast.success(localize('Λήψη ξεκίνησε!', 'Download started!'));
 	}
 
@@ -457,6 +590,7 @@
 	// work — and the real browser must not zoom or open its own find bar instead.
 	function handleShortcut(e: KeyboardEvent) {
 		if (!active) return;
+		if (e.key === 'Escape') openPanel = null;
 		const pressed = (action: string) =>
 			matchesShortcut(e, shortcutSteps([action], device)[0].keys, device);
 		if (showZoom && (pressed('zoom-in') || pressed('zoom-out'))) {
@@ -472,114 +606,670 @@
 	/** How often the last searched word appears in the page; null before any search. */
 	let findMatches = $state<number | null>(null);
 
-	function handleFindOnPage() {
-		const term = findBarInput.trim().toLocaleLowerCase('el');
-		if (term) {
-			const text = (pageContent?.textContent ?? '').toLocaleLowerCase('el');
-			findMatches = text.split(term).length - 1;
-			onAction('find-on-page', { term: findBarInput });
+	function clearFind() {
+		findMatches = null;
+		CSS.highlights?.delete('browser-find');
+	}
+	onDestroy(() => {
+		if (typeof CSS !== 'undefined') CSS.highlights?.delete('browser-find');
+	});
+
+	/** Every place the word appears, also across tags (the Google logo is six). */
+	function findRanges(root: HTMLElement, term: string): Range[] {
+		const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+		const nodes: { node: Text; start: number }[] = [];
+		let text = '';
+		while (walker.nextNode()) {
+			const node = walker.currentNode as Text;
+			nodes.push({ node, start: text.length });
+			text += node.data;
 		}
+		text = fold(text);
+		const ranges: Range[] = [];
+		const place = (index: number) => nodes.findLast((n) => n.start <= index)!;
+		for (let at = text.indexOf(term); at !== -1; at = text.indexOf(term, at + term.length)) {
+			const last = at + term.length - 1;
+			const range = document.createRange();
+			range.setStart(place(at).node, at - place(at).start);
+			range.setEnd(place(last).node, last - place(last).start + 1);
+			ranges.push(range);
+		}
+		return ranges;
+	}
+
+	function handleFindOnPage() {
+		const term = fold(findBarInput.trim());
+		if (!term || !pageContent) return;
+		const ranges = findRanges(pageContent, term);
+		findMatches = ranges.length;
+		if (CSS.highlights) CSS.highlights.set('browser-find', new Highlight(...ranges));
+		ranges[0]?.startContainer.parentElement?.scrollIntoView({ block: 'center' });
+		onAction('find-on-page', { term: findBarInput });
 	}
 
 	function handlePrivacySettings() {
 		onAction('open-privacy-settings', {});
 	}
 
+	const assistantName = $derived(
+		activeTab.url.includes('gemini')
+			? 'Gemini'
+			: activeTab.url.includes('copilot')
+				? 'Copilot'
+				: 'ChatGPT'
+	);
 	function handleAiQuestion() {
-		if (aiChatInput.trim()) {
-			const msg = aiChatInput.trim();
-			aiChatMessages.push({ role: 'user', text: msg });
-			aiChatInput = '';
-			onAction('type-ai-question', { message: msg });
-			scheduleUiTimer(() => {
-				aiChatMessages.push({
-					role: 'ai',
-					text: localize(
-						'Ευχαριστώ! Επεξεργάζομαι την απάντηση...',
-						'Thank you! Processing the answer...'
-					)
-				});
-			}, 500);
-		}
+		const msg = aiChatInput.trim();
+		if (!msg) return;
+		aiChatInput = '';
+		aiChatMessages.push(
+			{ role: 'user', text: msg },
+			{
+				role: 'ai',
+				text: /mail|μέιλ|μήνυμα/i.test(msg)
+					? localize(
+							'Παράδειγμα απάντησης για email · Πατήστε «Σύνταξη». Ελέγξτε τον παραλήπτη, γράψτε θέμα και μήνυμα. Διαβάστε τα ξανά πριν πατήσετε «Αποστολή».',
+							'Sample email answer · Select Compose. Check the recipient, enter a subject and message. Read them again before pressing Send.'
+						)
+					: localize(
+							'Η δοκιμαστική ερώτηση έφτασε. Εδώ δεν υπάρχει ζωντανή υπηρεσία. Σε μια πραγματική συνομιλία ζητήστε «Εξήγησέ το με δύο απλά βήματα» και ελέγξτε τις πληροφορίες.',
+							'Your practice question is here. This is not a live service. In a real conversation, ask for two simple steps and check the facts.'
+						)
+			}
+		);
+		onAction('type-ai-question', { message: msg });
 	}
 
 	// Helper to get localized string safely
 	function t(key: string) {
 		return (m as unknown as Record<string, (() => string) | undefined>)[key]?.() || key;
 	}
+
+	// ── Page content ──────────────────────────────────────────────────────
+	type Picture = 'class' | 'sea' | 'mail' | 'market' | 'walk';
+	type Article = {
+		id: string;
+		section: string;
+		picture: Picture;
+		title: string;
+		time: string;
+		text: string[];
+	};
+	const SECTIONS = [
+		localize('Κοινωνία', 'Society'),
+		localize('Καιρός', 'Weather'),
+		localize('Τεχνολογία', 'Technology'),
+		localize('Οικονομία', 'Economy')
+	];
+	const ARTICLES: Article[] = [
+		{
+			id: 'lessons',
+			section: SECTIONS[2],
+			picture: 'class',
+			title: localize(
+				'Νέα πλατφόρμα εκπαίδευσης για αρχάριους',
+				'New learning platform for beginners'
+			),
+			time: localize('πριν από 1 ώρα', '1 hour ago'),
+			text: [
+				localize(
+					'Μια νέα εφαρμογή βοηθάει τους χρήστες να εξοικειωθούν με την τεχνολογία. Η πλατφόρμα προσφέρει μαθήματα για Windows, Internet και Email με διαδραστικό τρόπο.',
+					'A new app helps users get familiar with technology. The platform offers lessons on Windows, the Internet and Email in an interactive way.'
+				),
+				localize(
+					'Οι χρήστες μπορούν να μάθουν πώς να προστατεύονται από ηλεκτρονικές απάτες και πώς να χρησιμοποιούν αποτελεσματικά τον υπολογιστή τους.',
+					'Users can learn how to protect themselves from online scams and how to use their computer effectively.'
+				)
+			]
+		},
+		{
+			id: 'weekend',
+			section: SECTIONS[1],
+			picture: 'sea',
+			title: localize(
+				'Ο καιρός το σαββατοκύριακο: Ηλιοφάνεια σε όλη τη χώρα',
+				'Weekend weather: Sunny across the country'
+			),
+			time: localize('πριν από 2 ώρες', '2 hours ago'),
+			text: [
+				localize(
+					'Ήλιος και ήπιοι άνεμοι σε όλη τη χώρα το Σάββατο και την Κυριακή. Η θερμοκρασία θα φτάσει τους 24 βαθμούς.',
+					'Sunshine and light winds across the country on Saturday and Sunday. Temperatures will reach 24 degrees.'
+				)
+			]
+		},
+		{
+			id: 'phishing',
+			section: SECTIONS[2],
+			picture: 'mail',
+			title: localize(
+				'Πώς να αναγνωρίσετε ένα ύποπτο email',
+				'How to recognise a suspicious email'
+			),
+			time: localize('πριν από 5 ώρες', '5 hours ago'),
+			text: [
+				localize(
+					'Κοιτάξτε ολόκληρη τη διεύθυνση του αποστολέα, όχι μόνο το όνομα. Μη δίνετε κωδικούς και μην ανοίγετε συνημμένα που δεν περιμένατε.',
+					'Look at the whole sender address, not only the name. Do not give passwords or open attachments you did not expect.'
+				)
+			]
+		},
+		{
+			id: 'market',
+			section: SECTIONS[3],
+			picture: 'market',
+			title: localize(
+				'Λαϊκή αγορά: τι είναι στην εποχή του αυτόν τον μήνα',
+				'Street market: what is in season this month'
+			),
+			time: localize('χθες', 'yesterday'),
+			text: [
+				localize(
+					'Τα εποχικά φρούτα και λαχανικά είναι συνήθως πιο φρέσκα και πιο φθηνά. Συγκρίνετε τιμές σε δύο ή τρεις πάγκους.',
+					'Seasonal fruit and vegetables are usually fresher and cheaper. Compare prices at two or three stalls.'
+				)
+			]
+		},
+		{
+			id: 'walk',
+			section: SECTIONS[0],
+			picture: 'walk',
+			title: localize(
+				'Ομάδα περιπάτου στη γειτονιά, κάθε Τετάρτη πρωί',
+				'Neighbourhood walking group, every Wednesday morning'
+			),
+			time: localize('χθες', 'yesterday'),
+			text: [
+				localize(
+					'Η ομάδα ξεκινά από την πλατεία στις 9:30. Η διαδρομή είναι επίπεδη και κρατά περίπου μία ώρα.',
+					'The group starts from the square at 9:30. The route is flat and takes about an hour.'
+				)
+			]
+		}
+	];
+	let newsSection = $state<string | null>(null);
+	let openArticle = $state<Article | null>(null);
+	let shownArticles = $derived(
+		ARTICLES.filter((a) => newsSection === null || a.section === newsSection)
+	);
+
+	function readArticle(article: Article) {
+		openArticle = article;
+		document.querySelector('[data-browser-page]')?.scrollTo({ top: 0 });
+	}
+
+	type City = { name: string; match: RegExp; now: number; rain: boolean };
+	const CITIES: City[] = [
+		{ name: localize('Αθήνα', 'Athens'), match: /αθην|athen/, now: 19, rain: false },
+		{
+			name: localize('Θεσσαλονίκη', 'Thessaloniki'),
+			match: /θεσσαλονικ|thessalonik/,
+			now: 14,
+			rain: true
+		},
+		{ name: localize('Ηράκλειο', 'Heraklion'), match: /ηρακλει|heraklion/, now: 21, rain: false }
+	];
+	let cityIndex = $state(0);
+	const DAYS = [
+		localize('Σήμερα', 'Today'),
+		localize('Αύριο', 'Tomorrow'),
+		localize('Μεθαύριο', 'In 2 days')
+	];
+	/** Rain tomorrow for the rainy city: the lesson asks whether to take an umbrella. */
+	const forecast = (city: City) =>
+		DAYS.map((day, i) => ({
+			day,
+			high: city.now + [2, -1, 1][i],
+			low: city.now - [5, 4, 4][i],
+			rain: city.rain && i === 1
+		}));
+
+	let query = $derived(queryOf(activeTab.url));
+	let isGoogle = $derived(activeTab.type === 'search' && isGoogleHome(activeTab.url));
+	let isWikipedia = $derived(activeTab.type === 'search' && /wikipedia/.test(activeTab.url));
+	/** A site address with no page in this practice browser. Words and searches go to Google. */
+	let isUnknownSite = $derived(
+		activeTab.type === 'search' &&
+			!activeTab.url.startsWith('search') &&
+			/^(https?:\/\/)?[^\s/]+\.[^\s]+$/.test(activeTab.url)
+	);
+	let weatherCity = $derived(
+		/καιρ|weather|βροχ|rain/.test(fold(query))
+			? (CITIES.find((c) => c.match.test(fold(query))) ?? CITIES[0])
+			: null
+	);
+
+	let results = $derived([
+		...(weatherCity
+			? [
+					{
+						site: 'weather.gr',
+						url: 'weather.gr',
+						title: localize(`Καιρός ${weatherCity.name}`, `Weather in ${weatherCity.name}`),
+						text: localize(
+							'Πρόγνωση για σήμερα, αύριο και μεθαύριο, με θερμοκρασία και βροχή.',
+							'Forecast for today, tomorrow and the day after, with temperature and rain.'
+						)
+					}
+				]
+			: []),
+		{
+			site: 'el.wikipedia.org',
+			url: 'https://www.wikipedia.org',
+			title: `${query} - ${localize('Βικιπαίδεια', 'Wikipedia')}`,
+			text: localize(
+				'Η Βικιπαίδεια είναι μια ελεύθερη διαδικτυακή εγκυκλοπαίδεια που γράφεται και συντηρείται από εθελοντές.',
+				'Wikipedia is a free online encyclopedia, written and maintained by volunteers.'
+			)
+		},
+		{
+			site: 'www.news247.gr',
+			url: 'news',
+			title: localize(
+				'Ειδήσεις τώρα - Όλες οι εξελίξεις',
+				'News now - All the latest developments'
+			),
+			text: localize(
+				'Διαβάστε τις τελευταίες ειδήσεις από την Ελλάδα και τον κόσμο.',
+				'Read the latest news from Greece and around the world.'
+			)
+		},
+		{
+			site: 'www.gov.gr',
+			url: 'gov.gr',
+			title: localize('gov.gr - Υπηρεσίες του Δημοσίου', 'gov.gr - Public services'),
+			text: localize(
+				'Δηλώσεις, βεβαιώσεις και πιστοποιητικά από το σπίτι.',
+				'Declarations, certificates and documents from home.'
+			)
+		}
+	]);
+
+	const SETTINGS = [
+		{ id: 'general', label: localize('Γενικά', 'General'), icon: Settings },
+		{
+			id: 'privacy',
+			label: localize('Απόρρητο και ασφάλεια', 'Privacy and security'),
+			icon: Shield
+		},
+		{ id: 'appearance', label: localize('Εμφάνιση', 'Appearance'), icon: ZoomIn },
+		{ id: 'language', label: localize('Γλώσσα', 'Language'), icon: Globe }
+	];
+	let settingsPage = $state('general');
+	let blockTrackers = $state(true);
+
+	// A single reachable next action, even after exploring another tab or menu.
+	const queryReady = $derived(
+		!!searchBarInput.trim() &&
+			(config.targetQueryTerms ?? []).every((term: string) =>
+				fold(searchBarInput).includes(fold(term))
+			)
+	);
+	const cue = $derived.by((): Record<string, string> => {
+		if (!goal) return {};
+		const privacy = goal === 'open-privacy-settings';
+		if (openPanel) {
+			if (privacy && openPanel === 'menu')
+				return { settings: localize('Επιλέξτε «Ρυθμίσεις».', 'Choose Settings.') };
+			const close = localize('Κλείστε αυτό το μενού.', 'Close this menu.');
+			return openPanel === 'site' ? { closeSite: close } : { menu: close };
+		}
+		if (showCookieBanner) {
+			return goal === 'handle-cookies' && config.targetChoice === 'accept'
+				? {
+						accept: localize(
+							'Στην άσκηση επιλέξτε «Αποδοχή Όλων».',
+							'For this exercise choose Accept all.'
+						)
+					}
+				: {
+						reject: localize(
+							'Πατήστε «Απόρριψη» για τα προαιρετικά cookies.',
+							'Reject optional cookies.'
+						)
+					};
+		}
+		if (privacy)
+			return activeTab.type === 'browser-settings'
+				? { privacy: localize('Πατήστε «Απόρρητο και ασφάλεια».', 'Select Privacy and security.') }
+				: { menu: localize('Ανοίξτε το μενού με τις τρεις τελείες.', 'Open the three-dot menu.') };
+		if (goal === 'search-query') {
+			if (
+				activeTab.type !== 'home' &&
+				(activeTab.type !== 'search' || isUnknownSite || isWikipedia || !activeTab.isSecure)
+			)
+				return { newTab: localize('Ανοίξτε νέα καρτέλα.', 'Open a new tab.') };
+			return queryReady
+				? { search: localize('Πατήστε τον φακό αναζήτησης.', 'Press Search.') }
+				: { query: localize('Γράψτε «καιρός Θεσσαλονίκη».', 'Type “weather Thessaloniki”.') };
+		}
+		if (goal === 'find-on-page')
+			return findBarInput.trim()
+				? { find: localize('Πατήστε «Εύρεση».', 'Press Find.') }
+				: {
+						findText: localize(
+							'Γράψτε μια λέξη από τη σελίδα, π.χ. «Google».',
+							'Enter a word on this page, such as “Google”.'
+						)
+					};
+		if (goal === 'download-file')
+			return {
+				download: localize('Πατήστε «Λήψη» δίπλα στο αρχείο.', 'Press Download next to the file.')
+			};
+		if (goal === 'zoom-page')
+			return {
+				zoom: localize('Πατήστε τον φακό με το συν.', 'Press the magnifier with the plus sign.')
+			};
+		const site = config.targetUrl;
+		if (
+			site &&
+			(!samePracticeSite(activeTab.url, site) ||
+				goal === 'handle-cookies' ||
+				goal === 'navigate-site')
+		) {
+			return samePracticeSite(addressBarInput, site)
+				? { go: localize('Πατήστε το βέλος ή το Enter.', 'Press the arrow or Enter.') }
+				: {
+						address: localize(
+							`Γράψτε «${site}» στη γραμμή διευθύνσεων.`,
+							`Type “${site}” in the address bar.`
+						)
+					};
+		}
+		if (goal === 'type-ai-question')
+			return aiChatInput.trim()
+				? { send: localize('Πατήστε το βέλος.', 'Press the arrow.') }
+				: {
+						question: localize('Γράψτε «Πώς στέλνω ένα email;».', 'Type “How do I send an email?”')
+					};
+		if (goal === 'gov-service') {
+			if (govState === 'home')
+				return { form: localize('Ανοίξτε την «Υπεύθυνη Δήλωση».', 'Open Declaration.') };
+			if (!govName.trim())
+				return {
+					name: localize(
+						'Γράψτε το παράδειγμα «Μαρία Παπαδοπούλου».',
+						'Enter the example “Maria Papadopoulou”.'
+					)
+				};
+			if (!/^\d{9}$/.test(govAFM.trim()))
+				return {
+					tax: localize(
+						'Γράψτε το δοκιμαστικό ΑΦΜ 123456789.',
+						'Use the example tax number 123456789.'
+					)
+				};
+			return { issue: localize('Πατήστε «Έκδοση».', 'Press Issue.') };
+		}
+		if (goal === 'secure-login' || goal === 'make-transfer') {
+			if (bankState === 'login') {
+				if (bankUsername.trim() !== demoUser)
+					return {
+						username: localize(
+							'Γράψτε demo. Μη βάλετε δικά σας στοιχεία.',
+							'Type demo. Never use your own details.'
+						)
+					};
+				if (bankPassword !== demoPassword)
+					return {
+						password: localize(
+							'Γράψτε μόνο τον δοκιμαστικό κωδικό Kalimera7!',
+							'Use the practice password Kalimera7!'
+						)
+					};
+				return { login: localize('Πατήστε «Σύνδεση».', 'Press Sign in.') };
+			}
+			if (bankState === 'review')
+				return {
+					confirm: localize(
+						'Συγκρίνετε όνομα, IBAN και ποσό. Αν συμφωνούν, επιβεβαιώστε.',
+						'Check the name, IBAN and amount. Confirm if they match.'
+					)
+				};
+			if (!recipientOK)
+				return {
+					recipient: localize('Γράψτε «Μαρία Παπαδοπούλου».', 'Type “Maria Papadopoulou”.')
+				};
+			if (!ibanOK)
+				return {
+					iban: localize(
+						'Γράψτε το δοκιμαστικό IBAN GR1234567890.',
+						'Use the practice IBAN GR1234567890.'
+					)
+				};
+			if (bankTransferAmount !== 50)
+				return { amount: localize('Γράψτε 50 για το ποσό.', 'Type 50 for the amount.') };
+			return {
+				transfer: localize('Προχωρήστε στον έλεγχο της μεταφοράς.', 'Review the transfer.')
+			};
+		}
+		return {};
+	});
+	const focusRing = 'focus-visible:ring-2 focus-visible:ring-[#0b57d0] focus-visible:outline-none';
+	const roundButton = [
+		'flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-slate-700 hover:bg-slate-200 disabled:text-slate-400 disabled:hover:bg-transparent',
+		focusRing
+	];
+	const pill = [
+		'min-h-11 rounded-md border border-transparent bg-[#f2f2f4] px-5 text-base text-slate-800 hover:border-slate-300',
+		focusRing
+	];
+	const textField = [
+		'h-12 w-full rounded-md border border-slate-400 bg-white px-3 text-base',
+		focusRing
+	];
 </script>
 
 <svelte:window onkeydown={handleShortcut} />
 
-<div class="relative flex h-full w-full flex-col overflow-hidden bg-white">
+{#snippet googleLogo(size: string)}
+	<div class={['shrink-0 font-medium tracking-tight', size]}>
+		<span class="text-[#4285F4]">G</span><span class="text-[#EA4335]">o</span><span
+			class="text-[#FBBC05]">o</span
+		><span class="text-[#4285F4]">g</span><span class="text-[#34A853]">l</span><span
+			class="text-[#EA4335]">e</span
+		>
+	</div>
+{/snippet}
+
+{#snippet searchBox()}
+	<div
+		class="flex w-full max-w-2xl items-center rounded-full border border-slate-300 bg-white pl-5 focus-within:border-transparent focus-within:shadow-md focus-within:ring-2 focus-within:ring-[#0b57d0]"
+		data-guide="search"
+	>
+		<input
+			type="text"
+			class="h-12 w-full min-w-0 border-0 bg-transparent p-0 text-base outline-none focus:ring-0"
+			placeholder={localize('Αναζήτηση στο Google', 'Search Google')}
+			aria-label={localize('Αναζήτηση στο Google', 'Search Google')}
+			data-coach={cue.query}
+			data-coach-action="type"
+			bind:value={searchBarInput}
+			oninput={() => (searchHint = false)}
+			onkeydown={(e) => {
+				if (e.key === 'Enter') handleSearch();
+			}}
+		/>
+		<button
+			type="button"
+			class={roundButton}
+			data-coach={cue.search}
+			onclick={handleSearch}
+			aria-label={localize('Αναζήτηση', 'Search')}
+		>
+			<Search class="h-5 w-5 text-[#0b57d0]" />
+		</button>
+	</div>
+{/snippet}
+
+{#snippet picture(kind: Picture)}
+	<svg viewBox="0 0 320 150" class="w-full" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+		{#if kind === 'class'}
+			<path fill="#dbe7ea" d="M0 0h320v150H0z" />
+			<path fill="#b88a5e" d="M0 118h320v32H0z" />
+			<path fill="#334155" d="M96 46h128a6 6 0 0 1 6 6v66H90V52a6 6 0 0 1 6-6z" />
+			<path fill="#7cc4e8" d="M98 54h124v56H98z" />
+			<path fill="#fff" d="M110 66h56v6h-56zm0 14h88v5h-88zm0 12h70v5h-70z" />
+			<path fill="#94a3b8" d="M74 118h172l8 8H66z" />
+			<path fill="#c2410c" d="M262 98h26v20h-26z" />
+			<path
+				fill="#4d7c5b"
+				d="M275 98c-20-10-20-32-12-44 12 6 16 24 12 44zm2 0c2-20 10-30 22-34 2 16-6 30-22 34z"
+			/>
+		{:else if kind === 'sea'}
+			<path fill="#a8d8f0" d="M0 0h320v150H0z" />
+			<circle cx="250" cy="38" r="20" fill="#fcd34d" />
+			<path fill="#7f9d86" d="m0 84 60-34 50 26 54-16 70 24z" />
+			<path fill="#2a82b4" d="M0 82h320v68H0z" />
+			<path fill="#ecd9a8" d="M0 128c90-16 200 12 320-6v28H0z" />
+			<path fill="#fff" d="M196 104h48l-9 12h-30zm22-4V62l24 38z" />
+		{:else if kind === 'mail'}
+			<path fill="#f1e4d8" d="M0 0h320v150H0z" />
+			<path fill="#fff" stroke="#64748b" stroke-width="3" d="M96 36h128v82H96z" />
+			<path fill="none" stroke="#64748b" stroke-width="3" d="m96 36 64 48 64-48" />
+			<path fill="#b91c1c" d="m224 84 28 48h-56z" />
+			<path stroke="#fff" stroke-width="5" stroke-linecap="round" d="M224 101v12m0 9v.1" />
+		{:else if kind === 'market'}
+			<path fill="#dfe9d8" d="M0 0h320v150H0z" />
+			<path fill="#b91c1c" d="M56 30h208l14 30H42z" />
+			<path fill="#fff" d="M98 30h42l-4 30H86zm84 0h42l10 30h-48z" />
+			<path fill="#a16f43" d="M52 96h216v54H52z" />
+			<g fill="#ea7317">
+				<circle cx="84" cy="90" r="12" /><circle cx="106" cy="90" r="12" /><circle
+					cx="95"
+					cy="76"
+					r="12"
+				/>
+			</g>
+			<g fill="#b4232a">
+				<circle cx="150" cy="90" r="12" /><circle cx="172" cy="90" r="12" /><circle
+					cx="161"
+					cy="76"
+					r="12"
+				/>
+			</g>
+			<g fill="#4f8a43">
+				<circle cx="216" cy="88" r="14" /><circle cx="242" cy="88" r="14" />
+			</g>
+		{:else}
+			<path fill="#cfe6ee" d="M0 0h320v150H0z" />
+			<path fill="#8fae7e" d="M0 98h320v52H0z" />
+			<path fill="#e7dcc4" d="M130 98h40l70 52H70z" />
+			<path fill="#7a5b3e" d="M50 66h10v44H50zm214 0h10v44h-10z" />
+			<circle cx="55" cy="50" r="28" fill="#55804e" />
+			<circle cx="269" cy="50" r="28" fill="#55804e" />
+			<circle cx="140" cy="64" r="8" fill="#8d5b3c" />
+			<circle cx="172" cy="62" r="8" fill="#d8a47f" />
+			<path fill="#1d4e89" d="M130 74h20l3 30h-26z" />
+			<path fill="#a63d40" d="M162 72h20l3 32h-26z" />
+			<path stroke="#334155" stroke-width="6" d="m136 104-3 22m11-22 5 20m19-20-4 22m13-22 4 20" />
+		{/if}
+	</svg>
+{/snippet}
+
+{#snippet cityForecast(city: City)}
+	<div class="rounded-xl border border-slate-300 bg-white p-5">
+		<div class="flex items-center gap-4">
+			<Sun class="h-12 w-12 shrink-0 text-amber-500" />
+			<div>
+				<div class="text-lg">{city.name}</div>
+				<div class="text-4xl font-medium">{city.now}°C</div>
+			</div>
+		</div>
+		<div class="mt-4 divide-y divide-slate-200 border-t border-slate-200">
+			{#each forecast(city) as day (day.day)}
+				<div class="flex min-h-11 flex-wrap items-center gap-x-3 text-base">
+					<span class="w-24 font-medium">{day.day}</span>
+					{#if day.rain}
+						<CloudRain class="h-5 w-5 text-blue-700" />
+						<span class="flex-1">{localize('Βροχή', 'Rain')}</span>
+					{:else}
+						<Sun class="h-5 w-5 text-amber-500" />
+						<span class="flex-1">{localize('Ήλιος', 'Sunny')}</span>
+					{/if}
+					<span>{day.high}° / {day.low}°</span>
+				</div>
+			{/each}
+		</div>
+	</div>
+{/snippet}
+
+<div
+	class="@container relative flex h-full w-full flex-col overflow-x-hidden overflow-y-auto bg-white text-slate-900"
+>
 	<!-- Cookie Banner Overlay -->
 	{#if showCookieBanner}
 		<div
-			class="absolute right-0 bottom-0 left-0 z-50 flex animate-in flex-col items-center justify-between gap-4 bg-slate-800 p-6 text-white shadow-xl slide-in-from-bottom md:flex-row"
+			class="absolute inset-x-0 bottom-0 z-50 flex max-h-full animate-in flex-wrap items-center justify-between gap-4 overflow-y-auto border-t border-slate-300 bg-white p-4 shadow-[0_-4px_16px_rgba(0,0,0,0.18)] slide-in-from-bottom @2xl:px-6"
+			role="region"
+			aria-label={t('browser_cookie_title')}
 		>
-			<div>
-				<h3 class="mb-1 text-lg font-bold">{t('browser_cookie_title')}</h3>
-				<p class="text-sm text-slate-300">{t('browser_cookie_text')}</p>
+			<div class="min-w-[min(100%,15rem)] flex-1">
+				<h3 class="text-lg font-bold">{t('browser_cookie_title')}</h3>
+				<p class="text-base text-slate-700">{t('browser_cookie_text')}</p>
 			</div>
-			<div class="flex gap-2">
-				<Button
-					variant="outline"
-					class="border-slate-500 bg-transparent text-white hover:bg-slate-700"
-					onclick={rejectCookies}
-				>
-					{t('browser_cookie_reject')}
-				</Button>
-				<Button variant="default" class="bg-blue-600 hover:bg-blue-700" onclick={acceptCookies}>
-					{t('browser_cookie_accept')}
-				</Button>
+			<!-- The two choices look the same: neither is pushed on the learner. -->
+			<div class="flex flex-wrap gap-2">
+				{#each [{ label: t('browser_cookie_reject'), run: rejectCookies }, { label: t('browser_cookie_accept'), run: acceptCookies }] as choice (choice.label)}
+					<button
+						type="button"
+						class={[
+							'min-h-12 rounded-md border-2 border-slate-700 bg-white px-5 text-base font-semibold hover:bg-slate-100',
+							focusRing
+						]}
+						data-coach={choice.run === rejectCookies ? cue.reject : cue.accept}
+						onclick={choice.run}>{choice.label}</button
+					>
+				{/each}
 			</div>
 		</div>
 	{/if}
 
 	<!-- 1. Tab Bar (Chrome-like) -->
 	<!-- data-guide: what a guide (src/lib/guides) can spotlight -->
-	<div class="flex items-end gap-0.5 bg-[#dee1e6] px-2 pt-1.5" data-guide="tabs">
+	<div class="flex shrink-0 items-end overflow-x-auto bg-[#d3e3fd] px-1.5 pt-1.5" data-guide="tabs">
 		{#each tabs as tab (tab.id)}
 			<div
-				class="group relative -mb-px flex max-w-[200px] cursor-pointer items-center gap-2 rounded-t-lg px-3 py-2 text-sm transition-colors select-none {activeTabId ===
-				tab.id
-					? 'bg-white font-medium text-slate-900'
-					: 'text-slate-600 hover:bg-[#cdd1d7]'}"
-				onclick={() => switchTab(tab.id)}
-				role="button"
-				tabindex="0"
-				onkeydown={(e) => e.key === 'Enter' && switchTab(tab.id)}
+				class={[
+					'flex max-w-56 min-w-28 shrink items-center rounded-t-xl',
+					activeTabId === tab.id ? 'bg-white' : 'hover:bg-[#e8f0fe]'
+				]}
 			>
-				<!-- Favicon per fake site -->
-				<span class="flex h-4 w-4 shrink-0 items-center justify-center">
-					{#if !tab.isSecure}
-						<ShieldAlert class="h-3.5 w-3.5 text-red-500" />
-					{:else if tab.type === 'news'}
-						<Newspaper class="h-3.5 w-3.5 text-red-600" />
-					{:else if tab.type === 'banking'}
-						<Landmark class="h-3.5 w-3.5 text-blue-700" />
-					{:else if tab.type === 'gov'}
-						<Shield class="h-3.5 w-3.5 text-[#003476]" />
-					{:else if tab.type === 'weather'}
-						<Cloud class="h-3.5 w-3.5 text-sky-500" />
-					{:else if tab.type === 'history'}
-						<Clock class="h-3.5 w-3.5 text-slate-500" />
-					{:else if tab.type === 'browser-settings'}
-						<Settings class="h-3.5 w-3.5 text-slate-500" />
-					{:else}
-						<span
-							class="font-sans text-[13px] leading-none font-bold {activeTabId === tab.id
-								? 'text-blue-500'
-								: 'text-blue-500/80'}">G</span
-						>
-					{/if}
-				</span>
-				<span class="max-w-[100px] truncate">{tab.title}</span>
 				<button
-					class="flex h-11 w-11 items-center justify-center rounded-full transition-opacity hover:bg-slate-200 {activeTabId ===
-					tab.id
-						? 'opacity-100'
-						: 'opacity-0 group-hover:opacity-100'}"
+					type="button"
+					class={[
+						'flex h-11 min-w-0 flex-1 items-center gap-2 rounded-t-xl pl-3 text-left text-sm focus-visible:ring-inset',
+						focusRing
+					]}
+					aria-current={activeTabId === tab.id ? 'page' : undefined}
+					title={tab.title}
+					onclick={() => switchTab(tab.id)}
+				>
+					<!-- Favicon per fake site -->
+					{#if !tab.isSecure}
+						<ShieldAlert class="h-4 w-4 shrink-0 text-red-700" />
+					{:else if tab.type === 'news'}
+						<Newspaper class="h-4 w-4 shrink-0 text-red-700" />
+					{:else if tab.type === 'banking'}
+						<Landmark class="h-4 w-4 shrink-0 text-blue-700" />
+					{:else if tab.type === 'gov'}
+						<Shield class="h-4 w-4 shrink-0 text-[#003476]" />
+					{:else if tab.type === 'weather'}
+						<Sun class="h-4 w-4 shrink-0 text-amber-600" />
+					{:else if tab.type === 'history'}
+						<Clock class="h-4 w-4 shrink-0 text-slate-600" />
+					{:else if tab.type === 'browser-settings'}
+						<Settings class="h-4 w-4 shrink-0 text-slate-600" />
+					{:else if tab.type === 'ai'}
+						<Bot class="h-4 w-4 shrink-0 text-teal-700" />
+					{:else}
+						<Search class="h-4 w-4 shrink-0 text-[#0b57d0]" />
+					{/if}
+					<span class="truncate">{tab.title}</span>
+				</button>
+				<button
+					type="button"
+					class={roundButton}
 					onclick={(e) => closeTab(tab.id, e)}
 					data-guide={activeTabId === tab.id ? 'close-tab' : undefined}
 					title={localize('Κλείσιμο καρτέλας', 'Close tab')}
@@ -590,168 +1280,315 @@
 			</div>
 		{/each}
 		<button
-			class="mb-1 ml-1 flex h-11 w-11 items-center justify-center rounded-full hover:bg-[#cdd1d7]"
+			type="button"
+			class={roundButton}
+			data-coach={cue.newTab}
 			onclick={addTab}
 			data-guide="new-tab"
 			title={localize('Νέα καρτέλα', 'New tab')}
 			aria-label={localize('Νέα καρτέλα', 'New tab')}
 		>
-			<Plus class="h-5 w-5 text-slate-600" />
+			<Plus class="h-5 w-5" />
 		</button>
 	</div>
 
 	<!-- 2. Toolbar (Address Bar). On a phone-narrow browser the address bar
 	     takes its own row, so the buttons beside it are never cut off. -->
-	<div class="@container">
-		<div class="flex flex-wrap items-center gap-1.5 bg-white px-2 py-1.5">
+	<div class="relative z-40 shrink-0 border-b border-slate-300 bg-white">
+		<div class="flex flex-wrap items-center gap-y-1 px-1 py-1 @md:gap-x-1">
 			<div class="flex items-center" data-guide="nav-buttons">
 				<button
-					class="rounded-full p-1.5 {canGoBack
-						? 'text-slate-600 hover:bg-slate-100'
-						: 'cursor-default text-slate-300'}"
+					type="button"
+					class={roundButton}
 					onclick={goBack}
 					disabled={!canGoBack}
 					title={localize('Πίσω', 'Back')}
+					aria-label={localize('Πίσω', 'Back')}
 				>
 					<ArrowLeft class="h-5 w-5" />
 				</button>
 				<button
-					class="rounded-full p-1.5 {canGoForward
-						? 'text-slate-600 hover:bg-slate-100'
-						: 'cursor-default text-slate-300'}"
+					type="button"
+					class={roundButton}
 					onclick={goForward}
 					disabled={!canGoForward}
 					title={localize('Μπροστά', 'Forward')}
+					aria-label={localize('Μπροστά', 'Forward')}
 				>
 					<ArrowRight class="h-5 w-5" />
 				</button>
+				<!-- Also in the menu, for the narrow browser that has no room for it. -->
 				<button
-					class="rounded-full p-1.5 text-slate-600 hover:bg-slate-100"
+					type="button"
+					class={[roundButton, '@max-md:hidden']}
 					onclick={handleRefresh}
 					title={localize('Ανανέωση', 'Reload')}
+					aria-label={localize('Ανανέωση', 'Reload')}
 				>
-					<RefreshCw class="h-5 w-5 {refreshSpinning ? 'animate-spin' : ''}" />
+					<RefreshCw
+						class="h-5 w-5 {refreshSpinning ? 'animate-spin motion-reduce:animate-none' : ''}"
+					/>
 				</button>
 			</div>
-			<div class="relative flex-1 @max-md:order-last @max-md:basis-full" data-guide="address-bar">
-				<div class="absolute top-1/2 left-3 -translate-y-1/2 text-slate-400">
+			<div
+				class={[
+					'flex min-w-0 flex-1 items-center rounded-full border-2 border-transparent bg-[#eaf0f8] focus-within:bg-white @max-md:order-last @max-md:basis-full',
+					activeTab.isSecure ? 'focus-within:border-[#0b57d0]' : 'focus-within:border-red-700'
+				]}
+				data-guide="address-bar"
+			>
+				<button
+					type="button"
+					class={[
+						'flex h-11 min-w-11 shrink-0 items-center justify-center gap-1.5 rounded-full px-2.5 text-sm font-medium hover:bg-slate-300/60',
+						activeTab.isSecure ? 'text-green-700' : 'text-red-700',
+						focusRing
+					]}
+					aria-expanded={openPanel === 'site'}
+					aria-label={activeTab.isSecure
+						? localize('Ασφαλής σύνδεση: πληροφορίες', 'Secure connection: information')
+						: localize('Μη ασφαλής σύνδεση: πληροφορίες', 'Connection not secure: information')}
+					data-coach={cue.closeSite}
+					onclick={() => togglePanel('site')}
+				>
 					{#if activeTab.isSecure}
-						<Lock class="h-4 w-4 text-green-600" />
+						<Lock class="h-4 w-4" />
 					{:else}
-						<ShieldAlert class="h-4 w-4 text-red-500" />
+						<TriangleAlert class="h-4 w-4" />
+						{localize('Μη ασφαλής', 'Not secure')}
 					{/if}
-				</div>
+				</button>
 				<input
 					type="text"
-					class="w-full rounded-full bg-slate-100 py-3 pr-12 pl-9 text-sm outline-none hover:bg-slate-200/70 focus:bg-white focus:shadow-md focus:ring-2 {activeTab.isSecure
-						? 'focus:ring-green-500'
-						: 'focus:ring-red-500'}"
+					class="h-11 w-full min-w-0 border-0 bg-transparent p-0 text-base outline-none focus:ring-0"
 					placeholder={localize('Πληκτρολογήστε μια διεύθυνση Web', 'Type a web address')}
+					aria-label={localize('Γραμμή διευθύνσεων', 'Address bar')}
+					autocapitalize="none"
+					autocomplete="off"
+					spellcheck="false"
+					data-coach={cue.address}
+					data-coach-action="type"
+					data-coach-clip="common.coach.address"
 					bind:value={addressBarInput}
+					onfocus={(e) => e.currentTarget.select()}
 					onkeydown={(e) => {
-						if (e.key === 'Enter') navigate(addressBarInput);
+						if (e.key === 'Enter') openAddress();
 					}}
 				/>
+				{#if addressBarInput.trim() && (addressBarInput.trim() !== displayUrl(activeTab.url) || cue.go)}
+					<button
+						type="button"
+						class={roundButton}
+						aria-label={localize('Μετάβαση στη διεύθυνση', 'Go to address')}
+						data-coach={cue.go}
+						onclick={openAddress}><ArrowRight class="size-5" aria-hidden="true" /></button
+					>
+				{/if}
 				<!-- Chrome-style bookmark star inside the address bar -->
 				<button
-					class="absolute top-1/2 right-0 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full hover:bg-slate-200"
+					type="button"
+					class={roundButton}
 					onclick={bookmarkSite}
 					data-guide="bookmark"
+					aria-pressed={bookmarkedSites.includes(activeTab.url)}
 					title={localize('Προσθήκη στα Αγαπημένα', 'Add to bookmarks')}
 					aria-label={localize('Προσθήκη στα Αγαπημένα', 'Add to bookmarks')}
 				>
 					<Star
-						class="h-4 w-4 {bookmarkedSites.includes(activeTab.url)
-							? 'fill-yellow-400 text-yellow-400'
-							: 'text-slate-400'}"
+						class="h-5 w-5 {bookmarkedSites.includes(activeTab.url)
+							? 'fill-amber-400 text-amber-700'
+							: ''}"
 					/>
 				</button>
 			</div>
 			<div class="ml-auto flex items-center">
 				<button
-					class="rounded-full p-2 hover:bg-slate-100"
+					type="button"
+					class={roundButton}
 					onclick={openHistory}
 					title={localize('Ιστορικό', 'History')}
+					aria-label={localize('Ιστορικό', 'History')}
 					data-guide="history"
 				>
-					<History class="h-5 w-5 text-slate-400" />
+					<History class="h-5 w-5" />
 				</button>
 				{#if showZoom}
 					<div class="flex items-center" data-guide="zoom">
 						<button
-							class="flex h-12 w-12 items-center justify-center rounded-full hover:bg-slate-100"
+							type="button"
+							class={roundButton}
 							onclick={() => handleZoom('out')}
 							title={localize('Σμίκρυνση', 'Zoom out')}
 							aria-label={localize('Σμίκρυνση', 'Zoom out')}
 						>
-							<ZoomOut class="h-7 w-7 text-slate-700" />
+							<ZoomOut class="h-7 w-7" />
 						</button>
-						<span class="w-12 text-center text-sm text-slate-600" data-testid="zoom-level"
+						<span class="w-11 text-center text-sm" data-testid="zoom-level"
 							>{Math.round(zoomLevel * 100)}%</span
 						>
 						<button
-							class="flex h-12 w-12 items-center justify-center rounded-full hover:bg-slate-100"
+							type="button"
+							class={roundButton}
+							data-coach={cue.zoom}
 							onclick={() => handleZoom('in')}
 							title={localize('Μεγέθυνση', 'Zoom in')}
 							aria-label={localize('Μεγέθυνση', 'Zoom in')}
 						>
-							<ZoomIn class="h-7 w-7 text-slate-700" />
+							<ZoomIn class="h-7 w-7" />
 						</button>
 					</div>
 				{/if}
-				<!-- Visual-only three-dot menu -->
-				<div class="relative">
-					<button
-						class="rounded-full p-2 hover:bg-slate-100"
-						onclick={() => (showMoreMenu = !showMoreMenu)}
-						title={localize('Μενού', 'Menu')}
-					>
-						<MoreVertical class="h-5 w-5 text-slate-400" />
-					</button>
-					{#if showMoreMenu}
-						<div
-							class="absolute top-full right-0 z-40 mt-1 w-44 rounded-lg border border-slate-200 bg-white py-1 shadow-lg"
-						>
-							{#each [localize('Νέα καρτέλα', 'New tab'), localize('Ιστορικό', 'History'), localize('Λήψεις', 'Downloads'), localize('Αγαπημένα', 'Bookmarks'), localize('Ρυθμίσεις', 'Settings')] as item (item)}
-								<button
-									class="block w-full cursor-default px-4 py-1.5 text-left text-sm text-slate-400"
-									disabled
-								>
-									{item}
-								</button>
-							{/each}
-						</div>
-					{/if}
-				</div>
+				<button
+					type="button"
+					class={roundButton}
+					aria-expanded={openPanel !== null && openPanel !== 'site'}
+					data-coach={cue.menu}
+					data-coach-clip="common.coach.menu"
+					onclick={() => togglePanel('menu')}
+					title={localize('Μενού', 'Menu')}
+					aria-label={localize('Μενού', 'Menu')}
+				>
+					<MoreVertical class="h-5 w-5" />
+				</button>
 			</div>
 		</div>
-	</div>
 
-	<!-- Fake loading progress bar (visual only) -->
-	<div class="relative h-0.5 w-full border-b border-slate-200 bg-transparent">
+		{#if bookmarkedSites.length > 0}
+			<div
+				class="flex flex-wrap border-t border-slate-200 px-1"
+				role="group"
+				aria-label={localize('Γραμμή Αγαπημένων', 'Bookmarks bar')}
+			>
+				{#each bookmarkedSites as url (url)}
+					<button
+						type="button"
+						class={[
+							'flex min-h-11 max-w-56 items-center gap-2 rounded-md px-3 text-sm hover:bg-slate-200',
+							focusRing
+						]}
+						onclick={() => navigate(url)}
+					>
+						<Star class="h-4 w-4 shrink-0 fill-amber-400 text-amber-700" />
+						<span class="truncate">{resolvePage(url).title}</span>
+					</button>
+				{/each}
+			</div>
+		{/if}
+
+		{#if openPanel}
+			<div
+				class={[
+					'absolute top-full z-10 mt-1 max-h-[24rem] w-80 max-w-[calc(100cqw-1rem)] overflow-y-auto rounded-xl border border-slate-300 bg-white py-2 shadow-lg',
+					openPanel === 'site' ? 'left-2' : 'right-2'
+				]}
+			>
+				{#if openPanel === 'site'}
+					<div class="px-4 py-1 text-base">
+						<p class={['font-semibold', activeTab.isSecure ? 'text-green-800' : 'text-red-800']}>
+							{activeTab.isSecure
+								? localize('Η σύνδεση είναι ασφαλής', 'The connection is secure')
+								: localize('Η σύνδεση δεν είναι ασφαλής', 'The connection is not secure')}
+						</p>
+						<p class="mt-2 text-slate-800">
+							{activeTab.isSecure
+								? localize(
+										'Κανείς δεν βλέπει στη διαδρομή όσα γράφετε. Το λουκέτο δεν λέει ποιος έφτιαξε τη σελίδα: ελέγχετε πάντα και τη διεύθυνση.',
+										'Nobody can read what you type on its way. The padlock does not say who made the page: always check the address too.'
+									)
+								: localize(
+										'Μη γράφετε εδώ κωδικούς ή στοιχεία κάρτας.',
+										'Do not type passwords or card details here.'
+									)}
+						</p>
+					</div>
+				{:else if openPanel === 'menu'}
+					{#each MENU as item (item.label)}
+						<button
+							data-coach={item.icon === Settings ? cue.settings : undefined}
+							type="button"
+							class="flex min-h-11 w-full items-center gap-3 px-4 text-left text-base hover:bg-slate-100 focus-visible:bg-slate-200 focus-visible:outline-none"
+							onclick={() => {
+								openPanel = null;
+								item.run();
+								if (goal === 'open-privacy-settings' && item.icon === Settings) feedback.progress();
+							}}
+						>
+							<item.icon class="h-5 w-5 shrink-0 text-slate-600" />
+							{item.label}
+						</button>
+					{/each}
+				{:else if openPanel === 'downloads'}
+					<p class="px-4 pb-2 text-base font-semibold">{localize('Λήψεις', 'Downloads')}</p>
+					{#each downloads as file (file)}
+						<p class="flex min-h-11 items-center gap-3 px-4 text-base [overflow-wrap:anywhere]">
+							<CircleCheck class="h-5 w-5 shrink-0 text-green-700" />
+							{file}
+						</p>
+					{:else}
+						<p class="px-4 text-base text-slate-700">
+							{localize('Δεν έχετε κατεβάσει κάποιο αρχείο.', 'You have not downloaded a file.')}
+						</p>
+					{/each}
+				{:else}
+					<p class="px-4 pb-2 text-base font-semibold">{localize('Αγαπημένα', 'Bookmarks')}</p>
+					{#each bookmarkedSites as url (url)}
+						<button
+							type="button"
+							class="min-h-11 w-full px-4 text-left text-base [overflow-wrap:anywhere] text-[#0b57d0] hover:bg-slate-100 focus-visible:bg-slate-200 focus-visible:outline-none"
+							onclick={() => navigate(url)}>{resolvePage(url).title}</button
+						>
+					{:else}
+						<p class="px-4 text-base text-slate-700">
+							{localize(
+								'Ανοίξτε μια σελίδα και πατήστε το αστέρι για να την κρατήσετε εδώ.',
+								'Open a page and press the star to keep it here.'
+							)}
+						</p>
+					{/each}
+				{/if}
+			</div>
+		{/if}
+
+		<!-- Fake loading progress bar (visual only) -->
 		{#if isLoading}
 			<div
-				class="absolute inset-y-0 left-0 bg-blue-500 transition-all duration-300 ease-out"
+				class="absolute bottom-0 left-0 h-0.5 bg-[#0b57d0] transition-all duration-300 ease-out"
 				style="width: {loadProgress}%"
 			></div>
 		{/if}
 	</div>
+	{#if openPanel}
+		<!-- A click anywhere else closes the box; the keyboard has Escape. -->
+		<button
+			type="button"
+			class="absolute inset-0 z-30 cursor-default"
+			tabindex="-1"
+			aria-hidden="true"
+			onclick={() => (openPanel = null)}
+		></button>
+	{/if}
 
 	<!-- Find Bar -->
 	{#if showFind}
-		<div class="flex items-center gap-2 border-b bg-yellow-50 px-4 py-2" data-guide="find">
-			<Search class="h-4 w-4 text-slate-400" />
+		<div
+			class="flex shrink-0 flex-wrap items-center gap-2 border-b border-slate-300 bg-yellow-100 px-3 py-1.5"
+			data-guide="find"
+		>
+			<Search class="h-5 w-5 shrink-0 text-slate-700" />
 			<input
 				type="text"
-				class="flex-1 rounded border px-2 py-1 text-sm outline-none focus:ring-2 focus:ring-blue-500"
+				class={[textField, 'h-11! w-40! min-w-0 flex-1']}
+				aria-label={localize('Αναζήτηση στη σελίδα', 'Find on page')}
 				placeholder={localize('Αναζήτηση στη σελίδα...', 'Find on page...')}
 				bind:this={findInput}
+				data-coach={cue.findText}
+				data-coach-action="type"
 				bind:value={findBarInput}
-				oninput={() => (findMatches = null)}
+				oninput={clearFind}
 				onkeydown={(e) => e.key === 'Enter' && handleFindOnPage()}
 			/>
 			{#if findMatches !== null}
-				<span class="text-sm text-slate-700" role="status">
+				<span class="text-base" role="status">
 					{findMatches === 0
 						? localize('Δεν βρέθηκε', 'Not found')
 						: localize(
@@ -760,616 +1597,813 @@
 							)}
 				</span>
 			{/if}
-			<Button size="sm" onclick={handleFindOnPage}>{localize('Εύρεση', 'Find')}</Button>
+			<Button class="h-11 px-5 text-base" data-coach={cue.find} onclick={handleFindOnPage}
+				>{localize('Εύρεση', 'Find')}</Button
+			>
 		</div>
 	{/if}
 
 	<!-- 3. Content Area -->
-	<div class="relative flex-1 overflow-y-auto bg-slate-50" data-guide="page">
+	<div class="relative min-h-56 flex-1 overflow-hidden">
 		{#if showDownload}
 			<div
-				class="absolute right-4 bottom-4 z-10 flex items-center gap-3 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 shadow-md"
+				class="absolute right-3 bottom-3 z-10 flex max-w-[calc(100%-1.5rem)] flex-wrap items-center gap-3 rounded-lg border border-slate-400 bg-white p-3 shadow-lg"
 				data-guide="download"
 			>
-				<Download class="h-5 w-5 text-blue-600" />
-				<span class="text-sm font-medium text-blue-900"
-					>{config.targetFilename || 'document.pdf'}</span
-				>
+				<Download class="h-6 w-6 shrink-0 text-[#0b57d0]" />
+				<div class="min-w-0">
+					<div class="text-base font-medium [overflow-wrap:anywhere]">
+						{config.targetFilename || 'document.pdf'}
+					</div>
+					{#if downloads.length > 0}
+						<div class="flex items-center gap-1 text-sm text-green-800">
+							<CircleCheck class="h-4 w-4" />
+							{localize('Κατέβηκε στις Λήψεις', 'Saved in Downloads')}
+						</div>
+					{/if}
+				</div>
 				<button
-					class="min-h-11 rounded-md bg-blue-600 px-5 text-base font-semibold text-white hover:bg-blue-700"
+					type="button"
+					class={[
+						'min-h-11 rounded-md bg-[#0b57d0] px-5 text-base font-semibold text-white hover:bg-[#0842a0]',
+						focusRing,
+						'focus-visible:ring-offset-2'
+					]}
+					data-coach={cue.download}
 					onclick={handleDownload}
 				>
 					{localize('Λήψη', 'Download')}
 				</button>
 			</div>
 		{/if}
-		<div class="h-full" style:zoom={zoomLevel} bind:this={pageContent}>
-			{#if activeTab.type === 'home'}
-				<!-- Google Simulator -->
-				<div class="flex h-full flex-col items-center justify-center bg-white p-4">
-					<h1 class="mb-8 text-6xl font-medium tracking-tight">
-						<span class="text-[#4285F4]">G</span><span class="text-[#EA4335]">o</span><span
-							class="text-[#FBBC05]">o</span
-						><span class="text-[#4285F4]">g</span><span class="text-[#34A853]">l</span><span
-							class="text-[#EA4335]">e</span
-						>
-					</h1>
-					<div class="relative w-full max-w-xl" data-guide="search">
-						<Search class="absolute top-1/2 left-4 h-5 w-5 -translate-y-1/2 text-slate-400" />
-						<input
-							type="text"
-							class="w-full rounded-full border border-slate-200 py-3 pr-12 pl-12 shadow-[0_1px_6px_rgba(32,33,36,0.18)] outline-none hover:shadow-[0_1px_8px_rgba(32,33,36,0.25)] focus:shadow-[0_1px_8px_rgba(32,33,36,0.25)]"
-							placeholder={localize('Αναζήτηση στο Google', 'Search Google')}
-							bind:value={searchBarInput}
-							onkeydown={(e) => {
-								if (e.key === 'Enter') handleSearch();
-							}}
-						/>
-						<Mic class="absolute top-1/2 right-4 h-5 w-5 -translate-y-1/2 text-[#4285F4]" />
-					</div>
-					<div class="mt-7 flex gap-3">
-						<Button
-							variant="secondary"
-							class="rounded bg-[#f8f9fa] text-sm font-normal text-[#3c4043] hover:border hover:border-slate-200 hover:shadow-sm"
-							onclick={handleSearch}>{localize('Αναζήτηση Google', 'Google Search')}</Button
-						>
-						<Button
-							variant="ghost"
-							class="rounded bg-[#f8f9fa] text-sm font-normal text-[#3c4043] hover:border hover:border-slate-200 hover:shadow-sm"
-							>{localize('Αισθάνομαι τυχερός', "I'm Feeling Lucky")}</Button
-						>
-					</div>
-				</div>
-			{:else if activeTab.type === 'search'}
-				<!-- Search Results Simulation -->
-				<div class="mx-auto min-h-full max-w-4xl bg-white p-6">
-					<div class="mb-3 flex items-center gap-4 border-b pb-4">
-						<div class="text-2xl font-medium">
-							<span class="text-[#4285F4]">G</span><span class="text-[#EA4335]">o</span><span
-								class="text-[#FBBC05]">o</span
-							><span class="text-[#4285F4]">g</span><span class="text-[#34A853]">l</span><span
-								class="text-[#EA4335]">e</span
-							>
-						</div>
-						<div class="relative max-w-xl flex-1">
-							<input
-								type="text"
-								class="w-full rounded-full border border-slate-200 py-2 pr-10 pl-4 shadow-[0_1px_6px_rgba(32,33,36,0.15)] outline-none"
-								value={searchBarInput.replace('search?q=', '') ||
-									addressBarInput.replace('search?q=', '')}
-								readonly
-							/>
-							<Search class="absolute top-1/2 right-4 h-4 w-4 -translate-y-1/2 text-[#4285F4]" />
-						</div>
-					</div>
-
-					<div class="mb-6 text-sm text-[#70757a]">
-						{localize(
-							'Περίπου 1.240.000 αποτελέσματα (0,42 δευτερόλεπτα)',
-							'About 1,240,000 results (0.42 seconds)'
-						)}
-					</div>
-
-					<div class="space-y-8">
-						<!-- Fake Result 1 -->
-						<div
-							class="group max-w-2xl cursor-pointer"
-							onclick={() => navigate('https://www.wikipedia.org')}
-							role="button"
-							tabindex="0"
-							onkeydown={(e) => e.key === 'Enter' && navigate('https://www.wikipedia.org')}
-						>
-							<div class="mb-1 text-sm text-[#202124]">
-								<span class="text-[#202124]">el.wikipedia.org</span><span class="text-[#5f6368]">
-									› wiki</span
-								>
-							</div>
-							<div
-								class="text-[20px] leading-snug font-normal text-[#1a0dab] group-hover:underline visited:text-purple-900"
-							>
-								{searchBarInput.replace('search?q=', '') || localize('Αποτελέσματα', 'Results')} -
-								{localize('Βικιπαίδεια', 'Wikipedia')}
-							</div>
-							<div class="mt-1 text-sm leading-normal text-[#4d5156]">
+		<div
+			class={['absolute inset-0 overflow-y-auto bg-white', showDownload && 'pb-24']}
+			data-guide="page"
+			data-browser-page
+		>
+			<div class="h-full" style:zoom={zoomLevel} bind:this={pageContent}>
+				{#if activeTab.type === 'home' || isGoogle}
+					<div class="flex min-h-full flex-col items-center justify-center gap-7 p-4">
+						<h1>{@render googleLogo('text-6xl')}</h1>
+						{@render searchBox()}
+						{#if searchHint}
+							<p class="-mt-3 text-base text-slate-800" role="status">
 								{localize(
-									'Η Βικιπαίδεια είναι μια ελεύθερη, διαδικτυακή εγκυκλοπαίδεια που γράφεται και συντηρείται από εθελοντές...',
-									'Wikipedia is a free online encyclopedia, written and maintained by volunteers...'
-								)}
-							</div>
-						</div>
-
-						<!-- Fake Result 2 -->
-						<div
-							class="group max-w-2xl cursor-pointer"
-							onclick={() => navigate('news')}
-							role="button"
-							tabindex="0"
-							onkeydown={(e) => e.key === 'Enter' && navigate('news')}
-						>
-							<div class="mb-1 text-sm text-[#202124]">
-								<span class="text-[#202124]">www.news247.gr</span><span class="text-[#5f6368]">
-									› eidiseis</span
-								>
-							</div>
-							<div
-								class="text-[20px] leading-snug font-normal text-[#1a0dab] group-hover:underline visited:text-purple-900"
-							>
-								{localize(
-									'Ειδήσεις τώρα - Όλες οι εξελίξεις',
-									'News now - All the latest developments'
-								)}
-							</div>
-							<div class="mt-1 text-sm leading-normal text-[#4d5156]">
-								{localize(
-									'Διαβάστε τις τελευταίες ειδήσεις από την Ελλάδα και τον κόσμο. Πολιτική, Οικονομία, Κοινωνία...',
-									'Read the latest news from Greece and around the world. Politics, Economy, Society...'
-								)}
-							</div>
-						</div>
-
-						<!-- Fake Result 3 -->
-						<div class="group max-w-2xl cursor-pointer">
-							<div class="mb-1 text-sm text-[#202124]">
-								<span class="text-[#202124]">www.example.com</span><span class="text-[#5f6368]">
-									› info</span
-								>
-							</div>
-							<div
-								class="text-[20px] leading-snug font-normal text-[#1a0dab] group-hover:underline visited:text-purple-900"
-							>
-								{localize(
-									`Πληροφορίες για ${searchBarInput.replace('search?q=', '')}`,
-									`Information about ${searchBarInput.replace('search?q=', '')}`
-								)}
-							</div>
-							<div class="mt-1 text-sm leading-normal text-[#4d5156]">
-								{localize(
-									'Βρείτε όλα όσα ψάχνετε εδώ. Γρήγορα και εύκολα αποτελέσματα για την αναζήτησή σας.',
-									'Find everything you are looking for here. Fast and easy results for your search.'
-								)}
-							</div>
-						</div>
-					</div>
-				</div>
-			{:else if activeTab.type === 'news'}
-				<!-- News Site Simulator -->
-				<div class="mx-auto min-h-full max-w-3xl bg-white shadow-sm">
-					<!-- Masthead -->
-					<header class="border-b-4 border-red-600">
-						<div class="flex items-end justify-between px-8 pt-6 pb-3">
-							<h1 class="font-serif text-4xl font-black tracking-tight text-slate-900">
-								{localize('Ειδήσεις 24/7', 'News 24/7')}
-							</h1>
-							<p class="text-sm text-slate-500">
-								{new Date().toLocaleDateString(locale, {
-									weekday: 'long',
-									year: 'numeric',
-									month: 'long',
-									day: 'numeric'
-								})}
-							</p>
-						</div>
-						<nav class="flex gap-5 bg-red-600 px-8 py-2 text-sm font-medium text-white">
-							<span>{localize('Πολιτική', 'Politics')}</span>
-							<span>{localize('Οικονομία', 'Economy')}</span>
-							<span>{localize('Κοινωνία', 'Society')}</span>
-							<span>{localize('Τεχνολογία', 'Technology')}</span>
-							<span>{localize('Αθλητικά', 'Sports')}</span>
-						</nav>
-					</header>
-					<div class="p-8">
-						<article class="space-y-4">
-							<div
-								class="mb-4 flex h-48 w-full items-center justify-center rounded-lg bg-gradient-to-br from-slate-200 to-slate-300"
-							>
-								<Newspaper class="h-10 w-10 text-slate-400" />
-							</div>
-							<h2 class="font-serif text-3xl leading-tight font-bold">
-								{localize(
-									'Νέα πλατφόρμα εκπαίδευσης για αρχάριους',
-									'New learning platform for beginners'
-								)}
-							</h2>
-							<p class="leading-relaxed text-slate-700">
-								{localize(
-									'Μια νέα πρωτοποριακή εφαρμογή βοηθάει τους χρήστες να εξοικειωθούν με την τεχνολογία. Η πλατφόρμα προσφέρει μαθήματα για Windows, Internet, και Email με διαδραστικό τρόπο.',
-									'A new pioneering app helps users get familiar with technology. The platform offers lessons on Windows, the Internet, and Email in an interactive way.'
+									'Γράψτε πρώτα τι ψάχνετε, π.χ. «καιρός».',
+									'First type what you are looking for, e.g. "weather".'
 								)}
 							</p>
-							<p class="leading-relaxed text-slate-700">
-								{localize(
-									'Οι χρήστες μπορούν να μάθουν πώς να προστατεύονται από ηλεκτρονικές απάτες και πώς να χρησιμοποιούν αποτελεσματικά τον υπολογιστή τους.',
-									'Users can learn how to protect themselves from online scams and how to use their computer effectively.'
-								)}
-							</p>
-						</article>
-						<!-- Secondary article cards -->
-						<div class="mt-8 grid grid-cols-1 gap-4 border-t pt-6 sm:grid-cols-2">
-							<div class="overflow-hidden rounded-lg border border-slate-200">
-								<div class="flex h-28 items-center justify-center bg-slate-200">
-									<Newspaper class="h-6 w-6 text-slate-400" />
-								</div>
-								<div class="p-4">
-									<h3 class="font-serif text-lg leading-snug font-bold">
-										{localize(
-											'Ο καιρός το σαββατοκύριακο: Ηλιοφάνεια σε όλη τη χώρα',
-											'Weekend weather: Sunny across the country'
-										)}
-									</h3>
-									<p class="mt-1 text-sm text-slate-500">
-										{localize('πριν από 2 ώρες', '2 hours ago')}
-									</p>
-								</div>
-							</div>
-							<div class="overflow-hidden rounded-lg border border-slate-200">
-								<div class="flex h-28 items-center justify-center bg-slate-200">
-									<Newspaper class="h-6 w-6 text-slate-400" />
-								</div>
-								<div class="p-4">
-									<h3 class="font-serif text-lg leading-snug font-bold">
-										{localize(
-											'Πώς να αναγνωρίσετε ένα ύποπτο email',
-											'How to recognise a suspicious email'
-										)}
-									</h3>
-									<p class="mt-1 text-sm text-slate-500">
-										{localize('πριν από 5 ώρες', '5 hours ago')}
-									</p>
-								</div>
-							</div>
+						{/if}
+						<div class="flex flex-wrap justify-center gap-3">
+							<button type="button" class={pill} onclick={handleSearch}
+								>{localize('Αναζήτηση Google', 'Google Search')}</button
+							>
+							<button
+								type="button"
+								class={pill}
+								onclick={() =>
+									searchBarInput.trim()
+										? navigate('https://www.wikipedia.org')
+										: (searchHint = true)}
+								>{localize('Αισθάνομαι τυχερός', "I'm Feeling Lucky")}</button
+							>
 						</div>
 					</div>
-				</div>
-			{:else if activeTab.type === 'gov'}
-				<!-- Gov.gr Simulator -->
-				<div class="mx-auto min-h-full max-w-4xl bg-white p-8">
-					<header class="mb-8 border-b border-slate-200 pb-4">
-						<div class="flex items-center gap-3">
-							<span class="rounded bg-[#003476] px-2.5 py-1.5 text-2xl font-bold text-white"
-								>{localize('ΓΔ', 'GR')}</span
-							>
-							<h1 class="text-3xl font-bold text-[#003476] lowercase">Gov.gr</h1>
-						</div>
-						<p class="mt-2 text-slate-600">
+				{:else if !activeTab.isSecure && activeTab.type === 'search'}
+					<div class="mx-auto flex max-w-xl flex-col items-start gap-4 p-6 @2xl:pt-16">
+						<TriangleAlert class="h-12 w-12 text-red-700" />
+						<h1 class="text-2xl font-semibold">
+							{localize('Η σελίδα δεν είναι ασφαλής', 'This page is not secure')}
+						</h1>
+						<p class="text-base">
 							{localize(
-								'Ενιαία Ψηφιακή Πύλη της Δημόσιας Διοίκησης',
-								'Unified Digital Portal of Public Administration'
+								'Κάποιος μπορεί να δει όσα γράφετε εδώ. Μη δώσετε κωδικούς, κάρτα ή προσωπικά στοιχεία.',
+								'Someone could see what you type here. Do not give passwords, card or personal details.'
 							)}
 						</p>
-					</header>
-
-					{#if govState === 'home'}
-						<div class="grid grid-cols-2 gap-6">
+						<Button
+							class="h-12 px-6 text-base"
+							onclick={() => (canGoBack ? goBack() : navigate('home'))}
+							>{localize('Επιστροφή σε ασφαλή σελίδα', 'Back to a safe page')}</Button
+						>
+					</div>
+				{:else if isWikipedia}
+					<article class="mx-auto max-w-3xl p-5 @2xl:p-8">
+						<div class="mb-6 flex items-center gap-2 border-b border-slate-300 pb-3">
+							<BookOpen class="h-6 w-6" />
+							<span class="font-serif text-xl">{localize('Βικιπαίδεια', 'Wikipedia')}</span>
+						</div>
+						<h1 class="font-serif text-3xl">{localize('Καλώς ήρθατε', 'Welcome')}</h1>
+						<p class="mt-4 max-w-[68ch] text-base leading-relaxed">
+							{localize(
+								'Η Βικιπαίδεια είναι εγκυκλοπαίδεια που γράφουν εθελοντές από όλο τον κόσμο. Κάθε άρθρο έχει στο τέλος τις πηγές του, για να ελέγχετε όσα διαβάζετε.',
+								'Wikipedia is an encyclopedia written by volunteers around the world. Every article lists its sources at the end, so you can check what you read.'
+							)}
+						</p>
+					</article>
+				{:else if isUnknownSite}
+					<div class="mx-auto flex max-w-xl flex-col items-start gap-4 p-6 @2xl:pt-16">
+						<Globe class="h-12 w-12 text-slate-500" />
+						<h1 class="text-2xl font-semibold">
+							{localize('Αυτή η σελίδα δεν ανοίγει εδώ', 'This page does not open here')}
+						</h1>
+						<p class="text-base [overflow-wrap:anywhere]">
+							{localize(
+								`Το «${activeTab.url}» δεν υπάρχει στην εξάσκηση. Ελέγξτε αν γράψατε σωστά τη διεύθυνση ή δοκιμάστε μία από αυτές:`,
+								`"${activeTab.url}" is not part of this practice. Check the address, or try one of these:`
+							)}
+						</p>
+						<div class="flex flex-wrap gap-3">
+							{#each ['news.gr', 'weather.gr', 'gov.gr'] as site (site)}
+								<button type="button" class={pill} onclick={() => navigate(site)}>{site}</button>
+							{/each}
+						</div>
+					</div>
+				{:else if activeTab.type === 'search'}
+					<!-- Search Results -->
+					<div class="p-4 @2xl:p-6">
+						<div class="flex flex-wrap items-center gap-x-6 gap-y-3 border-b border-slate-200 pb-4">
+							{@render googleLogo('text-3xl')}
+							<div class="min-w-[min(100%,15rem)] flex-1">{@render searchBox()}</div>
+						</div>
+						<div class="mt-5 max-w-2xl space-y-3">
+							{#if weatherCity}
+								{@render cityForecast(weatherCity)}
+							{/if}
+							{#each results as result (result.site)}
+								<button
+									type="button"
+									class={['group block w-full rounded-md py-2 text-left', focusRing]}
+									onclick={() => navigate(result.url)}
+								>
+									<span class="block text-sm text-slate-700">{result.site}</span>
+									<span
+										class="block text-xl leading-snug [overflow-wrap:anywhere] text-[#1a0dab] group-hover:underline"
+										>{result.title}</span
+									>
+									<span class="mt-1 block text-base text-slate-700">{result.text}</span>
+								</button>
+							{/each}
+						</div>
+					</div>
+				{:else if activeTab.type === 'weather'}
+					<div class="min-h-full bg-[#e3f0f8] p-4 @2xl:p-8">
+						<div class="mx-auto max-w-2xl">
+							<h1 class="text-3xl font-semibold">{localize('Καιρός', 'Weather')}</h1>
+							<div class="my-4 flex flex-wrap gap-2">
+								{#each CITIES as city, i (city.name)}
+									<button
+										type="button"
+										class={[
+											'min-h-11 rounded-md border px-4 text-base',
+											cityIndex === i
+												? 'border-[#124a70] bg-[#124a70] text-white'
+												: 'border-slate-400 bg-white hover:bg-slate-100',
+											focusRing
+										]}
+										aria-pressed={cityIndex === i}
+										onclick={() => (cityIndex = i)}>{city.name}</button
+									>
+								{/each}
+							</div>
+							{@render cityForecast(CITIES[cityIndex])}
+						</div>
+					</div>
+				{:else if activeTab.type === 'news'}
+					<div class="mx-auto min-h-full max-w-4xl">
+						<header class="border-b-4 border-red-700">
 							<div
-								class="cursor-pointer rounded-lg border-2 border-slate-200 p-6 hover:border-blue-500"
+								class="flex flex-wrap items-end justify-between gap-x-6 gap-y-1 px-4 pt-4 pb-3 @2xl:px-8"
 							>
-								<h3 class="mb-2 font-bold">{localize('Υπηρεσίες Πολιτών', 'Citizen Services')}</h3>
-								<p class="text-sm text-slate-600">
-									{localize('Βρείτε υπηρεσίες και πληροφορίες', 'Find services and information')}
+								<h1 class="font-serif text-4xl font-black tracking-tight">
+									{localize('Ειδήσεις 24/7', 'News 24/7')}
+								</h1>
+								<p class="text-sm text-slate-700">
+									{new Date().toLocaleDateString(locale, {
+										weekday: 'long',
+										year: 'numeric',
+										month: 'long',
+										day: 'numeric'
+									})}
 								</p>
 							</div>
-							<div
-								class="cursor-pointer rounded-lg border-2 border-slate-200 p-6 hover:border-blue-500"
-								onclick={openGovForm}
-								role="button"
-								tabindex="0"
-								onkeydown={(e) => e.key === 'Enter' && openGovForm()}
+							<nav
+								class="flex flex-wrap bg-red-700 px-2 text-base text-white @2xl:px-6"
+								aria-label={localize('Κατηγορίες ειδήσεων', 'News sections')}
 							>
-								<h3 class="mb-2 font-bold">{t('gov_service_title')}</h3>
-								<p class="text-sm text-slate-600">
-									{localize('Δημιουργία εγγράφου', 'Create document')}
-								</p>
-							</div>
-						</div>
-					{:else if govState === 'form'}
-						<div class="mx-auto max-w-2xl rounded-lg border p-8">
-							<h2 class="mb-4 text-xl font-bold">{t('gov_service_title')}</h2>
-							<div class="space-y-4">
-								<div>
-									<label for="gov-name" class="mb-1 block text-sm font-medium"
-										>{t('gov_form_name')}</label
+								{#each [null, ...SECTIONS] as section (section)}
+									<button
+										type="button"
+										class={[
+											'min-h-11 border-b-4 px-3 hover:bg-red-800 focus-visible:ring-2 focus-visible:ring-white focus-visible:outline-none focus-visible:ring-inset',
+											newsSection === section && !openArticle
+												? 'border-white font-semibold'
+												: 'border-transparent'
+										]}
+										aria-pressed={newsSection === section && !openArticle}
+										onclick={() => {
+											newsSection = section;
+											openArticle = null;
+										}}>{section ?? localize('Όλα', 'All')}</button
 									>
-									<input
-										id="gov-name"
-										type="text"
-										class="w-full rounded border p-2"
-										bind:value={govName}
-									/>
-								</div>
-								<div>
-									<label for="gov-afm" class="mb-1 block text-sm font-medium"
-										>{t('gov_form_afm')}</label
+								{/each}
+							</nav>
+						</header>
+						<div class="p-4 @2xl:p-8">
+							{#if openArticle}
+								<article class="max-w-[68ch]">
+									<button
+										type="button"
+										class={[
+											'mb-3 flex min-h-11 items-center gap-2 rounded-md text-base text-[#1a0dab] hover:underline',
+											focusRing
+										]}
+										onclick={() => (openArticle = null)}
 									>
-									<input
-										id="gov-afm"
-										type="text"
-										class="w-full rounded border p-2"
-										bind:value={govAFM}
-									/>
-								</div>
-								<div>
-									<label for="gov-text" class="mb-1 block text-sm font-medium"
-										>{t('gov_form_text')}</label
-									>
-									<textarea
-										id="gov-text"
-										class="w-full rounded border p-2"
-										rows="3"
-										bind:value={govText}
-									></textarea>
-								</div>
-								<Button onclick={submitGovForm}>{t('gov_form_submit')}</Button>
-							</div>
-						</div>
-					{:else if govState === 'success'}
-						<div class="mx-auto max-w-xl rounded-lg bg-green-50 p-12 text-center">
-							<div class="mb-4 text-5xl">✅</div>
-							<h2 class="text-xl font-bold text-green-800">{t('gov_success')}</h2>
-							<Button variant="outline" class="mt-6" onclick={() => (govState = 'home')}
-								>{localize('Επιστροφή', 'Back')}</Button
-							>
-						</div>
-					{/if}
-				</div>
-			{:else if activeTab.type === 'banking'}
-				<!-- Banking Simulator -->
-				<div class="mx-auto min-h-full max-w-4xl bg-white p-8">
-					<header class="mb-8 flex items-center justify-between border-b-4 border-blue-800 pb-4">
-						<div>
-							<div class="flex items-center gap-3">
-								<span class="rounded bg-blue-800 p-2 text-white"><Landmark class="h-6 w-6" /></span>
-								<h1 class="text-3xl font-bold text-blue-900">National Bank</h1>
-							</div>
-							<p class="mt-2 text-slate-600">e-Banking</p>
-						</div>
-						{#if bankState !== 'login'}
-							<Button variant="ghost" onclick={() => (bankState = 'login')}
-								>{localize('Αποσύνδεση', 'Sign out')}</Button
-							>
-						{/if}
-					</header>
-
-					{#if bankState === 'login'}
-						<div class="mx-auto max-w-sm rounded-lg border p-6 shadow-lg">
-							<h3 class="mb-4 text-lg font-bold">{t('bank_login_title')}</h3>
-							<div class="space-y-4">
-								<input
-									type="text"
-									placeholder="Username"
-									class="w-full rounded border p-2"
-									bind:value={bankUsername}
-								/>
-								<div>
-									<input
-										type="password"
-										placeholder={t('bank_password_placeholder')}
-										class="w-full rounded border p-2"
-										bind:value={bankPassword}
-									/>
-									{#if bankPassword}
-										<div class="mt-2 text-xs">
-											{#if bankPasswordStrength === 'weak'}
-												<span class="text-red-500">{t('bank_password_weak')}</span>
-											{:else if bankPasswordStrength === 'strong'}
-												<span class="text-green-600">{t('bank_password_strong')}</span>
+										<ArrowLeft class="h-5 w-5" />
+										{localize('Όλες οι ειδήσεις', 'All news')}
+									</button>
+									<h2 class="font-serif text-3xl leading-tight font-bold">{openArticle.title}</h2>
+									<p class="mt-2 text-sm text-slate-700">
+										{openArticle.section} · {openArticle.time}
+									</p>
+									<div class="my-5 overflow-hidden rounded-md">
+										{@render picture(openArticle.picture)}
+									</div>
+									{#each openArticle.text as paragraph (paragraph)}
+										<p class="mb-4 text-lg leading-relaxed">{paragraph}</p>
+									{/each}
+								</article>
+							{:else}
+								<div class="grid gap-x-6 gap-y-7 @2xl:grid-cols-2">
+									{#each shownArticles as article, i (article.id)}
+										{@const lead = i === 0}
+										<button
+											type="button"
+											class={['group rounded-md text-left', lead && '@2xl:col-span-2', focusRing]}
+											onclick={() => readArticle(article)}
+										>
+											<span class="block max-h-64 overflow-hidden rounded-md">
+												{@render picture(article.picture)}
+											</span>
+											<span
+												class={[
+													'mt-3 block font-serif leading-tight font-bold group-hover:underline',
+													lead ? 'text-3xl' : 'text-xl'
+												]}>{article.title}</span
+											>
+											{#if lead}
+												<span
+													class="mt-2 block max-w-[68ch] text-base leading-relaxed text-slate-800"
+													>{article.text[0]}</span
+												>
 											{/if}
-										</div>
+											<span class="mt-1 block text-sm text-slate-700">{article.time}</span>
+										</button>
+									{/each}
+								</div>
+							{/if}
+						</div>
+					</div>
+				{:else if activeTab.type === 'gov'}
+					<!-- Gov.gr Simulator -->
+					<header class="bg-[#003476] px-4 py-4 text-white @2xl:px-8">
+						<div class="mx-auto max-w-3xl">
+							<h1 class="text-3xl font-bold">gov.gr</h1>
+							<p class="text-base">
+								{localize(
+									'Ενιαία Ψηφιακή Πύλη της Δημόσιας Διοίκησης',
+									'Unified Digital Portal of Public Administration'
+								)}
+							</p>
+						</div>
+					</header>
+					<div class="mx-auto max-w-3xl p-4 @2xl:p-8">
+						{#if govState === 'home'}
+							<h2 class="mb-3 text-xl font-semibold">
+								{localize('Υπηρεσίες Πολιτών', 'Citizen Services')}
+							</h2>
+							<div class="divide-y divide-slate-300 border-y border-slate-300">
+								{#each [{ label: t('gov_service_title'), run: openGovForm }, ...[localize('Πιστοποιητικό οικογενειακής κατάστασης', 'Family status certificate'), localize('Ραντεβού με γιατρό', "Doctor's appointment")].map( (label) => ({ label, run: () => (govNotice = localize(`Η υπηρεσία «${label}» δεν υπάρχει σε αυτή την άσκηση. Επιλέξτε «${t('gov_service_title')}».`, `"${label}" is not part of this exercise. Choose "${t('gov_service_title')}".`)) }) )] as service (service.label)}
+									<button
+										type="button"
+										class={[
+											'flex min-h-14 w-full items-center justify-between gap-3 px-2 text-left text-lg text-[#003476] hover:bg-[#e9f0f9]',
+											focusRing
+										]}
+										data-coach={cue.form}
+										onclick={service.run}
+									>
+										{service.label}
+										<ArrowRight class="h-5 w-5 shrink-0" />
+									</button>
+								{/each}
+							</div>
+							{#if govNotice}
+								<p class="mt-4 text-base" role="status">{govNotice}</p>
+							{/if}
+						{:else if govState === 'form'}
+							<form
+								class="max-w-xl"
+								autocomplete="off"
+								novalidate
+								onsubmit={(e) => {
+									e.preventDefault();
+									submitGovForm();
+								}}
+							>
+								<h2 class="mb-4 text-2xl font-semibold">{t('gov_service_title')}</h2>
+								<div class="space-y-4 text-base">
+									<div>
+										<p class="mb-2 rounded-lg bg-blue-50 p-3">
+											{localize(
+												'Εξάσκηση με φανταστικά στοιχεία. Χρησιμοποιήστε Μαρία Παπαδοπούλου και 123456789.',
+												'Practice only. Use Maria Papadopoulou and 123456789.'
+											)}
+										</p>
+										<label for="gov-name" class="mb-1 block font-medium">{t('gov_form_name')}</label
+										>
+										<input
+											id="gov-name"
+											type="text"
+											class={textField}
+											data-coach={cue.name}
+											data-coach-action="type"
+											data-coach-clip="common.coach.example"
+											bind:value={govName}
+										/>
+									</div>
+									<div>
+										<label for="gov-afm" class="mb-1 block font-medium">{t('gov_form_afm')}</label>
+										<input
+											id="gov-afm"
+											type="text"
+											inputmode="numeric"
+											class={textField}
+											aria-describedby="gov-afm-hint"
+											data-coach={cue.tax}
+											data-coach-action="type"
+											data-coach-clip="common.coach.example"
+											bind:value={govAFM}
+										/>
+										<p id="gov-afm-hint" class="mt-1 text-sm text-slate-700">
+											{localize(
+												'9 ψηφία. Στην εξάσκηση γράψτε ψεύτικα, π.χ. 123456789.',
+												'9 digits. In this practice use made-up ones, e.g. 123456789.'
+											)}
+										</p>
+									</div>
+									<div>
+										<label for="gov-text" class="mb-1 block font-medium">{t('gov_form_text')}</label
+										>
+										<textarea
+											id="gov-text"
+											class={[textField, 'h-auto! py-2']}
+											rows="3"
+											bind:value={govText}
+										></textarea>
+									</div>
+									{#if govNotice}
+										<p class="text-red-800" role="alert">{govNotice}</p>
 									{/if}
+									<Button
+										type="submit"
+										data-coach={cue.issue}
+										data-coach-clip="common.coach.check"
+										class="h-12 bg-[#003476] px-6 text-base text-white hover:bg-[#00285c]"
+										>{t('gov_form_submit')}</Button
+									>
+								</div>
+							</form>
+						{:else if govState === 'success'}
+							<div class="flex flex-col items-start gap-4">
+								<CircleCheck class="h-12 w-12 text-green-700" />
+								<h2 class="text-2xl font-semibold">{t('gov_success')}</h2>
+								<div class="w-full max-w-md border border-slate-400 p-5 text-base">
+									<p class="mb-3 font-semibold">{t('gov_service_title')}</p>
+									<p class="[overflow-wrap:anywhere]">{govName}</p>
+									<p class="[overflow-wrap:anywhere]">{t('gov_form_afm')}: {govAFM}</p>
+									{#if govText}<p class="mt-3 [overflow-wrap:anywhere]">{govText}</p>{/if}
 								</div>
 								<Button
-									data-guide="bank-login"
-									class="w-full bg-blue-800 text-white hover:bg-blue-900"
-									onclick={loginBank}>Login</Button
+									variant="outline"
+									class="h-12 px-6 text-base"
+									onclick={() => (govState = 'home')}>{localize('Επιστροφή', 'Back')}</Button
 								>
-							</div>
-							<p class="mt-4 text-xs text-slate-500">
-								{localize(
-									'Ποτέ μην δίνετε τον κωδικό σας τηλεφωνικά!',
-									'Never give your password over the phone!'
-								)}
-							</p>
-						</div>
-					{:else if bankState === 'dashboard'}
-						<div class="grid grid-cols-1 gap-6 md:grid-cols-3">
-							<!-- Sidebar -->
-							<div class="col-span-1 space-y-2">
-								<div class="rounded bg-slate-100 p-4">
-									<p class="text-sm text-slate-500">{t('bank_dashboard_welcome')}</p>
-									<p class="font-bold">{bankUsername || 'User'}</p>
-								</div>
-								<div class="rounded border border-blue-200 bg-blue-50 p-4">
-									<p class="text-sm text-blue-800">{t('bank_dashboard_balance')}</p>
-									<p class="text-2xl font-bold text-blue-900">€{bankBalance.toFixed(2)}</p>
-								</div>
-							</div>
-							<!-- Main Area -->
-							<div class="col-span-2 space-y-6">
-								<div class="rounded-lg border p-6">
-									<h3 class="mb-4 text-lg font-bold">{t('bank_transfer_menu')}</h3>
-									<div class="grid gap-4">
-										<div>
-											<label for="bank-recipient" class="mb-1 block text-sm"
-												>{t('bank_transfer_recipient')}</label
-											>
-											<input
-												id="bank-recipient"
-												type="text"
-												class="w-full rounded border p-2"
-												bind:value={bankRecipient}
-												placeholder={localize('Μαρία Παπαδοπούλου', 'Maria Papadopoulou')}
-											/>
-										</div>
-										<div>
-											<label for="bank-iban" class="mb-1 block text-sm"
-												>{t('bank_transfer_iban')}</label
-											>
-											<input
-												id="bank-iban"
-												type="text"
-												class="w-full rounded border p-2"
-												bind:value={bankIBAN}
-												placeholder="GR1234..."
-											/>
-										</div>
-										<div>
-											<label for="bank-amount" class="mb-1 block text-sm"
-												>{t('bank_transfer_amount')}</label
-											>
-											<input
-												id="bank-amount"
-												type="number"
-												class="w-full rounded border p-2"
-												bind:value={bankTransferAmount}
-												placeholder="0.00"
-											/>
-										</div>
-										<Button
-											data-guide="bank-transfer"
-											class="bg-blue-800 text-white hover:bg-blue-900"
-											onclick={transferMoney}
-										>
-											{t('bank_transfer_button')}
-										</Button>
-									</div>
-								</div>
-							</div>
-						</div>
-					{:else if bankState === 'transfer_success'}
-						<div
-							class="mx-auto max-w-xl rounded-lg border border-green-200 bg-green-50 p-12 text-center"
-						>
-							<div class="mb-4 text-5xl">✅</div>
-							<h2 class="text-xl font-bold text-green-800">{t('bank_transfer_success')}</h2>
-							<p class="mt-2 text-green-700">
-								{localize(
-									`Μεταφέρατε €${bankTransferAmount} στον/ην ${bankRecipient}.`,
-									`You transferred €${bankTransferAmount} to ${bankRecipient}.`
-								)}
-							</p>
-							<Button variant="outline" class="mt-6" onclick={() => (bankState = 'dashboard')}
-								>{localize('Επιστροφή', 'Back')}</Button
-							>
-						</div>
-					{/if}
-				</div>
-			{:else if activeTab.type === 'history'}
-				<!-- History View -->
-				<div class="mx-auto min-h-full max-w-2xl bg-white p-8">
-					<h2 class="mb-6 text-2xl font-bold">{localize('Ιστορικό', 'History')}</h2>
-					<div class="space-y-0 overflow-hidden rounded-lg border">
-						{#each history as item, i (i)}
-							<div
-								class="flex cursor-pointer items-center justify-between border-b p-4 last:border-0 hover:bg-slate-50"
-								onclick={() => navigate(item.url)}
-								role="button"
-								tabindex="0"
-								onkeydown={(e) => e.key === 'Enter' && navigate(item.url)}
-							>
-								<div class="flex items-center gap-3">
-									<Clock class="h-4 w-4 text-slate-400" />
-									<div>
-										<div class="font-medium text-blue-600">{item.title}</div>
-										<div class="text-xs text-slate-400">{item.url}</div>
-									</div>
-								</div>
-								<div class="text-xs text-slate-500">{item.time}</div>
-							</div>
-						{/each}
-						{#if history.length === 0}
-							<div class="p-8 text-center text-slate-500">
-								{localize('Το ιστορικό είναι κενό', 'History is empty')}
 							</div>
 						{/if}
 					</div>
-					<div class="mt-4 text-right">
-						<Button
-							variant="outline"
-							size="sm"
-							onclick={() => {
-								history = [];
-								toast.success(localize('Το ιστορικό διαγράφηκε', 'History cleared'));
-							}}
+				{:else if activeTab.type === 'banking'}
+					<!-- A training account only. The real bank and real credentials are never involved. -->
+					<div class="mx-auto min-h-full max-w-4xl bg-white p-3 @xl:p-6">
+						<header
+							class="mb-4 flex flex-wrap items-center justify-between gap-3 border-b-4 border-blue-800 pb-3"
 						>
-							{localize('Διαγραφή ιστορικού', 'Clear history')}
-						</Button>
-					</div>
-				</div>
-			{:else if activeTab.type === 'ai'}
-				<!-- AI Chat Simulation -->
-				<div class="flex h-full flex-col bg-white">
-					<header class="border-b bg-slate-800 px-6 py-4 text-white">
-						<h1 class="text-lg font-bold">🤖 AI Assistant</h1>
-						<p class="text-sm text-slate-300">{localize('Ρωτήστε οτιδήποτε', 'Ask me anything')}</p>
-					</header>
-					<div class="flex-1 space-y-4 overflow-y-auto p-4">
-						{#each aiChatMessages as msg, i (i)}
-							<div class="flex {msg.role === 'user' ? 'justify-end' : 'justify-start'}">
-								<div
-									class="max-w-xs rounded-2xl px-4 py-2 text-sm {msg.role === 'user'
-										? 'bg-blue-600 text-white'
-										: 'bg-slate-100 text-slate-900'}"
+							<h1 class="flex items-center gap-2 text-xl font-bold text-blue-900">
+								<Landmark aria-hidden="true" />{localize('Τράπεζα εξάσκησης', 'Practice bank')}
+							</h1>
+							{#if bankState !== 'login'}
+								<Button
+									variant="outline"
+									class="min-h-12"
+									onclick={() => {
+										bankState = 'login';
+										bankNotice = '';
+										bankUsername = '';
+									}}>{localize('Αποσύνδεση', 'Sign out')}</Button
 								>
-									{msg.text}
+							{/if}
+						</header>
+						<p class="mb-4 rounded-lg bg-blue-50 p-3 text-base text-blue-950">
+							{localize(
+								'Μόνο για εξάσκηση. Χρησιμοποιήστε τα στοιχεία που βλέπετε εδώ. Δεν γίνονται πραγματικές πληρωμές.',
+								'Practice only. Use the details below. No real payment can take place.'
+							)}
+						</p>
+						{#if bankState === 'login'}
+							<div class="mx-auto max-w-md space-y-3 rounded-xl border border-slate-300 p-4">
+								<h2 class="text-xl font-semibold">{t('bank_login_title')}</h2>
+								<p>
+									{localize('Δοκιμαστικό όνομα', 'Practice username')} <b>{demoUser}</b> · {localize(
+										'Κωδικός',
+										'Password'
+									)} <b>{demoPassword}</b>
+								</p>
+								<Button
+									variant="outline"
+									class="min-h-12 w-full text-base whitespace-normal"
+									onclick={() => {
+										bankUsername = demoUser;
+										bankPassword = demoPassword;
+										bankNotice = '';
+										if (goal) feedback.progress();
+									}}>{localize('Συμπλήρωση παραδείγματος', 'Fill example')}</Button
+								>
+								<label class="block"
+									>{localize('Όνομα χρήστη', 'Username')}
+									<input
+										type="text"
+										autocomplete="off"
+										autocapitalize="none"
+										spellcheck="false"
+										class={textField}
+										data-coach={cue.username}
+										data-coach-action="type"
+										data-coach-clip="common.coach.example"
+										bind:value={bankUsername}
+										oninput={() => (bankNotice = '')}
+									/>
+								</label>
+								<label class="block"
+									>{t('bank_password_placeholder')}
+									<input
+										type="password"
+										autocomplete="new-password"
+										class={textField}
+										data-coach={cue.password}
+										data-coach-action="type"
+										data-coach-clip="common.coach.example"
+										bind:value={bankPassword}
+										oninput={() => (bankNotice = '')}
+									/>
+								</label>
+								{#if bankNotice}<p role="alert" class="text-red-800">{bankNotice}</p>{/if}
+								<Button
+									data-guide="bank-login"
+									data-coach={cue.login}
+									class="min-h-12 w-full bg-blue-800 text-lg text-white hover:bg-blue-900"
+									onclick={loginBank}>{localize('Σύνδεση', 'Sign in')}</Button
+								>
+							</div>
+						{:else if bankState === 'dashboard'}
+							<div class="grid min-w-0 items-start gap-4 @2xl:grid-cols-[minmax(12rem,1fr)_2fr]">
+								<div class="rounded-lg border border-blue-200 bg-blue-50 p-4">
+									<p class="text-base text-blue-800">{t('bank_dashboard_balance')}</p>
+									<p class="text-2xl font-bold text-blue-900">
+										{bankBalance.toLocaleString(locale, { style: 'currency', currency: 'EUR' })}
+									</p>
+								</div>
+								<div class="min-w-0 space-y-3 rounded-xl border border-slate-300 p-4">
+									<h2 class="text-xl font-semibold">{t('bank_transfer_menu')}</h2>
+									<p>{localize('Παράδειγμα', 'Example')} · {demoRecipient} · {demoIban} · 50 €</p>
+									<Button
+										variant="outline"
+										class="min-h-12 w-full text-base whitespace-normal"
+										onclick={() => {
+											bankRecipient = demoRecipient;
+											bankIBAN = demoIban;
+											bankTransferAmount = 50;
+											bankNotice = '';
+											if (goal) feedback.progress();
+										}}>{localize('Συμπλήρωση παραδείγματος', 'Fill example')}</Button
+									>
+									<label class="block" for="bank-recipient">{t('bank_transfer_recipient')}</label>
+									<input
+										id="bank-recipient"
+										type="text"
+										autocomplete="off"
+										class={textField}
+										bind:value={bankRecipient}
+										data-coach={cue.recipient}
+										data-coach-action="type"
+										data-coach-clip="common.coach.example"
+										oninput={() => (bankNotice = '')}
+									/>
+									<label class="block" for="bank-iban">{t('bank_transfer_iban')}</label>
+									<input
+										id="bank-iban"
+										type="text"
+										autocomplete="off"
+										class={textField}
+										bind:value={bankIBAN}
+										data-coach={cue.iban}
+										data-coach-action="type"
+										data-coach-clip="common.coach.example"
+										oninput={() => (bankNotice = '')}
+									/>
+									<label class="block" for="bank-amount">{t('bank_transfer_amount')}</label>
+									<input
+										id="bank-amount"
+										type="number"
+										min="0.01"
+										step="0.01"
+										inputmode="decimal"
+										class={textField}
+										bind:value={bankTransferAmount}
+										data-coach={cue.amount}
+										data-coach-action="type"
+										oninput={() => (bankNotice = '')}
+									/>
+									{#if bankNotice}<p role="alert" class="text-red-800">{bankNotice}</p>{/if}
+									<Button
+										data-guide="bank-transfer"
+										data-coach={cue.transfer}
+										data-coach-clip="common.coach.check"
+										class="min-h-12 w-full bg-blue-800 text-base whitespace-normal text-white hover:bg-blue-900"
+										onclick={reviewTransfer}
+									>
+										{localize('Έλεγχος μεταφοράς', 'Review transfer')}
+									</Button>
 								</div>
 							</div>
-						{/each}
-					</div>
-					<div data-guide="ai-question" class="flex items-center gap-2 border-t p-4">
-						<input
-							type="text"
-							class="flex-1 rounded-full border px-4 py-2 text-sm outline-none focus:ring-2 focus:ring-blue-500"
-							placeholder={localize('Γράψτε την ερώτησή σας...', 'Write your question...')}
-							bind:value={aiChatInput}
-							onkeydown={(e) => e.key === 'Enter' && handleAiQuestion()}
-						/>
-						<button
-							class="rounded-full bg-blue-600 p-2 text-white hover:bg-blue-700 disabled:opacity-50"
-							onclick={handleAiQuestion}
-							aria-label={localize('Αποστολή ερώτησης', 'Send question')}
-						>
-							<Send class="h-4 w-4" />
-						</button>
-					</div>
-				</div>
-			{:else if activeTab.type === 'browser-settings'}
-				<!-- Browser Settings Page -->
-				<div class="mx-auto min-h-full max-w-2xl bg-white p-8">
-					<h2 class="mb-6 text-2xl font-bold text-slate-900">
-						{localize('Ρυθμίσεις', 'Settings')}
-					</h2>
-					<div class="space-y-2">
-						{#each [localize('Γενικά', 'General'), localize('Απόρρητο & Ασφάλεια', 'Privacy & Security'), localize('Εμφάνιση', 'Appearance'), localize('Γλώσσα', 'Language')] as section, i (section)}
-							<button
-								class="flex w-full items-center justify-between rounded-lg border bg-white px-4 py-3 text-sm hover:bg-slate-50 {i ===
-								1
-									? 'border-blue-300 bg-blue-50'
-									: ''}"
-								onclick={() => i === 1 && handlePrivacySettings()}
+						{:else if bankState === 'review'}
+							<div class="mx-auto max-w-md space-y-4 rounded-xl border border-slate-300 p-4">
+								<h2 class="text-xl font-bold" tabindex="-1" {@attach (node) => node.focus()}>
+									{localize('Ελέγξτε πριν επιβεβαιώσετε', 'Check before confirming')}
+								</h2>
+								<dl class="space-y-2 text-lg">
+									<dt>{t('bank_transfer_recipient')}</dt>
+									<dd class="font-semibold">{bankRecipient}</dd>
+									<dt>IBAN</dt>
+									<dd class="font-semibold">{bankIBAN}</dd>
+									<dt>{t('bank_transfer_amount')}</dt>
+									<dd class="font-semibold">{bankTransferAmount} €</dd>
+								</dl>
+								<Button
+									variant="outline"
+									class="min-h-12 w-full text-base"
+									onclick={() => (bankState = 'dashboard')}>{localize('Διόρθωση', 'Edit')}</Button
+								>
+								<Button
+									data-guide="bank-transfer"
+									data-coach={cue.confirm}
+									data-coach-clip="common.coach.check"
+									class="min-h-12 w-full bg-blue-800 text-base whitespace-normal text-white hover:bg-blue-900"
+									onclick={transferMoney}
+									>{localize('Επιβεβαίωση στην άσκηση', 'Confirm in practice')}</Button
+								>
+							</div>
+						{:else}
+							<div
+								class="mx-auto max-w-md space-y-3 rounded-lg border border-green-200 bg-green-50 p-5 text-green-900"
 							>
-								<div class="flex items-center gap-3">
-									{#if i === 1}
-										<Shield class="h-4 w-4 text-blue-600" />
-									{:else}
-										<Globe class="h-4 w-4 text-slate-400" />
-									{/if}
-									<span class={i === 1 ? 'font-medium text-blue-700' : 'text-slate-700'}
-										>{section}</span
+								<CircleCheck class="size-8" aria-hidden="true" />
+								<h2 class="text-xl font-semibold">
+									{localize('Η δοκιμή ολοκληρώθηκε', 'Practice complete')}
+								</h2>
+								<p>{demoRecipient} · 50 €</p>
+								<Button
+									variant="outline"
+									class="min-h-12"
+									onclick={() => {
+										bankState = 'dashboard';
+										bankRecipient = bankIBAN = '';
+										bankTransferAmount = undefined;
+									}}>{localize('Επιστροφή', 'Back')}</Button
+								>
+							</div>
+						{/if}
+					</div>
+				{:else if activeTab.type === 'history'}
+					<div class="mx-auto max-w-3xl p-4 @2xl:p-8">
+						<h2 class="mb-4 text-2xl font-semibold">{localize('Ιστορικό', 'History')}</h2>
+						<div class="divide-y divide-slate-200 border-y border-slate-300">
+							{#each history as item, i (i)}
+								<button
+									type="button"
+									class={[
+										'flex min-h-14 w-full items-center gap-4 px-2 py-2 text-left text-base hover:bg-slate-100',
+										focusRing
+									]}
+									onclick={() => navigate(item.url)}
+								>
+									<span class="shrink-0 text-slate-700">{item.time}</span>
+									<span class="min-w-0 flex-1">
+										<span class="block font-medium [overflow-wrap:anywhere] text-[#0b57d0]"
+											>{item.title}</span
+										>
+										<span class="block truncate text-sm text-slate-700">{displayUrl(item.url)}</span
+										>
+									</span>
+								</button>
+							{:else}
+								<p class="p-6 text-center text-base text-slate-700">
+									{localize('Το ιστορικό είναι κενό', 'History is empty')}
+								</p>
+							{/each}
+						</div>
+						{#if history.length > 0}
+							<Button
+								variant="outline"
+								class="mt-4 h-11 text-base"
+								onclick={() => {
+									history = [];
+									toast.success(localize('Το ιστορικό διαγράφηκε', 'History cleared'));
+								}}
+							>
+								{localize('Διαγραφή ιστορικού', 'Clear history')}
+							</Button>
+						{/if}
+					</div>
+				{:else if activeTab.type === 'ai'}
+					<!-- AI Chat Simulation -->
+					<div class="mx-auto flex h-full min-h-60 max-w-3xl flex-col">
+						<header class="flex shrink-0 items-center gap-3 border-b border-slate-200 px-4 py-3">
+							<Bot class="h-7 w-7 text-teal-700" />
+							<h1 class="text-lg font-semibold">{assistantName}</h1>
+							<span class="text-base text-slate-700">{localize('Προσομοίωση', 'Practice')}</span>
+						</header>
+						<div class="min-h-0 flex-1 space-y-4 overflow-y-auto p-4" aria-live="polite">
+							{#each aiChatMessages as msg, i (i)}
+								<div
+									{@attach (node) => node.scrollIntoView({ block: 'nearest' })}
+									class={['flex', msg.role === 'user' && 'justify-end']}
+								>
+									<div
+										class={[
+											'max-w-[85%] text-base leading-relaxed [overflow-wrap:anywhere]',
+											msg.role === 'user' && 'rounded-2xl bg-slate-200 px-4 py-2'
+										]}
 									>
+										{msg.text}
+									</div>
 								</div>
-								<ArrowRight class="h-4 w-4 text-slate-400" />
-							</button>
-						{/each}
+							{/each}
+							<p class="text-base text-slate-700">
+								{localize(
+									'Μην γράψετε προσωπικά στοιχεία. Η άσκηση μένει εδώ.',
+									'Leave out personal information. Nothing is sent.'
+								)}
+							</p>
+						</div>
+						<div data-guide="ai-question" class="shrink-0 p-3">
+							<div
+								class="flex items-center rounded-full border border-slate-400 pr-1 pl-5 focus-within:ring-2 focus-within:ring-[#0b57d0]"
+							>
+								<input
+									type="text"
+									class="h-13 w-full min-w-0 border-0 bg-transparent p-0 text-base outline-none focus:ring-0"
+									placeholder={localize('Γράψτε την ερώτησή σας...', 'Write your question...')}
+									aria-label={localize('Η ερώτησή σας', 'Your question')}
+									data-coach={cue.question}
+									data-coach-action="type"
+									bind:value={aiChatInput}
+									maxlength="350"
+									autocomplete="off"
+									spellcheck="false"
+									onkeydown={(e) => !e.isComposing && e.key === 'Enter' && handleAiQuestion()}
+								/>
+								<button
+									type="button"
+									class={[
+										'flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#0b57d0] text-white hover:bg-[#0842a0] disabled:bg-slate-400',
+										focusRing,
+										'focus-visible:ring-offset-2'
+									]}
+									data-coach={cue.send}
+									data-coach-clip="common.coach.send"
+									onclick={handleAiQuestion}
+									disabled={!aiChatInput.trim()}
+									aria-label={localize('Αποστολή ερώτησης', 'Send question')}
+								>
+									<Send class="h-5 w-5" />
+								</button>
+							</div>
+						</div>
 					</div>
-				</div>
-			{:else}
-				<!-- Generic Page -->
-				<div class="flex h-full items-center justify-center text-slate-400">
-					<div class="text-center">
-						<Globe class="mx-auto mb-4 h-16 w-16 opacity-20" />
-						<p>{localize('Φόρτωση σελίδας...', 'Loading page...')}</p>
+				{:else if activeTab.type === 'browser-settings'}
+					<div class="mx-auto max-w-4xl p-4 @2xl:p-8">
+						<h2 class="mb-4 text-2xl font-semibold">{localize('Ρυθμίσεις', 'Settings')}</h2>
+						<div class="flex flex-col gap-4 @2xl:flex-row @2xl:gap-8">
+							<nav
+								class="shrink-0 @2xl:w-64"
+								aria-label={localize('Ενότητες ρυθμίσεων', 'Settings sections')}
+							>
+								{#each SETTINGS as section (section.id)}
+									<button
+										type="button"
+										class={[
+											'flex min-h-12 w-full items-center gap-3 rounded-full px-4 text-left text-base',
+											settingsPage === section.id
+												? 'bg-[#d3e3fd] font-medium text-[#041e49]'
+												: 'hover:bg-slate-100',
+											focusRing
+										]}
+										data-coach={section.id === 'privacy' ? cue.privacy : undefined}
+										aria-current={settingsPage === section.id ? 'page' : undefined}
+										onclick={() => {
+											settingsPage = section.id;
+											if (section.id === 'privacy') handlePrivacySettings();
+										}}
+									>
+										<section.icon class="h-5 w-5 shrink-0" />
+										{section.label}
+									</button>
+								{/each}
+							</nav>
+							<div class="min-w-0 flex-1 text-base">
+								{#if settingsPage === 'general'}
+									<h3 class="text-lg font-semibold">
+										{localize('Σελίδα έναρξης', 'Start page')}
+									</h3>
+									<p class="mt-1">
+										{localize(
+											'Κάθε νέα καρτέλα ανοίγει στο Google.',
+											'Every new tab opens on Google.'
+										)}
+									</p>
+								{:else if settingsPage === 'privacy'}
+									<h3 class="text-lg font-semibold">
+										{localize('Απόρρητο και ασφάλεια', 'Privacy and security')}
+									</h3>
+									<label class="mt-3 flex min-h-12 cursor-pointer items-center gap-3">
+										<input
+											type="checkbox"
+											class="h-6 w-6 shrink-0 rounded border-slate-500 text-[#0b57d0]"
+											bind:checked={blockTrackers}
+										/>
+										{localize(
+											'Αποκλεισμός cookies που σας ακολουθούν από σελίδα σε σελίδα',
+											'Block cookies that follow you from page to page'
+										)}
+									</label>
+									<Button
+										variant="outline"
+										class="mt-3 h-11 text-base"
+										onclick={() => {
+											history = [];
+											toast.success(localize('Το ιστορικό διαγράφηκε', 'History cleared'));
+										}}>{localize('Διαγραφή ιστορικού', 'Clear history')}</Button
+									>
+								{:else if settingsPage === 'appearance'}
+									<h3 class="text-lg font-semibold">
+										{localize('Μέγεθος σελίδας', 'Page size')}
+									</h3>
+									<div class="mt-3 flex flex-wrap gap-2">
+										{#each [1, 1.25, 1.5] as level (level)}
+											<button
+												type="button"
+												class={[
+													'min-h-11 rounded-md border px-4',
+													zoomLevel === level
+														? 'border-[#0b57d0] bg-[#d3e3fd]'
+														: 'border-slate-400 hover:bg-slate-100',
+													focusRing
+												]}
+												aria-pressed={zoomLevel === level}
+												onclick={() => (zoomIndex = ZOOM_STEPS.indexOf(level))}
+												>{level * 100}%</button
+											>
+										{/each}
+									</div>
+								{:else}
+									<h3 class="text-lg font-semibold">{localize('Γλώσσα', 'Language')}</h3>
+									<p class="mt-1">
+										{localize('Τα μενού είναι στα Ελληνικά.', 'The menus are in English.')}
+									</p>
+								{/if}
+							</div>
+						</div>
 					</div>
-				</div>
-			{/if}
+				{/if}
+			</div>
 		</div>
 	</div>
 </div>
+
+<style>
+	:global(::highlight(browser-find)) {
+		background-color: #fde047;
+		color: #0f172a;
+	}
+</style>

@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { onDestroy } from 'svelte';
+	import { onDestroy, untrack } from 'svelte';
 	import { toast } from 'svelte-sonner';
 	import type { Lesson } from '$lib/db/schema';
 	import { Button } from '$lib/components/ui/button';
@@ -26,7 +26,7 @@
 		onBack: () => void;
 	}>();
 
-	const config = lesson.config as {
+	const config = untrack(() => lesson.config) as {
 		goal?: string;
 		action?: string;
 		initialTabs?: string[];
@@ -93,6 +93,16 @@
 	let bookmarkedSites = $state<string[]>([]);
 
 	let activeTab = $derived(tabs.find((t) => t.id === activeTabId) || tabs[0]);
+
+	const switching = action === 'switch-tab' || action === 'switch-tabs';
+	const needsTab = $derived(
+		action === 'new-tab' ||
+			((switching || action === 'close-tab') && tabs.length === 1) ||
+			(action === 'search' && !['home', 'search'].includes(activeTab.type))
+	);
+	const address =
+		action === 'bookmark' ? config?.targetSite || 'gov.gr' : config?.targetUrl || 'news.gr';
+	const canForward = $derived(wentBack && activeTab.stackIndex < activeTab.stack.length - 1);
 
 	function addTab() {
 		const newId = Math.max(...tabs.map((t) => t.id)) + 1;
@@ -177,13 +187,14 @@
 	}
 
 	function switchTab(id: number) {
+		if (activeTabId === id) return;
 		activeTabId = id;
 		const tab = tabs.find((t) => t.id === id);
 		if (tab) {
 			addressBarInput = tab.type === 'home' || tab.type === 'history' ? '' : tab.url;
 		}
 
-		if ((action === 'switch-tab' || action === 'switch-tabs') && tabs.length > 1 && !completed) {
+		if (switching && tabs.length > 1 && !completed) {
 			checkCompletion();
 		}
 	}
@@ -273,25 +284,41 @@
 				class="flex min-h-[28rem] w-full flex-1 flex-col overflow-hidden rounded-lg border border-slate-300 bg-white shadow-xl"
 			>
 				<!-- 1. Tab Bar -->
-				<div class="flex items-end gap-1 border-b border-slate-300 bg-slate-100 px-2 pt-2">
+				<div
+					class="flex flex-wrap items-end gap-1 border-b border-slate-300 bg-slate-100 px-2 pt-2"
+				>
 					{#each tabs as tab (tab.id)}
 						<div
 							class="group relative flex cursor-pointer items-center gap-2 rounded-t-lg py-0 pr-0 pl-4 text-sm transition-colors select-none
                             {activeTabId === tab.id
 								? 'bg-white font-medium text-slate-900 shadow-sm'
 								: 'bg-slate-200 text-slate-600 hover:bg-slate-300'}"
-							onclick={() => switchTab(tab.id)}
-							role="button"
-							tabindex="0"
-							onkeydown={(e) => e.key === 'Enter' && switchTab(tab.id)}
 						>
-							<Globe class="h-3 w-3" />
-							<span class="max-w-[100px] truncate">{tab.title}</span>
+							<button
+								class="flex min-h-11 min-w-11 items-center gap-2"
+								aria-pressed={activeTabId === tab.id}
+								aria-label={localize(`Καρτέλα «${tab.title}»`, `Tab “${tab.title}”`)}
+								onclick={() => switchTab(tab.id)}
+								data-coach={switching &&
+								!completed &&
+								tab === tabs.find((t) => t.id !== activeTabId)
+									? localize(`Πατήστε «${tab.title}».`, `Press "${tab.title}".`)
+									: undefined}
+							>
+								<Globe class="h-3 w-3" />
+								<span class="max-w-[100px] truncate">{tab.title}</span></button
+							>
 							<!-- Always visible: a close button that appears only on hover cannot
 							     be found by a learner who does not know it is there. -->
 							<button
 								class="flex h-11 w-11 items-center justify-center rounded-full hover:bg-slate-300"
 								onclick={(e) => closeTab(tab.id, e)}
+								data-coach={action === 'close-tab' &&
+								!completed &&
+								tabs.length > 1 &&
+								activeTabId === tab.id
+									? localize('Κλείστε αυτή την καρτέλα.', 'Close this tab.')
+									: undefined}
 								title={localize('Κλείσιμο καρτέλας', 'Close tab')}
 								aria-label={localize('Κλείσιμο καρτέλας', 'Close tab')}
 							>
@@ -302,6 +329,9 @@
 					<button
 						class="mb-1 flex h-11 w-11 items-center justify-center rounded-full hover:bg-slate-200"
 						onclick={addTab}
+						data-coach={needsTab && !completed
+							? localize('Ανοίξτε νέα καρτέλα.', 'Open a new tab.')
+							: undefined}
 						title={localize('Νέα καρτέλα', 'New tab')}
 						aria-label={localize('Νέα καρτέλα', 'New tab')}
 					>
@@ -310,12 +340,18 @@
 				</div>
 
 				<!-- 2. Toolbar (Address Bar) -->
-				<div class="flex items-center gap-2 border-b border-slate-200 bg-white p-2">
+				<div class="flex flex-wrap items-center gap-2 border-b border-slate-200 bg-white p-2">
 					<div class="flex items-center gap-1 text-slate-600">
 						<button
 							class="flex h-11 w-11 items-center justify-center rounded-full hover:bg-slate-100 disabled:text-slate-300 disabled:hover:bg-transparent"
 							onclick={goBack}
 							disabled={activeTab.stackIndex === 0}
+							data-coach={action === 'back-forward' &&
+							!completed &&
+							!canForward &&
+							activeTab.stackIndex > 0
+								? localize('Πατήστε Πίσω.', 'Press Back.')
+								: undefined}
 							title={localize('Πίσω', 'Back')}
 							aria-label={localize('Πίσω', 'Back')}
 						>
@@ -325,6 +361,12 @@
 							class="flex h-11 w-11 items-center justify-center rounded-full hover:bg-slate-100 disabled:text-slate-300 disabled:hover:bg-transparent"
 							onclick={goForward}
 							disabled={activeTab.stackIndex >= activeTab.stack.length - 1}
+							data-coach={action === 'back-forward' &&
+							!completed &&
+							wentBack &&
+							activeTab.stackIndex < activeTab.stack.length - 1
+								? localize('Πατήστε Μπροστά.', 'Press Forward.')
+								: undefined}
 							title={localize('Μπροστά', 'Forward')}
 							aria-label={localize('Μπροστά', 'Forward')}
 						>
@@ -332,7 +374,7 @@
 						</button>
 						<RefreshCw class="h-5 w-5 text-slate-400" />
 					</div>
-					<div class="relative flex-1">
+					<div class="relative min-w-32 flex-1">
 						<div class="absolute top-1/2 left-3 -translate-y-1/2 text-slate-400">
 							{#if activeTab.type === 'search'}
 								<Search class="h-4 w-4" />
@@ -342,9 +384,20 @@
 						</div>
 						<input
 							type="text"
-							class="w-full rounded-full bg-slate-100 py-1.5 pr-4 pl-9 text-sm outline-none focus:ring-2 focus:ring-blue-500"
+							aria-label={localize('Διεύθυνση', 'Address')}
+							class="min-h-11 w-full rounded-full bg-slate-100 py-1.5 pr-4 pl-9 text-sm outline-none focus:ring-2 focus:ring-blue-500"
 							placeholder={localize('Πληκτρολογήστε μια διεύθυνση Web', 'Type a web address')}
 							bind:value={addressBarInput}
+							data-coach={!completed &&
+							(action === 'navigate' ||
+								(action === 'bookmark' && !activeTab.url.includes(config?.targetSite || 'gov')) ||
+								(action === 'back-forward' && !canForward && activeTab.stackIndex === 0))
+								? localize(
+										`Γράψτε «${address}» και πατήστε Enter.`,
+										`Type "${address}" and press Enter.`
+									)
+								: undefined}
+							data-coach-action="type"
 							onkeydown={(e) => {
 								if (e.key === 'Enter') navigate(addressBarInput);
 							}}
@@ -353,6 +406,12 @@
 					<button
 						class="flex h-11 w-11 items-center justify-center rounded-full hover:bg-slate-100"
 						onclick={bookmarkSite}
+						data-coach={action === 'bookmark' &&
+						!completed &&
+						activeTab.url.includes(config?.targetSite || 'gov') &&
+						!bookmarkedSites.includes(activeTab.url)
+							? localize('Προσθέστε τη σελίδα στα Αγαπημένα.', 'Add this page to bookmarks.')
+							: undefined}
 						title={localize('Προσθήκη στα Αγαπημένα', 'Add to bookmarks')}
 						aria-label={localize('Προσθήκη στα Αγαπημένα', 'Add to bookmarks')}
 					>
@@ -368,6 +427,9 @@
 							? 'bg-slate-100'
 							: ''}"
 						onclick={() => navigate('history')}
+						data-coach={action === 'open-history' && !completed
+							? localize('Ανοίξτε το Ιστορικό.', 'Open History.')
+							: undefined}
 						title={localize('Ιστορικό', 'History')}
 						aria-label={localize('Ιστορικό', 'History')}
 					>
@@ -394,14 +456,24 @@
 									class="w-full rounded-full border border-slate-300 py-3 pr-4 pl-12 shadow-sm outline-none focus:shadow-md"
 									placeholder={localize('Αναζήτηση στο Google', 'Search Google')}
 									bind:value={searchBarInput}
+									aria-label={localize('Αναζήτηση στο Google', 'Search Google')}
+									data-coach={action === 'search' && !completed && !searchBarInput.trim()
+										? localize('Γράψτε «καιρός».', 'Type "weather".')
+										: undefined}
+									data-coach-action="type"
 									onkeydown={(e) => {
 										if (e.key === 'Enter') handleSearch();
 									}}
 								/>
 							</div>
-							<div class="mt-6 flex gap-4">
-								<Button variant="secondary" onclick={handleSearch}
-									>{localize('Αναζήτηση Google', 'Google Search')}</Button
+							<div class="mt-6 flex flex-wrap gap-4">
+								<Button
+									variant="secondary"
+									class="min-h-11"
+									data-coach={action === 'search' && !completed && searchBarInput.trim()
+										? localize('Πατήστε «Αναζήτηση Google».', 'Press Google Search.')
+										: undefined}
+									onclick={handleSearch}>{localize('Αναζήτηση Google', 'Google Search')}</Button
 								>
 								<Button variant="ghost"
 									>{localize('Αισθάνομαι τυχερός', "I'm Feeling Lucky")}</Button

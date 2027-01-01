@@ -25,14 +25,16 @@ test('in the Playground, «Δείξτε μου πώς» walks through the mouse 
 	await expect(spotlight).toHaveAttribute('data-target', 'pg-click');
 
 	await page.getByTestId('simple-click-1').click();
-	await expect(bubble).toContainText(/Μπράβο|Πολύ ωραία|Τέλεια|Συνεχίστε/, { timeout: 20_000 });
+	await expect(bubble).toContainText(/Το βήμα ολοκληρώθηκε|Ακριβώς έτσι|Έγινε/, {
+		timeout: 20_000
+	});
 	await expect(spotlight).toHaveAttribute('data-target', 'pg-double-click', { timeout: 20_000 });
 
 	await page.getByTestId('folder-button').dblclick();
 	await expect(spotlight).toHaveAttribute('data-target', 'pg-right-click', { timeout: 20_000 });
 
 	await page.getByTestId('right-click-card').click({ button: 'right' });
-	await expect(bubble).toContainText('Συνεχίστε όπως το κάνατε.', { timeout: 20_000 });
+	await expect(bubble).toContainText('Συνεχίστε με τον ίδιο τρόπο.', { timeout: 20_000 });
 
 	const raw = await page.evaluate(() => localStorage.getItem('ilp-progress-v1'));
 	expect(raw === null || raw === '{}').toBe(true);

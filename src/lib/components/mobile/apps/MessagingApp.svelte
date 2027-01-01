@@ -1,16 +1,13 @@
 <script lang="ts">
+	import ViberApp from './ViberApp.svelte';
+	import type { MobileSimConfig } from '$lib/lessons/mobileSim';
 	import Send from '@lucide/svelte/icons/send';
 	import ChevronLeft from '@lucide/svelte/icons/chevron-left';
-	import Video from '@lucide/svelte/icons/video';
 	import Phone from '@lucide/svelte/icons/phone';
-	import PhoneOff from '@lucide/svelte/icons/phone-off';
 	import ShieldCheck from '@lucide/svelte/icons/shield-check';
 	import TriangleAlert from '@lucide/svelte/icons/triangle-alert';
 	import Search from '@lucide/svelte/icons/search';
 	import Plus from '@lucide/svelte/icons/plus';
-	import Mic from '@lucide/svelte/icons/mic';
-	import Camera from '@lucide/svelte/icons/camera';
-	import MicOff from '@lucide/svelte/icons/mic-off';
 	import SquarePen from '@lucide/svelte/icons/square-pen';
 	import ArrowUp from '@lucide/svelte/icons/arrow-up';
 	import { cn } from '$lib/utils';
@@ -29,6 +26,7 @@
 	 * the latest line — the learner sees the effect of what they did.
 	 */
 	let {
+		coach,
 		onEvent,
 		conversations = [],
 		channel = 'sms',
@@ -36,6 +34,7 @@
 		verdictConversationId = null,
 		variant = 'android'
 	}: {
+		coach?: MobileSimConfig;
 		onEvent: (action: string, data?: Record<string, unknown>) => void;
 		conversations?: MobileSimConversation[];
 		channel?: 'sms' | 'viber';
@@ -54,8 +53,6 @@
 	let draft = $state('');
 	// Sent messages per conversation (appended after the seeded thread).
 	let sent: Record<string, string[]> = $state({});
-	let inVideoCall = $state(false);
-	let callMuted = $state(false);
 	let notice = $state('');
 	let query = $state('');
 
@@ -67,19 +64,17 @@
 			: conversations
 	);
 
+	const rightThread = $derived(!!coach && openId === coach.targetConversationId);
+	const composing = $derived(
+		rightThread && (coach?.goal === 'mobile-send-sms' || coach?.goal === 'mobile-send-chat')
+	);
+
 	const isGroup = (c: MobileSimConversation) => /ομάδα|group/i.test(c.name);
 	const isUnknown = (c: MobileSimConversation) => /άγνωστ|unknown|\d{3}/i.test(c.name);
 	const monogram = (c: MobileSimConversation) =>
 		isUnknown(c) ? '?' : (c.name.trim()[0] ?? '?').toUpperCase();
 	const lastLine = (c: MobileSimConversation) =>
 		sent[c.id]?.at(-1) ?? c.messages.at(-1)?.text ?? '';
-
-	function startVideoCall() {
-		if (!open) return;
-		inVideoCall = true;
-		callMuted = false;
-		onEvent('mobile-videocall-started', { conversationId: open.id });
-	}
 
 	function send() {
 		const text = draft.trim();
@@ -96,17 +91,14 @@
 		onEvent('mobile-sms-verdict', { conversationId: open.id, isScam });
 	}
 
-	// Bubble colours: Viber purple; SMS blue on Android (Google Messages), green on iPhone.
 	const mine = $derived(
-		isViber
-			? 'bg-[#7360f2] text-white'
-			: isIos
-				? 'bg-[#34c759] text-white'
-				: isSamsung
-					? 'bg-[#2f6bf0] text-white'
-					: isXiaomi
-						? 'bg-[#1f74f0] text-white'
-						: 'bg-[#0b57d0] text-white'
+		isIos
+			? 'bg-[#34c759] text-white'
+			: isSamsung
+				? 'bg-[#2f6bf0] text-white'
+				: isXiaomi
+					? 'bg-[#1f74f0] text-white'
+					: 'bg-[#0b57d0] text-white'
 	);
 	const theirs = $derived(
 		isIos
@@ -116,13 +108,11 @@
 				: 'bg-[#e7edf5] text-slate-900'
 	);
 	const headerClass = $derived(
-		isViber
-			? 'bg-[#6652e0] text-white'
-			: isIos && openId
-				? 'bg-[#f6f6f6] text-slate-900'
-				: isSamsung
-					? 'bg-[#f7f7fa] text-slate-900'
-					: 'bg-white text-slate-900'
+		isIos && openId
+			? 'bg-[#f6f6f6] text-slate-900'
+			: isSamsung
+				? 'bg-[#f7f7fa] text-slate-900'
+				: 'bg-white text-slate-900'
 	);
 	const accent = $derived(
 		isIos ? 'bg-[#34c759]' : isSamsung || isXiaomi ? 'bg-[#2f6bf0]' : 'bg-[#0b57d0]'
@@ -140,41 +130,41 @@
 		'flex h-11 w-11 shrink-0 items-center justify-center rounded-full focus-visible:ring-4 focus-visible:ring-blue-400 focus-visible:outline-none active:bg-black/5';
 </script>
 
-<div
-	data-testid="messaging-app"
-	data-channel={channel}
-	data-variant={variant}
-	data-chrome={inVideoCall ? 'light' : isViber ? 'light-top' : undefined}
-	class={cn(
-		'relative flex h-full flex-col pb-[var(--sab)]',
-		inVideoCall ? 'bg-slate-900' : isSamsung && !isViber && !open ? 'bg-[#f7f7fa]' : 'bg-white'
-	)}
->
-	{#if !open}
-		<header class={cn('shrink-0 px-4 pt-[calc(var(--sat)+0.5rem)] pb-2', headerClass)}>
-			{#if isIos && !isViber}
-				<div class="-mr-2 flex justify-end">{@render composeButton()}</div>
-			{/if}
-			<p
-				class={cn(
-					'font-semibold',
-					isViber
-						? 'pb-1 text-xl'
-						: isIos
+{#if isViber}
+	<ViberApp {coach} {conversations} {onEvent} {variant} />
+{:else}
+	<div
+		data-testid="messaging-app"
+		data-channel={channel}
+		data-variant={variant}
+		class={cn(
+			'relative flex h-full flex-col pb-[var(--sab)]',
+			isSamsung && !open ? 'bg-[#f7f7fa]' : 'bg-white'
+		)}
+	>
+		{#if !open}
+			<header class={cn('shrink-0 px-4 pt-[calc(var(--sat)+0.5rem)] pb-2', headerClass)}>
+				{#if isIos}
+					<div class="-mr-2 flex justify-end">{@render composeButton()}</div>
+				{/if}
+				<p
+					class={cn(
+						'font-semibold',
+						isIos
 							? 'text-[32px] leading-tight font-bold'
 							: isSamsung
 								? 'pt-4 pb-3 text-center text-[26px] font-medium'
 								: isXiaomi
 									? 'pt-2 text-[30px] leading-tight font-normal'
 									: 'text-[22px] font-normal'
-				)}
-			>
-				{title}
-			</p>
-			{#if !isViber}
+					)}
+				>
+					{title}
+				</p>
+
 				<label
 					class={cn(
-						'mt-2 flex h-11 items-center gap-2 px-3 text-sm text-slate-500',
+						'mt-2 flex h-11 items-center gap-2 px-3 text-slate-600',
 						isIos
 							? 'rounded-xl bg-[#e9e9ec]'
 							: isSamsung
@@ -185,128 +175,115 @@
 					<Search class="h-4 w-4" aria-hidden="true" />
 					<input
 						type="search"
+						data-coach={coach && !visible.some((c) => c.id === coach.targetConversationId)
+							? localize('Σβήστε την αναζήτηση.', 'Clear the search.')
+							: undefined}
+						data-coach-action="type"
 						bind:value={query}
 						placeholder={localize('Αναζήτηση συνομιλιών', 'Search conversations')}
 						aria-label={localize('Αναζήτηση συνομιλιών', 'Search conversations')}
-						class="min-w-0 flex-1 bg-transparent text-base text-slate-900 outline-none placeholder:text-slate-500"
+						class="min-w-0 flex-1 bg-transparent text-base text-slate-900 outline-none placeholder:text-slate-600"
 					/>
 				</label>
-			{/if}
-		</header>
-		<ul
-			class={cn(
-				'min-h-0 divide-y divide-slate-200/70 overflow-y-auto bg-white',
-				isSamsung && !isViber ? 'mx-3 mt-2 rounded-[24px]' : 'flex-1'
-			)}
-		>
-			{#each visible as convo (convo.id)}
-				<li>
-					<button
-						type="button"
-						onclick={() => (openId = convo.id)}
-						aria-label={`${localize('Συνομιλία με', 'Conversation with')} ${convo.name}`}
-						class="flex min-h-[72px] w-full items-center gap-3 px-4 py-3 text-left transition focus-visible:ring-4 focus-visible:ring-blue-400 focus-visible:outline-none focus-visible:ring-inset active:bg-slate-100"
-					>
-						<span
-							class={cn(
-								'flex h-12 w-12 shrink-0 items-center justify-center rounded-full text-lg font-semibold text-white',
-								isViber ? 'bg-[#7360f2]' : isUnknown(convo) ? 'bg-slate-500' : avatarTint
-							)}
-							aria-hidden="true"
+			</header>
+			<ul
+				class={cn(
+					'min-h-0 divide-y divide-slate-200/70 overflow-y-auto bg-white',
+					isSamsung ? 'mx-3 mt-2 rounded-[24px]' : 'flex-1'
+				)}
+			>
+				{#each visible as convo (convo.id)}
+					<li>
+						<button
+							type="button"
+							data-coach={coach?.targetConversationId === convo.id
+								? localize('Ανοίξτε αυτή τη συνομιλία.', 'Open this conversation.')
+								: undefined}
+							onclick={() => (openId = convo.id)}
+							aria-label={`${localize('Συνομιλία με', 'Conversation with')} ${convo.name}`}
+							class="flex min-h-[72px] w-full items-center gap-3 px-4 py-3 text-left transition focus-visible:ring-4 focus-visible:ring-blue-400 focus-visible:outline-none focus-visible:ring-inset active:bg-slate-100"
 						>
-							{isGroup(convo) ? '👥' : monogram(convo)}
-						</span>
-						<span class="min-w-0 flex-1">
-							<span class="flex items-baseline justify-between gap-2">
-								<span class="truncate text-base font-semibold text-slate-900">{convo.name}</span>
-								<span class="shrink-0 text-[13px] text-slate-500"
-									>{sent[convo.id]?.length ? localize('τώρα', 'now') : '10:12'}</span
+							<span
+								class={cn(
+									'flex h-12 w-12 shrink-0 items-center justify-center rounded-full text-lg font-semibold text-white',
+									isUnknown(convo) ? 'bg-slate-500' : avatarTint
+								)}
+								aria-hidden="true"
+							>
+								{isGroup(convo) ? '👥' : monogram(convo)}
+							</span>
+							<span class="min-w-0 flex-1">
+								<span class="flex items-baseline justify-between gap-2">
+									<span class="phone-text truncate font-semibold text-slate-900">{convo.name}</span>
+									<span class="shrink-0 text-[13px] text-slate-600"
+										>{sent[convo.id]?.length ? localize('τώρα', 'now') : '10:12'}</span
+									>
+								</span>
+								<span
+									class="phone-text line-clamp-2 leading-snug text-slate-600 [--phone-text-size:15px]"
+									>{lastLine(convo)}</span
 								>
 							</span>
-							<span class="line-clamp-2 text-[15px] leading-snug text-slate-600"
-								>{lastLine(convo)}</span
-							>
-						</span>
-					</button>
-				</li>
-			{:else}
-				<li class="px-4 py-8 text-center text-sm text-slate-500">
-					{localize(
-						`Καμία συνομιλία για «${query.trim()}».`,
-						`No conversation for “${query.trim()}”.`
-					)}
-				</li>
-			{/each}
-		</ul>
-		{#if !isViber}
+						</button>
+					</li>
+				{:else}
+					<li class="px-4 py-8 text-center text-base text-slate-600">
+						{localize(
+							`Καμία συνομιλία για «${query.trim()}».`,
+							`No conversation for “${query.trim()}”.`
+						)}
+					</li>
+				{/each}
+			</ul>
+
 			{#if !isIos}{@render composeButton()}{/if}
 			{#if notice}
 				<p
-					class="absolute inset-x-4 bottom-[calc(var(--sab)+5rem)] rounded-xl bg-slate-900/90 px-3 py-2 text-[13px] text-white"
+					class="absolute inset-x-4 bottom-[calc(var(--sab)+5rem)] rounded-xl bg-slate-900/90 px-3 py-2 text-[15px] leading-snug text-white"
 					role="status"
 					aria-live="polite"
 				>
 					{notice}
 				</p>
 			{/if}
-		{/if}
-	{:else}
-		<header
-			class={cn(
-				'flex shrink-0 items-center gap-1 px-2 pt-[var(--sat)] pb-2 text-sm font-semibold',
-				headerClass,
-				!isViber && 'border-b border-slate-200'
-			)}
-		>
-			<button
-				type="button"
-				onclick={() => (openId = null)}
-				aria-label={localize('Πίσω στις συνομιλίες', 'Back to conversations')}
-				data-phone-back
-				class={cn(iconBtn, isIos && !isViber && 'text-[#007aff]')}
+		{:else}
+			<header
+				class={cn(
+					'flex shrink-0 items-center gap-1 px-2 pt-[var(--sat)] pb-2 text-sm font-semibold',
+					headerClass,
+					'border-b border-slate-200'
+				)}
 			>
-				<ChevronLeft class="h-6 w-6" aria-hidden="true" />
-			</button>
-			{#if isIos && !isViber}
-				<span class="flex flex-1 flex-col items-center">
+				<button
+					type="button"
+					data-coach={coach && !rightThread
+						? localize('Επιστρέψτε στις συνομιλίες.', 'Return to conversations.')
+						: undefined}
+					onclick={() => (openId = null)}
+					aria-label={localize('Πίσω στις συνομιλίες', 'Back to conversations')}
+					data-phone-back
+					class={cn(iconBtn, isIos && 'text-[#007aff]')}
+				>
+					<ChevronLeft class="h-6 w-6" aria-hidden="true" />
+				</button>
+				{#if isIos}
+					<span class="flex flex-1 flex-col items-center">
+						<span
+							class="flex h-11 w-11 items-center justify-center rounded-full bg-gradient-to-b from-[#a5abb8] to-[#858994] text-lg text-white"
+							aria-hidden="true">{isGroup(open) ? '👥' : monogram(open)}</span
+						>
+						<span class="mt-0.5 text-[13px] font-normal">{open.name}</span>
+					</span>
+				{:else}
 					<span
-						class="flex h-11 w-11 items-center justify-center rounded-full bg-gradient-to-b from-[#a5abb8] to-[#858994] text-lg text-white"
+						class={cn(
+							'flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-sm text-white',
+							avatarTint
+						)}
 						aria-hidden="true">{isGroup(open) ? '👥' : monogram(open)}</span
 					>
-					<span class="mt-0.5 text-[12px] font-normal">{open.name}</span>
-				</span>
-			{:else}
-				<span
-					class={cn(
-						'flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-sm text-white',
-						isViber ? 'bg-white/25' : avatarTint
-					)}
-					aria-hidden="true">{isGroup(open) ? '👥' : monogram(open)}</span
-				>
-				<span class="min-w-0 flex-1 truncate px-1 text-base">{open.name}</span>
-			{/if}
-			{#if isViber}
-				<button
-					type="button"
-					onclick={() =>
-						(notice = localize(
-							'Φωνητική κλήση μέσω Viber. Σε αυτό το μάθημα χρησιμοποιούμε την κάμερα (βιντεοκλήση).',
-							'Voice call via Viber. In this lesson we use the camera (video call).'
-						))}
-					aria-label={`${localize('Φωνητική κλήση με', 'Voice call with')} ${open.name}`}
-					class={iconBtn}
-				>
-					<Phone class="h-5 w-5" aria-hidden="true" />
-				</button>
-				<button
-					type="button"
-					onclick={startVideoCall}
-					aria-label={`${localize('Βιντεοκλήση με', 'Video call with')} ${open.name}`}
-					class={iconBtn}
-				>
-					<Video class="h-6 w-6" aria-hidden="true" />
-				</button>
-			{:else}
+					<span class="min-w-0 flex-1 truncate px-1 text-base">{open.name}</span>
+				{/if}
 				<button
 					type="button"
 					onclick={() =>
@@ -319,75 +296,18 @@
 				>
 					<Phone class="h-5 w-5" aria-hidden="true" />
 				</button>
-			{/if}
-		</header>
+			</header>
 
-		{#if inVideoCall}
-			<!-- Mock βιντεοκλήση: αρκετά για να διδάξει το κουμπί & τον τερματισμό -->
-			<div
-				class="relative flex flex-1 flex-col items-center justify-center gap-4 bg-slate-900 text-white"
-			>
-				<span
-					class="flex h-24 w-24 items-center justify-center rounded-full bg-slate-700 text-4xl"
-					aria-hidden="true">👵</span
-				>
-				<p class="text-lg font-semibold">{open.name}</p>
-				<p class="text-sm text-slate-300" role="status" aria-live="polite">
-					{callMuted
-						? localize('Το μικρόφωνό σου είναι κλειστό.', 'Your microphone is muted.')
-						: localize('Η βιντεοκλήση ξεκίνησε…', 'Video call started…')}
-				</p>
-				<!-- Self-view thumbnail -->
-				<span
-					class="absolute top-3 right-3 flex h-24 w-16 items-center justify-center rounded-xl border border-white/30 bg-slate-700 text-2xl"
-					aria-hidden="true">🙂</span
-				>
-				<div class="mt-4 flex items-center gap-4">
-					<button
-						type="button"
-						onclick={() => (callMuted = !callMuted)}
-						aria-pressed={callMuted}
-						aria-label={localize('Σίγαση μικροφώνου', 'Mute microphone')}
-						class={cn(
-							'flex h-14 w-14 items-center justify-center rounded-full focus-visible:ring-4 focus-visible:ring-blue-400 focus-visible:outline-none',
-							callMuted ? 'bg-white text-slate-900' : 'bg-white/20'
-						)}
-					>
-						{#if callMuted}<MicOff class="h-6 w-6" aria-hidden="true" />{:else}<Mic
-								class="h-6 w-6"
-								aria-hidden="true"
-							/>{/if}
-					</button>
-					<button
-						type="button"
-						onclick={() => (inVideoCall = false)}
-						aria-label={localize('Τερματισμός βιντεοκλήσης', 'End video call')}
-						class="flex h-16 w-16 items-center justify-center rounded-full bg-red-600 text-white shadow-lg focus-visible:ring-4 focus-visible:ring-blue-400 focus-visible:outline-none"
-					>
-						<PhoneOff class="h-7 w-7" aria-hidden="true" />
-					</button>
-					<span
-						class="flex h-14 w-14 items-center justify-center rounded-full bg-white/20"
-						aria-hidden="true"><Camera class="h-6 w-6" /></span
-					>
-				</div>
-			</div>
-		{:else}
-			<div
-				class={cn(
-					'flex flex-1 flex-col gap-1.5 overflow-y-auto px-3 py-3',
-					isViber ? 'bg-[#f1effb]' : 'bg-white'
-				)}
-			>
-				{#if !isIos || isViber}
-					<p class="mb-1 text-center text-[12px] text-slate-500">
-						{isViber ? localize('Σήμερα', 'Today') : localize('SMS · Σήμερα', 'SMS · Today')}
+			<div class="flex flex-1 flex-col gap-1.5 overflow-y-auto bg-white px-3 py-3">
+				{#if !isIos}
+					<p class="mb-1 text-center text-[13px] text-slate-600">
+						{localize('SMS · Σήμερα', 'SMS · Today')}
 					</p>
 				{/if}
 				{#each open.messages as msg, i (i)}
 					<p
 						class={cn(
-							'max-w-[80%] px-3.5 py-2 text-base leading-snug',
+							'phone-text max-w-[80%] px-3.5 py-2 leading-snug break-words',
 							msg.from === 'me'
 								? cn('self-end rounded-[20px] rounded-br-md', mine)
 								: cn('self-start rounded-[20px] rounded-bl-md', theirs)
@@ -399,21 +319,19 @@
 				{#each sent[open.id] ?? [] as text, i (i)}
 					<p
 						class={cn(
-							'max-w-[80%] self-end rounded-[20px] rounded-br-md px-3.5 py-2 text-base leading-snug',
+							'phone-text max-w-[80%] self-end rounded-[20px] rounded-br-md px-3.5 py-2 leading-snug break-words',
 							mine
 						)}
 					>
 						{text}
 					</p>
-					<span class="self-end pr-1 text-[12px] text-slate-500"
-						>{isViber
-							? localize('Προβλήθηκε ✓✓', 'Seen ✓✓')
-							: localize('Παραδόθηκε', 'Delivered')}</span
+					<span class="self-end pr-1 text-[13px] text-slate-600"
+						>{localize('Παραδόθηκε', 'Delivered')}</span
 					>
 				{/each}
 				{#if notice}
 					<p
-						class="mt-2 self-center rounded-xl bg-slate-900/80 px-3 py-1.5 text-center text-xs text-white"
+						class="mt-2 self-center rounded-xl bg-slate-900/90 px-3 py-2 text-center text-[15px] leading-snug text-white"
 						role="status"
 						aria-live="polite"
 					>
@@ -424,7 +342,7 @@
 
 			{#if inVerdictMode}
 				<div class="shrink-0 space-y-2 border-t border-slate-200 bg-white px-3 py-3">
-					<p class="text-center text-sm text-slate-600">
+					<p class="text-center text-base text-slate-700">
 						{localize(
 							'Είναι αυτό το μήνυμα ασφαλές ή ύποπτο;',
 							'Is this message safe or suspicious?'
@@ -433,6 +351,9 @@
 					<div class="flex gap-2">
 						<button
 							type="button"
+							data-coach={rightThread && (coach?.smsIsScam ?? true) === false
+								? localize('Επιλέξτε το ασφαλές μήνυμα.', 'Mark as safe.')
+								: undefined}
 							onclick={() => verdict(false)}
 							class="flex min-h-[48px] flex-1 items-center justify-center gap-2 rounded-xl bg-emerald-600 text-base font-semibold text-white transition focus-visible:ring-4 focus-visible:ring-blue-400 focus-visible:outline-none active:bg-emerald-700"
 						>
@@ -441,6 +362,9 @@
 						</button>
 						<button
 							type="button"
+							data-coach={rightThread && (coach?.smsIsScam ?? true) === true
+								? localize('Επιλέξτε «Απάτη».', 'Mark as a scam.')
+								: undefined}
 							onclick={() => verdict(true)}
 							class="flex min-h-[48px] flex-1 items-center justify-center gap-2 rounded-xl bg-red-600 text-base font-semibold text-white transition focus-visible:ring-4 focus-visible:ring-blue-400 focus-visible:outline-none active:bg-red-700"
 						>
@@ -468,28 +392,35 @@
 								'From here you send a photo or file. In this lesson you type text.'
 							))}
 						aria-label={localize('Προσθήκη φωτογραφίας', 'Add photo')}
-						class={cn(iconBtn, 'text-slate-600', isIos && !isViber && 'bg-[#e9e9eb]')}
+						class={cn(iconBtn, 'text-slate-600', isIos && 'bg-[#e9e9eb]')}
 					>
 						<Plus class="h-6 w-6" aria-hidden="true" />
 					</button>
 					<input
 						type="text"
+						data-coach={composing && !draft.trim()
+							? localize('Γράψτε ένα σύντομο μήνυμα.', 'Type a short message.')
+							: undefined}
+						data-coach-action="type"
 						bind:value={draft}
 						aria-label={localize('Γράψε μήνυμα', 'Write a message')}
-						placeholder={isIos && !isViber
+						placeholder={isIos
 							? localize('Μήνυμα SMS', 'SMS message')
 							: localize('Γράψε μήνυμα…', 'Write a message…')}
 						class="min-h-[44px] min-w-0 flex-1 rounded-full border border-slate-300 px-4 text-base text-slate-900 focus-visible:ring-4 focus-visible:ring-blue-400 focus-visible:outline-none"
 					/>
 					<button
+						data-coach={composing && draft.trim()
+							? localize('Στείλτε το μήνυμα.', 'Send the message.')
+							: undefined}
 						type="submit"
 						aria-label={localize('Αποστολή', 'Send')}
 						class={cn(
 							'flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-white shadow transition focus-visible:ring-4 focus-visible:ring-blue-400 focus-visible:outline-none active:brightness-90',
-							isViber ? 'bg-[#7360f2]' : accent
+							accent
 						)}
 					>
-						{#if isIos && !isViber}<ArrowUp class="h-6 w-6" aria-hidden="true" />{:else}<Send
+						{#if isIos}<ArrowUp class="h-6 w-6" aria-hidden="true" />{:else}<Send
 								class="h-5 w-5"
 								aria-hidden="true"
 							/>{/if}
@@ -497,8 +428,8 @@
 				</form>
 			{/if}
 		{/if}
-	{/if}
-</div>
+	</div>
+{/if}
 
 {#snippet composeButton()}
 	<button

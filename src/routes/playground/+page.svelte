@@ -1,4 +1,7 @@
 <script lang="ts">
+	import TouchPractice from '$lib/components/TouchPractice.svelte';
+	import { phoneSurface } from '$lib/lessons/phoneSurface.svelte';
+	const screen = phoneSurface();
 	import LanguageToggle from '$lib/components/LanguageToggle.svelte';
 	import TextSizeToggle from '$lib/components/TextSizeToggle.svelte';
 	import MousePlayground from '$lib/components/playground/MousePlayground.svelte';
@@ -31,10 +34,10 @@
 </script>
 
 <svelte:head>
-	<title>Ελεύθερη Εξάσκηση — Ποντίκι & Πληκτρολόγιο</title>
+	<title>{localize('Ελεύθερη εξάσκηση', 'Free practice')}</title>
 	<meta
 		name="description"
-		content="Δοκιμάστε ελεύθερα το ποντίκι και το πληκτρολόγιο, χωρίς λάθη και χωρίς χρονόμετρο: απλό κλικ, διπλό κλικ, δεξί κλικ, σύρσιμο, κύλιση και πληκτρολόγηση στα ελληνικά."
+		content="Δοκιμάστε την αφή στο κινητό ή το ποντίκι και το πληκτρολόγιο στον υπολογιστή, χωρίς χρονόμετρο."
 	/>
 </svelte:head>
 
@@ -59,90 +62,108 @@
 			<h1 class="text-3xl font-extrabold text-foreground sm:text-4xl">
 				{localize('Ελεύθερη Εξάσκηση', 'Free Practice')}
 			</h1>
-			<p class="mt-2 text-xl font-semibold text-foreground/80">
-				{localize('Ποντίκι & Πληκτρολόγιο', 'Mouse & Keyboard')}
-			</p>
-			<p
-				class="mt-4 rounded-2xl border-2 border-brand/20 bg-brand/[0.06] px-5 py-4 text-lg leading-relaxed text-foreground sm:text-xl"
-			>
+		</div>
+		{#if screen.platform}
+			<TouchPractice />
+			<p class="mt-5 text-lg leading-relaxed">
 				{localize(
-					'Εδώ δεν υπάρχουν λάθη ούτε χρονόμετρο. Δοκιμάστε ελεύθερα το ποντίκι και το πληκτρολόγιό σας!',
-					'There are no mistakes and no timer here. Try the mouse and keyboard freely!'
+					'Για ποντίκι και πληκτρολόγιο συνεχίστε στον υπολογιστή.',
+					'Continue on a computer to practise mouse and keyboard skills.'
 				)}
 			</p>
-		</div>
-
-		<div
-			class="mb-6 grid grid-cols-1 gap-3 sm:grid-cols-2"
-			role="tablist"
-			aria-label={localize('Επιλέξτε τι θέλετε να δοκιμάσετε', 'Choose what to try')}
-		>
-			<button
-				bind:this={mouseTab}
-				type="button"
-				role="tab"
-				id="tab-mouse"
-				aria-selected={activeTab === 'mouse'}
-				aria-controls="playground-panel"
-				tabindex={activeTab === 'mouse' ? 0 : -1}
-				class="key flex min-h-16 items-center justify-center gap-3 rounded-2xl px-5 text-xl font-semibold sm:text-2xl"
-				class:key-primary={activeTab === 'mouse'}
-				data-testid="tab-mouse"
-				onclick={() => selectTab('mouse')}
-				onkeydown={handleTabKeydown}
-			>
-				<Mouse class="h-7 w-7 shrink-0" strokeWidth={1.75} />
-				{localize('Ποντίκι', 'Mouse')}
-				{#if activeTab === 'mouse'}
-					<Check class="h-5 w-5 shrink-0" strokeWidth={2.5} />
-				{/if}
-			</button>
-			<button
-				bind:this={keyboardTab}
-				type="button"
-				role="tab"
-				id="tab-keyboard"
-				aria-selected={activeTab === 'keyboard'}
-				aria-controls="playground-panel"
-				tabindex={activeTab === 'keyboard' ? 0 : -1}
-				class="key flex min-h-16 items-center justify-center gap-3 rounded-2xl px-5 text-xl font-semibold sm:text-2xl"
-				class:key-primary={activeTab === 'keyboard'}
-				data-testid="tab-keyboard"
-				onclick={() => selectTab('keyboard')}
-				onkeydown={handleTabKeydown}
-			>
-				<Keyboard class="h-7 w-7 shrink-0" strokeWidth={1.75} />
-				{localize('Πληκτρολόγιο', 'Keyboard')}
-				{#if activeTab === 'keyboard'}
-					<Check class="h-5 w-5 shrink-0" strokeWidth={2.5} />
-				{/if}
-			</button>
-		</div>
-
-		<div
-			id="playground-panel"
-			role="tabpanel"
-			aria-labelledby={activeTab === 'mouse' ? 'tab-mouse' : 'tab-keyboard'}
-			tabindex="0"
-			class="rounded-2xl"
-		>
-			{#if activeTab === 'mouse'}
-				<MousePlayground />
-			{:else}
-				<KeyboardPlayground />
-			{/if}
-		</div>
-
-		<p class="mt-8 text-center text-base text-muted-foreground">
-			{localize('Θέλετε να ξαναδείτε τα βασικά βήματα; ', 'Want to review the basics? ')}
 			<a
-				class="inline-block py-2 font-semibold text-brand underline"
-				href={resolve('/modules/[id]', { id: 'module1' })}
+				href={resolve('/modules/[id]/[lesson]', { id: 'module1', lesson: 'guide' })}
+				class="inline-flex min-h-12 items-center text-lg font-medium text-brand underline underline-offset-4"
 			>
-				{localize('Ξεκινήστε από τις ενότητες', 'Start from the modules')}
+				{localize('Πώς συνεχίζω στον υπολογιστή;', 'How do I continue on a computer?')}
 			</a>
-			.
-		</p>
+		{:else if screen.ready}
+			<div class="mb-6">
+				<p class="mt-2 text-xl font-semibold text-foreground/80">
+					{localize('Ποντίκι & Πληκτρολόγιο', 'Mouse & Keyboard')}
+				</p>
+				<p
+					class="mt-4 rounded-2xl border-2 border-brand/20 bg-brand/[0.06] px-5 py-4 text-lg leading-relaxed text-foreground sm:text-xl"
+				>
+					{localize(
+						'Εδώ δεν υπάρχουν λάθη ούτε χρονόμετρο. Δοκιμάστε ελεύθερα το ποντίκι και το πληκτρολόγιό σας!',
+						'There are no mistakes and no timer here. Try the mouse and keyboard freely!'
+					)}
+				</p>
+			</div>
+
+			<div
+				class="mb-6 grid grid-cols-1 gap-3 sm:grid-cols-2"
+				role="tablist"
+				aria-label={localize('Επιλέξτε τι θέλετε να δοκιμάσετε', 'Choose what to try')}
+			>
+				<button
+					bind:this={mouseTab}
+					type="button"
+					role="tab"
+					id="tab-mouse"
+					aria-selected={activeTab === 'mouse'}
+					aria-controls="playground-panel"
+					tabindex={activeTab === 'mouse' ? 0 : -1}
+					class="key flex min-h-16 items-center justify-center gap-3 rounded-2xl px-5 text-xl font-semibold sm:text-2xl"
+					class:key-primary={activeTab === 'mouse'}
+					data-testid="tab-mouse"
+					onclick={() => selectTab('mouse')}
+					onkeydown={handleTabKeydown}
+				>
+					<Mouse class="h-7 w-7 shrink-0" strokeWidth={1.75} />
+					{localize('Ποντίκι', 'Mouse')}
+					{#if activeTab === 'mouse'}
+						<Check class="h-5 w-5 shrink-0" strokeWidth={2.5} />
+					{/if}
+				</button>
+				<button
+					bind:this={keyboardTab}
+					type="button"
+					role="tab"
+					id="tab-keyboard"
+					aria-selected={activeTab === 'keyboard'}
+					aria-controls="playground-panel"
+					tabindex={activeTab === 'keyboard' ? 0 : -1}
+					class="key flex min-h-16 items-center justify-center gap-3 rounded-2xl px-5 text-xl font-semibold sm:text-2xl"
+					class:key-primary={activeTab === 'keyboard'}
+					data-testid="tab-keyboard"
+					onclick={() => selectTab('keyboard')}
+					onkeydown={handleTabKeydown}
+				>
+					<Keyboard class="h-7 w-7 shrink-0" strokeWidth={1.75} />
+					{localize('Πληκτρολόγιο', 'Keyboard')}
+					{#if activeTab === 'keyboard'}
+						<Check class="h-5 w-5 shrink-0" strokeWidth={2.5} />
+					{/if}
+				</button>
+			</div>
+
+			<div
+				id="playground-panel"
+				role="tabpanel"
+				aria-labelledby={activeTab === 'mouse' ? 'tab-mouse' : 'tab-keyboard'}
+				tabindex="0"
+				class="rounded-2xl"
+			>
+				{#if activeTab === 'mouse'}
+					<MousePlayground />
+				{:else}
+					<KeyboardPlayground />
+				{/if}
+			</div>
+
+			<p class="mt-8 text-center text-base text-muted-foreground">
+				{localize('Θέλετε να ξαναδείτε τα βασικά βήματα; ', 'Want to review the basics? ')}
+				<a
+					class="inline-block py-2 font-semibold text-brand underline"
+					href={resolve('/modules/[id]', { id: 'module1' })}
+				>
+					{localize('Ξεκινήστε από τις ενότητες', 'Start from the modules')}
+				</a>
+				.
+			</p>
+		{/if}
 	</div>
 </main>
 

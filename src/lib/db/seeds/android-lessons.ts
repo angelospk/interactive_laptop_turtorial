@@ -1,5 +1,5 @@
 import type { NewLesson } from '../schema';
-import { buildMobileTrackLessons } from './mobile-track';
+import { buildMobileTrackLessons, mobileMailLesson, mobilePhotoLesson } from './mobile-track';
 
 /**
  * Android track (ROADMAP Φάση 2) — vertical slice.
@@ -64,7 +64,9 @@ export const androidLessons: NewLesson[] = [
 
 	// Lessons 2..7 — goal-driven mobile-sim lessons (κλήση, επαφές, SMS,
 	// Viber, γράμματα, Wi-Fi) από τον κοινό builder (CURRICULUM_PLAN B4).
-	...buildMobileTrackLessons('android')
+	...buildMobileTrackLessons('android'),
+	mobileMailLesson('android'),
+	mobilePhotoLesson('android')
 ];
 
 /**

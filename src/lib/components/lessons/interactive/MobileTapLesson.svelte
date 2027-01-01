@@ -1,7 +1,12 @@
 <script lang="ts">
+	import { getPracticeFeedback } from '$lib/lessons/practiceFeedback';
+	const practiceFeedback = getPracticeFeedback();
 	import type { Lesson } from '$lib/db/schema';
 	import { onDestroy } from 'svelte';
 	import LessonTemplate from '../LessonTemplate.svelte';
+	import { phoneSurface } from '$lib/lessons/phoneSurface.svelte';
+	const surface = phoneSurface();
+	const flat = $derived(!!surface.platform);
 	import LessonWizard from '../LessonWizard.svelte';
 	import { Button } from '$lib/components/ui/button';
 	import type { WizardStep } from '$lib/wizard/types';
@@ -93,6 +98,7 @@
 		if (done) return;
 
 		if (app.id === config.targetAppId) {
+			practiceFeedback.progress();
 			wizard?.report({ type: 'tap-hit' });
 			done = true;
 			feedback =
@@ -103,6 +109,7 @@
 			return;
 		}
 
+		practiceFeedback.miss();
 		wrongTaps += 1;
 		feedback = localize(
 			`Όχι αυτό. Ψάξε το «${target?.label ?? ''}».`,
@@ -114,7 +121,12 @@
 </script>
 
 <LessonTemplate {lesson} {onBack}>
-	<div class="relative flex w-full flex-col items-center gap-4 py-4" bind:this={area}>
+	<div
+		class={flat
+			? 'relative flex h-full w-full flex-col items-center gap-2 py-1'
+			: 'relative flex w-full flex-col items-center gap-4 py-4'}
+		bind:this={area}
+	>
 		<p class="max-w-md text-center text-lg font-semibold text-foreground">{config.prompt}</p>
 		{#if !done}
 			<Button variant="outline" class="min-h-12" onclick={() => (wizardOpen = true)}>
@@ -122,7 +134,7 @@
 			</Button>
 		{/if}
 
-		<MobileFrame {variant} class="my-2">
+		<MobileFrame {variant} {flat} class="my-2">
 			<MobileHomeScreen
 				{variant}
 				apps={homeApps}

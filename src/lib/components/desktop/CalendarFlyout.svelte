@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { localize } from '$lib/i18n/ui';
+	import { fitFlyout } from './fitFlyout';
 
 	/**
 	 * The flyout behind the taskbar clock: today's full date and a month
@@ -49,28 +50,35 @@
 <!-- stops click from reaching the backdrop -->
 <!-- svelte-ignore a11y_click_events_have_key_events -->
 <div
-	class="absolute right-2 bottom-14 z-50 w-80 max-w-[calc(100%-1rem)] rounded-xl border border-(--win-line) bg-(--win-flyout) p-4 [font-family:Segoe_UI,system-ui,sans-serif] text-(--win-text) shadow-2xl backdrop-blur-xl"
+	class="absolute right-2 bottom-14 z-50 w-88 max-w-[calc(100%-1rem)] overflow-y-auto rounded-xl border border-(--win-line) bg-(--win-flyout) p-4 [font-family:Segoe_UI,system-ui,sans-serif] text-(--win-text) shadow-2xl backdrop-blur-xl"
 	role="dialog"
 	aria-label={localize('Ημερολόγιο', 'Calendar')}
 	tabindex="-1"
 	data-testid="calendar-flyout"
 	onclick={(e) => e.stopPropagation()}
+	{@attach fitFlyout}
 >
-	<p class="text-2xl font-light tabular-nums">
+	<p class="text-3xl font-light tabular-nums">
 		{now.toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' })}
 	</p>
-	<p class="mb-3 text-sm text-(--win-accent) capitalize">{fullDate}</p>
+	<p
+		class="mb-3 border-b border-(--win-line) pb-3 text-[0.9375rem] text-(--win-accent) first-letter:uppercase"
+	>
+		{fullDate}
+	</p>
 
-	<div class="mb-2 flex items-center justify-between text-sm font-semibold capitalize">
+	<div
+		class="mb-2 flex items-center justify-between text-[0.9375rem] font-semibold first-letter:uppercase"
+	>
 		<span>{monthLabel}</span>
 	</div>
-	<div class="grid grid-cols-7 gap-y-1 text-center text-xs">
+	<div class="grid grid-cols-7 gap-y-0.5 text-center text-sm">
 		{#each WEEKDAYS as d (d)}
 			<span class="py-1 text-(--win-text-2)">{d}</span>
 		{/each}
 		{#each cells as day, i (i)}
 			<span
-				class="mx-auto flex h-8 w-8 items-center justify-center rounded-full tabular-nums {day ===
+				class="mx-auto flex h-9 w-9 items-center justify-center rounded-full tabular-nums {day ===
 				today
 					? 'bg-(--win-accent) font-semibold text-(--win-on-accent)'
 					: 'text-(--win-text)'}"

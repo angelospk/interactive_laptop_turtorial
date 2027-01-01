@@ -154,4 +154,9 @@
 		overflow-y: auto;
 		overscroll-behavior: contain;
 	}
+
+	/* The simulated desktop already has a frame and an instruction above it. */
+	.lesson-content:has(:global([data-desktop])) {
+		padding-block: 0;
+	}
 </style>

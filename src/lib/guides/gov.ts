@@ -45,6 +45,13 @@ export const govGuide: GuideDefinition = {
 				'gov-download-unemployment-card',
 				'gov-find-citizen-mailbox'
 			]
+		},
+		{ id: 'wallet-id', target: 'gov-header', lessonIds: [], discussionOnly: ['gov-wallet-id'] },
+		{
+			id: 'efka-registration',
+			target: 'gov-header',
+			lessonIds: [],
+			discussionOnly: ['gov-efka-registration']
 		}
 	]
 };

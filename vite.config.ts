@@ -37,7 +37,17 @@ const contentImports: Plugin = {
 	}
 };
 
+// Browser tests still watch the Vite config during startup. Use polling in
+// one-shot runs to avoid exhausting shared Linux inotify instances.
+const runOnce =
+	process.platform === 'linux' &&
+	process.env.VITEST &&
+	process.argv.some((arg) => arg === 'run' || arg === '--run');
+
 export default defineConfig({
+	...(runOnce ? { server: { watch: { usePolling: true } } } : {}),
+	// These builds have different compile-time flags and may share node_modules.
+	...(process.env.VITEST && englishEdition ? { cacheDir: 'node_modules/.vite/english' } : {}),
 	define: {
 		// `bun run build:static` sets BUILD_TARGET=static; Vercel/Cloudflare builds stay dynamic.
 		__STATIC_SITE__: JSON.stringify(process.env.BUILD_TARGET === 'static'),

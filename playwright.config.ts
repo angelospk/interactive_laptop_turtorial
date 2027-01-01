@@ -15,7 +15,11 @@ export default defineConfig({
 	webServer: externalBase
 		? undefined
 		: {
-				command: staticSite ? 'node scripts/serve-static.mjs' : 'bun run build && bun run preview',
+				command: staticSite
+					? 'node scripts/serve-static.mjs'
+					: `bun run build && bun run preview --port ${port} --strictPort`,
+				// This timeout includes the full server build before the preview can start.
+				timeout: 180_000,
 				port,
 				// The preview is a production build, which refuses to sign sessions
 				// without a secret. A throwaway one lets e2e run on any machine.

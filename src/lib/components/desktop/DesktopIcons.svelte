@@ -64,6 +64,9 @@
 	]);
 </script>
 
+<!-- a click on the bare wallpaper clears the selection, as on a real PC -->
+<svelte:window onclick={() => (selected = null)} />
+
 <div
 	class="absolute top-3 left-3 z-0 grid h-[calc(100%-4rem)] grid-flow-col gap-1 [font-family:Segoe_UI,system-ui,sans-serif]"
 	class:icons-large={large}
@@ -79,8 +82,10 @@
 			data-guide={`icon-${entry.id}`}
 			{disabled}
 			class={cn(
-				'flex h-full flex-col items-center gap-1 rounded border border-transparent p-1.5 text-center transition-colors focus-visible:ring-2 focus-visible:ring-white/80 focus-visible:outline-none',
-				selected === entry.id ? 'border-white/40 bg-white/25' : 'hover:bg-white/15'
+				'flex h-full touch-manipulation flex-col items-center gap-1 rounded border border-transparent px-0.5 py-1.5 text-center transition-colors focus-visible:ring-2 focus-visible:ring-white/80 focus-visible:outline-none',
+				selected === entry.id
+					? 'border-white/70 bg-white/30'
+					: 'hover:border-white/25 hover:bg-white/15'
 			)}
 			onclick={(e) => {
 				e.stopPropagation();
@@ -108,7 +113,7 @@
 				class={cn('shrink-0 drop-shadow-md', large ? 'h-16 w-16' : 'h-11 w-11')}
 			/>
 			<span
-				class="line-clamp-2 text-xs leading-tight text-white [text-shadow:0_0_3px_rgba(0,0,0,0.9),0_1px_2px_rgba(0,0,0,0.9)]"
+				class="line-clamp-2 shrink-0 pb-0.5 text-[0.8125rem] leading-[1.25] text-white [text-shadow:0_0_3px_rgba(0,0,0,0.9),0_1px_2px_rgba(0,0,0,0.9)]"
 			>
 				{entry.label ?? entry.name}
 			</span>
@@ -119,11 +124,11 @@
 <style>
 	/* A fixed cell per icon, filled top to bottom like the Windows desktop grid. */
 	div {
-		grid-template-rows: repeat(auto-fill, 5.75rem);
-		grid-auto-columns: 5.5rem;
+		grid-template-rows: repeat(auto-fill, 6.25rem);
+		grid-auto-columns: 6rem;
 	}
 	div.icons-large {
-		grid-template-rows: repeat(auto-fill, 7.25rem);
+		grid-template-rows: repeat(auto-fill, 7.5rem);
 		grid-auto-columns: 6.75rem;
 	}
 </style>

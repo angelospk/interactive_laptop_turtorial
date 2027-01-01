@@ -134,11 +134,11 @@ export const govLessons: NewLesson[] = [
 		config: {
 			goal: 'gov-login',
 			startScreen: 'login',
-			prompt: 'Συνδεθείτε στο gov.gr με τους κωδικούς TaxisNet σας.',
+			prompt: 'Συνδεθείτε με τα δοκιμαστικά στοιχεία της άσκησης.',
 			demoUsername: 'kaph2024',
 			demoPassword: '123456',
-			successMessage: 'Μπράβο! Συνδεθήκατε με ασφάλεια στο gov.gr.',
-			hint: 'Γράψτε το Όνομα χρήστη στο πρώτο πλαίσιο, τον Κωδικό στο δεύτερο και πατήστε το μπλε κουμπί «Σύνδεση».'
+			successMessage: 'Η δοκιμαστική σύνδεση ολοκληρώθηκε.',
+			hint: 'Χρησιμοποιήστε μόνο τα στοιχεία του παραδείγματος και πατήστε «Σύνδεση».'
 		},
 		enabled: true,
 		requiredLessonId: null
@@ -180,14 +180,14 @@ export const govLessons: NewLesson[] = [
 		config: {
 			goal: 'download-file',
 			startScreen: 'certificate',
-			prompt: 'Κατεβάστε (κάντε λήψη) τη βεβαίωσή σας στον υπολογιστή.',
+			prompt: 'Βρείτε πώς γίνεται η λήψη μιας δοκιμαστικής βεβαίωσης.',
 			certificate: {
 				title: 'Βεβαίωση οικογενειακής κατάστασης',
 				authority: 'Δήμος Αθηναίων',
 				filename: 'vevaiosi-oikogeneiakis.pdf'
 			},
-			successMessage: 'Μπράβο! Η βεβαίωση αποθηκεύτηκε στον υπολογιστή σας.',
-			hint: 'Πατήστε το μεγάλο μπλε κουμπί «Λήψη εγγράφου» για να κατεβάσετε το αρχείο.'
+			successMessage: 'Βρήκατε τη «Λήψη εγγράφου». Η άσκηση δεν εκδίδει έγγραφο.',
+			hint: 'Η «Λήψη εγγράφου» είναι κάτω από την προεπισκόπηση.'
 		},
 		enabled: true,
 		requiredLessonId: 'gov-find-family-cert'
@@ -229,9 +229,9 @@ export const govLessons: NewLesson[] = [
 		config: {
 			goal: 'gov-authorize',
 			startScreen: 'authorize',
-			prompt: 'Δώστε εξουσιοδότηση σε ένα άτομο εμπιστοσύνης να κάνει μια υπόθεση για εσάς.',
-			successMessage: 'Μπράβο! Χορηγήσατε την εξουσιοδότηση με επιτυχία.',
-			hint: 'Γράψτε το Ονοματεπώνυμο και το ΑΦΜ του ατόμου και πατήστε «Χορήγηση εξουσιοδότησης».'
+			prompt: 'Δοκιμάστε την εξουσιοδότηση με φανταστικά στοιχεία.',
+			successMessage: 'Η άσκηση ολοκληρώθηκε. Δεν δόθηκε πραγματική εξουσιοδότηση.',
+			hint: 'Χρησιμοποιήστε μόνο το όνομα και το ΑΦΜ του παραδείγματος.'
 		},
 		enabled: true,
 		requiredLessonId: 'gov-find-birth-cert'
@@ -273,14 +273,14 @@ export const govLessons: NewLesson[] = [
 		config: {
 			goal: 'download-file',
 			startScreen: 'certificate',
-			prompt: 'Η κάρτα ανεργίας είναι έτοιμη. Κατεβάστε τη στον υπολογιστή για να τη στείλετε.',
+			prompt: 'Βρείτε πώς γίνεται η λήψη της δοκιμαστικής κάρτας ανεργίας.',
 			certificate: {
 				title: 'Βεβαίωση εγγραφής στο μητρώο ανέργων (κάρτα ανεργίας)',
 				authority: 'ΔΥΠΑ',
 				filename: 'karta-anergias.pdf'
 			},
-			successMessage: 'Μπράβο! Η κάρτα αποθηκεύτηκε ως PDF στις Λήψεις.',
-			hint: 'Πατήστε το μεγάλο μπλε κουμπί «Λήψη εγγράφου».'
+			successMessage: 'Βρήκατε τη «Λήψη εγγράφου». Η άσκηση δεν εκδίδει κάρτα.',
+			hint: 'Η «Λήψη εγγράφου» είναι κάτω από την προεπισκόπηση.'
 		},
 		enabled: true,
 		requiredLessonId: 'gov-find-unemployment-card'
@@ -307,5 +307,95 @@ export const govLessons: NewLesson[] = [
 		},
 		enabled: true,
 		requiredLessonId: 'gov-download-unemployment-card'
+	},
+	{
+		id: 'gov-wallet-id',
+		moduleId: 'gov',
+		lessonKey: 'gov-wallet-id',
+		titleKey: 'gov_wallet_id_title',
+		descriptionKey: 'gov_wallet_id_desc',
+		difficulty: 'beginner',
+		orderIndex: 9,
+		lessonType: 'quiz',
+		config: {
+			questions: [
+				{
+					question:
+						'Στο ΚΕΠ θέλετε να δείξετε την ψηφιακή σας ταυτότητα. Την έχετε ήδη στο Gov.gr Wallet. Τι δείχνετε στον υπάλληλο;',
+					options: [
+						{
+							id: 'a',
+							text: 'Τον τετράγωνο κωδικό (QR) της ταυτότητας μέσα στην εφαρμογή.',
+							correct: true
+						},
+						{ id: 'b', text: 'Τον κωδικό που ξεκλειδώνει το κινητό μου.', correct: false }
+					],
+					explanation:
+						'Ανοίξτε την ταυτότητα στο Gov.gr Wallet. Αφήστε τον υπάλληλο να σαρώσει το QR. Κρατήστε εσείς το κινητό.'
+				},
+				{
+					question:
+						'Ο υπάλληλος μόλις σάρωσε το QR μπροστά σας. Το Wallet ζητά έγκριση για αυτόν τον έλεγχο. Τι κάνετε;',
+					options: [
+						{ id: 'a', text: 'Δίνω στον υπάλληλο τους κωδικούς TaxisNet.', correct: false },
+						{
+							id: 'b',
+							text: 'Εγκρίνω στην εφαρμογή και δείχνω τον κωδικό ελέγχου που εμφανίζεται.',
+							correct: true
+						}
+					],
+					explanation:
+						'Δείξτε μόνο τον εξαψήφιο κωδικό που εμφανίζει το Wallet για τον συγκεκριμένο έλεγχο. Οι κωδικοί σύνδεσης μένουν μυστικοί.'
+				},
+				{
+					question:
+						'Αργότερα, στο σπίτι, εμφανίζεται νέο αίτημα ελέγχου χωρίς να έχετε δείξει την ταυτότητά σας. Τι κάνετε;',
+					options: [
+						{ id: 'a', text: 'Δεν εγκρίνω τον έλεγχο.', correct: true },
+						{ id: 'b', text: 'Εγκρίνω μήπως αφορά την επίσκεψη στο ΚΕΠ.', correct: false }
+					],
+					explanation:
+						'Εγκρίνετε μόνο έλεγχο που περιμένετε, τη στιγμή που δείχνετε την ταυτότητά σας.'
+				}
+			]
+		},
+		enabled: true,
+		requiredLessonId: null
+	},
+	{
+		id: 'gov-efka-registration',
+		moduleId: 'gov',
+		lessonKey: 'gov-efka-registration',
+		titleKey: 'gov_efka_registration_title',
+		descriptionKey: 'gov_efka_registration_desc',
+		difficulty: 'beginner',
+		orderIndex: 10,
+		lessonType: 'quiz',
+		config: {
+			questions: [
+				{
+					question:
+						'Χρειάζεστε αποδεικτικό ότι είστε στο μητρώο ασφαλισμένων του e-ΕΦΚΑ. Ποια υπηρεσία αναζητάτε στο gov.gr;',
+					options: [
+						{ id: 'a', text: 'Βεβαίωση εγγραφής στο μητρώο ανέργων', correct: false },
+						{ id: 'b', text: 'Βεβαίωση απογραφής (e-ΕΦΚΑ)', correct: true }
+					],
+					explanation:
+						'Αναζητήστε «Βεβαίωση απογραφής» και επιλέξτε το αποτέλεσμα του e-ΕΦΚΑ. Η βεβαίωση ανεργίας αφορά τη ΔΥΠΑ.'
+				},
+				{
+					question:
+						'Ανοίξατε την επίσημη υπηρεσία. Τι θα χρειαστείτε για να εκτυπώσετε τη βεβαίωση;',
+					options: [
+						{ id: 'a', text: 'Τους δικούς μου κωδικούς TaxisNet και τον ΑΜΚΑ μου.', correct: true },
+						{ id: 'b', text: 'Τον αριθμό και το PIN της τραπεζικής μου κάρτας.', correct: false }
+					],
+					explanation:
+						'Συνδεθείτε με TaxisNet και συμπληρώστε τον αριθμό κοινωνικής ασφάλισης (ΑΜΚΑ) στην υπηρεσία. Ελέγξτε τα στοιχεία στη βεβαίωση και επιλέξτε εκτύπωση.'
+				}
+			]
+		},
+		enabled: true,
+		requiredLessonId: null
 	}
 ];

@@ -43,7 +43,7 @@ describe('ClickLesson click-pattern validation', () => {
 
 		// The lesson is live on open — no start gate to press first.
 		// mixedType is 'double-click' → a single click is the wrong pattern.
-		await screen.getByRole('button', { name: '2x CLICK' }).click();
+		await screen.getByRole('button', { name: /Διπλό κλικ|2x CLICK/ }).click();
 
 		// Judged after a pause: it may still become the first half of a double-click.
 		await vi.waitFor(() => expect(toastError).toHaveBeenCalledTimes(1));
@@ -61,7 +61,7 @@ describe('ClickLesson click-pattern validation', () => {
 			onComplete: vi.fn(),
 			onBack: vi.fn()
 		});
-		await screen.getByRole('button', { name: '2x CLICK' }).dblClick();
+		await screen.getByRole('button', { name: /Διπλό κλικ|2x CLICK/ }).dblClick();
 		await expect.element(screen.getByText(/1\/3/)).toBeInTheDocument();
 		await new Promise((resolve) => setTimeout(resolve, 1000));
 		expect(toastError).not.toHaveBeenCalled();

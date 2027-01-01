@@ -1,5 +1,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
+	import { getPracticeFeedback } from '$lib/lessons/practiceFeedback';
+	const feedback = getPracticeFeedback();
 	import type { Lesson } from '$lib/db/schema';
 	import LessonTemplate from '../LessonTemplate.svelte';
 	import LessonWizard from '../LessonWizard.svelte';
@@ -100,8 +102,14 @@
 			y: ((event.clientY - box.top) / box.height) * 100
 		};
 		pointer = at;
-		reportHoverHit();
+		const previous = run;
 		run = advancePathRun(run, path, at, config.tolerance);
+		if (run.reached > previous.reached) {
+			feedback.progress();
+			reportHoverHit();
+		} else if (run.slips > previous.slips) {
+			feedback.miss();
+		}
 		if (run.complete) endGame();
 	}
 
@@ -137,6 +145,7 @@
 
 		isHovering = true;
 		successfulHovers++;
+		feedback.progress();
 		reportHoverHit();
 
 		// Accuracy only, on the same 0-100 scale the learner sees.
@@ -248,7 +257,7 @@
 					<div
 						class="game-area"
 						bind:this={area}
-						data-wizard-target="hover-target"
+						role="group"
 						onpointermove={handlePathMove}
 						aria-label={THEME_LABELS['shape-path']}
 					>
@@ -259,6 +268,7 @@
 						{#each path as point, i (i)}
 							<div
 								class="waypoint"
+								data-wizard-target={i === run.reached + 1 ? 'hover-target' : undefined}
 								class:done={i <= run.reached}
 								class:next={i === run.reached + 1}
 								style="left: {point.x}%; top: {point.y}%;"

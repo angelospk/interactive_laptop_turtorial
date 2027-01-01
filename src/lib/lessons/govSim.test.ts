@@ -6,8 +6,8 @@ import { govLessons } from '$lib/db/seeds/gov-lessons';
  * Isolated contract for the gov-simulation config parser + seed. Run in isolation:
  *   bunx vitest run src/lib/lessons/govSim.test.ts
  */
-// The module's «Οδηγός» is a guide lesson outside the exercise chain.
-const simLessons = govLessons.filter((l) => l.lessonType !== 'guide');
+// The guide and two standalone quizzes are outside the simulation chain.
+const simLessons = govLessons.filter((l) => l.lessonType === 'gov-simulation');
 
 describe('parseGovSimConfig', () => {
 	it('accepts every seeded gov lesson config', () => {
@@ -17,10 +17,14 @@ describe('parseGovSimConfig', () => {
 		}
 	});
 
-	it('every seeded gov lesson uses the gov-simulation lessonType', () => {
-		for (const l of simLessons) {
-			expect(l.lessonType, `lesson ${l.id}`).toBe('gov-simulation');
-		}
+	it('reserves the other lesson types for the guide and the two optional quizzes', () => {
+		expect(
+			govLessons.filter((l) => l.lessonType !== 'gov-simulation').map((l) => [l.id, l.lessonType])
+		).toEqual([
+			['gov-guide', 'guide'],
+			['gov-wallet-id', 'quiz'],
+			['gov-efka-registration', 'quiz']
+		]);
 	});
 
 	it('seeds form one chained prerequisite line', () => {

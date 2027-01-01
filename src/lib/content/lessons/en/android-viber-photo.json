@@ -1,0 +1,17 @@
+{
+	"prompt": "Send the sailboat picture to the Family group on Viber.",
+	"conversations[0].name": "Family 👨‍👩‍👧 (group)",
+	"conversations[0].messages[0].text": "Eleni: Sunday at 2 at our place!",
+	"conversations[0].messages[1].text": "Giorgos: I'll bring the wine 🍷",
+	"conversations[1].name": "Eleni (daughter)",
+	"conversations[1].messages[0].text": "Good morning! How are you?",
+	"conversations[2].name": "Giorgos (son)",
+	"conversations[2].messages[0].text": "I'll drop by in the afternoon.",
+	"successMessage": "Well done! In a group, all members can see the photo. Nothing was actually sent here.",
+	"hint": "Open the Family group and tap the picture next to the message. Check the group and the photo before tapping Send.",
+	"apps[0].label": "Phone",
+	"apps[1].label": "Messages",
+	"apps[3].label": "Camera",
+	"apps[4].label": "Photos",
+	"apps[8].label": "Settings"
+}

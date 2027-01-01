@@ -2,10 +2,12 @@
 	import type { Lesson } from '$lib/db/schema';
 	import { onDestroy, untrack, type Component } from 'svelte';
 	import LessonTemplate from '../LessonTemplate.svelte';
+	import { phoneSurface } from '$lib/lessons/phoneSurface.svelte';
 	import MobileFrame from '$lib/components/mobile/MobileFrame.svelte';
 	import MobileHomeScreen from '$lib/components/mobile/MobileHomeScreen.svelte';
 	import RecentApps from '$lib/components/mobile/RecentApps.svelte';
 	import QuickSettingsPanel from '$lib/components/mobile/QuickSettingsPanel.svelte';
+	import { getPracticeFeedback } from '$lib/lessons/practiceFeedback';
 	import { checkGoalMatch } from '$lib/lessons/goalHandlers';
 	import { parseMobileSimConfig, mobilePlatformCapabilities } from '$lib/lessons/mobileSim';
 	import { PhoneState } from '$lib/components/mobile/phoneState.svelte';
@@ -65,8 +67,10 @@
 
 	let { lesson, onComplete, onBack, embedded = false, onEvent }: Props = $props();
 
+	const practice = getPracticeFeedback();
 	const config = parseMobileSimConfig(lesson.config);
 
+	const surface = phoneSurface();
 	let stageWidth = $state(0);
 	let stageHeight = $state(0);
 	let phoneWidth = $state(0);
@@ -165,6 +169,7 @@
 	}
 
 	function succeed() {
+		practice.progress();
 		done = true;
 		feedback = config.successMessage ?? localize('Μπράβο! Τα κατάφερες.', 'Well done! You did it.');
 		clearTimeout(completeTimer);
@@ -172,6 +177,7 @@
 	}
 
 	function miss(message: string) {
+		if (!embedded) practice.miss();
 		wrongTaps += 1;
 		feedback = message;
 		// After a couple of misses, highlight the right path (guide, never punish).
@@ -194,6 +200,18 @@
 			succeed();
 			return;
 		}
+
+		if (
+			(action === 'mobile-app-opened' &&
+				data.appId === config.targetAppId &&
+				!isForceCloseLesson) ||
+			(action === 'mobile-qr-scanned' && config.goal === 'mobile-scan-qr') ||
+			(action === 'mobile-digit-typed' &&
+				config.goal === 'mobile-dial-number' &&
+				typeof data.number === 'string' &&
+				config.targetNumber?.replace(/\D/g, '').startsWith(data.number))
+		)
+			practice.progress();
 
 		if (action === 'mobile-app-opened' && config.targetAppId && data.appId !== config.targetAppId) {
 			// Only a lesson that expects a specific app treats a different tap as a
@@ -223,6 +241,24 @@
 				localize(
 					'Ξεκινήσατε βιντεοκλήση με άλλη επαφή. Κλείστε την και δοκιμάστε ξανά.',
 					'You started a video call with a different contact. End it and try again.'
+				)
+			);
+		} else if (
+			action === 'mobile-message-sent' &&
+			config.targetPhotoId &&
+			config.targetConversationId === data.conversationId
+		) {
+			miss(
+				localize(
+					'Σωστή ομάδα. Τώρα πατήστε το εικονίδιο της φωτογραφίας.',
+					'Right group. Now tap the photo icon.'
+				)
+			);
+		} else if (action === 'mobile-photo-sent' && config.targetPhotoId) {
+			miss(
+				localize(
+					'Ελέγξτε το όνομα της ομάδας. Επιλέξτε «Οικογένεια».',
+					'Check the group name. Select Family.'
 				)
 			);
 		} else if (action === 'mobile-message-sent') {
@@ -305,6 +341,7 @@
 	// platform chord into the semantic event. The truthful combination lives in
 	// the capability profile, not in the lesson config (codex plan review).
 	const isScreenshotLesson = embedded || config.goal === 'mobile-screenshot';
+	const flat = $derived(!!surface.platform && !isScreenshotLesson);
 	const screenshotChord = mobilePlatformCapabilities[config.variant].screenshotChord;
 
 	function handleSystemChord(chord: string) {
@@ -333,6 +370,12 @@
 	const isQuickToggleLesson = embedded || config.goal === 'mobile-quick-toggle';
 	let showQuickSettings = $state(false);
 	let showRecents = $state(false);
+
+	const coaching = $derived(!embedded && !done);
+	const unobstructed = $derived(coaching && !showQuickSettings && !showRecents);
+	const coach = $derived(
+		unobstructed && currentAppId === config.targetAppId && !isForceCloseLesson ? config : undefined
+	);
 
 	function dismissRecent(appId: string) {
 		if (done) return;
@@ -396,14 +439,24 @@
 	</div>
 {:else}
 	<LessonTemplate {lesson} {onBack}>
-		<div class="flex w-full flex-col items-center gap-4 py-4">
-			<p class="max-w-md text-center text-lg font-semibold text-foreground">{config.prompt}</p>
+		<div
+			class={flat
+				? 'flex h-full w-full flex-col items-center gap-2 py-1'
+				: 'flex w-full flex-col items-center gap-4 py-4'}
+		>
+			<p
+				class="max-w-md text-center text-lg font-semibold text-foreground"
+				class:compact-prompt={flat}
+			>
+				{config.prompt}
+			</p>
 
 			{@render phoneFrame()}
 
 			<!-- Calm, non-blocking feedback (aria-live so it is announced) -->
 			<p
-				class="min-h-[1.75rem] text-center text-base font-medium"
+				class="shrink-0 text-center text-base font-medium"
+				class:sr-only={flat && !feedback}
 				class:text-emerald-600={done}
 				class:text-amber-700={!done && feedback}
 				role="status"
@@ -421,6 +474,7 @@
 
 {#snippet phoneFrame()}
 	<MobileFrame
+		{flat}
 		{variant}
 		{phone}
 		time={phoneTime(now)}
@@ -428,18 +482,30 @@
 		onRecents={hasRecents && !done
 			? () => {
 					showQuickSettings = false;
+					if (unobstructed && isForceCloseLesson) practice.progress();
 					showRecents = true;
 				}
 			: undefined}
+		coachHome={unobstructed && !!currentAppId && !!targetApp && !isForceCloseLesson && !coach}
+		coachChord={unobstructed && isScreenshotLesson ? screenshotChord : undefined}
+		coachRecents={unobstructed && isForceCloseLesson}
+		coachPull={unobstructed && isQuickToggleLesson}
 		showSystemButtons={isScreenshotLesson}
 		onSystemChord={handleSystemChord}
-		onPullDown={isQuickToggleLesson && !done ? () => (showQuickSettings = true) : undefined}
+		onPullDown={isQuickToggleLesson && !done
+			? () => {
+					if (unobstructed) practice.progress();
+					showQuickSettings = true;
+					showRecents = false;
+				}
+			: undefined}
 		class={embedded ? 'my-2 w-[22rem]' : 'my-2'}
 	>
 		{#if showQuickSettings}
 			<QuickSettingsPanel
 				{variant}
 				{phone}
+				coachTile={coaching ? config.targetTile : undefined}
 				onToggle={(tile, on) => dispatch('mobile-quick-toggle', { tile, on })}
 				onClose={() => (showQuickSettings = false)}
 			/>
@@ -450,6 +516,7 @@
 				{variant}
 				recentAppIds={isForceCloseLesson ? (config.recentAppIds ?? []) : openedIds}
 				frozenAppId={isForceCloseLesson ? (config.targetAppId ?? null) : null}
+				{coaching}
 				onOpen={reopenRecent}
 				onDismiss={dismissRecent}
 				onClose={() => (showRecents = false)}
@@ -461,6 +528,7 @@
 				{now}
 				apps={config.apps}
 				dockAppIds={config.dockAppIds ?? []}
+				coachApp={unobstructed && !isForceCloseLesson ? config.targetAppId : undefined}
 				onOpenApp={(appId) => dispatch('mobile-app-opened', { appId })}
 				highlightAppId={showHint && !done ? (config.targetAppId ?? null) : null}
 				disabled={done}
@@ -468,7 +536,12 @@
 		{:else if currentApp.kind === 'phone'}
 			{@const PhoneComp = loadedApps.phone}
 			{#if PhoneComp}
-				<PhoneComp onEvent={dispatch} contacts={config.contacts ?? []} variant={appVariant} />
+				<PhoneComp
+					{coach}
+					onEvent={dispatch}
+					contacts={config.contacts ?? []}
+					variant={appVariant}
+				/>
 			{:else}
 				{@render mobileAppFallback('phone')}
 			{/if}
@@ -476,6 +549,7 @@
 			{@const MessagingComp = loadedApps.messages}
 			{#if MessagingComp}
 				<MessagingComp
+					{coach}
 					onEvent={dispatch}
 					variant={appVariant}
 					conversations={config.conversations ?? []}
@@ -492,6 +566,7 @@
 			{@const SettingsComp = loadedApps.settings}
 			{#if SettingsComp}
 				<SettingsComp
+					{coach}
 					onEvent={dispatch}
 					wifiNetworks={config.wifiNetworks ?? []}
 					variant={appVariant}
@@ -504,6 +579,7 @@
 			{@const CameraComp = loadedApps.camera}
 			{#if CameraComp}
 				<CameraComp
+					{coach}
 					onEvent={dispatch}
 					variant={appVariant}
 					qrUrl={config.qrUrl ?? ''}
@@ -516,6 +592,7 @@
 			{@const StoreComp = loadedApps.store}
 			{#if StoreComp}
 				<StoreComp
+					{coach}
 					onEvent={dispatch}
 					variant={appVariant}
 					items={config.storeItems ?? []}
@@ -532,8 +609,7 @@
 					intent={config.intent ?? ''}
 					variant={appVariant}
 					phrases={config.phrases ?? []}
-					greeting={config.assistantGreeting ?? undefined}
-					confirm={config.assistantConfirm ?? undefined}
+					coach={!!coach}
 				/>
 			{:else}
 				{@render mobileAppFallback('assistant')}
@@ -542,6 +618,7 @@
 			{@const BrowserComp = loadedApps.browser}
 			{#if BrowserComp}
 				<BrowserComp
+					{coach}
 					onEvent={dispatch}
 					variant={appVariant}
 					url={config.loginUrl ?? ''}
@@ -594,6 +671,7 @@
 				<button
 					type="button"
 					class="min-h-11 rounded-lg border-2 border-slate-400 bg-white px-4 py-2 text-base font-semibold hover:bg-slate-50 focus-visible:ring-4 focus-visible:ring-blue-300 focus-visible:outline-none"
+					data-coach={coach ? localize('Δοκιμάστε ξανά.', 'Try again.') : undefined}
 					onclick={() => retryMobileApp(key)}
 				>
 					{localize('Δοκιμάστε ξανά', 'Try again')}
@@ -606,3 +684,14 @@
 		{/if}
 	</div>
 {/snippet}
+
+<style>
+	/* The current step is already pinned immediately above the app. */
+	:global(.lesson-stage.guided) .compact-prompt {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		clip-path: inset(50%);
+	}
+</style>

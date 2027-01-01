@@ -90,6 +90,7 @@ export const module9Lessons: NewLesson[] = [
 		lessonType: 'desktop-simulation',
 		config: {
 			goal: 'uninstall-app',
+			uninstallId: 'spotify',
 			initialApps: ['settings'],
 			initialPage: 'apps',
 			instructions: 'Απεγκατάσταση: Πηγαίνετε στις Εφαρμογές και διαγράψτε το "Spotify".'

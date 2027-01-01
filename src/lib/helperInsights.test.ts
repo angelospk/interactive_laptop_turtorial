@@ -18,6 +18,13 @@ function stuckFor(entry: LocalProgressEntry, skipId: string | null = null) {
 }
 
 describe('computeHelperInsights summary', () => {
+	it('does not infer difficulty from a pause, only an explicit request for help', () => {
+		expect(stuckFor(row({ inProgress: true }))).toEqual([]);
+		expect(stuckFor(row({ inProgress: true, requestedHelp: true }))[0].reason).toBe(
+			'requested-help'
+		);
+		expect(stuckFor(row({ completed: true, score: 100, requestedHelp: true }))).toEqual([]);
+	});
 	it('returns the empty summary when there is no progress at all', () => {
 		const result = computeHelperInsights([lesson('a'), lesson('b')], {});
 		expect(result).toEqual({

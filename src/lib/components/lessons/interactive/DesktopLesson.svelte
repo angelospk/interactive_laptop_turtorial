@@ -14,8 +14,8 @@
 
 	import { onDestroy, untrack } from 'svelte';
 	import { checkGoalMatch } from '$lib/lessons/goalHandlers';
-	import { page } from '$app/state';
-	import { fillShortcutText, type LearnerDevice } from '$lib/lessons/shortcuts';
+	import { learnerDevice } from '$lib/lessons/learnerDevice';
+	import { fillShortcutText } from '$lib/lessons/shortcuts';
 	import { frontmostWindowId } from '$lib/components/desktop/frontmost';
 	import { osState } from '$lib/osState.svelte';
 	import { isValidGoalId, type GoalId } from '$lib/lessons/goals';
@@ -32,6 +32,7 @@
 		availableApps,
 		type DesktopAppComponent
 	} from '$lib/components/desktop/desktopAppRegistry';
+	import { getPracticeFeedback } from '$lib/lessons/practiceFeedback';
 	import { localize } from '$lib/i18n/ui';
 
 	let {
@@ -55,6 +56,7 @@
 
 	// Parse config once so malformed seed data fails at the simulation seam.
 	const config: DesktopSimConfig = parseDesktopSimConfig(lesson.config ?? {});
+	const feedback = getPracticeFeedback();
 	const goal = config.goal || '';
 
 	// The machine state (Wi-Fi, volume, brightness…) is shared by the taskbar
@@ -148,9 +150,42 @@
 
 	// The keyboard the learner chose in onboarding: instructions and the apps'
 	// own shortcuts follow it, so a Mac learner is never told to press Ctrl.
-	const device = $derived((page.data?.user?.preferredDevice ?? null) as LearnerDevice);
+	const device = $derived(learnerDevice());
 	let showTaskView = $state(false);
 	let completed = $state(false);
+
+	// A meeting starts in the invitation. Only after reading it do we point at the call.
+	let invitationRead = $state(false);
+	const first = config.initialApps?.[0];
+	const practice = $derived(!embedded && !completed && !!goal);
+	const target = $derived(
+		!practice
+			? undefined
+			: goal === 'end-task'
+				? 'taskmanager'
+				: goal === 'join-meeting' && !invitationRead
+					? 'email'
+					: goal === 'open-task-view'
+						? undefined
+						: (config.targetAppId ?? (typeof first === 'string' ? first : first?.appId))
+	);
+	const switchTo = $derived(target && target !== activeAppId ? target : undefined);
+	const shellStep = $derived.by(() => {
+		if (!practice || showTaskView) return;
+		if (startMenuOpen) return target && switchTo ? undefined : 'close-start';
+		if (switchTo) {
+			if (taskbarApps.some((app) => app.id === switchTo)) return switchTo;
+			return goal === 'end-task' ? 'end-task' : 'open-start-menu';
+		}
+		return goal === 'end-task' ? undefined : goal;
+	});
+	const windowStep = $derived(
+		practice && !showTaskView && !startMenuOpen && target === activeAppId
+			? goal === 'restore-app'
+				? 'minimize-app'
+				: goal
+			: undefined
+	);
 
 	// «Επαναφορά παραθύρου»: point at the hidden window's taskbar icon until it is back.
 	const highlightAppIds = $derived(
@@ -160,7 +195,11 @@
 	);
 
 	const keepAppIds = $derived(
-		guideTarget?.startsWith('taskbar-') ? [guideTarget.slice('taskbar-'.length)] : []
+		guideTarget?.startsWith('taskbar-')
+			? [guideTarget.slice('taskbar-'.length)]
+			: switchTo
+				? [switchTo]
+				: []
 	);
 
 	// Derived Taskbar Apps: Pinned + Open but Unpinned
@@ -187,14 +226,31 @@
 				config.initialApps?.forEach(
 					(appItem: string | { appId: string; minimized?: boolean; maximized?: boolean }) => {
 						if (typeof appItem === 'string') {
-							openApp(appItem);
+							openApp(appItem, undefined, true);
 						} else {
-							openApp(appItem.appId, appItem);
+							openApp(appItem.appId, appItem, true);
 						}
 					}
 				);
 			});
 		}
+	});
+
+	// Set up the object of the next action even after a skip. Showing a window
+	// for a demonstration must never report an action by the learner.
+	$effect(() => {
+		const target = guideTarget;
+		if (!embedded || !target) return;
+		untrack(() => {
+			if (target !== 'start-button') startMenuOpen = false;
+			if (['window-minimize', 'window-maximize', 'taskbar-word', 'window-close'].includes(target)) {
+				openApp(
+					'word',
+					{ minimized: target === 'taskbar-word', maximized: target === 'window-close' },
+					true
+				);
+			}
+		});
 	});
 
 	// Preload the lesson's target app so opening it feels instant.
@@ -204,9 +260,17 @@
 		}
 	});
 
-	function openApp(appId: string, initialState?: { minimized?: boolean; maximized?: boolean }) {
+	function openApp(
+		appId: string,
+		initialState?: { minimized?: boolean; maximized?: boolean },
+		initializing = false
+	) {
 		if (Object.hasOwn(appLoaders, appId)) {
 			untrack(() => ensureAppLoaded(appId as DesktopAppId));
+		}
+		if (!initializing && practice && target && activeAppId !== appId) {
+			if (appId === target) feedback.progress();
+			else if (goal !== 'join-meeting' || !['meeting', 'email'].includes(appId)) feedback.miss();
 		}
 		// Check if already open
 		const existing = openApps.find((a) => a.appId === appId);
@@ -231,7 +295,7 @@
 				minimized: !!initialState?.minimized,
 				maximized: initialState?.maximized ?? openMaximized
 			});
-			checkGoal('open-app', { appId });
+			if (!initializing) checkGoal('open-app', { appId });
 			const hint = completed ? null : wrongAppHint(config, appId);
 			if (hint) toast.info(hint);
 		}
@@ -358,6 +422,15 @@
 	}
 
 	function handleAppAction(action: string, data?: Record<string, unknown>) {
+		if (
+			practice &&
+			goal === 'join-meeting' &&
+			action === 'read-email' &&
+			data?.id === config.emails?.[0]?.id
+		) {
+			invitationRead = true;
+			feedback.progress();
+		}
 		// Ending a task in Task Manager closes that program's window too.
 		if (action === 'end-task') {
 			openApps = openApps.filter((a) => a.appId !== data?.appId);
@@ -383,11 +456,11 @@
 	     takes every pixel left, instead of a fixed 600px box. -->
 	<div class="flex h-full min-h-0 flex-col gap-2">
 		{#if config.instructions}
-			<div class="shrink-0">
+			<div class="desktop-instruction shrink-0">
 				<Card class="rounded-lg border-blue-200 bg-blue-50 py-0">
 					<div class="flex items-start gap-2 px-3 py-2">
 						<Info class="mt-0.5 h-4 w-4 shrink-0 text-blue-600" />
-						<div class="min-w-0 flex-1 text-sm text-blue-900">
+						<div class="min-w-0 flex-1 text-base leading-snug text-blue-900">
 							<InstructionText text={fillShortcutText(config.instructions, device)} />
 						</div>
 					</div>
@@ -417,6 +490,7 @@
 					{@const appFailed = appDef ? !!failedApps[appDef.id] : false}
 					{#if appDef && AppComponent}
 						<Window
+							coachStep={instance.id === frontmostId ? windowStep : undefined}
 							title={appDef.name}
 							appId={appDef.id}
 							active={instance.id === frontmostId}
@@ -437,13 +511,18 @@
 							<AppComponent
 								config={{
 									...config,
+									...(embedded ? { guideTarget } : {}),
 									...(instance.appId === 'settings'
 										? { initialPage: instance.settingsPage ?? config.initialPage }
 										: {})
 								}}
 								onAction={handleAppAction}
 								{device}
-								active={instance.id === frontmostId}
+								active={!completed &&
+									instance.id === frontmostId &&
+									!startMenuOpen &&
+									!showTaskView &&
+									(instance.appId === 'browser' || !!windowStep)}
 								initialFiles={config.initialFiles}
 								initialData={config.initialData}
 								emails={config.emails}
@@ -480,6 +559,9 @@
 										<button
 											type="button"
 											class="min-h-11 rounded-lg border-2 border-slate-400 bg-white px-4 py-2 text-base font-semibold hover:bg-slate-50 focus-visible:ring-4 focus-visible:ring-blue-300 focus-visible:outline-none"
+											data-coach={!!windowStep && instance.id === frontmostId
+												? localize('Δοκιμάστε ξανά.', 'Try again.')
+												: undefined}
 											onclick={() => appDef && retryApp(appDef.id)}
 										>
 											{localize('Δοκιμάστε ξανά', 'Try again')}
@@ -501,6 +583,7 @@
 
 				<!-- Start Menu -->
 				<StartMenu
+					coachApp={showTaskView ? undefined : switchTo}
 					isOpen={startMenuOpen}
 					apps={availableApps}
 					onAppClick={openApp}
@@ -509,6 +592,7 @@
 
 				<!-- Task View -->
 				<TaskView
+					coachClose={practice}
 					isOpen={showTaskView}
 					{openApps}
 					{availableApps}
@@ -519,6 +603,7 @@
 
 				<!-- Taskbar -->
 				<Taskbar
+					coachStep={shellStep}
 					apps={taskbarApps}
 					openAppIds={openApps.map((a) => a.appId)}
 					{activeAppId}
@@ -529,6 +614,7 @@
 					onStartClick={() => {
 						startMenuOpen = !startMenuOpen;
 						if (startMenuOpen) {
+							if (practice && switchTo) feedback.progress();
 							checkGoal('open-start-menu');
 						}
 					}}
@@ -551,3 +637,9 @@
 		</div>
 	</div>
 {/snippet}
+
+<style>
+	:global(.lesson-stage.guided) .desktop-instruction {
+		display: none;
+	}
+</style>

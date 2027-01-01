@@ -53,7 +53,7 @@ function homeApps(variant: MobileVariant): MobileSimApp[] {
 			: { id: 'store', label: 'Play Store', icon: '🛍️', kind: 'store', color: 'bg-green-100' },
 		{
 			id: 'assistant',
-			label: 'Ψηφιακός βοηθός',
+			label: variant === 'ios' ? 'Siri' : 'Google Assistant',
 			icon: '✨',
 			kind: 'assistant',
 			color: 'bg-indigo-100'
@@ -86,6 +86,18 @@ const CONVERSATIONS = [
 	}
 ];
 
+const FAMILY_CHATS = [
+	{
+		id: 'family',
+		name: 'Οικογένεια 👨‍👩‍👧 (ομάδα)',
+		messages: [
+			{ from: 'them' as const, text: 'Ελένη: Κυριακή στις 2 στο σπίτι μας!' },
+			{ from: 'them' as const, text: 'Γιώργος: Εγώ φέρνω το κρασί 🍷' }
+		]
+	},
+	...CONVERSATIONS
+];
+
 const WIFI_NETWORKS = ['SPITI-WIFI', 'COSMOTE-4G-1234', 'CAFE-KENTRO'];
 
 /**
@@ -102,13 +114,13 @@ export function mobileGuideConfig(variant: MobileVariant) {
 		apps: homeApps(variant),
 		dockAppIds: DOCK,
 		contacts: CONTACTS,
-		conversations: CONVERSATIONS,
+		conversations: [...CONVERSATIONS, FAMILY_CHATS[0]],
 		wifiNetworks: WIFI_NETWORKS
 	};
 }
 
 /**
- * Goal-driven lessons 2..7 for one variant. Lesson 1 (mobile-tap) stays
+ * Goal-driven lessons 2..22 for one variant. Lesson 1 (mobile-tap) stays
  * hand-written in each track file — it predates the builder and its shape
  * must not change (data policy: shipped lessons are immutable).
  */
@@ -312,14 +324,14 @@ export function buildMobileTrackLessons(variant: MobileVariant): NewLesson[] {
 			config: {
 				goal: 'mobile-assistant-task',
 				prompt:
-					'Άνοιξε τον «Ψηφιακό βοηθό» και ζήτα του να βάλει ξυπνητήρι. Διάλεξε την πιο ξεκάθαρη διατύπωση.',
+					variant === 'ios'
+						? 'Ανοίξτε τη Siri στην άσκηση. Ζητήστε ξυπνητήρι για τις 7 το πρωί.'
+						: 'Ανοίξτε το Google Assistant στην άσκηση. Ζητήστε ξυπνητήρι για τις 7 το πρωί.',
 				targetAppId: 'assistant',
 				intent: 'alarm',
-				assistantGreeting: 'Γεια σου! Τι θέλεις να κάνω; Διάλεξε πώς θα το έλεγες:',
-				assistantConfirm: 'Έβαλα ξυπνητήρι για τις 7 το πρωί. (εκπαιδευτική προσομοίωση)',
 				phrases: [
-					{ id: 'clear', text: 'Βάλε ξυπνητήρι για τις 7 το πρωί', correct: true },
 					{ id: 'vague', text: 'Ξυπνητήρι' },
+					{ id: 'clear', text: 'Βάλε ξυπνητήρι για τις 7 το πρωί', correct: true },
 					{ id: 'off', text: 'Πρέπει να ξυπνήσω νωρίς αύριο' }
 				],
 				successMessage: 'Μπράβο! Έδωσες μια ξεκάθαρη εντολή στον βοηθό.',
@@ -333,11 +345,11 @@ export function buildMobileTrackLessons(variant: MobileVariant): NewLesson[] {
 			config: {
 				goal: 'mobile-assistant-task',
 				prompt:
-					'Ζήτα από τον «Ψηφιακό βοηθό» να σου θυμίσει να πάρεις το χάπι σου. Διάλεξε τη σωστή διατύπωση.',
+					variant === 'ios'
+						? 'Ανοίξτε τη Siri και ζητήστε υπενθύμιση για τις 9 το βράδυ.'
+						: 'Ανοίξτε το Google Assistant και ζητήστε υπενθύμιση για τις 9 το βράδυ.',
 				targetAppId: 'assistant',
 				intent: 'reminder',
-				assistantConfirm:
-					'Θα σου θυμίσω να πάρεις το χάπι σου στις 9 το βράδυ. (εκπαιδευτική προσομοίωση)',
 				phrases: [
 					{ id: 'clear', text: 'Θύμισέ μου να πάρω το χάπι μου στις 9 το βράδυ', correct: true },
 					{ id: 'vague', text: 'Χάπι' },
@@ -354,16 +366,15 @@ export function buildMobileTrackLessons(variant: MobileVariant): NewLesson[] {
 			config: {
 				goal: 'mobile-assistant-task',
 				prompt:
-					'Ρώτα σωστά τον «Ψηφιακό βοηθό» ποια φαρμακεία είναι ανοιχτά. Διάλεξε την πιο ξεκάθαρη ερώτηση.',
+					variant === 'ios'
+						? 'Ρωτήστε τη Siri ποια φαρμακεία είναι ανοιχτά τώρα.'
+						: 'Ρωτήστε το Google Assistant ποια φαρμακεία είναι ανοιχτά τώρα.',
 				targetAppId: 'assistant',
 				intent: 'ask',
-				assistantGreeting: 'Ρώτησέ με κάτι. Διάλεξε πώς θα το έλεγες:',
-				assistantConfirm:
-					'Να τα φαρμακεία που είναι ανοιχτά κοντά σου τώρα… (εκπαιδευτική προσομοίωση)',
 				phrases: [
-					{ id: 'clear', text: 'Ποια φαρμακεία είναι ανοιχτά κοντά μου τώρα;', correct: true },
 					{ id: 'vague', text: 'Φαρμακείο' },
-					{ id: 'off', text: 'Δεν νιώθω καλά' }
+					{ id: 'off', text: 'Δεν νιώθω καλά' },
+					{ id: 'clear', text: 'Ποια φαρμακεία είναι ανοιχτά κοντά μου τώρα;', correct: true }
 				],
 				successMessage: 'Μπράβο! Έκανες μια καθαρή, συγκεκριμένη ερώτηση.',
 				hint: 'Μια καλή ερώτηση λέει τι ψάχνετε και πού ή πότε: «ανοιχτά φαρμακεία κοντά μου τώρα».'
@@ -423,17 +434,7 @@ export function buildMobileTrackLessons(variant: MobileVariant): NewLesson[] {
 					'Την Κυριακή τρώτε όλοι μαζί. Γράψε στην ομάδα «Οικογένεια» του Viber ότι θα φέρεις το γλυκό — ένα μήνυμα, να το δουν όλοι.',
 				targetAppId: 'viber',
 				targetConversationId: 'family',
-				conversations: [
-					{
-						id: 'family',
-						name: 'Οικογένεια 👨‍👩‍👧 (ομάδα)',
-						messages: [
-							{ from: 'them' as const, text: 'Ελένη: Κυριακή στις 2 στο σπίτι μας!' },
-							{ from: 'them' as const, text: 'Γιώργος: Εγώ φέρνω το κρασί 🍷' }
-						]
-					},
-					...CONVERSATIONS
-				],
+				conversations: FAMILY_CHATS,
 				successMessage: 'Μπράβο! Το μήνυμα πήγε σε όλη την ομάδα με μία αποστολή.',
 				hint: 'Στο Viber, η ομάδα φαίνεται σαν μια συνομιλία με το όνομά της. Πάτησε «Οικογένεια», όχι την Ελένη ή τον Γιώργο.'
 			}
@@ -518,4 +519,56 @@ export function buildMobileTrackLessons(variant: MobileVariant): NewLesson[] {
 					: `${mod}-${defs[i - 1].lessonKey}`
 		};
 	});
+}
+
+/** A separate inbox exercise. It does not depend on the 22-step phone track. */
+export function mobileMailLesson(variant: 'android' | 'ios'): NewLesson {
+	const mod = MODULE_ID[variant];
+	return {
+		id: `${mod}-mail-reply`,
+		moduleId: mod,
+		lessonKey: 'mail-reply',
+		titleKey: `${mod}_lesson23_title`,
+		descriptionKey: `${mod}_lesson23_desc`,
+		difficulty: 'beginner',
+		orderIndex: 23,
+		lessonType: 'mail-practice',
+		config: {
+			variant,
+			prompt: 'Βρείτε το μήνυμα της Ελένης για τις φωτογραφίες και απαντήστε της.'
+		},
+		enabled: true,
+		requiredLessonId: null
+	};
+}
+
+/** Share only a bundled example. The family group already exists in lesson 20. */
+export function mobilePhotoLesson(variant: 'android' | 'ios'): NewLesson {
+	const mod = MODULE_ID[variant];
+	return {
+		id: `${mod}-viber-photo`,
+		moduleId: mod,
+		lessonKey: 'viber-photo',
+		titleKey: `${mod}_lesson24_title`,
+		descriptionKey: `${mod}_lesson24_desc`,
+		difficulty: 'beginner',
+		orderIndex: 24,
+		lessonType: 'mobile-sim',
+		config: parseMobileSimConfig({
+			goal: 'mobile-send-chat',
+			variant,
+			apps: homeApps(variant),
+			dockAppIds: DOCK,
+			prompt: 'Στείλτε στην ομάδα «Οικογένεια» του Viber τη φωτογραφία με το ιστιοφόρο.',
+			targetAppId: 'viber',
+			targetConversationId: 'family',
+			targetPhotoId: 'sea',
+			conversations: FAMILY_CHATS,
+			successMessage:
+				'Σωστά! Στην ομάδα βλέπουν τη φωτογραφία όλα τα μέλη. Εδώ δεν στάλθηκε τίποτα.',
+			hint: 'Ανοίξτε την ομάδα «Οικογένεια». Πατήστε την εικόνα δίπλα στο μήνυμα. Ελέγξτε την ομάδα και τη φωτογραφία πριν πατήσετε «Αποστολή».'
+		}),
+		enabled: true,
+		requiredLessonId: null
+	};
 }

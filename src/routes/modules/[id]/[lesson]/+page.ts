@@ -1,3 +1,4 @@
+import { IS_STATIC_SITE } from '$lib/runtimeConfig';
 import type { PageLoad } from './$types';
 import { redirect } from '@sveltejs/kit';
 import { base } from '$app/paths';
@@ -11,7 +12,7 @@ import { localePrefix } from '$lib/i18n/localePath';
 import { getLocale } from '$lib/paraglide/runtime';
 import { isLessonLocked } from '$lib/utils/progress';
 
-export const entries = () => enabledLessonEntries();
+export const entries = () => (IS_STATIC_SITE ? enabledLessonEntries() : []);
 
 export const load: PageLoad = async ({ parent, params }) => {
 	const moduleId = params.id;

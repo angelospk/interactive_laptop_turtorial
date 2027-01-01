@@ -7,7 +7,7 @@
 	import * as m from '$lib/paraglide/messages.js';
 	import { onMount } from 'svelte';
 	import { CheckCircle } from '@lucide/svelte';
-	import { page } from '$app/state';
+	import { learnerDevice } from '$lib/lessons/learnerDevice';
 	import { matchesStep, shortcutSteps } from '$lib/lessons/shortcuts';
 	import { localize } from '$lib/i18n/ui';
 	import type { WizardStep } from '$lib/wizard/types';
@@ -31,9 +31,7 @@
 	// The learner told us which device they are learning during onboarding, and it
 	// travels in the session, so it is available during SSR too — no flash of
 	// Windows shortcuts before hydration.
-	const device = $derived(
-		(page.data?.user?.preferredDevice ?? null) as import('$lib/lessons/shortcuts').LearnerDevice
-	);
+	const device = $derived(learnerDevice());
 
 	// State
 	let currentStep = $state(0);

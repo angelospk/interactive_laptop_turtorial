@@ -4,8 +4,13 @@
 	import { onDestroy, type Snippet } from 'svelte';
 	import Plane from '@lucide/svelte/icons/plane';
 	import Flashlight from '@lucide/svelte/icons/flashlight';
+	import Moon from '@lucide/svelte/icons/moon';
+	import Bluetooth from '@lucide/svelte/icons/bluetooth';
+	import Vibrate from '@lucide/svelte/icons/vibrate';
+	import VolumeX from '@lucide/svelte/icons/volume-x';
 	import type { PhoneState } from './phoneState.svelte';
 	import { phoneTime } from './phoneTime';
+	import './phoneText.css';
 	import type { MobileVariant } from '$lib/lessons/mobileSim';
 
 	/**
@@ -24,8 +29,15 @@
 	 * The chrome is presentational, except that when the lesson hands over its
 	 * `phone` state the status bar reflects it (Wi-Fi off, airplane mode, torch,
 	 * battery) and the screen follows the brightness slider and the night light.
+	 * Reading settings reach every app from here: text marked `phone-text` follows
+	 * the letter size and bold text, the home grid follows easy mode.
 	 */
 	let {
+		flat = false,
+		coachHome,
+		coachChord,
+		coachRecents,
+		coachPull,
 		children,
 		variant = 'android',
 		time = phoneTime(new Date()),
@@ -37,6 +49,12 @@
 		onPullDown,
 		class: className
 	}: {
+		/** A learner already holding a phone needs room for the app, not a second bezel. */
+		flat?: boolean;
+		coachHome?: boolean;
+		coachChord?: string;
+		coachRecents?: boolean;
+		coachPull?: boolean;
 		children?: Snippet;
 		/** Which phone is drawn. */
 		variant?: MobileVariant;
@@ -95,6 +113,14 @@
 		armTimer = setTimeout(() => (armed = null), CHORD_WINDOW_MS);
 	}
 
+	const nextButton = $derived(
+		coachChord &&
+			(!armed
+				? 'power'
+				: coachChord
+						.split('+')
+						.find((key) => key !== armed && coachChord.split('+').includes(armed ?? '')))
+	);
 	const BUTTON_LABEL = $derived<Record<string, string>>({
 		power: isIos
 			? localize('Πλαϊνό κουμπί', 'Side button')
@@ -130,6 +156,19 @@
 	const battery = $derived(phone ? phone.batteryPercent : 100);
 	const dim = $derived(phone ? Math.min(0.75, (100 - phone.brightness) / 100) : 0);
 	const warm = $derived(phone ? phone.nightMode : false);
+	// One icon at most: do not disturb says more than a silent ringer.
+	const quiet = $derived(
+		!phone
+			? null
+			: phone.doNotDisturb
+				? { id: 'dnd', icon: Moon }
+				: phone.ringMode === 'vibrate'
+					? { id: 'vibrate', icon: Vibrate }
+					: phone.ringMode === 'silent'
+						? { id: 'silent', icon: VolumeX }
+						: null
+	);
+	const showPercent = $derived(phone ? phone.batteryPercentShown : true);
 	const pullLabel = $derived(
 		isIos
 			? localize('Κέντρο ελέγχου', 'Control Center')
@@ -145,6 +184,9 @@
 			data-testid={`bezel-${id}`}
 			data-guide={`bezel-${id}`}
 			data-armed={armed === id}
+			data-coach={id === nextButton
+				? localize(`Πατήστε ${BUTTON_LABEL[id]}.`, `Press ${BUTTON_LABEL[id]}.`)
+				: undefined}
 			onclick={() => pressButton(id)}
 			aria-label={BUTTON_LABEL[id]}
 			aria-pressed={armed === id}
@@ -177,7 +219,7 @@
 {#snippet statusContent()}
 	<span
 		class={cn('tabular-nums', isIos ? 'pl-4 text-[16px] font-semibold' : 'text-[13px] font-medium')}
-		>{time}</span
+		>{time}{#if isIos && quiet}{@render quietGlyph('ml-1 mb-0.5 inline h-3.5 w-3.5')}{/if}</span
 	>
 	<span
 		class={cn('flex items-center', isIos ? 'gap-[5px] pr-1' : 'gap-1')}
@@ -185,6 +227,10 @@
 	>
 		{#if torch}
 			<Flashlight class="h-3.5 w-3.5 text-amber-500" aria-hidden="true" data-status="torch" />
+		{/if}
+		{#if quiet && !isIos}{@render quietGlyph('h-3.5 w-3.5')}{/if}
+		{#if phone?.bluetoothOn && !isIos}
+			<Bluetooth class="h-3.5 w-3.5" aria-hidden="true" data-status="bluetooth" />
 		{/if}
 		{#if airplane}
 			<Plane class="h-3.5 w-3.5" aria-hidden="true" data-status="airplane" />
@@ -198,7 +244,7 @@
 			</svg>
 			{#if wifiOn && isIos}{@render wifiGlyph()}{/if}
 		{/if}
-		{#if variant === 'android'}
+		{#if variant === 'android' && showPercent}
 			<span class="text-[12px] tabular-nums" aria-hidden="true">{battery}%</span>
 		{/if}
 		{#if isIos || threeButtons}
@@ -216,7 +262,7 @@
 					class={cn('absolute inset-y-0 left-0', battery < 20 ? 'bg-red-500' : 'bg-current')}
 					style:width={`${battery}%`}
 				></span>
-				<span class="battery-text relative">{battery}</span>
+				{#if showPercent}<span class="battery-text relative">{battery}</span>{/if}
 			</span>
 		{:else}
 			<span
@@ -231,6 +277,10 @@
 			</span>
 		{/if}
 	</span>
+{/snippet}
+
+{#snippet quietGlyph(size: string)}
+	{#if quiet}<quiet.icon class={size} aria-hidden="true" data-status={quiet.id} />{/if}
 {/snippet}
 
 {#snippet wifiGlyph()}
@@ -300,7 +350,13 @@
 <div
 	bind:clientWidth={frameWidth}
 	data-testid="mobile-frame"
+	class:flat
+	class:app-only={flat && !onPullDown}
 	data-variant={variant}
+	data-bold={phone?.boldText || undefined}
+	data-easy={phone?.easyMode || undefined}
+	data-still={phone?.reduceMotion || undefined}
+	style:--phone-text={phone?.textScale}
 	class={cn(
 		'phone relative mx-auto aspect-[9/19.5] w-[calc(100%-1.25rem)] max-w-[22rem] select-none',
 		isIos
@@ -343,6 +399,7 @@
 				data-testid="mobile-screen"
 				data-guide="phone-screen"
 				class="absolute inset-0 z-0 overflow-y-auto"
+				style:filter={phone?.highContrast ? 'contrast(1.35)' : undefined}
 			>
 				{@render children?.()}
 			</div>
@@ -352,6 +409,9 @@
 				<button
 					type="button"
 					aria-label={pullLabel}
+					data-coach={coachPull
+						? localize('Πατήστε την επάνω γραμμή.', 'Tap the status bar.')
+						: undefined}
 					data-guide="phone-statusbar"
 					data-testid="mobile-statusbar"
 					onclick={() => {
@@ -420,6 +480,9 @@
 						<button
 							type="button"
 							data-testid="mobile-recents-button"
+							data-coach={coachRecents
+								? localize('Ανοίξτε τις πρόσφατες εφαρμογές.', 'Open recent apps.')
+								: undefined}
 							onclick={onRecents}
 							aria-label={localize('Πρόσφατες εφαρμογές', 'Recent apps')}
 							class="nav-button">{@render recentsGlyph()}</button
@@ -430,6 +493,10 @@
 					{#if onHome}
 						<button
 							type="button"
+							data-coach-clip="common.coach.home"
+							data-coach={coachHome
+								? localize('Γυρίστε στην αρχική οθόνη.', 'Return to the home screen.')
+								: undefined}
 							onclick={onHome}
 							aria-label={localize('Αρχική οθόνη', 'Home screen')}
 							data-guide="phone-home"
@@ -453,6 +520,10 @@
 					{#if onHome}
 						<button
 							type="button"
+							data-coach-clip="common.coach.home"
+							data-coach={coachHome
+								? localize('Γυρίστε στην αρχική οθόνη.', 'Return to the home screen.')
+								: undefined}
 							onclick={onHome}
 							aria-label={localize('Αρχική οθόνη', 'Home screen')}
 							data-guide="phone-home"
@@ -466,6 +537,9 @@
 						<button
 							type="button"
 							data-testid="mobile-recents-button"
+							data-coach={coachRecents
+								? localize('Ανοίξτε τις πρόσφατες εφαρμογές.', 'Open recent apps.')
+								: undefined}
 							onclick={onRecents}
 							aria-label={localize('Πρόσφατες εφαρμογές', 'Recent apps')}
 							class="pointer-events-auto absolute right-3 bottom-0 flex h-11 w-11 items-center justify-center rounded-xl focus-visible:ring-4 focus-visible:ring-blue-400 focus-visible:outline-none"
@@ -477,7 +551,8 @@
 
 			{#if warm}
 				<div
-					class="pointer-events-none absolute inset-0 z-30 bg-[#ff9d2e] opacity-20 mix-blend-multiply"
+					class="pointer-events-none absolute inset-0 z-30 bg-[#ff9d2e] mix-blend-multiply"
+					style:opacity={(phone?.warmth ?? 50) / 250}
 					data-night-light
 					aria-hidden="true"
 				></div>
@@ -535,6 +610,17 @@
 		--chrome-fg: #fff;
 		--chrome-bg: #101318;
 	}
+	.phone[data-easy] :global([data-home-grid]) {
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		row-gap: 1rem;
+	}
+	.phone[data-easy] :global([data-home-grid] [data-app-icon]) {
+		zoom: 1.25;
+	}
+	.phone[data-still] :global(*) {
+		transition: none !important;
+		animation: none !important;
+	}
 	.rim {
 		padding: 3px;
 		border-radius: var(--radius);
@@ -542,6 +628,43 @@
 		box-shadow:
 			0 24px 48px -16px rgb(15 23 42 / 0.45),
 			0 6px 14px rgb(15 23 42 / 0.18);
+	}
+	.phone.flat {
+		--bezel: 0px;
+		--radius: 0.8rem;
+		--sat: 32px;
+		width: 100%;
+		max-width: 32rem;
+		aspect-ratio: auto;
+		flex: 1;
+		min-height: 340px;
+		margin-block: 0;
+	}
+	/* Keep the entire hit area of the home button separate from the app.
+	   Otherwise a short screen can send a tap on a highlighted answer home. */
+	.flat .nav {
+		height: max(48px, 2.75rem);
+		background: var(--chrome-bg);
+	}
+	.flat [data-testid='mobile-screen'] {
+		bottom: max(48px, 2.75rem);
+		--sab: 0px;
+	}
+	.flat .rim {
+		padding: 0;
+		box-shadow: 0 0 0 1px #bfc9d7;
+	}
+	/* A physical phone already has a clock and battery reading. Keep a second
+	   status bar only when opening quick settings is the action being taught. */
+	.phone.app-only {
+		--sat: 0px;
+	}
+	.app-only .status {
+		display: none;
+	}
+	.flat .key,
+	.flat [data-testid='mobile-front-camera'] {
+		display: none;
 	}
 	.glass {
 		box-sizing: border-box;

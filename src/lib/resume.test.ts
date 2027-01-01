@@ -46,6 +46,13 @@ describe('pickResumePoint', () => {
 		expect(point.next?.id).toBe('a');
 	});
 
+	it('returns to an interrupted exercise even when earlier lessons are still open', () => {
+		const history = { c: { completed: false, inProgress: true, lastAttemptAt: NOW } };
+		expect(pickResumePoint(LESSONS, history, NOW).next?.id).toBe('c');
+		expect(
+			pickResumePoint(LESSONS, history, NOW, { isRelevant: (id) => id === 'module1' }).next?.id
+		).toBe('a');
+	});
 	it('takes the later of the two timestamps on one row', () => {
 		const point = pickResumePoint(
 			LESSONS,

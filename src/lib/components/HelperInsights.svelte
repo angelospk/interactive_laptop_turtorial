@@ -65,6 +65,11 @@
 	}
 
 	function reasonText(item: StuckLesson): string {
+		if (item.reason === 'requested-help')
+			return localize(
+				'Ζήτησε να δει τα βήματα. Συνεχίστε μαζί από αυτή την άσκηση.',
+				'They asked to see the steps. Continue with this exercise together.'
+			);
 		if (item.reason === 'unfinished')
 			return localize(
 				'Το ξεκίνησε ξανά, αλλά δεν το ολοκλήρωσε.',

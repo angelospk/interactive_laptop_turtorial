@@ -5,7 +5,7 @@
 // normalized mono 128 kbps mp3s with ffmpeg.
 // Workflow and naming rules: docs/guides/audio-workflow.md
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, statSync } from 'node:fs';
+import { existsSync, linkSync, mkdirSync, readFileSync, rmSync, statSync } from 'node:fs';
 import { join, relative, resolve } from 'node:path';
 import { parseScript } from '../src/lib/guides/script.js';
 
@@ -137,7 +137,7 @@ Options:
   --silence-db <dB>     Silence threshold (default: ${DEFAULT_SILENCE_DB})
   --silence-dur <sec>   Minimum pause that separates clips (default: ${DEFAULT_SILENCE_DUR})
   --dry-run             Detect and print segments without writing files (default)
-  --execute             Run ffmpeg to export normalized 128k mono mp3s
+  --execute             Export normalized mono mp3s without replacing existing files
   --help                Show this help
 
 Tips:
@@ -376,7 +376,20 @@ function executeExport(
 			console.error(`  [${i + 1}/${clipIds.length}] ${id} FAILED: ffmpeg produced an empty file`);
 			continue;
 		}
-		renameSync(tmp, target);
+		// linkSync publishes the finished file only if no earlier take exists.
+		// This also protects against two imports running at the same time.
+		try {
+			linkSync(tmp, target);
+		} catch (error) {
+			failed.push({ id, error: error instanceof Error ? error.message : String(error) });
+			continue;
+		} finally {
+			try {
+				rmSync(tmp, { force: true });
+			} catch (error) {
+				console.warn(`Could not remove temporary file ${displayPath(tmp)}`, error);
+			}
+		}
 		written++;
 		console.log(
 			`  [${i + 1}/${clipIds.length}] ${id} → ${displayPath(target)} (${(segment.end - segment.start).toFixed(2)}s, ${(size / 1024).toFixed(0)} KB) ok`
@@ -469,6 +482,13 @@ async function main(): Promise<number> {
 		return 0;
 	}
 
+	const existing = clipIds.filter((id) => existsSync(join(opts.out, `${id}.mp3`)));
+	if (existing.length) {
+		console.error(
+			`Clips already exist: ${existing.join(', ')}. Use --out with a new folder to compare takes. No files were written.`
+		);
+		return 1;
+	}
 	console.log(`Exporting ${clipIds.length} clip(s) to ${displayPath(opts.out)} ...`);
 	const { written, failed } = executeExport(inputPath, opts.out, clipIds, detection.segments);
 	if (failed.length > 0) {
@@ -480,7 +500,7 @@ async function main(): Promise<number> {
 	console.log(`\nDone: ${written} clip(s) written to ${displayPath(opts.out)}.`);
 	console.log('Next steps:');
 	console.log('  bun run scripts/check-guide-audio.ts');
-	console.log('  bun run scripts/generate-guide-audio.ts --write-manifest');
+	console.log('  bun run build:static');
 	return 0;
 }
 

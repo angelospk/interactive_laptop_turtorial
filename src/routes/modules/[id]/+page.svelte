@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { phoneSurface } from '$lib/lessons/phoneSurface.svelte';
+	import { needsComputer } from '$lib/lessons/phoneLearning';
 	import { page } from '$app/stores';
 	import { browser } from '$app/environment';
 	import { resolve } from '$lib/i18n/paths';
@@ -22,6 +24,7 @@
 	import { buildLessonSections, pickModuleNextLesson } from '$lib/config/moduleOrganization';
 
 	let { data } = $props();
+	const screen = phoneSurface();
 
 	let siteTourOpen = $state(false);
 	let tourContainer = $state<HTMLElement>();
@@ -80,6 +83,8 @@
 	let sections = $derived(buildLessonSections($page.params.id!, moduleLessons));
 	// One clear next step for this module: first unfinished base lesson, then extras.
 	let nextLesson = $derived(pickModuleNextLesson($page.params.id!, moduleLessons, progress));
+	const computerModule = $derived(!!screen.platform && moduleLessons.some(needsComputer));
+	const previewNext = $derived(!!screen.platform && nextLesson && needsComputer(nextLesson));
 	let nextLessonTitle = $derived(
 		(nextLesson &&
 			(messages[nextLesson.titleKey]?.() ?? nextLesson.titleKey ?? nextLesson.lessonKey)) ||
@@ -126,7 +131,7 @@
 						<HelpCircle class="size-5 text-muted-foreground" strokeWidth={1.75} />
 						{localize('Πώς λειτουργεί η σελίδα', 'How this page works')}
 					</Button>
-					<TextSizeToggle />
+					<TextSizeToggle compact={!!screen.platform} />
 					<LanguageToggle />
 				</div>
 			</div>
@@ -139,7 +144,17 @@
 					<h1 class="text-3xl leading-[1.15] font-semibold text-foreground sm:text-4xl">
 						{moduleTitle}
 					</h1>
-					{#if moduleDescription}
+					{#if computerModule}
+						<p
+							class="mt-2 max-w-2xl text-lg leading-7 text-muted-foreground"
+							data-testid="computer-module"
+						>
+							{localize(
+								'Στο κινητό θα δείτε σύντομα παραδείγματα. Για τις ασκήσεις με ποντίκι ή πληκτρολόγιο θα χρειαστείτε υπολογιστή.',
+								'See short examples on this phone. Use a computer for mouse and keyboard exercises.'
+							)}
+						</p>
+					{:else if moduleDescription}
 						<p class="mt-2 max-w-2xl text-lg leading-7 text-muted-foreground">
 							{moduleDescription}
 						</p>
@@ -198,10 +213,10 @@
 							id: $page.params.id!,
 							lesson: encodeURIComponent(nextLesson.lessonKey)
 						})}
-						class="key key-primary h-12 gap-2 px-6 text-base"
+						class="key key-primary h-auto min-h-12 gap-2 px-5 py-2 text-base whitespace-normal"
 						data-testid="module-next-lesson"
 					>
-						{m.module_continue()}
+						{previewNext ? localize('Δείτε παράδειγμα', 'See example') : m.module_continue()}
 						<ArrowRight class="size-5" strokeWidth={1.75} aria-hidden="true" />
 					</Button>
 				</section>
@@ -227,6 +242,7 @@
 						lesson: encodeURIComponent(lesson.lessonKey)
 					})}
 					recommended={nextLesson?.id === lesson.id}
+					preview={!!screen.platform && needsComputer(lesson)}
 				/>
 			</li>
 		{/snippet}
@@ -242,7 +258,10 @@
 						{#if section.id === 'theory' || section.title === 'Θεωρία'}
 							<!-- Theory stays available but folded, so the page leads with doing. -->
 							<section class="py-8">
-								<details class="rounded-[14px] border border-hairline bg-card">
+								<details
+									class="rounded-[14px] border border-hairline bg-card"
+									open={computerModule}
+								>
 									<summary
 										class="flex min-h-14 cursor-pointer items-center justify-between gap-4 px-5 py-4 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-brand"
 									>

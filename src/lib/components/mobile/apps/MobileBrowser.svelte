@@ -74,14 +74,14 @@
 			{/if}
 			<span data-testid="browser-host">{host}</span>
 		</span>
-		<span class="min-w-0 truncate text-xs text-slate-500">{url}</span>
+		<span class="min-w-0 truncate text-xs text-slate-600">{url}</span>
 		{#if !isIos}
 			<button
 				type="button"
 				onclick={() =>
 					explain(localize('Ανανέωση: ξαναφορτώνει τη σελίδα.', 'Reload: reloads the page.'))}
 				aria-label={localize('Ανανέωση', 'Reload')}
-				class="ml-auto flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-slate-500"
+				class="-mr-2 ml-auto flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-slate-600 focus-visible:ring-4 focus-visible:ring-blue-400 focus-visible:outline-none"
 			>
 				<RotateCw class="h-4 w-4" aria-hidden="true" />
 			</button>
@@ -136,7 +136,7 @@
 
 	{#if notice}
 		<p
-			class="shrink-0 bg-slate-900/85 px-3 py-1.5 text-center text-xs text-white"
+			class="shrink-0 bg-slate-900 px-4 py-2 text-center text-[15px] leading-snug text-white"
 			role="status"
 			aria-live="polite"
 		>

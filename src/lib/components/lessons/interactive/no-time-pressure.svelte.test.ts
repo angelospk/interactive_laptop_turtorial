@@ -127,7 +127,7 @@ describe('a wrong click still costs something at the end', () => {
 			} as never
 		);
 
-		const target = screen.getByRole('button', { name: '2x CLICK' });
+		const target = screen.getByRole('button', { name: /Διπλό κλικ|2x CLICK/ });
 		await target.click(); // wrong pattern, costs points
 		// Let it stand as a single click: straight after it, the next two clicks
 		// would join it into one (triple) double-click.

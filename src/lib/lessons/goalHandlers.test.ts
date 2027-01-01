@@ -194,6 +194,31 @@ describe('bookmark', () => {
 // ── Email ──────────────────────────────────────────────────────────────────────
 
 describe('email goals', () => {
+	it.each(['reply-email', 'forward-email'] as const)(
+		'checks the message and address for %s',
+		(goal) => {
+			const config = { targetRecipient: 'eleni@example.gr', targetEmailId: 'trip' };
+			expect(checkGoalMatch(goal, goal, { id: 'trip', to: ' ELenI@EXAMPLE.gr ' }, config)).toBe(
+				true
+			);
+			expect(checkGoalMatch(goal, goal, { id: 'other', to: 'eleni@example.gr' }, config)).toBe(
+				false
+			);
+			expect(checkGoalMatch(goal, goal, { id: 'trip', to: 'other@example.gr' }, config)).toBe(
+				false
+			);
+		}
+	);
+	it('only counts deleting the advertising message', () => {
+		expect(
+			checkGoalMatch(
+				'delete-email',
+				'delete-email',
+				{ id: 'library-hours' },
+				{ targetEmailId: 'spam-task' }
+			)
+		).toBe(false);
+	});
 	it('read-all-unread triggered by read-all-unread-complete', () => {
 		expect(checkGoalMatch('read-all-unread', 'read-all-unread-complete', {}, {})).toBe(true);
 		expect(checkGoalMatch('read-all-unread', 'read-all-unread', {}, {})).toBe(false);
@@ -1204,4 +1229,55 @@ describe('browser history goals', () => {
 		expect(checkGoalMatch('back-forward', 'forward', { afterBack: false }, {})).toBe(false);
 		expect(checkGoalMatch('back-forward', 'back', {}, {})).toBe(false);
 	});
+});
+
+it.each([
+	'fakegov.gr',
+	'gov.gr.example.test',
+	'https://gov.gr@other.example',
+	'https://other.example/?gov.gr',
+	'http://gov.gr'
+])('rejects a wrong or unencrypted site even if it mentions the right domain (%s)', (url) => {
+	expect(checkGoalMatch('navigate-site', 'navigate', { url }, { targetUrl: 'gov.gr' })).toBe(false);
+});
+
+it('requires the requested chat and the requested file for targeted desktop tasks', () => {
+	expect(
+		checkGoalMatch(
+			'start-videocall',
+			'start-videocall',
+			{ contact: 'Γιώργος', intended: false },
+			{}
+		)
+	).toBe(false);
+	expect(
+		checkGoalMatch('start-videocall', 'start-videocall', { contact: 'Ελένη', intended: true }, {})
+	).toBe(true);
+	expect(checkGoalMatch('delete-file', 'delete', { id: '1' }, { targetFileId: '3' })).toBe(false);
+	expect(checkGoalMatch('delete-file', 'delete', { id: '3' }, { targetFileId: '3' })).toBe(true);
+});
+
+it('a typed message, another photo or a different chat cannot earn the Viber photo exercise', () => {
+	const task = { targetConversationId: 'family', targetPhotoId: 'sea' };
+	const photo = { channel: 'viber', conversationId: 'family', photoId: 'sea' };
+	expect(
+		checkGoalMatch('mobile-send-chat', 'mobile-message-sent', { ...photo, text: 'hello' }, task)
+	).toBe(false);
+	expect(
+		checkGoalMatch('mobile-send-chat', 'mobile-photo-sent', { ...photo, photoId: 'mountain' }, task)
+	).toBe(false);
+	expect(
+		checkGoalMatch(
+			'mobile-send-chat',
+			'mobile-photo-sent',
+			{ ...photo, conversationId: 'eleni' },
+			task
+		)
+	).toBe(false);
+	expect(checkGoalMatch('mobile-send-chat', 'mobile-photo-sent', photo, task)).toBe(true);
+	expect(
+		checkGoalMatch('mobile-send-chat', 'mobile-photo-sent', photo, {
+			targetConversationId: 'family'
+		})
+	).toBe(false);
 });

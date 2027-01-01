@@ -98,6 +98,7 @@ export interface LessonMeta {
 	id: string;
 	moduleId: string;
 	lessonKey: string;
+	lessonType: string;
 	titleKey: string;
 	orderIndex: number;
 }
@@ -111,6 +112,7 @@ export function listEnabledLessonMeta(locale: Locale = 'el'): LessonMeta[] {
 			id: lesson.id,
 			moduleId: lesson.moduleId,
 			lessonKey: lesson.lessonKey,
+			lessonType: lesson.lessonType,
 			titleKey: lesson.titleKey,
 			orderIndex: lesson.orderIndex
 		}))

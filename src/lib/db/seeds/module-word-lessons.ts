@@ -52,6 +52,7 @@ const _wordLessons: Omit<NewLesson, 'orderIndex' | 'requiredLessonId'>[] = [
 			goal: 'update-text',
 			initialApps: ['word'],
 			initialText: 'ΑΙΤΗΣΗ\n\n',
+			targetText: 'Αξιότιμε κύριε,',
 			instructions: 'Γράψτε το σώμα της αίτησης: "Αξιότιμε κύριε,"'
 		},
 		enabled: true
@@ -66,6 +67,7 @@ const _wordLessons: Omit<NewLesson, 'orderIndex' | 'requiredLessonId'>[] = [
 		lessonType: 'desktop-simulation',
 		config: {
 			goal: 'format-text-bold',
+			targetSelection: 'ΑΙΤΗΣΗ',
 			initialApps: ['word'],
 			initialText: 'ΑΙΤΗΣΗ\n\nΑξιότιμε κύριε,',
 			instructions: 'Επιλέξτε τη λέξη "ΑΙΤΗΣΗ" και πατήστε το κουμπί B (Bold) για να γίνει έντονη.'
@@ -82,6 +84,7 @@ const _wordLessons: Omit<NewLesson, 'orderIndex' | 'requiredLessonId'>[] = [
 		lessonType: 'desktop-simulation',
 		config: {
 			goal: 'format-text-align',
+			targetSelection: 'ΑΙΤΗΣΗ',
 			targetAlign: 'center',
 			initialApps: ['word'],
 			initialText: 'ΑΙΤΗΣΗ\n\nΑξιότιμε κύριε,',
@@ -99,6 +102,7 @@ const _wordLessons: Omit<NewLesson, 'orderIndex' | 'requiredLessonId'>[] = [
 		lessonType: 'desktop-simulation',
 		config: {
 			goal: 'format-font-size',
+			targetSelection: 'ΑΙΤΗΣΗ',
 			targetSize: '18',
 			initialApps: ['word'],
 			initialText: 'ΑΙΤΗΣΗ\n\nΑξιότιμε κύριε,',
@@ -116,6 +120,7 @@ const _wordLessons: Omit<NewLesson, 'orderIndex' | 'requiredLessonId'>[] = [
 		lessonType: 'desktop-simulation',
 		config: {
 			goal: 'format-text-italic',
+			targetSelection: '15/04/2026',
 			initialApps: ['word'],
 			initialText: 'ΑΙΤΗΣΗ\n\nΑξιότιμε κύριε,\n\nΑθήνα, 15/04/2026',
 			instructions: 'Επιλέξτε την ημερομηνία και πατήστε I (Italic) για πλάγια γράμματα.'
@@ -132,6 +137,7 @@ const _wordLessons: Omit<NewLesson, 'orderIndex' | 'requiredLessonId'>[] = [
 		lessonType: 'desktop-simulation',
 		config: {
 			goal: 'format-text-underline',
+			targetSelection: 'Ιωάννης Παπαδόπουλος',
 			initialApps: ['word'],
 			initialText:
 				'ΑΙΤΗΣΗ\n\nΑξιότιμε κύριε,\n\nΑθήνα, 15/04/2026\n\nΜε εκτίμηση,\nΙωάννης Παπαδόπουλος',

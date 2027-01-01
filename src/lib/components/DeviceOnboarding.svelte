@@ -5,6 +5,7 @@
 	import Smartphone from '@lucide/svelte/icons/smartphone';
 	import TabletSmartphone from '@lucide/svelte/icons/tablet-smartphone';
 	import HelpCircle from '@lucide/svelte/icons/circle-help';
+	import Check from '@lucide/svelte/icons/check';
 	import { detectDevice, type Device } from '$lib/utils/deviceDetect';
 	import { invalidateAll } from '$app/navigation';
 	import { tick } from 'svelte';
@@ -27,13 +28,16 @@
 	let {
 		open = $bindable(true),
 		currentDevice = null,
-		dismissable = false
+		dismissable = false,
+		phoneOnly = false
 	}: {
 		open?: boolean;
 		currentDevice?: ChoosableDevice | null;
 		dismissable?: boolean;
+		phoneOnly?: boolean;
 	} = $props();
 
+	let choices = $state<HTMLDivElement>();
 	let helpOpen = $state(false);
 	let saving = $state<ChoosableDevice | null>(null);
 	let error = $state<string | null>(null);
@@ -42,7 +46,7 @@
 	let step = $state<'device' | 'level'>('device');
 	let pendingDevice = $state<ChoosableDevice | null>(null);
 	let levelTitle = $state<HTMLElement | null>(null);
-	const hasSkillStep = IS_STATIC_SITE && !dismissable;
+	const hasSkillStep = $derived(IS_STATIC_SITE && !dismissable);
 	const showingLevelStep = $derived(hasSkillStep && step === 'level');
 	// Deliberately $state + $effect (not $derived): detection must wait until after
 	// hydration so the client's first render matches the server's ('unknown').
@@ -64,6 +68,13 @@
 		{ label: m.device_iphone, hint: m.device_clue_iphone },
 		{ label: m.device_android, hint: m.device_clue_android }
 	];
+
+	const clues = $derived({
+		windows: localize('Πλήκτρο με τέσσερα τετράγωνα', 'Key with four squares'),
+		mac: localize('Πλήκτρο ⌘ Command', '⌘ Command key'),
+		android: 'Samsung, Xiaomi, Motorola',
+		iphone: localize('Κινητό με το μήλο της Apple', 'Phone with the Apple logo')
+	});
 
 	const OPTIONS: { device: ChoosableDevice; label: () => string; icon: typeof Monitor }[] = [
 		{ device: 'windows', label: m.device_windows, icon: Monitor },
@@ -124,83 +135,99 @@
 		open = false;
 	}
 
-	function backToDevice() {
+	async function backToDevice() {
+		const previous = pendingDevice;
 		step = 'device';
 		pendingDevice = null;
+		await tick();
+		choices?.querySelector<HTMLButtonElement>(`[data-device-option="${previous}"]`)?.focus();
 	}
 </script>
 
 <Dialog.Root bind:open>
 	<Dialog.Content
-		class="max-h-[calc(100dvh-1rem)] max-w-2xl overflow-y-auto p-4 sm:p-6"
+		class="max-h-[calc(100dvh-1rem)] grid-cols-[minmax(0,1fr)] overflow-y-auto bg-card p-4 wrap-anywhere sm:max-w-2xl sm:p-6"
 		interactOutsideBehavior={dismissable ? 'close' : 'ignore'}
 		escapeKeydownBehavior={dismissable ? 'close' : 'ignore'}
 		showCloseButton={dismissable}
 	>
 		<Dialog.Header>
 			{#if showingLevelStep}
-				<Dialog.Title bind:ref={levelTitle} tabindex={-1} class="text-2xl">
+				<Dialog.Title bind:ref={levelTitle} tabindex={-1} class="text-xl leading-tight sm:text-2xl">
 					{localize('Πόσο εξοικειωμένος νιώθεις;', 'How familiar do you feel?')}
 				</Dialog.Title>
 				<Dialog.Description class="text-base">
 					{localize(
-						'Για να σου δείξουμε όσα χρειάζεσαι και τίποτα παραπάνω. Το αλλάζεις όποτε θέλεις.',
-						'So we show you what you need and nothing more. You can change it whenever you like.'
-					)}
-				</Dialog.Description>
+						'Διάλεξε πώς θέλεις να ξεκινήσεις. Μπορείς να αλλάξεις επίπεδο αργότερα.',
+						'Choose how to start. You can change your level later.'
+					)}</Dialog.Description
+				>
 			{:else}
-				<Dialog.Title class="text-2xl">
-					{currentDevice ? m.device_question_change() : m.device_question()}
+				<Dialog.Title class="pe-8 text-xl leading-tight sm:text-2xl">
+					{phoneOnly
+						? localize('Ποιο κινητό θέλετε να μάθετε;', 'Which phone do you want to practise with?')
+						: currentDevice
+							? m.device_question_change()
+							: m.device_question()}
 				</Dialog.Title>
 				<Dialog.Description class="text-base">
-					{m.device_question_help()}
-				</Dialog.Description>
+					{phoneOnly
+						? localize(
+								'Διαλέξτε τις ασκήσεις αφής. Τα μαθήματα υπολογιστή παραμένουν στον κατάλογο.',
+								'Choose touch exercises. Computer topics are still available in the catalogue.'
+							)
+						: m.device_question_help()}</Dialog.Description
+				>
 			{/if}
 		</Dialog.Header>
 
 		{#if showingLevelStep}
-			<div class="py-2">
-				<SkillLevelPicker current={localProgress.skill?.level ?? null} onPick={chooseLevel} />
+			<div class="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-desk px-3 py-2">
+				<strong class="text-lg font-semibold"
+					>{OPTIONS.find((opt) => opt.device === pendingDevice)?.label()}</strong
+				>
+				<Button
+					variant="outline"
+					onclick={backToDevice}
+					class="key h-auto min-h-12 px-3 text-base whitespace-normal"
+					>{localize('Πίσω', 'Back')}</Button
+				>
 			</div>
-			<div class="mt-2 flex flex-wrap justify-end gap-3">
-				<Button variant="outline" onclick={backToDevice} class="h-12 px-5 text-base">
-					{localize('Πίσω', 'Back')}
-				</Button>
-				<Button variant="ghost" onclick={skipLevel} class="h-12 px-5 text-base">
-					{localize('Παράλειψη', 'Skip')}
-				</Button>
-			</div>
+			<SkillLevelPicker current={localProgress.skill?.level ?? null} onPick={chooseLevel} />
+			<Button variant="ghost" onclick={skipLevel} class="h-auto min-h-12 text-base text-brand"
+				>{localize('Παράλειψη', 'Skip')}</Button
+			>
 		{:else}
-			<div class="grid grid-cols-1 gap-4 py-2 sm:grid-cols-2">
-				{#each OPTIONS as opt (opt.device)}
+			<div bind:this={choices} class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+				{#each OPTIONS.filter((opt) => !phoneOnly || opt.device === 'iphone' || opt.device === 'android') as opt (opt.device)}
 					{@const isCurrent = currentDevice === opt.device}
 					{@const isHint = !currentDevice && guess === opt.device}
 					<button
 						type="button"
 						onclick={() => choose(opt.device)}
 						disabled={saving !== null}
-						class="relative flex flex-row items-center gap-4 rounded-2xl border-2 border-gray-200 p-4 text-left transition hover:border-blue-500 hover:bg-blue-50 focus-visible:ring-4 focus-visible:ring-blue-300 focus-visible:outline-none disabled:opacity-50 sm:flex-col sm:gap-3 sm:p-6 sm:text-center"
-						class:border-blue-500={highlighted === opt.device}
-						class:bg-blue-50={highlighted === opt.device}
+						data-device-option={opt.device}
+						aria-current={isCurrent ? 'true' : undefined}
+						class="flex items-center gap-3 rounded-[14px] border-2 p-3 text-left hover:border-brand focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:opacity-60 {highlighted ===
+						opt.device
+							? 'border-brand bg-brand/5'
+							: 'border-hairline bg-card'}"
 					>
-						{#if isCurrent}
-							<span
-								class="absolute -top-3 right-3 rounded-full bg-emerald-600 px-3 py-1 text-sm font-semibold text-white sm:right-auto"
-							>
-								{m.device_yours()}
-							</span>
-						{:else if isHint}
-							<span
-								class="absolute -top-3 right-3 rounded-full bg-blue-600 px-3 py-1 text-sm font-semibold text-white sm:right-auto"
-							>
-								{m.device_probably()}
-							</span>
-						{/if}
-						<opt.icon class="size-10 shrink-0 text-blue-700 sm:size-14" aria-hidden="true" />
-						<span class="text-lg font-semibold text-gray-900">{opt.label()}</span>
-						{#if saving === opt.device}
-							<span class="text-sm text-blue-600">{m.device_saving()}</span>
-						{/if}
+						<opt.icon class="size-8 shrink-0 text-brand" aria-hidden="true" />
+						<span class="min-w-0">
+							<strong class="block text-lg font-semibold text-foreground">{opt.label()}</strong>
+							<span class="block text-base text-muted-foreground">{clues[opt.device]}</span>
+							{#if isCurrent || isHint || saving === opt.device}
+								<span class="flex items-center gap-1 text-base font-medium text-brand">
+									{#if isCurrent}<Check class="size-5 shrink-0" aria-hidden="true" />{/if}
+									{saving === opt.device
+										? m.device_saving()
+										: isCurrent
+											? m.device_yours()
+											: m.device_probably()}
+								</span>
+							{/if}
+						</span>
 					</button>
 				{/each}
 			</div>
@@ -210,13 +237,13 @@
 			their device cannot confirm a hint either. These are the clues they can
 			check on the machine in front of them.
 		-->
-			<div class="rounded-xl bg-gray-50 p-4">
+			<div class="rounded-xl bg-desk p-2">
 				<button
 					type="button"
 					onclick={() => (helpOpen = !helpOpen)}
 					aria-expanded={helpOpen}
 					aria-controls="device-help"
-					class="flex min-h-12 w-full items-center justify-between gap-2 rounded-lg px-2 text-left text-base font-semibold text-blue-800 hover:bg-blue-50 focus-visible:ring-4 focus-visible:ring-blue-300 focus-visible:outline-none"
+					class="flex min-h-12 w-full items-center justify-between gap-2 rounded-lg px-2 text-left text-base font-semibold text-brand hover:bg-card focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-brand"
 				>
 					<span class="inline-flex items-center gap-2">
 						<HelpCircle class="size-5 shrink-0" aria-hidden="true" />
@@ -226,8 +253,8 @@
 				</button>
 
 				{#if helpOpen}
-					<ul id="device-help" class="mt-3 grid gap-3 px-2 text-base text-gray-800">
-						{#each DEVICE_CLUES as clue (clue.hint)}
+					<ul id="device-help" class="mt-3 grid gap-3 px-2 text-base text-foreground">
+						{#each DEVICE_CLUES.filter((clue) => !phoneOnly || clue.label === m.device_android || clue.label === m.device_iphone) as clue (clue.hint)}
 							<li>
 								<strong class="font-semibold">{clue.label()}:</strong>
 								{clue.hint()}
@@ -238,7 +265,7 @@
 			</div>
 
 			{#if error}
-				<p class="text-center text-sm font-medium text-red-600" role="alert">{error}</p>
+				<p class="text-center text-base font-medium text-destructive" role="alert">{error}</p>
 			{/if}
 		{/if}
 	</Dialog.Content>

@@ -12,11 +12,11 @@ import {
 } from './catalog';
 
 describe('static catalog from seeds', () => {
-	it('lists 20 enabled modules and 256 enabled lessons in module order', () => {
+	it('lists 20 enabled modules and 266 enabled lessons in module order', () => {
 		const modules = listEnabledModules();
 		expect(modules).toHaveLength(20);
 		const lessons = listEnabledLessonMeta();
-		expect(lessons).toHaveLength(256);
+		expect(lessons).toHaveLength(266);
 		const moduleOrder = new Map(modules.map((m, i) => [m.id, i]));
 		for (let i = 1; i < lessons.length; i++) {
 			const a = lessons[i - 1];

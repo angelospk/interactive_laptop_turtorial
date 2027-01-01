@@ -9,8 +9,8 @@
 	import { toast } from 'svelte-sonner';
 	import * as m from '$lib/paraglide/messages.js';
 	import type { WizardStep } from '$lib/wizard/types';
-	import { page } from '$app/state';
-	import { formatShortcut, type LearnerDevice } from '$lib/lessons/shortcuts';
+	import { learnerDevice } from '$lib/lessons/learnerDevice';
+	import { formatShortcut } from '$lib/lessons/shortcuts';
 	import { localize } from '$lib/i18n/ui';
 
 	interface Props {
@@ -35,7 +35,7 @@
 	// §5). A lesson that is *about* one platform can still pin the label; every
 	// other lesson follows the device the learner chose during onboarding, instead
 	// of showing a Mac learner the Ctrl they do not have.
-	const device = $derived((page.data?.user?.preferredDevice ?? null) as LearnerDevice);
+	const device = $derived(learnerDevice());
 	const mod = $derived(config.modifierLabel ?? formatShortcut(['primary'], device));
 
 	const defaultSample = localize('Κείμενο για αντιγραφή', 'Text to copy');

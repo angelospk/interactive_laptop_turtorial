@@ -1,23 +1,27 @@
 <script lang="ts">
 	import Inbox from '@lucide/svelte/icons/inbox';
-	import Star from '@lucide/svelte/icons/star';
-	import Send from '@lucide/svelte/icons/send';
-	import FileText from '@lucide/svelte/icons/file-text';
+	import Flag from '@lucide/svelte/icons/flag';
 	import Trash2 from '@lucide/svelte/icons/trash-2';
 	import { cn } from '$lib/utils';
 	import { localize } from '$lib/i18n/ui';
+	import { MacState } from '../macState.svelte';
+	import { getMacShell, publishMacApp } from '../macShell.svelte';
 
 	/**
-	 * Mail: mailboxes, message list, reading pane. The messages are samples and
-	 * can be opened; writing mail belongs to the email module, so there is no
-	 * compose button that would lead nowhere. Emits no lesson event.
+	 * Mail: mailboxes, message list, reading pane. The messages are samples: they
+	 * open, take a flag, go to the Trash and come back. Writing mail belongs to the
+	 * email module, so there is no compose button that would lead nowhere. What
+	 * the learner changes lives in the machine state. Emits no lesson event.
 	 */
-	const MAILBOXES = [
-		{ label: localize('Εισερχόμενα', 'Inbox'), Icon: Inbox },
-		{ label: localize('Με σημαία', 'Flagged'), Icon: Star },
-		{ label: localize('Πρόχειρα', 'Drafts'), Icon: FileText },
-		{ label: localize('Απεσταλμένα', 'Sent'), Icon: Send },
-		{ label: localize('Κάδος', 'Trash'), Icon: Trash2 }
+	const localMachine = new MacState();
+	const shell = getMacShell();
+	const machine = $derived(shell?.machine ?? localMachine);
+
+	type Mailbox = 'inbox' | 'flagged' | 'trash';
+	const MAILBOXES: { id: Mailbox; label: string; Icon: typeof Inbox }[] = [
+		{ id: 'inbox', label: localize('Εισερχόμενα', 'Inbox'), Icon: Inbox },
+		{ id: 'flagged', label: localize('Με σημαία', 'Flagged'), Icon: Flag },
+		{ id: 'trash', label: localize('Κάδος', 'Trash'), Icon: Trash2 }
 	];
 	const MESSAGES = [
 		{
@@ -52,67 +56,173 @@
 		}
 	];
 
+	let mailbox = $state<Mailbox>('inbox');
 	let selectedId = $state(MESSAGES[0].id);
-	const message = $derived(MESSAGES.find((m) => m.id === selectedId) ?? MESSAGES[0]);
+	const inBox = (box: Mailbox) =>
+		MESSAGES.filter((m) => {
+			if (machine.mailDeleted.includes(m.id)) return box === 'trash';
+			return box === 'inbox' || (box === 'flagged' && machine.mailFlagged.includes(m.id));
+		});
+	const messages = $derived(inBox(mailbox));
+	const message = $derived(messages.find((m) => m.id === selectedId) ?? messages[0] ?? null);
+	const flagged = $derived(message !== null && machine.mailFlagged.includes(message.id));
+	const unread = (id: string) => id !== message?.id && !machine.mailRead.includes(id);
+
+	const toggled = (list: string[], id: string) =>
+		list.includes(id) ? list.filter((x) => x !== id) : [...list, id];
+
+	function open(id: string) {
+		if (message) markRead(message.id);
+		markRead(id);
+		selectedId = id;
+	}
+	function markRead(id: string) {
+		if (!machine.mailRead.includes(id)) machine.mailRead = [...machine.mailRead, id];
+	}
+	function toggleFlag() {
+		if (message) machine.mailFlagged = toggled(machine.mailFlagged, message.id);
+	}
+	/** To the Trash, or from the Trash back to the inbox. */
+	function move() {
+		if (!message) return;
+		markRead(message.id);
+		machine.mailDeleted = toggled(machine.mailDeleted, message.id);
+	}
+	const flagLabel = $derived(
+		flagged ? localize('Αφαίρεση σημαίας', 'Remove Flag') : localize('Σημαία', 'Flag')
+	);
+	const moveLabel = $derived(
+		mailbox === 'trash'
+			? localize('Επαναφορά στα Εισερχόμενα', 'Move to Inbox')
+			: localize('Διαγραφή', 'Delete')
+	);
+
+	publishMacApp({
+		get menus() {
+			return [
+				{
+					id: 'mailbox',
+					label: localize('Θυρίδα', 'Mailbox'),
+					items: MAILBOXES.map((b) => ({
+						label: b.label,
+						checked: mailbox === b.id,
+						run: () => (mailbox = b.id)
+					}))
+				},
+				{
+					id: 'message',
+					label: localize('Μήνυμα', 'Message'),
+					note: message
+						? undefined
+						: localize('Δεν υπάρχει ανοιχτό μήνυμα.', 'No message is open.'),
+					items: [
+						{ label: flagLabel, shortcut: '⇧⌘L', disabled: !message, run: toggleFlag },
+						{ label: moveLabel, disabled: !message, run: move }
+					]
+				}
+			];
+		},
+		get help() {
+			return localize(
+				'Πάτησε ένα μήνυμα για να το διαβάσεις. Αν σβήσεις κάτι κατά λάθος, θα το βρεις στη θυρίδα «Κάδος».',
+				'Click a message to read it. If you delete something by mistake, it is in the “Trash” mailbox.'
+			);
+		}
+	});
+
+	const action =
+		'flex min-h-11 items-center gap-2 rounded-[8px] px-3 font-medium hover:bg-black/5 focus-visible:ring-2 focus-visible:ring-[#0a60ff] focus-visible:outline-none';
 </script>
 
-<div class="@container h-full text-[13px] text-[#1d1d1f]" data-testid="mac-mail">
-	<div class="flex h-full flex-col @lg:flex-row">
-		<div class="hidden w-44 shrink-0 border-r border-black/10 bg-[#ebebee] p-2 @2xl:block">
-			<p class="px-2 py-1 text-[11px] font-semibold text-neutral-500">
-				{localize('Θυρίδες', 'Mailboxes')}
-			</p>
-			<ul>
-				{#each MAILBOXES as { label, Icon }, i (label)}
-					<li
-						class={cn(
-							'flex min-h-8 items-center gap-2 rounded-[6px] px-2',
-							i === 0 && 'bg-black/10 font-medium'
-						)}
-					>
-						<Icon class="h-4 w-4 shrink-0 text-[#0a60ff]" aria-hidden="true" />
-						<span class="truncate">{label}</span>
-						{#if i === 0}<span class="ml-auto text-neutral-500">{MESSAGES.length}</span>{/if}
-					</li>
-				{/each}
-			</ul>
-		</div>
+<div class="@container h-full text-[14px] text-[#1d1d1f]" data-testid="mac-mail">
+	<div class="flex min-h-full flex-col @lg:h-full @lg:min-h-64 @lg:flex-row">
+		<!-- In a narrow window the mailboxes are a row on top -->
 		<ul
-			class="shrink-0 overflow-y-auto border-b border-black/10 bg-white p-1.5 @lg:w-56 @lg:border-r @lg:border-b-0"
-			aria-label={localize('Μηνύματα', 'Messages')}
+			class="flex shrink-0 gap-1 border-b border-black/10 bg-[#ebebee] p-1 @lg:hidden @2xl:block @2xl:w-44 @2xl:border-r @2xl:border-b-0 @2xl:p-2"
+			aria-label={localize('Θυρίδες', 'Mailboxes')}
 		>
-			{#each MESSAGES as m (m.id)}
-				<li>
+			{#each MAILBOXES as { id, label, Icon } (id)}
+				<li class="min-w-0 flex-1">
 					<button
 						type="button"
 						class={cn(
-							'w-full rounded-[8px] px-3 py-2 text-left focus-visible:ring-2 focus-visible:ring-[#0a60ff] focus-visible:outline-none',
-							m.id === selectedId ? 'bg-[#0a60ff] text-white' : 'hover:bg-black/5'
+							'flex min-h-11 w-full items-center gap-2 rounded-[6px] px-2 text-left hover:bg-black/5 focus-visible:ring-2 focus-visible:ring-[#0a60ff] focus-visible:outline-none',
+							mailbox === id && 'bg-black/10 font-medium'
 						)}
-						aria-current={m.id === selectedId ? 'true' : undefined}
-						onclick={() => (selectedId = m.id)}
+						aria-current={mailbox === id ? 'true' : undefined}
+						onclick={() => (mailbox = id)}
 					>
-						<span class="flex items-baseline gap-2">
-							<span class="min-w-0 flex-1 truncate font-semibold">{m.from}</span>
-							<span class="shrink-0 text-[11px] opacity-80">{m.time}</span>
-						</span>
-						<span class="block truncate">{m.subject}</span>
+						<Icon class="h-4 w-4 shrink-0 text-[#0a60ff] @max-2xl:hidden" aria-hidden="true" />
+						<span class="truncate">{label}</span>
+						<span class="ml-auto text-neutral-600">{inBox(id).length || ''}</span>
 					</button>
 				</li>
 			{/each}
 		</ul>
-		<article class="min-w-0 flex-1 overflow-y-auto bg-white p-5">
-			<header class="flex items-center gap-3 border-b border-black/10 pb-3">
-				<span
-					class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#8e8e93] text-base font-semibold text-white"
-					aria-hidden="true">{message.from[0]}</span
-				>
-				<div class="min-w-0">
-					<p class="truncate font-semibold">{message.from}</p>
-					<h3 class="text-[13px]">{message.subject}</h3>
+		<ul
+			class="shrink-0 overflow-y-auto border-b border-black/10 bg-white p-1.5 @lg:w-56 @lg:border-r @lg:border-b-0"
+			aria-label={localize('Μηνύματα', 'Messages')}
+		>
+			{#each messages as m (m.id)}
+				<li>
+					<button
+						type="button"
+						class={cn(
+							'min-h-11 w-full rounded-[8px] px-3 py-2 text-left focus-visible:ring-2 focus-visible:ring-[#0a60ff] focus-visible:outline-none',
+							m.id === message?.id ? 'bg-[#0a60ff] text-white' : 'hover:bg-black/5'
+						)}
+						aria-current={m.id === message?.id ? 'true' : undefined}
+						onclick={() => open(m.id)}
+					>
+						<span class="flex items-center gap-2">
+							{#if unread(m.id)}
+								<span class="h-2.5 w-2.5 shrink-0 rounded-full bg-[#0a60ff]"
+									><span class="sr-only">{localize('Αδιάβαστο', 'Unread')}</span></span
+								>
+							{/if}
+							<span class="min-w-0 flex-1 truncate font-semibold">{m.from}</span>
+							{#if machine.mailFlagged.includes(m.id)}
+								<Flag
+									class="h-4 w-4 shrink-0 fill-current"
+									aria-label={localize('Με σημαία', 'Flagged')}
+								/>
+							{/if}
+							<span class="shrink-0 text-[13px]">{m.time}</span>
+						</span>
+						<span class="block truncate">{m.subject}</span>
+					</button>
+				</li>
+			{:else}
+				<li class="px-3 py-4 text-neutral-600">
+					{localize('Δεν υπάρχουν μηνύματα εδώ.', 'There are no messages here.')}
+				</li>
+			{/each}
+		</ul>
+		{#if message}
+			<article class="min-w-0 flex-1 bg-white px-5 pb-5 @lg:min-h-0 @lg:overflow-y-auto">
+				<div class="sticky top-0 -mx-5 flex flex-wrap border-b border-black/10 bg-[#f6f6f6] px-2">
+					<button type="button" class={action} onclick={toggleFlag}>
+						<Flag class={cn('h-4 w-4', flagged && 'fill-current')} aria-hidden="true" />{flagLabel}
+					</button>
+					<button type="button" class={action} onclick={move}>
+						{#if mailbox === 'trash'}<Inbox class="h-4 w-4" aria-hidden="true" />{:else}<Trash2
+								class="h-4 w-4"
+								aria-hidden="true"
+							/>{/if}{moveLabel}
+					</button>
 				</div>
-			</header>
-			<p class="pt-4 text-[15px] leading-relaxed whitespace-pre-line">{message.body}</p>
-		</article>
+				<header class="flex items-center gap-3 border-b border-black/10 py-3">
+					<span
+						class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#6b6b70] text-base font-semibold text-white"
+						aria-hidden="true">{message.from[0]}</span
+					>
+					<div class="min-w-0">
+						<p class="truncate font-semibold">{message.from}</p>
+						<h3>{message.subject}</h3>
+					</div>
+				</header>
+				<p class="pt-4 text-base leading-relaxed whitespace-pre-line">{message.body}</p>
+			</article>
+		{/if}
 	</div>
 </div>

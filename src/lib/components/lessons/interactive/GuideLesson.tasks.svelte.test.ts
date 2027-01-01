@@ -105,7 +105,7 @@ describe('GuideLesson: practical steps', () => {
 	test('Βοήθεια says the step hint', async () => {
 		const screen = await start();
 		await screen.getByRole('button', { name: 'Βοήθεια' }).click();
-		await expect.element(screen.getByTestId('guide-caption')).toHaveTextContent(/σταυρουδάκι/);
+		await expect.element(screen.getByTestId('guide-caption')).toHaveTextContent(/μικρό συν/);
 	});
 
 	test('doing it in the demo counts as known and moves on', async () => {

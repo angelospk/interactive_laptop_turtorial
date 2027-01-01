@@ -59,7 +59,7 @@ export const module13Lessons: NewLesson[] = [
 			// The browser opens on the AI chat page, where the question box is.
 			initialTabs: ['chatgpt.com'],
 			instructions:
-				'Ρωτήστε τον AI: Πληκτρολογήστε μια ερώτηση στο πλαίσιο κειμένου, π.χ. "Πώς μπορώ να ανανεώσω το ΑΜΚΑ μου;"'
+				'Γράψτε στο ChatGPT μια ερώτηση χωρίς προσωπικά στοιχεία. Δοκιμάστε «Πώς στέλνω ένα email;» και πατήστε το βέλος.'
 		},
 		enabled: true,
 		requiredLessonId: 'module13-lesson1'
@@ -132,5 +132,37 @@ export const module13Lessons: NewLesson[] = [
 		},
 		enabled: true,
 		requiredLessonId: 'module13-lesson4'
+	},
+	{
+		id: 'module13-chatgpt-email',
+		moduleId: 'module13',
+		lessonKey: 'chatgpt-email',
+		titleKey: 'module13_lesson6_title',
+		descriptionKey: 'module13_lesson6_desc',
+		difficulty: 'beginner',
+		orderIndex: 6,
+		lessonType: 'ai-practice',
+		config: {
+			assistant: 'chatgpt',
+			prompt: 'Ζητήστε ένα ευγενικό email. Ελέγξτε την ώρα πριν χρησιμοποιήσετε την απάντηση.'
+		},
+		enabled: true,
+		requiredLessonId: null
+	},
+	{
+		id: 'module13-gemini-plan',
+		moduleId: 'module13',
+		lessonKey: 'gemini-plan',
+		titleKey: 'module13_lesson7_title',
+		descriptionKey: 'module13_lesson7_desc',
+		difficulty: 'beginner',
+		orderIndex: 7,
+		lessonType: 'ai-practice',
+		config: {
+			assistant: 'gemini',
+			prompt: 'Οργανώστε μια εκδρομή με το Gemini. Συγκρίνετε το πρόγραμμα με το εισιτήριο.'
+		},
+		enabled: true,
+		requiredLessonId: null
 	}
 ];

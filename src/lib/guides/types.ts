@@ -1,3 +1,5 @@
+import { samePracticeSite } from '$lib/lessons/practiceSite';
+
 /** Which simulation a guide opens; `GuideLesson` maps each to a component. */
 export type GuideSim =
 	| 'browser'
@@ -22,10 +24,14 @@ export interface GuideEvent {
 export interface GuideTask {
 	type: string;
 	where?: Record<string, string | number | boolean>;
+	/** Accept the bare or full secure URL, but never a lookalike host. */
+	site?: string;
 }
 
 export function taskMatches(task: GuideTask, event: GuideEvent): boolean {
 	if (event.type !== task.type) return false;
+	if (task.site && (typeof event.url !== 'string' || !samePracticeSite(event.url, task.site)))
+		return false;
 	return Object.entries(task.where ?? {}).every(([key, value]) => event[key] === value);
 }
 
@@ -36,6 +42,8 @@ export interface GuideStep {
 	target: string;
 	/** Exercises this step stands for: «Το ξέρω» marks them done. Empty = informational step. */
 	lessonIds: string[];
+	/** Related exercises for discussion only. Never count them as completed. */
+	discussionOnly?: string[];
 	/** Practical step: doing this in the demo counts as «Το ξέρω». */
 	task?: GuideTask;
 }
@@ -83,7 +91,6 @@ export function clipIdsFor(guide: GuideDefinition): string[] {
 		...(hasTasks(guide) ? COMMON_CLIPS.done : []),
 		...COMMON_CLIPS.known,
 		...COMMON_CLIPS.unknown,
-		...COMMON_CLIPS.idle,
 		...Object.values(COMMON_CLIPS.outro)
 	];
 }

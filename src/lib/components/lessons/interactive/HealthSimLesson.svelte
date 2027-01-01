@@ -4,6 +4,7 @@
 	import LessonTemplate from '../LessonTemplate.svelte';
 	import HealthApp from '$lib/components/apps/HealthApp.svelte';
 	import { parseHealthSimConfig, matchHealthGoal } from '$lib/lessons/healthSim';
+	import { getPracticeFeedback } from '$lib/lessons/practiceFeedback';
 	import { localize } from '$lib/i18n/ui';
 
 	/**
@@ -20,12 +21,13 @@
 
 	let { lesson, onComplete, onBack }: Props = $props();
 
-	const config = parseHealthSimConfig(lesson.config);
+	const config = $derived(parseHealthSimConfig(lesson.config));
 
+	const feedback = getPracticeFeedback();
 	let wrongTaps = $state(0);
 	let showHint = $state(false);
 	let done = $state(false);
-	let feedback = $state('');
+	let statusMessage = $state('');
 
 	let completeTimer: ReturnType<typeof setTimeout> | undefined;
 	onDestroy(() => clearTimeout(completeTimer));
@@ -36,16 +38,23 @@
 
 	function succeed() {
 		done = true;
-		feedback =
+		statusMessage =
 			config.successMessage ?? localize('Μπράβο! Τα καταφέρατε.', 'Well done! You did it.');
 		clearTimeout(completeTimer);
 		completeTimer = setTimeout(() => onComplete(scoreFor(wrongTaps)), 900);
 	}
 
 	function miss(message: string) {
+		feedback.miss();
 		wrongTaps += 1;
-		feedback = message;
+		statusMessage = message;
 		if (wrongTaps >= 2) showHint = true;
+	}
+
+	function progress() {
+		statusMessage = '';
+		showHint = false;
+		feedback.progress();
 	}
 
 	/** Single entry point for every semantic event HealthApp emits. */
@@ -87,23 +96,22 @@
 		<p class="max-w-xl text-center text-lg font-semibold text-foreground">{config.prompt}</p>
 
 		<div class="w-full max-w-md overflow-hidden rounded-2xl border border-slate-200 shadow-sm">
-			<div class="h-[520px]">
-				<HealthApp {config} onAction={dispatch} disabled={done} />
-			</div>
+			<HealthApp {config} onAction={dispatch} onProgress={progress} disabled={done} />
 		</div>
 
 		<p
-			class="min-h-[1.75rem] max-w-xl text-center text-base font-medium"
-			class:text-emerald-600={done}
-			class:text-amber-700={!done && feedback}
+			class={[
+				'min-h-[1.75rem] max-w-xl text-center text-base font-medium',
+				done ? 'text-emerald-700' : 'text-amber-800'
+			]}
 			role="status"
 			aria-live="polite"
 		>
-			{feedback}
+			{statusMessage}
 		</p>
 
 		{#if showHint && !done && config.hint}
-			<p class="max-w-xl text-center text-sm text-muted-foreground">{config.hint}</p>
+			<p class="max-w-xl text-center text-base text-muted-foreground">{config.hint}</p>
 		{/if}
 	</div>
 </LessonTemplate>

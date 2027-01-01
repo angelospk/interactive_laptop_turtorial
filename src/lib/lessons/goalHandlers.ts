@@ -1,3 +1,4 @@
+import { samePracticeSite } from './practiceSite';
 import type { GoalId } from './goals';
 import { evaluateLink } from '$lib/utils/mobileLink';
 
@@ -6,6 +7,16 @@ type GoalHandler = (
 	data: Record<string, unknown>,
 	config: Record<string, unknown>
 ) => boolean;
+
+/** A draft, an unrelated message or a different recipient must not earn credit. */
+function emailTask(action: string): GoalHandler {
+	return (event, data, config) =>
+		event === action &&
+		(!config.targetEmailId || data.id === config.targetEmailId) &&
+		(!config.targetRecipient ||
+			(typeof data.to === 'string' &&
+				data.to.trim().toLowerCase() === String(config.targetRecipient).toLowerCase()));
+}
 
 /** Lower-case and strip accents, so «Καιρός» and «καιρος» compare equal. */
 function foldGreek(text: string): string {
@@ -54,7 +65,8 @@ const goalHandlers: Record<GoalId, GoalHandler> = {
 	'paste-copy': (action) => action === 'paste-copy',
 	'paste-cut-file': (action) => action === 'paste-cut',
 	'rename-file': (action) => action === 'rename',
-	'delete-file': (action) => action === 'delete',
+	'delete-file': (action, data, config) =>
+		action === 'delete' && (!config.targetFileId || data.id === config.targetFileId),
 	'drag-drop-file': (action) => action === 'drag-drop',
 
 	// ── Browser ────────────────────────────────────────────────────────────
@@ -69,7 +81,7 @@ const goalHandlers: Record<GoalId, GoalHandler> = {
 		action === 'navigate' &&
 		typeof data.url === 'string' &&
 		typeof config.targetUrl === 'string' &&
-		data.url.includes(config.targetUrl),
+		samePracticeSite(data.url, config.targetUrl),
 
 	search: (action) => action === 'search',
 	'search-query': (action, data, config) => {
@@ -99,9 +111,9 @@ const goalHandlers: Record<GoalId, GoalHandler> = {
 
 	// ── Email ──────────────────────────────────────────────────────────────
 	'read-all-unread': (action) => action === 'read-all-unread-complete',
-	'reply-email': (action) => action === 'reply-email',
-	'forward-email': (action) => action === 'forward-email',
-	'delete-email': (action) => action === 'delete-email',
+	'reply-email': emailTask('reply-email'),
+	'forward-email': emailTask('forward-email'),
+	'delete-email': emailTask('delete-email'),
 	'attach-file': (action) => action === 'attach-file',
 	'email-attachment': (action) => action === 'attach-file',
 	'download-attachment': (action, data) => action === 'download-attachment' && data.safe !== false,
@@ -128,10 +140,12 @@ const goalHandlers: Record<GoalId, GoalHandler> = {
 	'enter-formula': (action) => action === 'formula-success',
 
 	// ── Settings ───────────────────────────────────────────────────────────
-	'connect-wifi': (action) => action === 'connect-wifi',
+	'connect-wifi': (action, data, config) =>
+		action === 'connect-wifi' && (!config.targetSsid || data.ssid === config.targetSsid),
 	'add-printer': (action) => action === 'add-printer',
 	'install-app': (action) => action === 'install-complete',
-	'uninstall-app': (action) => action === 'uninstall-app',
+	'uninstall-app': (action, data, config) =>
+		action === 'uninstall-app' && (!config.uninstallId || data.appId === config.uninstallId),
 	'update-app': (action) => action === 'update-app',
 	'connect-bluetooth': (action) => action === 'connect-bluetooth',
 	'open-display-settings': (action) => action === 'open-display-settings',
@@ -157,7 +171,7 @@ const goalHandlers: Record<GoalId, GoalHandler> = {
 	'gov-service': (action) => action === 'gov-submit',
 
 	// ── Video call ─────────────────────────────────────────────────────────
-	'start-videocall': (action) => action === 'start-videocall',
+	'start-videocall': (action, data) => action === 'start-videocall' && data.intended === true,
 	'mute-call': (action) => action === 'mute-call',
 	'end-call': (action) => action === 'end-call',
 	'join-meeting': (action, data, config) => {
@@ -189,7 +203,9 @@ const goalHandlers: Record<GoalId, GoalHandler> = {
 		(!config.targetConversationId || data.conversationId === config.targetConversationId),
 
 	'mobile-send-chat': (action, data, config) =>
-		action === 'mobile-message-sent' &&
+		(config.targetPhotoId
+			? action === 'mobile-photo-sent' && data.photoId === config.targetPhotoId
+			: action === 'mobile-message-sent') &&
 		data.channel === 'viber' &&
 		(!config.targetConversationId || data.conversationId === config.targetConversationId),
 

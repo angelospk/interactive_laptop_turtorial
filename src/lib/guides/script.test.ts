@@ -44,4 +44,11 @@ describe('parseScript', () => {
 	it('rejects an empty clip', () => {
 		expect(() => parseScript('## a.b\n> μόνο σημείωση\n## c.d\nκείμενο', 'x.md')).toThrow(/a\.b/);
 	});
+
+	it.each(['../outside', '/absolute', 'folder/take', 'folder\\take'])(
+		'never accepts a path as a recording name (%s)',
+		(id) => {
+			expect(() => parseScript(`## ${id}\nκείμενο`, 'x.md')).toThrow(/invalid clip id/);
+		}
+	);
 });

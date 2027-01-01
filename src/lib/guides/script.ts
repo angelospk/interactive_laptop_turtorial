@@ -1,12 +1,12 @@
 /**
  * Guide scripts live in `docs/guides/*.script.md`: one `## <clip id>` heading per
- * clip, the text below it pasted as-is into ElevenLabs (Eleven v4). The caption
+ * clip, with optional delivery notes in brackets. The caption
  * is the same text with the `[audio tags]` removed, so narration and captions
  * cannot drift apart. Lines starting with `>` are notes for whoever produces the
  * audio; they are neither spoken nor shown.
  */
 export interface Clip {
-	/** Text for ElevenLabs, audio tags included. */
+	/** Original text, including delivery notes. */
 	text: string;
 	/** What the learner reads on screen. */
 	caption: string;
@@ -37,6 +37,10 @@ export function parseScript(markdown: string, source: string): Map<string, Clip>
 		if (heading) {
 			flush();
 			id = heading[1];
+			// A heading also becomes a filename when importing the narrator's take.
+			if (!/^[a-z0-9][a-z0-9.-]*$/.test(id)) {
+				throw new Error(`${source}: invalid clip id «${id}»`);
+			}
 			lines = [];
 		} else if (id !== null && !line.startsWith('>')) {
 			lines.push(line);

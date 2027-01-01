@@ -1,15 +1,11 @@
 <script lang="ts">
 	import {
-		Wifi,
-		WifiOff,
-		Plane,
 		Volume2,
 		VolumeX,
 		Volume1,
-		Battery,
-		BatteryCharging,
-		BatteryLow,
-		LayoutGrid,
+		Cloud,
+		Printer,
+		ShieldCheck,
 		Search,
 		ChevronUp,
 		Bell,
@@ -22,6 +18,8 @@
 	import { cn } from '$lib/utils';
 	import { localize } from '$lib/i18n/ui';
 	import AppIcon from './AppIcon.svelte';
+	import BatteryIcon from './BatteryIcon.svelte';
+	import NetworkIcon from './NetworkIcon.svelte';
 
 	type TaskbarApp = { id: string; name: string; icon: typeof LucideIcon };
 
@@ -32,6 +30,7 @@
 	 * machine state, so Wi-Fi switched off in Quick Settings shows up here too.
 	 */
 	let {
+		coachStep,
 		apps = [],
 		openAppIds = [],
 		activeAppId,
@@ -47,6 +46,7 @@
 		onAction,
 		wifiConfig
 	} = $props<{
+		coachStep?: string;
 		apps: TaskbarApp[];
 		openAppIds: string[];
 		/** The app in front: its running mark is wide and blue, the others' short and grey. */
@@ -181,12 +181,8 @@
 
 	// Tray glyphs follow the machine state: that is how a learner sees "the
 	// Wi-Fi is off" without opening anything.
-	const NetIcon = $derived(osState.airplaneMode ? Plane : osState.wifiEnabled ? Wifi : WifiOff);
 	const SoundIcon = $derived(
 		osState.muted || osState.volume === 0 ? VolumeX : osState.volume < 50 ? Volume1 : Volume2
-	);
-	const BatteryIcon = $derived(
-		osState.batterySaver ? BatteryCharging : osState.batteryPercent < 20 ? BatteryLow : Battery
 	);
 	const trayTitle = $derived(
 		[
@@ -206,8 +202,9 @@
 	);
 	const locale = localize('el-GR', 'en-US');
 
+	const trayGlyph = $derived(compact ? 'h-4 w-4' : 'h-[1.125rem] w-[1.125rem]');
 	const trayButton =
-		'flex h-10 items-center gap-1.5 rounded-md px-2 text-(--win-text) transition-colors hover:bg-(--win-hover) focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--win-accent)';
+		'flex h-11 items-center gap-1.5 rounded-md px-2 text-(--win-text) transition-colors hover:bg-(--win-hover) focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--win-accent)';
 </script>
 
 <svelte:window onkeydown={onWindowKeydown} />
@@ -216,6 +213,10 @@
 <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
 <div
 	data-testid="taskbar"
+	data-coach={coachStep === 'end-task' && !menuOpen
+		? localize('Κάντε δεξί κλικ στη γραμμή εργασιών.', 'Right-click the taskbar.')
+		: undefined}
+	data-coach-action="rightPress"
 	data-guide="taskbar"
 	bind:clientWidth={barWidth}
 	class="absolute right-0 bottom-0 left-0 z-50 flex h-12 items-center border-t border-(--win-line) bg-(--win-bar) px-2 [font-family:Segoe_UI,system-ui,sans-serif] backdrop-blur-xl"
@@ -237,8 +238,11 @@
 		>
 			<button
 				type="button"
+				data-coach={coachStep === 'end-task'
+					? localize('Πατήστε «Διαχείριση εργασιών».', 'Press Task Manager.')
+					: undefined}
 				role="menuitem"
-				class="w-full rounded px-3 py-2 text-left hover:bg-(--win-hover)"
+				class="min-h-11 w-full rounded px-3 text-left hover:bg-(--win-hover)"
 				onclick={(e) => {
 					e.stopPropagation();
 					menuOpen = false;
@@ -247,11 +251,11 @@
 			>
 				{localize('Διαχείριση εργασιών', 'Task Manager')}
 			</button>
-			<div class="my-1 h-px bg-(--win-hover)"></div>
+			<div class="my-1 h-px bg-(--win-line)"></div>
 			<button
 				type="button"
 				role="menuitem"
-				class="w-full rounded px-3 py-2 text-left hover:bg-(--win-hover)"
+				class="min-h-11 w-full rounded px-3 text-left hover:bg-(--win-hover)"
 				onclick={(e) => {
 					e.stopPropagation();
 					menuOpen = false;
@@ -279,28 +283,20 @@
 	{/if}
 	{#if flyout === 'tray'}
 		<div
-			class="absolute right-24 bottom-14 z-50 rounded-lg border border-(--win-line) bg-(--win-flyout) p-3 text-sm text-(--win-text) shadow-xl backdrop-blur-xl"
+			class="absolute right-24 bottom-14 z-50 w-72 rounded-xl border border-(--win-line) bg-(--win-flyout) p-4 text-(--win-text) shadow-2xl backdrop-blur-xl"
 			role="dialog"
 			aria-label={localize('Κρυφά εικονίδια', 'Hidden icons')}
 		>
-			<p class="mb-2 text-xs text-(--win-text-2)">
-				{localize('Κρυφά εικονίδια', 'Hidden icons')}
-			</p>
-			<div class="flex gap-2">
-				<span
-					class="flex h-9 w-9 items-center justify-center rounded bg-(--win-hover)"
-					title="Antivirus">🛡️</span
-				>
-				<span
-					class="flex h-9 w-9 items-center justify-center rounded bg-(--win-hover)"
-					title={localize('Εκτυπωτής', 'Printer')}>🖨️</span
-				>
-				<span
-					class="flex h-9 w-9 items-center justify-center rounded bg-(--win-hover)"
-					title="Cloud">☁️</span
-				>
-			</div>
-			<p class="mt-2 max-w-48 text-xs text-(--win-text-2)">
+			<p class="text-[0.9375rem] font-semibold">{localize('Κρυφά εικονίδια', 'Hidden icons')}</p>
+			<ul class="my-2 text-sm">
+				{#each [{ icon: ShieldCheck, tone: 'text-(--win-good)', name: localize('Προστασία από ιούς', 'Antivirus') }, { icon: Printer, tone: '', name: localize('Εκτυπωτής', 'Printer') }, { icon: Cloud, tone: 'text-(--win-accent)', name: localize('Αρχεία στο cloud', 'Cloud files') }] as item (item.name)}
+					<li class="flex items-center gap-3 py-1.5">
+						<item.icon class={cn('h-5 w-5 shrink-0', item.tone)} aria-hidden="true" />
+						{item.name}
+					</li>
+				{/each}
+			</ul>
+			<p class="text-[0.8125rem] text-(--win-text-2)">
 				{localize(
 					'Προγράμματα που τρέχουν στο παρασκήνιο. Δεν χρειάζονται σε αυτό το μάθημα.',
 					'Apps running in the background. Not needed for this lesson.'
@@ -310,7 +306,7 @@
 	{/if}
 	{#if flyout === 'bell'}
 		<div
-			class="absolute right-2 bottom-14 z-50 w-72 rounded-lg border border-(--win-line) bg-(--win-flyout) p-4 text-sm text-(--win-text) shadow-xl backdrop-blur-xl"
+			class="absolute right-2 bottom-14 z-50 w-72 rounded-xl border border-(--win-line) bg-(--win-flyout) p-4 text-[0.9375rem] text-(--win-text) shadow-2xl backdrop-blur-xl"
 			role="dialog"
 			aria-label={localize('Ειδοποιήσεις', 'Notifications')}
 		>
@@ -335,9 +331,14 @@
 		>
 			<button
 				type="button"
+				data-coach={coachStep === 'open-start-menu'
+					? localize('Πατήστε «Έναρξη».', 'Press Start.')
+					: coachStep === 'close-start'
+						? localize('Κλείστε την Έναρξη.', 'Close Start.')
+						: undefined}
 				data-guide="start-button"
 				class={cn(
-					'flex h-10 items-center justify-center rounded-md transition-colors hover:bg-(--win-hover) focus-visible:ring-2 focus-visible:ring-(--win-accent) focus-visible:outline-none',
+					'flex h-11 items-center justify-center rounded-md transition-colors hover:bg-(--win-hover) focus-visible:ring-2 focus-visible:ring-(--win-accent) focus-visible:outline-none',
 					compact ? 'w-9' : 'w-12',
 					startOpen && 'bg-(--win-hover)'
 				)}
@@ -383,9 +384,12 @@
 			{#if onTaskViewClick}
 				<button
 					type="button"
+					data-coach={coachStep === 'open-task-view'
+						? localize('Πατήστε «Προβολή Εργασιών».', 'Press Task View.')
+						: undefined}
 					data-guide="task-view"
 					class={cn(
-						'flex h-10 items-center justify-center rounded-md text-(--win-text) transition-colors hover:bg-(--win-hover) focus-visible:ring-2 focus-visible:ring-(--win-accent) focus-visible:outline-none',
+						'flex h-11 items-center justify-center rounded-md text-(--win-text) transition-colors hover:bg-(--win-hover) focus-visible:ring-2 focus-visible:ring-(--win-accent) focus-visible:outline-none',
 						compact ? 'w-9' : 'w-11'
 					)}
 					onclick={() => {
@@ -395,7 +399,20 @@
 					title={localize('Προβολή Εργασιών', 'Task View')}
 					aria-label={localize('Προβολή Εργασιών', 'Task View')}
 				>
-					<LayoutGrid class="h-5 w-5" />
+					<!-- Windows 11 Task View: one window in front of another -->
+					<svg viewBox="0 0 24 24" class="h-6 w-6" aria-hidden="true">
+						<rect x="8.5" y="8.5" width="12" height="12" rx="2" fill="currentColor" opacity=".45" />
+						<rect
+							x="3.5"
+							y="3.5"
+							width="12"
+							height="12"
+							rx="2"
+							fill="var(--win-field, #fff)"
+							stroke="currentColor"
+							stroke-width="1.75"
+						/>
+					</svg>
 				</button>
 			{/if}
 		</div>
@@ -417,7 +434,7 @@
 				{:else}
 					<!-- Hover tooltip with the app name, as Windows shows -->
 					<div
-						class="pointer-events-none absolute bottom-full left-1/2 mb-1.5 -translate-x-1/2 rounded border border-(--win-line) bg-(--win-field) px-2 py-1 text-xs whitespace-nowrap text-(--win-text) opacity-0 shadow transition-opacity group-hover:opacity-100"
+						class="pointer-events-none absolute bottom-full left-1/2 mb-1.5 -translate-x-1/2 rounded border border-(--win-line) bg-(--win-field) px-2.5 py-1 text-sm whitespace-nowrap text-(--win-text) opacity-0 shadow transition-opacity group-hover:opacity-100"
 						aria-hidden="true"
 					>
 						{app.name}
@@ -425,10 +442,13 @@
 				{/if}
 				<button
 					type="button"
+					data-coach={coachStep === app.id
+						? localize(`Πατήστε «${app.name}».`, `Press ${app.name}.`)
+						: undefined}
 					data-guide={`taskbar-${app.id}`}
 					data-highlight={highlighted ? 'true' : undefined}
 					class={cn(
-						'flex h-10 items-center justify-center rounded-md transition-all focus-visible:ring-2 focus-visible:ring-(--win-accent) focus-visible:outline-none active:scale-95',
+						'flex h-11 items-center justify-center rounded-md transition-all focus-visible:ring-2 focus-visible:ring-(--win-accent) focus-visible:outline-none active:scale-95',
 						compact ? 'w-9' : 'w-11',
 						app.id === activeAppId
 							? 'bg-(--win-hover) text-(--win-text) hover:bg-(--win-press)'
@@ -464,7 +484,7 @@
 					bind:this={moreButton}
 					type="button"
 					class={cn(
-						'flex h-10 w-9 items-center justify-center rounded-md text-(--win-text) transition-colors hover:bg-(--win-hover) focus-visible:ring-2 focus-visible:ring-(--win-accent) focus-visible:outline-none',
+						'flex h-11 w-9 items-center justify-center rounded-md text-(--win-text) transition-colors hover:bg-(--win-hover) focus-visible:ring-2 focus-visible:ring-(--win-accent) focus-visible:outline-none',
 						flyout === 'overflow' && 'bg-(--win-hover)'
 					)}
 					onclick={() => toggleFlyout('overflow')}
@@ -488,7 +508,7 @@
 							<button
 								type="button"
 								role="menuitem"
-								class="flex w-full items-center gap-3 rounded px-3 py-2 text-left hover:bg-(--win-hover) focus-visible:bg-(--win-hover) focus-visible:outline-none"
+								class="flex min-h-11 w-full items-center gap-3 rounded px-3 py-2 text-left hover:bg-(--win-hover) focus-visible:bg-(--win-hover) focus-visible:outline-none"
 								onclick={() => {
 									closeFlyouts();
 									onAppClick(app.id);
@@ -505,7 +525,7 @@
 	</div>
 
 	<!-- System Tray (right-aligned) -->
-	<div class="ml-auto flex h-full shrink-0 items-center gap-0.5 py-1" bind:clientWidth={trayWidth}>
+	<div class="ml-auto flex h-full shrink-0 items-center gap-0.5" bind:clientWidth={trayWidth}>
 		<button
 			type="button"
 			class={cn(
@@ -522,6 +542,9 @@
 		</button>
 		<button
 			type="button"
+			data-coach={coachStep === 'open-quick-settings'
+				? localize('Πατήστε το εικονίδιο του ήχου.', 'Press the sound icon.')
+				: undefined}
 			data-guide="quick-settings"
 			class={cn(trayButton, compact && 'gap-1 px-1.5', showQuickSettings && 'bg-(--win-hover)')}
 			onclick={() => toggleFlyout('quick')}
@@ -531,21 +554,20 @@
 			data-wifi={osState.airplaneMode ? 'airplane' : osState.wifiEnabled ? 'on' : 'off'}
 			data-muted={osState.muted ? 'true' : 'false'}
 		>
-			<NetIcon
-				class={cn(
-					'h-4 w-4',
-					!osState.wifiEnabled && !osState.airplaneMode && 'text-(--win-text-2)'
-				)}
+			<NetworkIcon class={trayGlyph} />
+			<SoundIcon class={cn(trayGlyph, osState.muted && 'text-(--win-text-2)')} />
+			<BatteryIcon
+				percent={osState.batteryPercent}
+				saver={osState.batterySaver}
+				class={trayGlyph}
 			/>
-			<SoundIcon class={cn('h-4 w-4', osState.muted && 'text-(--win-text-2)')} />
-			<BatteryIcon class={cn('h-4 w-4', osState.batterySaver && 'text-(--win-good)')} />
 		</button>
 		<button
 			type="button"
 			data-guide="clock"
 			class={cn(
 				trayButton,
-				'flex-col items-end gap-0 text-xs leading-tight',
+				'flex-col items-end justify-center gap-0 text-[0.8125rem] leading-tight',
 				flyout === 'calendar' && 'bg-(--win-hover)'
 			)}
 			onclick={() => toggleFlyout('calendar')}
@@ -571,7 +593,7 @@
 			aria-label={localize('Ειδοποιήσεις', 'Notifications')}
 			title={localize('Ειδοποιήσεις', 'Notifications')}
 		>
-			<Bell class="h-4 w-4" />
+			<Bell class="h-[1.125rem] w-[1.125rem]" />
 		</button>
 	</div>
 </div>

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import type { MobileSimConfig } from '$lib/lessons/mobileSim';
 	import QrCode from '@lucide/svelte/icons/qr-code';
 	import ScanLine from '@lucide/svelte/icons/scan-line';
 	import ExternalLink from '@lucide/svelte/icons/external-link';
@@ -20,12 +21,14 @@
 	 * surfaces the real host so the learner can judge it.
 	 */
 	let {
+		coach,
 		onEvent,
 		qrUrl,
 		targetHost = '',
 		pageTitle = localize('gov.gr: Ενιαία Ψηφιακή Πύλη', 'gov.gr: Unified Digital Portal'),
 		variant = 'android'
 	}: {
+		coach?: MobileSimConfig;
 		onEvent: (action: string, data?: Record<string, unknown>) => void;
 		qrUrl: string;
 		/** Expected official domain — used only to keep the opened-page copy honest. */
@@ -140,6 +143,7 @@
 				</p>
 				<button
 					type="button"
+					data-coach={coach ? localize('Σαρώστε τον κωδικό QR.', 'Scan the QR code.') : undefined}
 					onclick={scan}
 					class="flex min-h-[52px] items-center gap-2 rounded-full bg-[#ffd60a] px-6 text-base font-semibold text-slate-900 shadow-lg focus-visible:ring-4 focus-visible:ring-blue-400 focus-visible:outline-none"
 				>
@@ -153,7 +157,7 @@
 			{/if}
 			{#if notice}
 				<p
-					class="absolute inset-x-4 bottom-3 rounded-xl bg-black/75 px-3 py-2 text-center text-[13px] text-white"
+					class="absolute inset-x-4 bottom-3 rounded-xl bg-black/80 px-3 py-2 text-center text-[15px] leading-snug text-white"
 					role="status"
 					aria-live="polite"
 				>
@@ -231,13 +235,13 @@
 		</div>
 	{:else if stage === 'preview'}
 		<div class="flex flex-1 flex-col justify-center gap-4 px-6 pt-[var(--sat)] pb-[var(--sab)]">
-			<p class="text-sm text-slate-500">
+			<p class="text-base text-slate-700">
 				{localize('Ο κωδικός QR οδηγεί σε αυτόν τον σύνδεσμο:', 'The QR code leads to this link:')}
 			</p>
 			<div class="rounded-xl border border-slate-200 bg-slate-50 p-4">
-				<p class="text-xs text-slate-500">{localize('Διεύθυνση', 'Address')}</p>
+				<p class="text-[14px] text-slate-600">{localize('Διεύθυνση', 'Address')}</p>
 				<p data-testid="qr-host" class="text-lg font-bold break-all text-slate-900">{host}</p>
-				<p class="mt-1 text-xs break-all text-slate-500">{qrUrl}</p>
+				<p class="mt-1 text-[14px] break-all text-slate-600">{qrUrl}</p>
 			</div>
 			<p class="text-base text-slate-700">
 				{localize(
@@ -250,6 +254,9 @@
 			</p>
 			<button
 				type="button"
+				data-coach={coach && official
+					? localize('Ανοίξτε τον επίσημο σύνδεσμο.', 'Open the official link.')
+					: undefined}
 				onclick={openLink}
 				class="flex min-h-[52px] items-center justify-center gap-2 rounded-xl bg-blue-600 text-base font-semibold text-white focus-visible:ring-4 focus-visible:ring-blue-400 focus-visible:outline-none"
 			>
@@ -259,6 +266,9 @@
 			<button
 				type="button"
 				data-phone-back
+				data-coach={coach && !official
+					? localize('Επιστρέψτε στην κάμερα.', 'Return to the camera.')
+					: undefined}
 				onclick={() => (stage = 'viewfinder')}
 				class="min-h-[44px] text-base font-medium text-slate-600 focus-visible:ring-4 focus-visible:ring-blue-400 focus-visible:outline-none"
 			>
@@ -270,7 +280,7 @@
 			{#if official}
 				<div class="space-y-3 p-5">
 					<p class="text-lg font-bold text-slate-900">{pageTitle}</p>
-					<p class="text-sm text-slate-600">
+					<p class="text-base text-slate-700">
 						{localize(
 							`Άνοιξες τον επίσημο σύνδεσμο (${host}). Εδώ θα έβρισκες τις ψηφιακές υπηρεσίες του Δημοσίου.`,
 							`You opened the official link (${host}). This is where you would find public digital services.`
@@ -280,7 +290,7 @@
 			{:else}
 				<div class="space-y-3 p-5">
 					<p class="text-lg font-bold text-slate-900">{host}</p>
-					<p class="text-sm text-red-600">
+					<p class="text-base text-red-700">
 						{localize(
 							'Προσοχή: η διεύθυνση δεν φαίνεται να είναι το επίσημο gov.gr. Μην δίνεις προσωπικά στοιχεία εδώ.',
 							'Caution: the address does not look like the official gov.gr. Do not give personal details here.'

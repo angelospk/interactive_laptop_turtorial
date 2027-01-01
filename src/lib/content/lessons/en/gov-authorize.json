@@ -1,5 +1,5 @@
 {
-	"prompt": "Authorize a trusted person to handle a matter for you.",
-	"successMessage": "Well done! You granted the authorization successfully.",
-	"hint": "Type the person's Full name and Tax ID (AFM), and click “Grant authorization”."
+	"prompt": "Practise granting authorization with fictional details.",
+	"successMessage": "Exercise complete. No real authorization was granted.",
+	"hint": "Use only the sample name and tax number."
 }

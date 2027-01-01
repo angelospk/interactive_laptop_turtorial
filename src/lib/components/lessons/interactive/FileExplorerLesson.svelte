@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { onDestroy } from 'svelte';
+	import { onDestroy, untrack } from 'svelte';
 	import { toast } from 'svelte-sonner';
 	import type { Lesson } from '$lib/db/schema';
 	import { Button } from '$lib/components/ui/button';
@@ -28,7 +28,7 @@
 		onBack: () => void;
 	}>();
 
-	const config = lesson.config as {
+	const config = untrack(() => lesson.config) as {
 		action?: string;
 		targetName?: string;
 		targetFile?: string;
@@ -46,7 +46,7 @@
 		parentId: string | null;
 	};
 
-	let items = $state<FileSystemItem[]>([
+	const initialItems: FileSystemItem[] = [
 		{ id: '1', name: localize('Έγγραφα', 'Documents'), type: 'folder', parentId: 'root' },
 		{ id: '2', name: localize('Εικόνες', 'Pictures'), type: 'folder', parentId: 'root' },
 		{
@@ -58,7 +58,8 @@
 		{ id: '4', name: localize('Διακοπές.jpg', 'Holidays.jpg'), type: 'image', parentId: 'root' },
 		{ id: '5', name: localize('Συνταγή Κέικ.txt', 'Cake Recipe.txt'), type: 'text', parentId: '1' },
 		{ id: '6', name: localize('Γάτα.jpg', 'Cat.jpg'), type: 'image', parentId: '2' }
-	]);
+	];
+	let items = $state(initialItems);
 
 	let currentFolderId = $state<string>('root');
 	let clipboard = $state<{ id: string; action: 'copy' | 'cut' } | null>(null);
@@ -70,6 +71,92 @@
 
 	let currentItems = $derived(items.filter((i) => i.parentId === currentFolderId));
 	let currentPath = $derived(getPath(currentFolderId));
+
+	const folderName = config?.targetName || localize('Εργασία', 'Work');
+	const newName = config?.newName || localize('νέο όνομα', 'new name');
+	const targetName =
+		action === 'rename'
+			? config?.oldName
+			: config?.targetFile ||
+				(action === 'delete' ? localize('Διακοπές.jpg', 'Holidays.jpg') : undefined);
+	const destination = $derived(
+		items.find(
+			(i) =>
+				i.type === 'folder' &&
+				(config?.targetFolder ? i.name === config.targetFolder : i.id === '1')
+		)
+	);
+	const copying = action === 'copy' || action === 'copy-files';
+	// Keep the same target when the learner tries a different name first.
+	const sourceId = initialItems.find((i) =>
+		targetName ? i.name === targetName : i.type !== 'folder'
+	)?.id;
+	const source = $derived(items.find((i) => i.id === sourceId));
+	const selected = $derived(source && source.id === selectedItemId);
+	const ready = $derived(
+		source &&
+			clipboard?.id === source.id &&
+			(copying ? clipboard.action === 'copy' : action === 'cut' && clipboard.action === 'cut')
+	);
+	let dragging = $state(false);
+	const step = $derived.by(() => {
+		if (completed) return;
+		if (isCreatingFolder)
+			return action !== 'create-folder'
+				? 'cancel'
+				: newItemName === folderName
+					? 'create'
+					: 'folder-name';
+		if (isRenaming)
+			return action !== 'rename' || !selected
+				? 'cancel'
+				: newItemName === newName
+					? 'save'
+					: 'new-name';
+		if (action === 'create-folder') return 'new-folder';
+		if (action === 'navigate') return currentFolderId === 'root' ? 'documents' : 'up';
+		if (ready) {
+			if ((copying && !config?.targetFolder) || currentFolderId === destination?.id) return 'paste';
+			return currentFolderId === 'root' ? 'destination' : 'up';
+		}
+		if (currentFolderId !== source?.parentId) return currentFolderId === 'root' ? 'parent' : 'up';
+		if (action === 'drag-drop') return dragging || selected ? 'drop' : 'drag';
+		return selected ? (copying ? 'copy' : action) : 'select';
+	});
+	const folderId = $derived(
+		step === 'documents'
+			? '1'
+			: step === 'destination' || step === 'drop'
+				? destination?.id
+				: step === 'parent'
+					? source?.parentId
+					: undefined
+	);
+
+	function itemCoach(item: FileSystemItem) {
+		if (item.id === folderId)
+			return step === 'drop'
+				? localize(`Αφήστε το αρχείο στα «${item.name}».`, `Drop the file in "${item.name}".`)
+				: localize(`Ανοίξτε «${item.name}» με διπλό κλικ.`, `Double-click "${item.name}".`);
+		if (item.id !== source?.id) return;
+		if (step === 'select') return localize(`Επιλέξτε «${item.name}».`, `Select "${item.name}".`);
+		if (step === 'drag')
+			return localize(
+				`Σύρετε το αρχείο στα «${destination?.name}».`,
+				`Drag the file into "${destination?.name}".`
+			);
+	}
+
+	function selectItem(item: FileSystemItem) {
+		if (step === 'drop' && item.id === destination?.id && source) {
+			source.parentId = item.id;
+			checkCompletion();
+			return;
+		}
+		selectedItemId = item.id;
+		if (action === 'select' && item.type !== 'folder' && (!targetName || item.name === targetName))
+			checkCompletion();
+	}
 
 	function getPath(folderId: string): { id: string; name: string }[] {
 		if (folderId === 'root') return [{ id: 'root', name: localize('Υπολογιστής', 'Computer') }];
@@ -118,7 +205,7 @@
 				localize(`Ο φάκελος '${newItemName}' δημιουργήθηκε!`, `Folder '${newItemName}' created!`)
 			);
 
-			if (action === 'create-folder' && newItemName === config?.targetName) {
+			if (action === 'create-folder' && newItemName === folderName) {
 				checkCompletion();
 			}
 
@@ -134,7 +221,7 @@
 			items = items.filter((i) => i.id !== selectedItemId && i.parentId !== selectedItemId);
 			toast.info(localize(`Το '${item.name}' διαγράφηκε.`, `'${item.name}' was deleted.`));
 
-			if (action === 'delete' && item.name === config?.targetFile) {
+			if (action === 'delete' && (!targetName || item.name === targetName)) {
 				checkCompletion();
 			}
 
@@ -146,11 +233,10 @@
 		if (!selectedItemId || !newItemName.trim()) return;
 		const item = items.find((i) => i.id === selectedItemId);
 		if (item) {
-			const oldName = item.name;
 			item.name = newItemName;
 			toast.success(localize('Μετονομασία επιτυχής!', 'Renamed successfully!'));
 
-			if (action === 'rename' && oldName === config?.oldName && newItemName === config?.newName) {
+			if (action === 'rename' && (!targetName || item.id === sourceId) && newItemName === newName) {
 				checkCompletion();
 			}
 
@@ -167,13 +253,6 @@
 				? localize('Αποκοπή αρχείου.', 'File cut.')
 				: localize('Αντιγραφή αρχείου.', 'File copied.')
 		);
-
-		if (action === (cut ? 'cut' : 'copy')) {
-			const item = items.find((i) => i.id === selectedItemId);
-			if (item && (!config?.targetFile || item.name === config.targetFile)) {
-				// Completion will happen on paste
-			}
-		}
 	}
 
 	function pasteItem() {
@@ -185,8 +264,8 @@
 				item.parentId = currentFolderId;
 				toast.success(localize('Μετακίνηση ολοκληρώθηκε!', 'Move complete!'));
 
-				if (action === 'cut' && item.name === config?.targetFile) {
-					const targetFolder = items.find((f) => f.name === config?.targetFolder);
+				if (action === 'cut' && (!targetName || item.name === targetName)) {
+					const targetFolder = destination;
 					if (targetFolder && currentFolderId === targetFolder.id) {
 						checkCompletion();
 					}
@@ -206,7 +285,11 @@
 				});
 				toast.success(localize('Επικόλληση ολοκληρώθηκε!', 'Pasted successfully!'));
 
-				if (action === 'copy-files' || action === 'copy') {
+				if (
+					copying &&
+					(!targetName || item.id === sourceId) &&
+					(!config?.targetFolder || currentFolderId === destination?.id)
+				) {
 					checkCompletion();
 				}
 			}
@@ -216,6 +299,7 @@
 	}
 
 	function handleDragStart(e: DragEvent, id: string) {
+		dragging = id === sourceId;
 		e.dataTransfer?.setData('text/plain', id);
 		e.dataTransfer!.effectAllowed = 'move';
 	}
@@ -229,7 +313,13 @@
 				item.parentId = targetFolderId;
 				toast.success(localize(`Το '${item.name}' μετακινήθηκε.`, `'${item.name}' was moved.`));
 
-				if (action === 'drag-drop') {
+				if (
+					action === 'drag-drop' &&
+					item.type !== 'folder' &&
+					targetFolderId !== 'root' &&
+					(!config?.targetFolder || targetFolderId === destination?.id) &&
+					(!targetName || item.id === sourceId)
+				) {
 					checkCompletion();
 				}
 			}
@@ -264,8 +354,8 @@
 		),
 		select: localize('Κάντε κλικ σε ένα αρχείο για να το επιλέξετε.', 'Click a file to select it.'),
 		copy: localize(
-			'Κάντε δεξί κλικ σε ένα αρχείο και επιλέξτε «Αντιγραφή».',
-			'Right-click a file and choose "Copy".'
+			'Επιλέξτε ένα αρχείο. Πατήστε «Αντιγραφή» και μετά «Επικόλληση».',
+			'Select a file. Press Copy, then Paste.'
 		),
 		cut: localize(
 			`Μεταφέρετε (Αποκοπή & Επικόλληση) το «${config?.targetFile || 'αρχείο'}» στον φάκελο «${config?.targetFolder || 'Έγγραφα'}».`,
@@ -287,7 +377,7 @@
 	<Card>
 		<CardHeader>
 			<CardDescription>
-				{instructions[action as keyof typeof instructions]}
+				{copying ? instructions.copy : instructions[action as keyof typeof instructions]}
 			</CardDescription>
 		</CardHeader>
 		<CardContent>
@@ -297,16 +387,31 @@
 			>
 				<!-- Address Bar -->
 				<div class="flex items-center gap-2 border-b bg-slate-100 p-2">
-					<Button variant="ghost" size="icon" onclick={goUp} disabled={currentFolderId === 'root'}>
+					<Button
+						variant="ghost"
+						size="icon"
+						class="h-11 w-11"
+						onclick={goUp}
+						disabled={currentFolderId === 'root'}
+						aria-label={localize('Πάνω φάκελος', 'Parent folder')}
+						data-coach={step === 'up'
+							? localize('Γυρίστε έναν φάκελο πίσω.', 'Go up one folder.')
+							: undefined}
+					>
 						<ArrowLeft class="h-5 w-5" />
 					</Button>
-					<div class="flex flex-1 items-center gap-1 rounded border bg-white px-2 py-1 text-sm">
+					<div
+						class="flex min-w-0 flex-1 flex-wrap items-center gap-1 rounded border bg-white px-2 py-1 text-sm"
+					>
 						<Home class="h-4 w-4 text-slate-500" />
 						{#each currentPath as part, i (i)}
 							{#if i > 0}
 								<span class="text-slate-400">/</span>
 							{/if}
-							<button class="hover:text-blue-600 hover:underline" onclick={() => navigate(part.id)}>
+							<button
+								class="min-h-11 break-all hover:text-blue-600 hover:underline"
+								onclick={() => navigate(part.id)}
+							>
 								{part.name}
 							</button>
 						{/each}
@@ -314,14 +419,18 @@
 				</div>
 
 				<!-- Toolbar -->
-				<div class="flex gap-2 border-b bg-slate-50 p-2">
+				<div class="flex flex-wrap gap-2 border-b bg-slate-50 p-2">
 					<Button
 						variant="outline"
+						class="min-h-11"
 						size="sm"
 						onclick={() => {
 							isCreatingFolder = true;
 							newItemName = '';
 						}}
+						data-coach={step === 'new-folder'
+							? localize('Πατήστε «Νέος Φάκελος».', 'Press New Folder.')
+							: undefined}
 					>
 						<Folder class="mr-2 h-4 w-4" />
 						{localize('Νέος Φάκελος', 'New Folder')}
@@ -330,33 +439,47 @@
 					<Button
 						variant="ghost"
 						size="icon"
+						class="h-11 w-11"
 						title={localize('Αποκοπή', 'Cut')}
 						onclick={() => copyItem(true)}
 						disabled={!selectedItemId}
+						aria-label={localize('Αποκοπή', 'Cut')}
+						data-coach={step === 'cut' ? localize('Πατήστε «Αποκοπή».', 'Press Cut.') : undefined}
 					>
 						<Scissors class="h-4 w-4" />
 					</Button>
 					<Button
 						variant="ghost"
 						size="icon"
+						class="h-11 w-11"
 						title={localize('Αντιγραφή', 'Copy')}
 						onclick={() => copyItem(false)}
 						disabled={!selectedItemId}
+						aria-label={localize('Αντιγραφή', 'Copy')}
+						data-coach={step === 'copy'
+							? localize('Πατήστε «Αντιγραφή».', 'Press Copy.')
+							: undefined}
 					>
 						<Copy class="h-4 w-4" />
 					</Button>
 					<Button
 						variant="ghost"
 						size="icon"
+						class="h-11 w-11"
 						title={localize('Επικόλληση', 'Paste')}
 						onclick={pasteItem}
 						disabled={!clipboard}
+						aria-label={localize('Επικόλληση', 'Paste')}
+						data-coach={step === 'paste'
+							? localize('Πατήστε «Επικόλληση».', 'Press Paste.')
+							: undefined}
 					>
 						<ClipboardPaste class="h-4 w-4" />
 					</Button>
 					<Button
 						variant="ghost"
 						size="icon"
+						class="h-11 w-11"
 						title={localize('Μετονομασία', 'Rename')}
 						onclick={() => {
 							if (selectedItemId) {
@@ -366,16 +489,24 @@
 							}
 						}}
 						disabled={!selectedItemId}
+						aria-label={localize('Μετονομασία', 'Rename')}
+						data-coach={step === 'rename'
+							? localize('Πατήστε «Μετονομασία».', 'Press Rename.')
+							: undefined}
 					>
 						<Edit class="h-4 w-4" />
 					</Button>
 					<Button
 						variant="ghost"
 						size="icon"
+						class="h-11 w-11 text-red-600 hover:text-red-700"
 						title={localize('Διαγραφή', 'Delete')}
-						class="text-red-600 hover:text-red-700"
 						onclick={deleteItem}
 						disabled={!selectedItemId}
+						aria-label={localize('Διαγραφή', 'Delete')}
+						data-coach={step === 'delete'
+							? localize('Πατήστε «Διαγραφή».', 'Press Delete.')
+							: undefined}
 					>
 						<Trash2 class="h-4 w-4" />
 					</Button>
@@ -383,11 +514,11 @@
 
 				<!-- Content Area -->
 				<ContextMenu.Root>
-					<ContextMenu.Trigger class="flex-1 p-4">
+					<ContextMenu.Trigger class="min-h-0 flex-1 overflow-auto p-4">
 						<!-- simulated surface / mouse-skill drill: the mouse gesture is the lesson -->
 						<!-- svelte-ignore a11y_no_static_element_interactions -->
 						<div
-							class="grid h-full grid-cols-4 content-start gap-4"
+							class="grid min-h-full grid-cols-[repeat(auto-fit,minmax(min(100%,8rem),1fr))] content-start gap-4"
 							ondragover={(e) => e.preventDefault()}
 							ondrop={(e) => handleDrop(e, currentFolderId)}
 						>
@@ -400,20 +531,31 @@
 											class:border-blue-300={selectedItemId === item.id}
 											role="button"
 											tabindex="0"
+											data-coach={itemCoach(item)}
+											aria-pressed={selectedItemId === item.id}
+											data-coach-action={item.id === folderId
+												? step === 'drop'
+													? 'drop'
+													: 'doublePress'
+												: step === 'drag' && item.id === source?.id
+													? 'drag'
+													: undefined}
 											onkeydown={(e) => {
 												if (e.key !== 'Enter' && e.key !== ' ') return;
 												e.preventDefault();
-												selectedItemId = item.id;
-												if (e.key === 'Enter' && item.type === 'folder') navigate(item.id);
+												selectItem(item);
+												if (!completed && e.key === 'Enter' && item.type === 'folder')
+													navigate(item.id);
 											}}
 											onclick={(e) => {
 												e.stopPropagation();
-												selectedItemId = item.id;
+												selectItem(item);
 											}}
 											ondblclick={() => {
 												if (item.type === 'folder') navigate(item.id);
 											}}
 											draggable="true"
+											ondragend={() => (dragging = false)}
 											ondragstart={(e) => handleDragStart(e, item.id)}
 											ondragover={(e) => {
 												if (item.type === 'folder') e.preventDefault();
@@ -433,7 +575,7 @@
 												<FileText class="h-12 w-12 text-blue-500" />
 											{/if}
 											<span
-												class="line-clamp-2 text-center text-sm leading-tight break-all text-slate-700 group-hover:text-blue-700"
+												class="text-center text-base leading-tight break-all text-slate-700 group-hover:text-blue-700"
 											>
 												{item.name}
 											</span>
@@ -496,7 +638,7 @@
 							<!-- Empty State -->
 							{#if currentItems.length === 0}
 								<div
-									class="col-span-4 flex flex-col items-center justify-center py-12 text-slate-400"
+									class="col-span-full flex flex-col items-center justify-center py-12 text-slate-400"
 								>
 									<Folder class="mb-4 h-16 w-16 opacity-20" />
 									<p>{localize('Ο φάκελος είναι άδειος', 'The folder is empty')}</p>
@@ -526,39 +668,69 @@
 
 	<!-- Dialogs -->
 	<Dialog.Root bind:open={isCreatingFolder}>
-		<Dialog.Content>
+		<Dialog.Content portalProps={{ disabled: true }}>
 			<Dialog.Header>
 				<Dialog.Title>{localize('Δημιουργία Φακέλου', 'Create Folder')}</Dialog.Title>
 			</Dialog.Header>
 			<Input
+				class="min-h-11"
 				bind:value={newItemName}
 				placeholder={localize('Όνομα φακέλου...', 'Folder name...')}
+				aria-label={localize('Όνομα νέου φακέλου', 'New folder name')}
+				data-coach={step === 'folder-name'
+					? localize(`Γράψτε «${folderName}».`, `Type "${folderName}".`)
+					: undefined}
+				data-coach-action={action === 'create-folder' ? 'type' : undefined}
 				onkeydown={(e) => e.key === 'Enter' && createFolder()}
 			/>
 			<Dialog.Footer>
-				<Button variant="outline" onclick={() => (isCreatingFolder = false)}
-					>{localize('Άκυρο', 'Cancel')}</Button
+				<Button
+					class="min-h-11"
+					data-coach={step === 'cancel' ? localize('Πατήστε «Άκυρο».', 'Press Cancel.') : undefined}
+					variant="outline"
+					onclick={() => (isCreatingFolder = false)}>{localize('Άκυρο', 'Cancel')}</Button
 				>
-				<Button onclick={createFolder}>{localize('Δημιουργία', 'Create')}</Button>
+				<Button
+					class="min-h-11"
+					onclick={createFolder}
+					data-coach={step === 'create'
+						? localize('Δημιουργήστε τον φάκελο.', 'Create the folder.')
+						: undefined}>{localize('Δημιουργία', 'Create')}</Button
+				>
 			</Dialog.Footer>
 		</Dialog.Content>
 	</Dialog.Root>
 
 	<Dialog.Root bind:open={isRenaming}>
-		<Dialog.Content>
+		<Dialog.Content portalProps={{ disabled: true }}>
 			<Dialog.Header>
 				<Dialog.Title>{localize('Μετονομασία', 'Rename')}</Dialog.Title>
 			</Dialog.Header>
 			<Input
+				class="min-h-11"
 				bind:value={newItemName}
 				placeholder={localize('Νέο όνομα...', 'New name...')}
+				aria-label={localize('Νέο όνομα', 'New name')}
+				data-coach={step === 'new-name'
+					? localize(`Γράψτε «${newName}».`, `Type "${newName}".`)
+					: undefined}
+				data-coach-action={action === 'rename' ? 'type' : undefined}
 				onkeydown={(e) => e.key === 'Enter' && renameItem()}
 			/>
 			<Dialog.Footer>
-				<Button variant="outline" onclick={() => (isRenaming = false)}
-					>{localize('Άκυρο', 'Cancel')}</Button
+				<Button
+					class="min-h-11"
+					data-coach={step === 'cancel' ? localize('Πατήστε «Άκυρο».', 'Press Cancel.') : undefined}
+					variant="outline"
+					onclick={() => (isRenaming = false)}>{localize('Άκυρο', 'Cancel')}</Button
 				>
-				<Button onclick={renameItem}>{localize('Αποθήκευση', 'Save')}</Button>
+				<Button
+					class="min-h-11"
+					onclick={renameItem}
+					data-coach={step === 'save'
+						? localize('Αποθηκεύστε το νέο όνομα.', 'Save the new name.')
+						: undefined}>{localize('Αποθήκευση', 'Save')}</Button
+				>
 			</Dialog.Footer>
 		</Dialog.Content>
 	</Dialog.Root>

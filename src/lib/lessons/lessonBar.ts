@@ -3,11 +3,10 @@
  * over the top edge of a lesson that otherwise takes the whole screen.
  *
  * Why it opened decides what closes it. A bar the learner peeked at (mouse to
- * the top, scroll up) goes away when they move off it; one they asked for, or
- * one that asked them "Κόλλησες;", stays until they act.
+ * the top, scroll up) goes away when they move off it; one they asked for stays until they act.
  */
 
-export type BarReason = 'arrival' | 'peek' | 'pinned' | 'stuck';
+export type BarReason = 'arrival' | 'peek' | 'pinned';
 export type BarState = { open: false } | { open: true; reason: BarReason };
 export type BarEvent =
 	/** A lesson came on screen. */
@@ -20,8 +19,7 @@ export type BarEvent =
 	| 'leave'
 	/** The Menu / hide button. */
 	| 'toggle'
-	| 'dismiss'
-	| 'stuck';
+	| 'dismiss';
 
 const CLOSED: BarState = { open: false };
 
@@ -38,8 +36,6 @@ export function barReducer(state: BarState, event: BarEvent): BarState {
 			return state.open && state.reason === 'peek' ? CLOSED : state;
 		case 'toggle':
 			return state.open ? CLOSED : { open: true, reason: 'pinned' };
-		case 'stuck':
-			return { open: true, reason: 'stuck' };
 	}
 }
 
@@ -58,7 +54,7 @@ const SECONDS_BY_DIFFICULTY: Record<string, number> = {
 };
 
 /**
- * How long a lesson may go unfinished before the bar asks "Κόλλησες;", or null
+ * How long to wait without activity before quietly offering help, or null
  * for never. A lesson's `config.stuckAfterSeconds` wins; 0 turns it off.
  */
 export function stuckDelayMs(lesson: LessonLike): number | null {

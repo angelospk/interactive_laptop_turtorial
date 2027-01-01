@@ -1,0 +1,10 @@
+/*
+ * Text people read inside the simulated phone. `--phone-text-size` is its size at
+ * «Μεσαία»; `--phone-text` (the scale) and `data-bold` come from the phone state.
+ */
+.phone-text {
+	font-size: calc(var(--phone-text-size, 1rem) * var(--phone-text, 1));
+}
+[data-bold] .phone-text {
+	font-weight: 700;
+}

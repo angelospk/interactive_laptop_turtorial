@@ -21,6 +21,10 @@ export type LocalProgressEntry = {
 	durationMs?: number;
 	/** The learner answered «Δεν το ξέρω» / «Παράλειψη» in a guide and has not solved it since. */
 	guideUnknown?: true;
+	/** Started this exercise. Never stores email, answers, or any other input. */
+	inProgress?: true;
+	/** The learner explicitly asked for a demonstration on this unfinished exercise. */
+	requestedHelp?: true;
 };
 
 export type SkillLevel = 'new' | 'beginner' | 'familiar';
@@ -70,6 +74,27 @@ export function levelUpOffer(skill: StoredSkill | null, clean: number): SkillLev
 	const since = clean - Math.max(skill.cleanAtSet, skill.snoozedAtClean ?? 0);
 	if (since < LEVEL_UP_AFTER[skill.level]) return null;
 	return skill.level === 'new' ? 'beginner' : 'familiar';
+}
+
+/** Record a return point, not a score or an attempt. A replay never erases earned credit. */
+export function applyPracticeStart(
+	map: Record<string, LocalProgressEntry>,
+	lessonId: string,
+	now: string,
+	withHelp = false
+): Record<string, LocalProgressEntry> {
+	const row = map[lessonId];
+	if (row?.completed || !isPracticeLesson(lessonId)) return map;
+	return {
+		...map,
+		[lessonId]: {
+			...row,
+			completed: false,
+			inProgress: true,
+			lastAttemptAt: now,
+			...(withHelp && { requestedHelp: true })
+		}
+	};
 }
 
 /** Pure reducer so the sync rules can be unit-tested without a browser. */
@@ -137,12 +162,16 @@ export function applyGuideAnswerMap(
 		if (kind === 'known') {
 			if (existing?.completed && existing.source !== 'guide') continue;
 			const row = { ...existing, completed: true, completedAt: now, source: 'guide' as const };
+			delete row.inProgress;
+			delete row.requestedHelp;
 			delete row.guideUnknown;
 			next[lessonId] = row;
 		} else if (!existing?.completed || existing.source === 'guide') {
 			next[lessonId] = {
 				completed: false,
 				guideUnknown: true,
+				...(existing?.inProgress && { inProgress: true }),
+				...(existing?.requestedHelp && { requestedHelp: true }),
 				...(existing?.attempts && { attempts: existing.attempts }),
 				...(existing?.lastAttemptAt && { lastAttemptAt: existing.lastAttemptAt }),
 				...(existing?.durationMs && { durationMs: existing.durationMs })
@@ -187,6 +216,7 @@ class LocalProgressStore {
 	preferredDevice = $state<PreferredDevice | null>(null);
 	skill = $state<StoredSkill | null>(null);
 	hydrated = $state(false);
+	storageUnavailable = $state(false);
 
 	/** Practice lessons solved with a good score. */
 	get cleanLessons(): number {
@@ -206,7 +236,7 @@ class LocalProgressStore {
 			this.preferredDevice = parseStoredDevice(localStorage.getItem(DEVICE_STORAGE_KEY));
 			this.skill = parseStoredSkill(localStorage.getItem(SKILL_STORAGE_KEY));
 		} catch {
-			// Storage blocked: the session still works, just without persistence.
+			this.storageUnavailable = true;
 		}
 		this.hydrated = true;
 	}
@@ -215,8 +245,9 @@ class LocalProgressStore {
 		if (!browser) return;
 		try {
 			localStorage.setItem(PROGRESS_STORAGE_KEY, JSON.stringify(this.progress));
+			this.storageUnavailable = false;
 		} catch {
-			// Quota/storage blocked: keep in-memory state.
+			this.storageUnavailable = true;
 		}
 	}
 
@@ -226,7 +257,7 @@ class LocalProgressStore {
 			if (this.preferredDevice) localStorage.setItem(DEVICE_STORAGE_KEY, this.preferredDevice);
 			else localStorage.removeItem(DEVICE_STORAGE_KEY);
 		} catch {
-			// ignore
+			this.storageUnavailable = true;
 		}
 	}
 
@@ -236,7 +267,7 @@ class LocalProgressStore {
 		try {
 			localStorage.setItem(SKILL_STORAGE_KEY, JSON.stringify(skill));
 		} catch {
-			// ignore
+			this.storageUnavailable = true;
 		}
 	}
 
@@ -247,6 +278,13 @@ class LocalProgressStore {
 	/** «Όχι τώρα»: ask again only after the same number of further clean lessons. */
 	snoozeLevelUp(): void {
 		if (this.skill) this.saveSkill({ ...this.skill, snoozedAtClean: this.cleanLessons });
+	}
+
+	startPractice(lessonId: string, withHelp = false): void {
+		const next = applyPracticeStart(this.progress, lessonId, new Date().toISOString(), withHelp);
+		if (next === this.progress) return;
+		this.progress = next;
+		this.persist();
 	}
 
 	recordCompletion(lessonId: string, score: number, durationMs = 0): void {

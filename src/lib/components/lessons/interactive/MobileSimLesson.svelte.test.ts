@@ -332,7 +332,7 @@ describe('MobileSimLesson — digital assistant (phrase chips)', () => {
 		successMessage: 'Μπράβο! Έδωσες ξεκάθαρη εντολή.'
 	});
 
-	it('completes when the well-formed phrase is chosen', async () => {
+	it('waits for the learner to verify the simulated result', async () => {
 		const onComplete = vi.fn();
 		const screen = render(MobileSimLesson, {
 			lesson: assistantLesson,
@@ -341,6 +341,9 @@ describe('MobileSimLesson — digital assistant (phrase chips)', () => {
 		});
 		await screen.getByRole('button', { name: 'Άνοιγμα Ψηφιακός βοηθός' }).click();
 		await screen.getByRole('button', { name: '«Βάλε ξυπνητήρι για τις 7 το πρωί»' }).click();
+		await expect.element(screen.getByText('Set an alarm for 7 a.m.')).toBeVisible();
+		expect(onComplete).not.toHaveBeenCalled();
+		await screen.getByRole('button', { name: 'Έλεγξα την ώρα' }).click();
 		await expect.element(screen.getByText('Μπράβο! Έδωσες ξεκάθαρη εντολή.')).toBeInTheDocument();
 		await vi.waitFor(() => expect(onComplete).toHaveBeenCalledWith(100), { timeout: 2000 });
 	});

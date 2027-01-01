@@ -1,5 +1,5 @@
 import { describe, it, expect, afterEach } from 'vitest';
-import { findTarget, simConfigFor, waitForTarget } from './target';
+import { findTarget, revealGuideTarget, simConfigFor, waitForTarget } from './target';
 import type { GuideDefinition } from './types';
 
 // A target can render twice, one copy per screen size (a sidebar button on a
@@ -7,6 +7,26 @@ import type { GuideDefinition } from './types';
 
 describe('findTarget', () => {
 	afterEach(() => (document.body.innerHTML = ''));
+
+	it('reveals the requested item in its own scroller and ignores inert backgrounds', () => {
+		document.body.innerHTML = `
+			<div id="root">
+				<button inert data-guide="reply">Inactive</button>
+				<div id="panel" style="height:100px; overflow:auto">
+					<div style="height:400px"></div>
+					<button data-guide="reply">Reply</button>
+				</div>
+			</div>`;
+		const root = document.getElementById('root')!;
+		const panel = document.getElementById('panel')!;
+		const target = findTarget(root, 'reply')!;
+		expect(target.textContent).toBe('Reply');
+		revealGuideTarget(target, root);
+		expect(panel.scrollTop).toBeGreaterThan(300);
+		expect(target.getBoundingClientRect().bottom).toBeLessThanOrEqual(
+			panel.getBoundingClientRect().bottom + 1
+		);
+	});
 
 	it('skips a hidden copy and returns the visible one', () => {
 		document.body.innerHTML = `

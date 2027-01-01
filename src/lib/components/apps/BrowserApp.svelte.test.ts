@@ -218,3 +218,229 @@ describe('BrowserApp bank page', () => {
 		);
 	});
 });
+
+const openBrowser = (initialTabs: string[] = ['home'], width = 900) => {
+	const onAction = vi.fn();
+	const screen = render(BrowserApp, { config: { initialTabs }, onAction } as never);
+	screen.container.style.cssText = `width: ${width}px; height: 620px;`;
+	return { screen, onAction };
+};
+const goTo = async (screen: ReturnType<typeof openBrowser>['screen'], address: string) => {
+	const bar = screen.getByRole('textbox', { name: 'Γραμμή διευθύνσεων' });
+	await bar.fill(address);
+	(bar.element() as HTMLInputElement).dispatchEvent(
+		new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })
+	);
+	return bar;
+};
+
+/** The privacy lesson says «μενού → Ρυθμίσεις → Απόρρητο»: every menu entry was disabled. */
+describe('BrowserApp menu', () => {
+	it('leads to the privacy settings', async () => {
+		const { screen, onAction } = openBrowser();
+		await screen.getByRole('button', { name: 'Μενού' }).click();
+		await screen.getByRole('button', { name: 'Ρυθμίσεις' }).click();
+		await screen.getByRole('button', { name: 'Απόρρητο και ασφάλεια' }).click();
+		expect(onAction).toHaveBeenLastCalledWith('open-privacy-settings', {});
+		await expect.element(screen.getByRole('checkbox')).toBeVisible();
+	});
+
+	it('closes with Escape', async () => {
+		const { screen } = openBrowser();
+		const menu = screen.getByRole('button', { name: 'Μενού' });
+		await menu.click();
+		press({ key: 'Escape' });
+		await expect.element(menu).toHaveAttribute('aria-expanded', 'false');
+	});
+});
+
+describe('BrowserApp pages', () => {
+	it('a weather search shows the city, and its result opens the weather page', async () => {
+		const { screen, onAction } = openBrowser();
+		await screen.getByRole('textbox', { name: 'Αναζήτηση στο Google' }).fill('καιρός Θεσσαλονίκη');
+		await screen.getByRole('button', { name: 'Αναζήτηση Google' }).click();
+		expect(onAction).toHaveBeenCalledWith('search', { query: 'καιρός Θεσσαλονίκη' });
+		await expect.element(screen.getByText('Βροχή', { exact: true })).toBeVisible();
+		await screen.getByRole('button', { name: /^weather\.gr/ }).click();
+		await expect.element(screen.getByRole('heading', { name: 'Καιρός' })).toBeVisible();
+		await expect
+			.element(screen.getByRole('textbox', { name: 'Γραμμή διευθύνσεων' }))
+			.toHaveValue('weather.gr');
+	});
+
+	it('the address follows Back and the open tab', async () => {
+		const { screen } = openBrowser(['news.gr', 'gov.gr']);
+		const bar = screen.getByRole('textbox', { name: 'Γραμμή διευθύνσεων' });
+		await expect.element(bar).toHaveValue('news.gr');
+		await screen.getByRole('button', { name: 'Gov.gr' }).click();
+		await expect.element(bar).toHaveValue('gov.gr');
+		await goTo(screen, 'weather.gr');
+		await screen.getByRole('button', { name: 'Πίσω' }).click();
+		await expect.element(bar).toHaveValue('gov.gr');
+	});
+
+	it('reads «Gov.gr», as a phone keyboard writes it, as gov.gr', async () => {
+		const { screen, onAction } = openBrowser();
+		await goTo(screen, ' Gov.gr ');
+		expect(onAction).toHaveBeenLastCalledWith(
+			'navigate',
+			expect.objectContaining({ url: 'gov.gr', page: 'gov' })
+		);
+	});
+
+	it('an unknown address explains itself and offers pages that open', async () => {
+		const { screen } = openBrowser();
+		await goTo(screen, 'skroutz.gr');
+		await expect.element(screen.getByText('Αυτή η σελίδα δεν ανοίγει εδώ')).toBeVisible();
+		await screen.getByRole('button', { name: 'news.gr' }).click();
+		await expect.element(screen.getByRole('heading', { name: 'Ειδήσεις 24/7' })).toBeVisible();
+	});
+
+	it('a page that is not secure says so, and leads back', async () => {
+		const { screen } = openBrowser(['news.gr']);
+		await goTo(screen, 'http://win-prize.example.com');
+		await expect
+			.element(screen.getByRole('button', { name: /Μη ασφαλής σύνδεση/ }))
+			.toHaveTextContent('Μη ασφαλής');
+		await screen.getByRole('button', { name: 'Επιστροφή σε ασφαλή σελίδα' }).click();
+		await expect.element(screen.getByRole('heading', { name: 'Ειδήσεις 24/7' })).toBeVisible();
+	});
+
+	it('a news title opens its article', async () => {
+		const { screen } = openBrowser(['news.gr']);
+		await screen.getByRole('button', { name: /ύποπτο email/ }).click();
+		await expect.element(screen.getByText(/ολόκληρη τη διεύθυνση/)).toBeVisible();
+		await screen.getByRole('button', { name: 'Όλες οι ειδήσεις' }).click();
+		await expect.element(screen.getByRole('button', { name: /Λαϊκή αγορά/ })).toBeVisible();
+	});
+
+	it('the declaration names the missing field, then shows the document', async () => {
+		const { screen, onAction } = openBrowser(['gov.gr']);
+		await screen.getByRole('button', { name: 'Υπεύθυνη Δήλωση' }).click();
+		await screen.getByLabelText('Ονοματεπώνυμο').fill('Μαρία Παπαδοπούλου');
+		await screen.getByRole('button', { name: 'Έκδοση' }).click();
+		await expect.element(screen.getByRole('alert')).toHaveTextContent('ΑΦΜ');
+		await screen.getByLabelText('ΑΦΜ').fill('123456789');
+		await screen.getByRole('button', { name: 'Έκδοση' }).click();
+		expect(onAction).toHaveBeenLastCalledWith('gov-submit', {
+			name: 'Μαρία Παπαδοπούλου',
+			afm: '123456789'
+		});
+		await expect.element(screen.getByText('Το έγγραφο εκδόθηκε')).toBeVisible();
+	});
+});
+
+describe('BrowserApp bookmarks and find', () => {
+	it('a bookmark appears under the address bar and opens its page', async () => {
+		const { screen, onAction } = openBrowser();
+		await goTo(screen, 'gov.gr');
+		await screen.getByRole('button', { name: 'Προσθήκη στα Αγαπημένα' }).click();
+		expect(onAction).toHaveBeenLastCalledWith('bookmark', { url: 'gov.gr' });
+		await goTo(screen, 'news.gr');
+		await screen
+			.getByRole('group', { name: 'Γραμμή Αγαπημένων' })
+			.getByRole('button', { name: 'Gov.gr' })
+			.click();
+		await expect.element(screen.getByRole('heading', { name: 'gov.gr' })).toBeVisible();
+	});
+
+	it('find marks the word on the page, also without accents', async () => {
+		const screen = render(BrowserApp, {
+			config: { initialTabs: ['news.gr'], guideShowcase: true },
+			onAction: vi.fn()
+		} as never);
+		await screen.getByPlaceholder('Αναζήτηση στη σελίδα...').fill('ειδησεις');
+		await screen.getByRole('button', { name: 'Εύρεση' }).click();
+		await expect.element(screen.getByRole('status')).toHaveTextContent(/Βρέθηκε \d+/);
+		const marks = [...(CSS.highlights.get('browser-find') as unknown as Set<Range>)];
+		expect(marks.map(String)).toContain('Ειδήσεις');
+	});
+});
+
+describe('BrowserApp targets', () => {
+	for (const width of [340, 900]) {
+		it(`are 44px and inside a ${width}px window`, () => {
+			const screen = render(BrowserApp, {
+				config: { initialTabs: ['home', 'news.gr'], guideShowcase: true },
+				onAction: vi.fn()
+			} as never);
+			screen.container.style.cssText = `width: ${width}px; height: 620px;`;
+			const edge = screen.container.getBoundingClientRect().right;
+			const buttons = [...screen.container.querySelectorAll('button')].filter(
+				(el) => el.getBoundingClientRect().width > 0
+			);
+			expect(buttons.length).toBeGreaterThan(10);
+			for (const el of buttons) {
+				const box = el.getBoundingClientRect();
+				const name = el.getAttribute('aria-label') ?? el.textContent ?? '';
+				expect(box.height, name).toBeGreaterThanOrEqual(44);
+				if (!el.closest('[data-guide="tabs"]')) expect(box.right, name).toBeLessThanOrEqual(edge);
+			}
+		});
+	}
+});
+
+it('fills the star of a bookmarked page', async () => {
+	const screen = render(BrowserApp, {
+		config: { initialTabs: ['gov.gr'] },
+		onAction: vi.fn()
+	} as never);
+	const star = screen.getByRole('button', { name: 'Προσθήκη στα Αγαπημένα' });
+	await star.click();
+	await expect.element(star).toHaveAttribute('aria-pressed', 'true');
+	expect(star.element().querySelector('svg')!.classList.contains('fill-amber-400')).toBe(true);
+});
+
+describe('practice browser guidance', () => {
+	function setup(config: Record<string, unknown>) {
+		const onAction = vi.fn();
+		const screen = render(BrowserApp, { config, onAction } as never);
+		const target = () => {
+			const controls = screen.container.querySelectorAll<HTMLElement>('[data-coach]');
+			expect(controls).toHaveLength(1);
+			expect(controls[0].matches(':disabled')).toBe(false);
+			return controls[0];
+		};
+		return { screen, onAction, target };
+	}
+	it('does not count the transfer before checking the example, and supports corrections', async () => {
+		const { screen, onAction, target } = setup({ goal: 'make-transfer', targetUrl: 'mybank.gr' });
+		expect(target().dataset.coach).toContain('mybank.gr');
+		await screen.getByRole('textbox', { name: 'Γραμμή διευθύνσεων' }).fill('mybank.gr');
+		await screen.getByRole('button', { name: 'Μετάβαση στη διεύθυνση' }).click();
+		expect(target().dataset.coach).toContain('demo');
+		const press = async (name: string) => screen.getByRole('button', { name, exact: true }).click();
+		await press('Σύνδεση');
+		await expect.element(screen.getByRole('alert')).toHaveTextContent(/στοιχεία της άσκησης/);
+		await press('Συμπλήρωση παραδείγματος');
+		expect(target().textContent).toContain('Σύνδεση');
+		await press('Σύνδεση');
+		expect(target().id).toBe('bank-recipient');
+		await press('Συμπλήρωση παραδείγματος');
+		await screen.getByRole('spinbutton').fill('-1');
+		await press('Έλεγχος μεταφοράς');
+		await expect.element(screen.getByRole('alert')).toHaveTextContent('50 €');
+		expect(target().id).toBe('bank-amount');
+		await screen.getByRole('spinbutton').fill('50');
+		await press('Έλεγχος μεταφοράς');
+		expect(target().textContent).toContain('Επιβεβαίωση');
+		await press('Διόρθωση');
+		expect(onAction).not.toHaveBeenCalledWith('bank-transfer', expect.anything());
+		await press('Έλεγχος μεταφοράς');
+		await press('Επιβεβαίωση στην άσκηση');
+		expect(onAction).toHaveBeenLastCalledWith('bank-transfer', {
+			amount: 50,
+			recipient: 'Μαρία Παπαδοπούλου'
+		});
+	});
+	it('can recover when a learner chooses a different menu', async () => {
+		const { screen, target, onAction } = setup({ goal: 'open-privacy-settings' });
+		expect(target().getAttribute('aria-label')).toBe('Μενού');
+		await screen.getByRole('button', { name: 'Μενού' }).click();
+		expect(target().textContent).toContain('Ρυθμίσεις');
+		await screen.getByRole('button', { name: 'Ρυθμίσεις' }).click();
+		expect(target().textContent).toContain('Απόρρητο');
+		await screen.getByRole('button', { name: 'Απόρρητο και ασφάλεια' }).click();
+		expect(onAction).toHaveBeenCalledWith('open-privacy-settings', {});
+	});
+});

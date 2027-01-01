@@ -91,7 +91,7 @@
 				</Button>
 			{/if}
 
-			{#if last}
+			{#if last && last.id !== next?.id}
 				<!-- The repeat is a first-class button, not a fallback. Doing the last
 				     thing again with a grandchild beside you is how it sticks, and
 				     hiding it behind "already completed" is how it never happens. -->

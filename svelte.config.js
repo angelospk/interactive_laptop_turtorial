@@ -49,7 +49,9 @@ const config = {
 				? cloudflareAdapter({ config: 'wrangler.toml' })
 				: adapter(),
 		paths: { base },
-		prerender: { entries: ['*', ...englishEntries] },
+		// In the server build a public page can link to a learner's private home.
+		// Resolve those links at request time, when the session is available.
+		prerender: { entries: ['*', ...englishEntries], crawl: isStatic },
 		serviceWorker: {
 			// `$service-worker`'s files list is generated from the static folder
 			// before the post-build prune, so hide English files here too.

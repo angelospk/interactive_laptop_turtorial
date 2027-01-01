@@ -18,8 +18,15 @@ export const module13Guide: GuideDefinition = {
 			lessonIds: ['module13-lesson2'],
 			task: { type: 'type-ai-question' }
 		},
-		{ id: 'voice', target: 'ai-question', lessonIds: ['module13-lesson3'] },
+		{ id: 'voice', target: 'page', lessonIds: ['module13-lesson3'] },
 		{ id: 'ai-or-google', target: 'page', lessonIds: ['module13-lesson4'] },
-		{ id: 'limits', target: 'page', lessonIds: ['module13-lesson5'] }
+		{ id: 'limits', target: 'page', lessonIds: ['module13-lesson5'] },
+		{
+			id: 'chatgpt-email',
+			target: 'page',
+			lessonIds: [],
+			discussionOnly: ['module13-chatgpt-email']
+		},
+		{ id: 'gemini-plan', target: 'page', lessonIds: [], discussionOnly: ['module13-gemini-plan'] }
 	]
 };

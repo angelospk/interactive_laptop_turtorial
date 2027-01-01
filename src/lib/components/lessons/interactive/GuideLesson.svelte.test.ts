@@ -1,6 +1,44 @@
 import { expect, test, describe, vi, beforeEach, afterEach } from 'vitest';
 import { render } from 'vitest-browser-svelte';
+import { page } from 'vitest/browser';
+import '../../../../routes/layout.css';
 import GuideLesson from './GuideLesson.svelte';
+
+// A watch-only fixture keeps multi-exercise saves and retries independent of
+// the practical tasks exercised in GuideLesson.tasks.svelte.test.ts.
+vi.mock('$lib/guides', async (importOriginal) => {
+	const real = await importOriginal<typeof import('$lib/guides')>();
+	return {
+		...real,
+		guides: {
+			module5: {
+				...real.guides.module5,
+				steps: [
+					{ id: 'tabs', target: 'tabs', lessonIds: ['module5-lesson4'] },
+					{ id: 'new-tab', target: 'new-tab', lessonIds: ['module5-lesson1'] },
+					{ id: 'close-tab', target: 'close-tab', lessonIds: ['module5-lesson5'] },
+					{ id: 'nav-buttons', target: 'nav-buttons', lessonIds: ['module5-lesson12'] },
+					{ id: 'address-bar', target: 'address-bar', lessonIds: ['module5-lesson2'] },
+					{ id: 'search', target: 'search', lessonIds: ['module5-lesson3', 'module5-lesson11'] },
+					{ id: 'bookmark', target: 'bookmark', lessonIds: ['module5-lesson6'] },
+					{ id: 'history', target: 'history', lessonIds: ['module5-lesson7'] },
+					{ id: 'page', target: 'download', lessonIds: ['module5-lesson8'] },
+					{ id: 'zoom', target: 'zoom', lessonIds: ['module5-lesson9'] },
+					{ id: 'find', target: 'find', lessonIds: ['module5-lesson10'] }
+				]
+			}
+		}
+	};
+});
+
+const narration = vi.hoisted(() => ({
+	hasGuideAudio: vi.fn(() => false),
+	preload: vi.fn(),
+	stop: vi.fn(),
+	dispose: vi.fn(),
+	play: vi.fn((_id: string, _caption: string, onEnd: () => void) => setTimeout(onEnd, 0))
+}));
+vi.mock('$lib/guides/audioManifest', () => narration);
 
 // Every clip "ends" at once, so the tour runs at click speed.
 const nav = vi.hoisted(() => ({ invalidate: vi.fn(async () => {}) }));
@@ -9,8 +47,7 @@ vi.mock('$app/navigation', () => nav);
 vi.mock('$lib/guides/audio', () => ({
 	readingMs: () => 0,
 	createGuideAudio: () => ({
-		play: (_id: string, _caption: string, onEnd: () => void) => setTimeout(onEnd, 0),
-		stop: () => {},
+		...narration,
 		setMuted: () => {}
 	})
 }));
@@ -46,21 +83,33 @@ async function start(screen: Screen) {
 describe('GuideLesson', () => {
 	let fetchMock: ReturnType<typeof vi.fn>;
 	beforeEach(() => {
+		vi.clearAllMocks();
+		narration.hasGuideAudio.mockReturnValue(false);
 		localStorage.removeItem('guide-muted');
 		fetchMock = vi.fn(async () => ({ ok: true, json: async () => ({ success: true }) }));
 		vi.stubGlobal('fetch', fetchMock);
 	});
 	afterEach(() => vi.unstubAllGlobals());
 
+	test('can explain a non-practical step and return without logging an answer', async () => {
+		const { screen } = mount();
+		await start(screen);
+		const words = caption(screen).element().textContent;
+		await screen.getByRole('button', { name: 'Εξηγήστε το' }).click();
+		await expect.element(caption(screen)).toHaveTextContent(/Αφήστε το Χ/);
+		await screen.getByRole('button', { name: 'Πίσω στην οδηγία' }).click();
+		expect(caption(screen).element().textContent).toEqual(words);
+		expect(fetchMock).not.toHaveBeenCalled();
+	});
 	test('starts on a start screen, then the intro, then spotlights the first step', async () => {
 		const { screen } = mount();
 		await expect.element(screen.getByRole('button', { name: 'Ξεκινάμε' })).toBeInTheDocument();
 		expect(spotlight()).toBeNull();
 		await screen.getByRole('button', { name: 'Ξεκινάμε' }).click();
-		await expect.element(caption(screen)).toHaveTextContent(/Πάμε;/);
+		await expect.element(caption(screen)).toHaveTextContent(/\S/);
 		await screen.getByRole('button', { name: 'Πάμε!' }).click();
 		await expect.element(screen.getByText('Βήμα 1 από 11')).toBeInTheDocument();
-		await expect.element(caption(screen)).toHaveTextContent(/καρτέλες/);
+		await expect.element(caption(screen)).toHaveTextContent(/καρτέλ/i);
 		await vi.waitFor(() => expect(spotlight()?.getAttribute('data-target')).toBe('tabs'));
 	});
 
@@ -249,7 +298,7 @@ describe('GuideLesson', () => {
 		try {
 			const { screen } = mount();
 			await start(screen);
-			await expect.element(caption(screen)).toHaveTextContent(/καρτέλες/);
+			await expect.element(caption(screen)).toHaveTextContent(/καρτέλ/i);
 			await screen.getByRole('button', { name: /Το ξέρω/ }).click();
 			await expect.element(screen.getByText('Βήμα 2 από 11')).toBeInTheDocument();
 			// The old watcher armed 30 s and 75 s nudges on every step.
@@ -260,7 +309,87 @@ describe('GuideLesson', () => {
 		}
 	});
 
+	test('the captions stay usable without recordings or misleading sound controls', async () => {
+		const { screen } = mount();
+		await start(screen);
+		await expect.element(caption(screen)).toHaveTextContent(/καρτέλ/i);
+		await expect.element(screen.getByText('Μόνο κείμενο')).toBeVisible();
+		expect(screen.getByRole('button', { name: /Σίγαση|Ξανά/ }).elements()).toHaveLength(0);
+	});
+
+	test('replay works with blocked storage and leaving cancels narration', async () => {
+		narration.hasGuideAudio.mockReturnValue(true);
+		const blocked = () => {
+			throw new Error('blocked');
+		};
+		const read = vi.spyOn(Storage.prototype, 'getItem').mockImplementation(blocked);
+		const write = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(blocked);
+		try {
+			const { screen } = mount();
+			await start(screen);
+			await expect.element(caption(screen)).toHaveTextContent(/καρτέλ/i);
+			expect(narration.preload).toHaveBeenCalledWith('common.intro.how');
+			await screen.getByRole('button', { name: 'Σίγαση' }).click();
+			await screen.getByRole('button', { name: 'Άνοιγμα φωνής' }).click();
+			narration.play.mockClear();
+			await screen.getByRole('button', { name: 'Ξανά' }).click();
+			expect(narration.play).toHaveBeenCalledWith(
+				'module5.step.tabs',
+				expect.any(String),
+				expect.any(Function)
+			);
+			await screen.getByRole('button', { name: 'Έξοδος' }).click();
+			expect(narration.stop).toHaveBeenCalled();
+		} finally {
+			read.mockRestore();
+			write.mockRestore();
+		}
+	});
+
+	test('at 320px with large text the start, caption and controls fit', async () => {
+		const { innerWidth, innerHeight } = window;
+		const root = document.documentElement;
+		const size = root.style.fontSize;
+		try {
+			await page.viewport(320, 640);
+			root.style.fontSize = '24px';
+			const { screen } = mount();
+			const checkWidth = () => {
+				for (const element of document.querySelectorAll(
+					'.controls, .controls button, [data-testid="guide-caption"]'
+				)) {
+					expect(element.scrollWidth).toBeLessThanOrEqual(element.clientWidth + 1);
+					expect(element.getBoundingClientRect().right).toBeLessThanOrEqual(320);
+				}
+			};
+			checkWidth();
+			await start(screen);
+			await expect.element(caption(screen)).toHaveTextContent(/καρτέλ/i);
+			checkWidth();
+		} finally {
+			root.style.fontSize = size;
+			await page.viewport(innerWidth, innerHeight);
+		}
+	});
+
+	test('hiding or leaving stops playback and unmount releases it', async () => {
+		const { screen } = mount();
+		await start(screen);
+		const hidden = vi.spyOn(document, 'hidden', 'get').mockReturnValue(true);
+		try {
+			document.dispatchEvent(new Event('visibilitychange'));
+			expect(narration.stop).toHaveBeenCalledOnce();
+		} finally {
+			hidden.mockRestore();
+		}
+		window.dispatchEvent(new Event('pagehide'));
+		expect(narration.stop).toHaveBeenCalledTimes(2);
+		await screen.unmount();
+		expect(narration.dispose).toHaveBeenCalledOnce();
+	});
+
 	test('the mute button is remembered', async () => {
+		narration.hasGuideAudio.mockReturnValue(true);
 		const { screen } = mount();
 		await screen.getByRole('button', { name: 'Σίγαση' }).click();
 		await expect

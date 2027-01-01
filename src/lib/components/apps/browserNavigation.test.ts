@@ -17,3 +17,13 @@ describe('browser navigation classification', () => {
 		});
 	});
 });
+
+it.each([
+	'gov.gr.invalid',
+	'mybank.gr.evil.test',
+	'https://gov.gr@example.test',
+	'https://example.test/gov.gr',
+	'http://mybank.gr'
+])('never opens a sensitive practice form for %s', (url) => {
+	expect(classifyBrowserUrl(url).type).toBe('search');
+});

@@ -3,6 +3,9 @@
 	import { resolve } from '$lib/i18n/paths';
 	import type { ComponentProps } from 'svelte';
 	import LessonRunner from '$lib/components/lessons/LessonRunner.svelte';
+	import ComputerLessonPreview from '$lib/components/lessons/ComputerLessonPreview.svelte';
+	import { needsComputer } from '$lib/lessons/phoneLearning';
+	import { phoneSurface } from '$lib/lessons/phoneSurface.svelte';
 	import { ArrowLeft } from '@lucide/svelte';
 	import * as m from '$lib/paraglide/messages.js';
 	import { localePrefix } from '$lib/i18n/localePath';
@@ -12,6 +15,9 @@
 	import { IS_STATIC_SITE } from '$lib/runtimeConfig';
 
 	let { data } = $props();
+	const screen = phoneSurface();
+	const phone = $derived(screen.platform);
+	let practiceHere = $state(false);
 
 	// SSR decides the initial lesson via `startIndex`; the client only mirrors
 	// advancement afterwards. No `$effect` racing against `$page.params` here.
@@ -32,6 +38,7 @@
 	afterNavigate(() => {
 		navigation++;
 		shownKey = null;
+		practiceHere = false;
 	});
 
 	// The tab title names the lesson on screen (and is what the offline page
@@ -85,11 +92,24 @@
 </svelte:head>
 
 <div class="lesson-page">
-	{#if moduleLessons.length > 0}
+	{#if shownLesson && needsComputer(shownLesson) && !screen.ready}
+		<p class="p-6 text-lg" role="status">{lessonTitle}</p>
+	{:else if shownLesson && phone && needsComputer(shownLesson) && !practiceHere}
+		{#key shownLesson.id}
+			<ComputerLessonPreview
+				lesson={shownLesson}
+				title={lessonTitle}
+				platform={phone}
+				openPractice={() => (practiceHere = true)}
+			/>
+		{/key}
+	{:else if moduleLessons.length > 0}
 		<LessonRunner
 			lessons={moduleLessons}
 			{progress}
-			{startIndex}
+			startIndex={practiceHere && shownLesson
+				? moduleLessons.findIndex((l) => l.id === shownLesson.id)
+				: startIndex}
 			{navigation}
 			moduleId={data.moduleId}
 			onLessonChange={handleLessonChange}

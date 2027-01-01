@@ -25,9 +25,9 @@ describe('stable content IDs', () => {
 		expect(new Set(current).size).toBe(current.length);
 	});
 
-	it('keeps every seeded lesson ID (258 at freeze time)', () => {
+	it('keeps every seeded lesson ID (268 at freeze time)', () => {
 		const current = allLessons.map((lesson) => lesson.id).sort();
-		expect(lock.lessons).toHaveLength(258);
+		expect(lock.lessons).toHaveLength(268);
 		expect(current).toEqual(lock.lessons);
 		expect(new Set(current).size).toBe(current.length);
 	});

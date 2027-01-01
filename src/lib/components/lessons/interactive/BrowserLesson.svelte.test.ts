@@ -76,4 +76,38 @@ describe('BrowserLesson — instructions', () => {
 		});
 		await expect.element(screen.getByText('Πατήστε το ρολόι πάνω δεξιά.')).toBeVisible();
 	});
+
+	it('marks the next control and updates it after progress', async () => {
+		const screen = render(BrowserLesson, {
+			lesson: lesson({ goal: 'new-tab' }),
+			onComplete: vi.fn(),
+			onBack: vi.fn()
+		});
+		const newTab = screen.getByRole('button', { name: 'Νέα καρτέλα', exact: true });
+		await expect.element(newTab).toHaveAttribute('data-coach', 'Ανοίξτε νέα καρτέλα.');
+		await newTab.click();
+		await expect.element(newTab).not.toHaveAttribute('data-coach');
+	});
+});
+
+describe('Browser guidance after a detour', () => {
+	it('guides a search from a page without a search box', async () => {
+		const onComplete = vi.fn();
+		const screen = render(BrowserLesson, {
+			lesson: lesson({ goal: 'search', initialTabs: ['news'] }),
+			onComplete,
+			onBack: vi.fn()
+		});
+		const add = screen.getByRole('button', { name: 'Νέα καρτέλα', exact: true });
+		await expect.element(add).toHaveAttribute('data-coach');
+		await add.click();
+		const field = screen.getByRole('textbox', { name: 'Αναζήτηση στο Google' });
+		await expect.element(field).toHaveAttribute('data-coach');
+		await field.fill('καιρός');
+		const search = screen.getByRole('button', { name: 'Αναζήτηση Google' });
+		await expect.element(search).toHaveAttribute('data-coach');
+		await search.click();
+		await expect.poll(() => onComplete.mock.calls.length, { timeout: 3000 }).toBe(1);
+		expect(document.querySelector('[data-coach]')).toBeNull();
+	});
 });

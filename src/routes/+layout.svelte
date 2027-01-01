@@ -6,6 +6,7 @@
 	import { page } from '$app/state';
 	import NotTranslated from '$lib/components/NotTranslated.svelte';
 	import SiteFooter from '$lib/components/SiteFooter.svelte';
+	import { phoneSurface } from '$lib/lessons/phoneSurface.svelte';
 	import { localProgress } from '$lib/localProgress.svelte';
 	import { initAnalytics } from '$lib/analytics';
 	import { IS_STATIC_SITE } from '$lib/runtimeConfig';
@@ -24,6 +25,9 @@
 	// Shared/direct pages (/apates, /challenge, /playground, trust pages, a lesson)
 	// should open straight away without a blocking onboarding dialog; the static
 	// dialog waits until the visitor reaches the home page.
+	// On a phone the first actions work immediately. The learner can still choose
+	// a different course on the home page. Never save a detected preference.
+	const surface = phoneSurface();
 	const hideOnboardingOnRoute = $derived(
 		IS_STATIC_SITE &&
 			(page.route.id === '/apates' ||
@@ -36,7 +40,11 @@
 	);
 	const needsDeviceOnboarding = $derived(
 		IS_STATIC_SITE
-			? localProgress.hydrated && !localProgress.preferredDevice && !hideOnboardingOnRoute
+			? localProgress.hydrated &&
+					surface.ready &&
+					!surface.platform &&
+					!localProgress.preferredDevice &&
+					!hideOnboardingOnRoute
 			: !!data.user && !data.user.preferredDevice
 	);
 	// Lazy-load the onboarding dialog so returning users never download bits-ui Dialog on boot.

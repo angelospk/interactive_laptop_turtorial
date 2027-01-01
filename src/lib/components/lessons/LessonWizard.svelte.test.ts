@@ -150,14 +150,14 @@ describe('LessonWizard', () => {
 
 		await expect
 			.element(screen.getByTestId('wizard-bubble'))
-			.toHaveTextContent('Συνεχίστε όπως το κάνατε.');
+			.toHaveTextContent('Συνεχίστε με τον ίδιο τρόπο.');
 		expect(audioMock.played).toContain(WIZARD_CLIPS.finish);
 
 		// The last line stays until the learner acts again, then the wizard closes.
 		await new Promise((resolve) => setTimeout(resolve, 40));
 		await expect
 			.element(screen.getByTestId('wizard-bubble'))
-			.toHaveTextContent('Συνεχίστε όπως το κάνατε.');
+			.toHaveTextContent('Συνεχίστε με τον ίδιο τρόπο.');
 		wizard.report({ type: 'anything' });
 		await expect.element(screen.getByTestId('wizard-bubble')).not.toBeInTheDocument();
 	});
@@ -210,7 +210,7 @@ describe('LessonWizard', () => {
 		wizard.report({ type: 'dropped', pieceId: 'p1', ok: true });
 		await expect
 			.element(screen.getByTestId('wizard-bubble'))
-			.toHaveTextContent('Συνεχίστε όπως το κάνατε.');
+			.toHaveTextContent('Συνεχίστε με τον ίδιο τρόπο.');
 	});
 
 	it('closes with Κλείσιμο and stops the audio', async () => {
@@ -252,7 +252,7 @@ describe('ClickLesson wizard integration', () => {
 		await expect.element(screen.getByText(/1\/3/)).toBeInTheDocument();
 		await expect
 			.element(screen.getByTestId('wizard-bubble'))
-			.toHaveTextContent('Συνεχίστε όπως το κάνατε.');
+			.toHaveTextContent('Συνεχίστε με τον ίδιο τρόπο.');
 		expect(onComplete).not.toHaveBeenCalled();
 	});
 

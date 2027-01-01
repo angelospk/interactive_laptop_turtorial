@@ -16,6 +16,7 @@
 	 * browser tabs are still there when it comes back.
 	 */
 	let {
+		coachStep,
 		title,
 		appId = '',
 		icon,
@@ -35,6 +36,7 @@
 		children,
 		class: className
 	} = $props<{
+		coachStep?: string;
 		title: string;
 		/** Picks the coloured program icon; `icon` is the fallback. */
 		appId?: string;
@@ -98,7 +100,7 @@
 	// Caption buttons: Windows 11 draws them 46×32; here they are 48×44 so an
 	// unsteady hand can hit them (the project's 44px minimum target size).
 	const captionButton =
-		'flex h-11 w-12 items-center justify-center text-neutral-700 transition-colors hover:bg-black/[0.06] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blue-500';
+		'flex h-11 w-12 items-center justify-center text-neutral-700 transition-colors hover:bg-black/[0.08] active:bg-black/[0.16] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blue-500';
 </script>
 
 <!-- Maximized stops at the taskbar (h-12 = 3rem) like the real thing: running
@@ -155,8 +157,8 @@
 		>
 			<div
 				class={cn(
-					'flex min-w-0 items-center text-[13px] leading-none',
-					active ? 'text-neutral-900' : 'text-neutral-500'
+					'flex min-w-0 items-center text-sm leading-tight',
+					active ? 'text-neutral-900' : 'text-neutral-600'
 				)}
 			>
 				<AppIcon id={appId} fallback={icon} class="mr-2.5 h-5 w-5 shrink-0" />
@@ -166,6 +168,9 @@
 				<button
 					type="button"
 					class={captionButton}
+					data-coach={coachStep === 'minimize-app'
+						? localize('Πατήστε «Ελαχιστοποίηση».', 'Press Minimize.')
+						: undefined}
 					data-guide="window-minimize"
 					aria-label={localize('Ελαχιστοποίηση', 'Minimize')}
 					title={localize('Ελαχιστοποίηση', 'Minimize')}
@@ -176,11 +181,14 @@
 						onMinimize();
 					}}
 				>
-					<Minus class="h-4 w-4" strokeWidth={1.25} />
+					<Minus class="h-4 w-4" strokeWidth={1.6} />
 				</button>
 				<button
 					type="button"
 					class={captionButton}
+					data-coach={coachStep === 'maximize-app'
+						? localize('Πατήστε «Μεγιστοποίηση».', 'Press Maximize.')
+						: undefined}
 					data-guide="window-maximize"
 					aria-label={isMaximized
 						? localize('Επαναφορά μεγέθους', 'Restore')
@@ -196,14 +204,17 @@
 					}}
 				>
 					{#if isMaximized}
-						<Copy class="h-3.5 w-3.5 -scale-x-100" strokeWidth={1.25} />
+						<Copy class="h-3.5 w-3.5 -scale-x-100" strokeWidth={1.6} />
 					{:else}
-						<Square class="h-3.5 w-3.5" strokeWidth={1.25} />
+						<Square class="h-3.5 w-3.5" strokeWidth={1.6} />
 					{/if}
 				</button>
 				<button
 					type="button"
-					class={cn(captionButton, 'hover:bg-[#c42b1c] hover:text-white')}
+					class={cn(captionButton, 'hover:bg-[#c42b1c] hover:text-white active:bg-[#a52317]')}
+					data-coach={coachStep === 'close-app'
+						? localize('Πατήστε «Κλείσιμο».', 'Press Close.')
+						: undefined}
 					data-guide="window-close"
 					aria-label={localize('Κλείσιμο παραθύρου', 'Close window')}
 					title={localize('Κλείσιμο', 'Close')}
@@ -214,7 +225,7 @@
 						onClose();
 					}}
 				>
-					<X class="h-4 w-4" strokeWidth={1.25} />
+					<X class="h-4 w-4" strokeWidth={1.6} />
 				</button>
 			</div>
 		</div>

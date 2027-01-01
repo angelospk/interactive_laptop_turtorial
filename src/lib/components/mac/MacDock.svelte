@@ -3,6 +3,9 @@
 	import { cn } from '$lib/utils';
 	import { localize } from '$lib/i18n/ui';
 	import { AppIcon } from '$lib/components/ui/app-icon';
+	import X from '@lucide/svelte/icons/x';
+	import MacFileIcon from './MacFileIcon.svelte';
+	import { getMacShell } from './macShell.svelte';
 
 	/**
 	 * The macOS Dock. A small dot under an icon means the app is RUNNING — it stays
@@ -12,9 +15,10 @@
 	 * Icons are squircle tiles drawn by AppIcon (vector glyphs for the known apps,
 	 * the config emoji on a kind-coloured tile otherwise), grow a little on hover
 	 * and show their name. Past the separator, as on a real Mac, sit the minimized
-	 * windows and the Trash.
+	 * windows and the Trash, which shows what Finder moved there and puts it back.
 	 */
 	let {
+		coachApp,
 		apps,
 		dockAppIds,
 		runningAppIds = [],
@@ -23,6 +27,7 @@
 		disabled = false,
 		onOpen
 	} = $props<{
+		coachApp?: string;
 		apps: MacSimApp[];
 		dockAppIds: string[];
 		runningAppIds?: string[];
@@ -49,10 +54,12 @@
 
 	const minimizedApps = $derived(apps.filter((a: MacSimApp) => minimizedAppIds.includes(a.id)));
 
-	let trashNotice = $state('');
+	const shell = getMacShell();
+	const machine = $derived(shell?.machine);
+	let trashOpen = $state(false);
 
 	function open(appId: string) {
-		trashNotice = '';
+		trashOpen = false;
 		onOpen(appId);
 	}
 
@@ -69,18 +76,50 @@
 	role="toolbar"
 	aria-label={localize('Dock, γραμμή εφαρμογών', 'Dock, app bar')}
 >
-	{#if trashNotice}
-		<p
-			class="rounded-[8px] bg-neutral-900/90 px-3 py-2 text-sm text-white"
-			role="status"
-			aria-live="polite"
+	{#if trashOpen}
+		<div
+			class="relative z-30 w-[22rem] max-w-[calc(100%-1rem)] rounded-[12px] bg-[#f4f4f6] p-3 text-neutral-900 shadow-[0_0_0_0.5px_rgba(0,0,0,0.35),0_12px_36px_rgba(0,0,0,0.35)]"
+			role="group"
+			aria-label={localize('Περιεχόμενα Κάδου', 'Trash contents')}
 		>
-			{trashNotice}
-		</p>
+			<div class="flex items-center justify-between">
+				<p class="text-base font-semibold">{localize('Κάδος', 'Trash')}</p>
+				<button
+					type="button"
+					class="flex h-11 w-11 items-center justify-center rounded-full hover:bg-black/10 focus-visible:ring-2 focus-visible:ring-[#0a60ff] focus-visible:outline-none"
+					aria-label={localize('Κλείσιμο Κάδου', 'Close Trash')}
+					onclick={() => (trashOpen = false)}><X class="h-5 w-5" /></button
+				>
+			</div>
+			{#if machine?.trash.length}
+				<ul class="max-h-40 overflow-y-auto">
+					{#each machine.trash as file (`${file.place}/${file.item.name}`)}
+						<li class="flex items-center gap-2 border-t border-black/10 py-1 text-[15px]">
+							<MacFileIcon kind={file.item.kind} class="h-7 w-7 shrink-0" />
+							<span class="min-w-0 flex-1 break-words">{file.item.name}</span>
+							<button
+								type="button"
+								class="min-h-11 shrink-0 rounded-[8px] bg-white px-3 font-medium ring-1 ring-black/25 hover:bg-neutral-100 focus-visible:ring-2 focus-visible:ring-[#0a60ff] focus-visible:outline-none"
+								aria-label={`${localize('Επαναφορά:', 'Put back:')} ${file.item.name}`}
+								onclick={() => machine.putBack(file)}>{localize('Επαναφορά', 'Put Back')}</button
+							>
+						</li>
+					{/each}
+				</ul>
+			{:else}
+				<p class="pb-1 text-[15px]" role="status">
+					{localize(
+						'Ο Κάδος είναι άδειος. Εδώ πάνε τα αρχεία που σβήνεις, μέχρι να τον αδειάσεις.',
+						'The Trash is empty. Deleted files go here until you empty it.'
+					)}
+				</p>
+			{/if}
+		</div>
 	{/if}
 	<div
-		class="flex items-end gap-1.5 rounded-[18px] border border-white/35 bg-white/30 px-2 pt-2 pb-1 shadow-[0_0_0_0.5px_rgba(0,0,0,0.25),0_10px_30px_rgba(0,0,0,0.3)] backdrop-blur-2xl"
+		class="flex max-w-full flex-wrap items-end justify-center gap-x-0 rounded-[18px] border border-white/35 bg-white/30 px-1.5 pt-2 pb-1 shadow-[0_0_0_0.5px_rgba(0,0,0,0.25),0_10px_30px_rgba(0,0,0,0.3)] backdrop-blur-2xl sm:gap-x-1.5 sm:px-2"
 		data-mac-dock
+		data-mac-glass
 	>
 		{#each dockApps as app (app.id)}
 			{@const running = runningAppIds.includes(app.id)}
@@ -91,6 +130,9 @@
 				</span>
 				<button
 					type="button"
+					data-coach={coachApp === app.id
+						? localize(`Πατήστε «${app.label}» στο Dock.`, `Click ${app.label} in the Dock.`)
+						: undefined}
 					data-guide={`dock-${app.id}`}
 					{disabled}
 					aria-label={running ? `${app.label} (${localize('ανοιχτό', 'open')})` : app.label}
@@ -108,20 +150,23 @@
 						emoji={app.icon}
 						platform="mac"
 						fallbackClass={TILE[app.kind ?? 'placeholder'] ?? TILE.placeholder}
-						class="h-12 w-12 rounded-[12px] text-2xl ring-1 ring-black/10 ring-inset"
+						class="h-11 w-11 rounded-[12px] text-2xl ring-1 ring-black/10 ring-inset sm:h-12 sm:w-12"
 					/>
 				</button>
 				<span
 					class={cn(
-						'mt-1 h-1 w-1 rounded-full transition',
-						running ? 'bg-neutral-800' : 'bg-transparent'
+						'mt-0.5 h-1.5 w-1.5 rounded-full transition',
+						running ? 'bg-neutral-900 ring-1 ring-white/70' : 'bg-transparent'
 					)}
 					aria-hidden="true"
 				></span>
 			</div>
 		{/each}
 
-		<div class="mx-1 mb-1 h-11 w-px self-center bg-white/45" aria-hidden="true"></div>
+		<div
+			class="mx-1 mb-1 hidden h-11 w-px self-center bg-white/45 sm:block"
+			aria-hidden="true"
+		></div>
 
 		{#each minimizedApps as app (app.id)}
 			<div class="group relative flex flex-col items-center">
@@ -152,7 +197,7 @@
 						class="absolute right-0 bottom-0 h-6 w-6 rounded-[6px] text-xs shadow"
 					/>
 				</button>
-				<span class="mt-1 h-1 w-1" aria-hidden="true"></span>
+				<span class="mt-0.5 h-1.5 w-1.5" aria-hidden="true"></span>
 			</div>
 		{/each}
 
@@ -163,15 +208,17 @@
 				{disabled}
 				aria-label={localize('Κάδος', 'Trash')}
 				class={cn('flex rounded-[12px]', magnify)}
-				onclick={() =>
-					(trashNotice = localize(
-						'Ο Κάδος είναι άδειος. Εδώ πάνε τα αρχεία που σβήνεις, μέχρι να τον αδειάσεις.',
-						'The Trash is empty. Deleted files go here until you empty it.'
-					))}
+				aria-expanded={trashOpen}
+				onclick={() => (trashOpen = !trashOpen)}
 			>
-				<AppIcon id="trash" emoji="🗑️" platform="mac" class="h-12 w-12 rounded-[12px]" />
+				<AppIcon
+					id="trash"
+					emoji="🗑️"
+					platform="mac"
+					class="h-11 w-11 rounded-[12px] sm:h-12 sm:w-12"
+				/>
 			</button>
-			<span class="mt-1 h-1 w-1" aria-hidden="true"></span>
+			<span class="mt-0.5 h-1.5 w-1.5" aria-hidden="true"></span>
 		</div>
 	</div>
 </div>
